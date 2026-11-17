@@ -73,7 +73,7 @@ and the frontend is served, then the same through the public URL. Deploy fails i
 | Step | Fails when |
 |---|---|
 | Check the stack settings | A setting of the stack to deploy is not valid, or a stack other than production uses production's checkout, image tag or port ([Develop stack](#develop-stack)) |
-| Check the stack on the Pi | The stack's checkout has no `podman-compose.yml` or `.env` (the develop stack is not set up yet), or a stack other than production would be deployed with less than 2 GB free on the Pi. Nothing has changed then |
+| Check the stack on the Pi | The stack's checkout has no `podman-compose.yml` or `.env` (the develop stack is not set up yet), podman-compose leaves a variable of this commit's `podman-compose.yml` unexpanded with that `.env` (podman-compose 1.3 ignores the default of `NAME: ${NAME:-...}` when `NAME` is unset: define it in the `.env`, even empty), or a stack other than production would be deployed with less than 2 GB free on the Pi. Nothing has changed then |
 | Stack files - podman-compose.yml and Caddyfile of this commit | The Pi can't be reached or the files can't be written. Copies the deployed commit's `podman-compose.yml` and `Caddyfile` into the stack's checkout when they differ (a notice says so), since nothing else updates it: a new service or volume would otherwise not be deployed. In production's checkout they may then show as modified. Nothing else has changed if it fails |
 | Deploy | An image cannot be pulled or `podman-compose up` fails |
 | Smoke test - deployed stack | `smoke-test.sh http://127.0.0.1:8089` (Caddy) fails on the Pi: the backend does not answer within 120 s (Spring initialization, Flyway migrations on the production data, database connection), Caddy does not route `/api/*`, or the page or one of its assets is not served |
@@ -188,7 +188,7 @@ git clone --branch develop https://github.com/S4nxez/NISAR-SAR-Change-Detection.
 cd /opt/NISAR-SAR-Change-Detection-develop
 # Its own database password and worker token. NISAR_* make podman-compose, run by hand here, act on the develop stack
 # too. The API serves the fixtures; see "Worker" above for RIVER_SOURCE=pipeline
-printf 'MYSQL_ROOT_PASSWORD=%s\nWORKER_TOKEN=%s\nRIVER_SOURCE=files\nPIPELINE_SCHEDULE=false\nNISAR_IMAGE_TAG=develop\nNISAR_HTTP_PORT=8090\nNISAR_PR_PREVIEWS=true\n' \
+printf 'MYSQL_ROOT_PASSWORD=%s\nWORKER_TOKEN=%s\nRIVER_SOURCE=files\nPIPELINE_SCHEDULE=false\nDEFAULT_AOI=\nEARTHDATA_TOKEN=\nNISAR_IMAGE_TAG=develop\nNISAR_HTTP_PORT=8090\nNISAR_PR_PREVIEWS=true\n' \
   "$(openssl rand -hex 16)" "$(openssl rand -hex 16)" > .env
 chmod 600 .env
 ```
