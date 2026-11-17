@@ -1,5 +1,5 @@
 # Runs the full stack locally for development (IntelliJ run configuration "Local stack", or any terminal):
-#   1. builds the backend jar and starts the stack (podman-compose.yml + compose.build.yml, http://127.0.0.1:8091)
+#   1. builds the backend jar and starts the stack (podman-compose.yml + compose.build.yml, http://127.0.0.1:8089)
 #   2. starts the `front` service of compose.dev.yml on port 5500: the frontend straight from disk, so a page reload
 #      shows every edit, with /api proxied to the stack. It listens on every interface, so a phone on the same
 #      network or tailnet reaches it too
@@ -54,7 +54,7 @@ Stop-OnFailure 'docker compose up (stack)'
 
 Write-Host "==> Frontend from disk on $frontUrl (reload the page to see edits; port 5500 from other devices)" `
     -ForegroundColor Cyan
-$env:BACKEND = 'host.docker.internal:8091'
+$env:BACKEND = 'host.docker.internal:8089'
 $env:FRONT_BIND = '0.0.0.0'
 & docker @frontArgs up -d front
 Stop-OnFailure 'docker compose up (front)'

@@ -1,7 +1,8 @@
 name: CI
 
-# Every pull request, and the first stage of Release: compile, test and start the whole stack
-# (built from this commit, same compose file as production) before anything is published.
+# Every pull request, and the validation stage of Build Images (build.yml), which builds the images of production, of
+# the develop stack and of the PR previews: compile, test and start the whole stack (built from this commit, same
+# compose file as production) before anything is published. See tools/ci/README.md
 on:
   pull_request:
   workflow_call:
@@ -69,6 +70,13 @@ jobs:
           ruff check .
           pytest
 
+      # Deploy runs tools/ci/rollback.sh on the Pi when a deployment fails, PR preview runs tools/ci/preview.sh: both
+      # are tested against fake podman commands, never the real ones
+      - name: Deploy tools - rollback.sh and preview.sh tests
+        run: |
+          tools/ci/test-rollback.sh
+          tools/ci/test-preview.sh
+
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -79,7 +87,7 @@ jobs:
       - name: Backend - build, test and formatting
         run: mvn -B -ntp -f server/pom.xml verify
 
-      # Release builds the images from this jar instead of compiling again
+      # Build Images builds the backend image from this jar instead of compiling again
       - uses: actions/upload-artifact@v4
         with:
           name: backend-jar
@@ -99,7 +107,7 @@ jobs:
           docker compose up -d --build
 
       - name: Stack - smoke test
-        run: scripts/smoke.sh http://127.0.0.1:8091 180
+        run: scripts/smoke.sh http://127.0.0.1:8089 180
 
       - name: Stack - logs
         if: failure()
