@@ -131,6 +131,21 @@ jobs:
             echo "::error title=Deploy::The $STACK stack is not set up on the Pi: $DEPLOY_DIR needs podman-compose.yml and .env, see tools/ci/README.md"
             exit 1
           fi
+          # The Pi's podman-compose (1.3) leaves `NAME: ${NAME:-default}` unexpanded when NAME is not set, and the
+          # container gets the literal text (the backend then fails to start): every variable of this commit's
+          # podman-compose.yml must be defined in the stack's .env, even empty. Only the unexpanded lines are printed:
+          # the expanded configuration holds the stack's secrets.
+          # shellcheck disable=SC2029 # DEPLOY_DIR expands on the runner, as intended
+          config="$(ssh pi "cd '$DEPLOY_DIR' && cat > .podman-compose.check.yml && { podman-compose -f .podman-compose.check.yml config; rc=\$?; rm -f .podman-compose.check.yml; exit \$rc; }" < podman-compose.yml)" || {
+            echo "::error title=Deploy::podman-compose cannot read this commit's podman-compose.yml with the .env of the $STACK stack (see the error above)"
+            exit 1
+          }
+          if unexpanded="$(grep '\${' <<<"$config")"; then
+            echo "::error title=Deploy::podman-compose leaves variables of podman-compose.yml unexpanded with $DEPLOY_DIR/.env: define them there, even empty (see docs/devops.md). Nothing was changed"
+            sed 's/^/  /' <<<"$unexpanded"
+            exit 1
+          fi
+          echo "podman-compose expands every variable of podman-compose.yml with the $STACK stack's .env"
           if [ "$STACK" != production ]; then
             # Free space of the filesystem of podman's image store (rootless: ~/.local/share/containers/storage)
             # shellcheck disable=SC2016 # expands on the Pi, as intended
