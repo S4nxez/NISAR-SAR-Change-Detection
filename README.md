@@ -14,7 +14,7 @@ become. Sentinel-1 is only used to cross-check each result.
 | Isolated | No water route left |
 | No data | The pass did not cover the community or its route |
 
-**Demo:** https://raspberrypi.tail0a4b52.ts.net/river-lifeline/
+**Demo:** https://raspberrypi.tail0a4b52.ts.net/terra-pulse/ (develop: https://raspberrypi.tail0a4b52.ts.net/terra-pulse-dev/)
 
 | Layer | Technology |
 |---|---|
@@ -71,4 +71,6 @@ docker compose -f compose.dev.yml up -d    # MySQL + frontend on http://localhos
 cd server && mvn spring-boot:run            # backend on :8080, using that MySQL, serving ../fixtures/data
 ```
 
-Full stack, as in production: see `compose.build.yml`. CI/CD, deployment and rollback: [docs/devops.md](docs/devops.md).
+On Windows, `make up` (or `dev up` without make) sets all of this up and `make stack` runs the full stack: see
+[tools/dev/README.md](tools/dev/README.md). Full stack, as in production: see `compose.build.yml`. CI/CD, deployment and
+rollback: [docs/devops.md](docs/devops.md) and [tools/ci/README.md](tools/ci/README.md).

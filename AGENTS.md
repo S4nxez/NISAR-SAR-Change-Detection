@@ -21,6 +21,8 @@ comments. No Spanish or any other language, even when you are being instructed i
   faked. Run `npm --prefix frontend test`.
 - Worker: pytest in `worker/tests`, with the in-memory fakes of `worker/tests/fakes.py` for the ports. Run `pytest` in
   `worker/` (setup in `worker/README.md`).
+- Deployment tools: the shell tests `tools/ci/test-rollback.sh` and `tools/ci/test-preview.sh` (fake `podman`, no
+  container runs) cover `tools/ci/rollback.sh` and `tools/ci/preview.sh`. Run them after changing those scripts.
 - All tests pass before you push.
 
 ## Formatting
@@ -50,10 +52,16 @@ The pre-commit hook applies them (enable it once per clone with `npm --prefix fr
 
 ## Workflow
 
-- Short-lived branch, pull request to `main`, green CI, merge. Release then deploys `main` to production on its own.
+- Short-lived branch, pull request to `develop`, green CI, merge. Every pull request into `develop` gets a preview, and every
+  push to `develop` deploys the develop stack (QA, `/terra-pulse-dev`). The weekly release merge brings `develop` into
+  `main`, which Build Images and Deploy release to production (`/terra-pulse`) on their own. Never work on `main`.
 - Conventional commits: `feat(scope): ...`, `fix`, `test`, `chore`, `docs`, `style`.
 - Flyway: never edit a migration that has been merged; add a new `V<n>__` file, and agree on the number with the team.
 - Data contract: the files processing writes and the `/api/v1` JSON follow CONTRACTS.md. Changing them means a PR
   that updates the contract, `fixtures/data` and every layer together.
 - The frontend calls the API with relative URLs (`./api/...`) because the app is served under a path prefix.
-- CI/CD, local setup and rollback: `docs/devops.md`.
+- CI/CD, local setup and rollback: `docs/devops.md`; the deployment pipeline, the develop stack, PR previews and
+  rollback in detail: `tools/ci/README.md`.
+- Windows development environment: `make` (or `dev.cmd`) at the root, see `tools/dev/README.md`.
+- `tools/roadmap-agent/` implements items of `docs/roadmap-*.md` unattended and opens pull requests into `develop`; a
+  person always reviews and merges them.
