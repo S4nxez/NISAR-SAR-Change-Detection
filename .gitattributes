@@ -1,5 +1,8 @@
 # LF everywhere, whatever the OS: Windows checkouts with CRLF would otherwise conflict on every line
 * text=auto eol=lf
 *.cmd text eol=crlf
+# Windows scripts of the development environment (tools/dev, scripts/local-stack.ps1): PowerShell 5.1 and cmd.exe
+*.ps1 text eol=crlf
+*.bat text eol=crlf
 *.png binary
 *.ico binary

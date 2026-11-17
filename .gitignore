@@ -54,3 +54,12 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 /.idea
+
+### Vim ###
+*.swp
+*.swo
+
+### local development environment (make up, tools/dev) ###
+.dev/
+.coverage
+*.pyc

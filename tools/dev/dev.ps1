@@ -35,10 +35,8 @@ try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
 $Root        = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $ServerDir   = Join-Path $Root 'server'
 $FrontDir    = Join-Path $Root 'frontend'
-$LabDir      = Join-Path $Root 'fractal_model_lab'
 $StateDir    = Join-Path $Root '.dev'
 $ComposeFile = Join-Path $PSScriptRoot 'compose.dev.yml'
-$LabFile     = Join-Path $PSScriptRoot 'lab.Containerfile'
 $ServerState = Join-Path $StateDir 'server.json'
 $ServerLog   = Join-Path $StateDir 'server.log'
 
@@ -46,7 +44,6 @@ $ComposeProject  = 'nisarsar-dev'
 $DbContainer     = 'nisarsar-dev-mysql'
 $ServerContainer = 'nisarsar-dev-server'
 $FrontContainer  = 'nisarsar-dev-front'
-$LabImage        = 'nisarsar-lab:dev'
 $LiveServerExt   = 'ritwickdey.LiveServer'
 $DbName          = 'NisarSar'
 $DbUser          = 'root'
@@ -82,7 +79,7 @@ if (@('auto', 'vscode', 'docker') -notcontains $FrontMode) { throw "FRONT_MODE m
 
 $DbUrl     = "jdbc:mysql://localhost:$DbPort/$DbName"
 $ServerUrl = "http://127.0.0.1:$ServerPort"
-$HealthUrl = "$ServerUrl/api/sites"
+$HealthUrl = "$ServerUrl/api/v1/health"
 $FrontUrl  = "http://127.0.0.1:$FrontPort/"
 
 # Read by docker compose (interpolation in compose.dev.yml) and by the server (Spring reads
@@ -401,7 +398,7 @@ function Find-Jdks {
 }
 
 function Find-Jdk21 {
-    # The project uses Lombok 1.18.30, which does not compile on JDK 22 or later: a 21 is needed.
+    # The server targets Java 21 (server/pom.xml), as its container image (eclipse-temurin:21): a 21 is needed.
     return (Find-Jdks | Where-Object { $_.Major -eq 21 } | Select-Object -First 1)
 }
 
@@ -549,7 +546,7 @@ function Resolve-ServerMode {
     $jdk = Find-Jdk21
     if ($jdk) { return [pscustomobject]@{ Mode = 'local'; Jdk = $jdk } }
     if ($ServerMode -eq 'local') {
-        throw ("SERVER_MODE=local but no JDK 21 is installed (the project uses Lombok 1.18.30, which does not compile on 22+).`n" +
+        throw ("SERVER_MODE=local but no JDK 21 is installed (the server targets Java 21, see server/pom.xml).`n" +
                "         Install it with: winget install -e --id EclipseAdoptium.Temurin.21.JDK`n" +
                "         or from IntelliJ: File > Project Structure > SDKs > + > Download JDK > version 21.")
     }
@@ -807,7 +804,7 @@ function Write-LiveServerSettings {
         'liveServer.settings.host'        = '127.0.0.1'
         'liveServer.settings.proxy'       = $proxy
         'liveServer.settings.NoBrowser'   = (-not $OpenBrowser)
-        'liveServer.settings.ignoreFiles' = @('.vscode/**', '.dev/**', 'server/**', 'fractal_model_lab/**', 'tools/**', 'data/**')
+        'liveServer.settings.ignoreFiles' = @('.vscode/**', '.dev/**', 'server/**', 'worker/**', 'fixtures/**', 'api/**', 'scripts/**', 'tools/**')
     }
     # Repository root opened in VS Code -> serves /frontend
     $rootValues = $common.Clone(); $rootValues['liveServer.settings.root'] = '/frontend'
@@ -918,17 +915,6 @@ function Show-FrontStatus {
 }
 
 # ----------------------------------------------------------------------------------------------
-# Model lab (C TUI with ncurses: Linux only, built and run in a container)
-# ----------------------------------------------------------------------------------------------
-function Build-Lab {
-    Say 'Building fractal_model_lab in Docker'
-    Ensure-Docker
-    $code = Invoke-Native 'docker' @('build', '-f', $LabFile, '-t', $LabImage, $LabDir)
-    if ($code -ne 0) { throw 'The model lab build failed.' }
-    Ok "Image $LabImage ready."
-}
-
-# ----------------------------------------------------------------------------------------------
 # Diagnostics and status
 # ----------------------------------------------------------------------------------------------
 function Show-Doctor {
@@ -1014,6 +1000,9 @@ function Show-Help {
     status           What is running, with PID, origin (make/IntelliJ/Docker) and URLs
     doctor           Checks Docker, JDK 21, Maven, VS Code + Live Server, IntelliJ and ports
     open             Opens the frontend in the browser
+    stack            Full stack as in production, built from this checkout (scripts/local-stack.ps1):
+                     backend, worker, MySQL and Caddy, plus the frontend from disk on http://localhost:5500.
+                     Runs until stopped (Ctrl+C), then brings it all down
 
   Database (MySQL 8 in Docker, root/root, NisarSar database on localhost:3306)
     db               Starts MySQL and waits until it is healthy
@@ -1036,14 +1025,9 @@ function Show-Help {
     front-stop       Stops live-server (Go Live is stopped from the VS Code status bar)
     front-config     Only writes the Go Live settings to .vscode\settings.json
 
-  Model lab (C TUI, in Docker)
-    lab-build        Builds fractal_model_lab
-    lab-test         Runs its tests
-    lab-run          Runs the TUI in this console
-
   Cleanup
     clean            Deletes .dev\ and server\target
-    purge            down + deletes containers, volumes (data, caches) and the lab image
+    purge            down + deletes containers and volumes (data, caches)
 
   Variables: DB_PORT=3306 DB_PASSWORD=root SERVER_PORT=8080 FRONT_PORT=5500
              SERVER_MODE=auto|local|docker FRONT_MODE=auto|vscode|docker
@@ -1104,9 +1088,11 @@ function Invoke-Action([string]$Name) {
         'front-stop'     { Stop-Front }
         'front-config'   { Write-LiveServerSettings }
 
-        'lab-build'      { Build-Lab }
-        'lab-test'       { Build-Lab; if ((Invoke-Native 'docker' @('run', '--rm', $LabImage, 'make', 'test')) -ne 0) { throw 'The model lab tests failed.' } }
-        'lab-run'        { Build-Lab; Invoke-Interactive 'docker' @('run', '--rm', '-it', '-e', 'TERM=xterm-256color', $LabImage) }
+        'stack' {
+            # The same PowerShell that runs this script (powershell.exe, or pwsh with PWSH=pwsh)
+            $shell = (Get-Process -Id $PID).Path
+            Invoke-Interactive $shell @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $Root 'scripts\local-stack.ps1'))
+        }
 
         'clean' {
             Stop-Server -Quiet
@@ -1119,7 +1105,6 @@ function Invoke-Action([string]$Name) {
             Stop-Front; Stop-Server
             Ensure-Docker
             Invoke-Native 'docker' @('compose', '-f', $ComposeFile, '-p', $ComposeProject, '--profile', 'server', '--profile', 'front', 'down', '-v', '--remove-orphans') | Out-Null
-            Invoke-Native 'docker' @('image', 'rm', '-f', $LabImage) | Out-Null
             if (Test-Path $StateDir) { Remove-Item $StateDir -Recurse -Force }
             Ok 'Development environment removed.'
         }
