@@ -1,15 +1,16 @@
 {
-  "name": "nisar-sar-frontend",
+  "name": "river-lifeline-frontend",
   "private": true,
-  "description": "Vanilla JS frontend served as-is by nginx (no build step); this file only declares ES modules and the test tooling.",
+  "description": "Dev tooling only: the app is served as plain files, nothing is bundled",
   "type": "module",
   "scripts": {
-    "test": "node --test \"tests/**/*.test.js\""
-  },
-  "engines": {
-    "node": ">=22"
+    "prepare": "git -C .. config core.hooksPath .githooks",
+    "test": "node --test \"tests/**/*.test.js\"",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "jsdom": "25.0.1"
+    "jsdom": "26.1.0",
+    "prettier": "3.10.1"
   }
 }

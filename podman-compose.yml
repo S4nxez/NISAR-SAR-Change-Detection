@@ -1,20 +1,18 @@
-version: "3.8"
-
-# Production runs this file with the defaults of NISAR_IMAGE_TAG and NISAR_HTTP_PORT. The develop stack (QA) runs it
-# from its own checkout, whose .env sets NISAR_IMAGE_TAG=develop and NISAR_HTTP_PORT=8090, and NISAR_PR_PREVIEWS=true for
-# its Caddy to route the PR previews (tools/ci/preview.sh): see tools/ci/README.md
+# Production stack (Raspberry Pi). Reads MYSQL_ROOT_PASSWORD from the .env next to this file.
+# IMAGE_TAG selects the image version (default latest); the Release workflow deploys by commit SHA.
+# CI and local full-stack runs layer compose.build.yml on top to build the images from source.
+#
+# The API serves, read-only, the files the processing pipeline writes (CONTRACTS.md 2). RIVER_DATA_HOST_DIR (in the
+# .env) points at that folder; until processing writes real passes it defaults to the repository's fixtures.
 services:
   mysql:
     image: docker.io/library/mysql:8
     restart: always
-    env_file:
-      - ./server/.env
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: NisarSar
     volumes:
       - mysql_data:/var/lib/mysql
-#TODO      - ./data/sql:/docker-entrypoint-initdb.d:Z
     networks:
       - NisarSar-net
     healthcheck:
@@ -24,62 +22,69 @@ services:
       retries: 20
 
   backend:
-    image: ghcr.io/s4nxez/nisar-sar-change-detection-back:${NISAR_IMAGE_TAG:-latest}
-    # At most 5 retries if Spring/Flyway fails at startup; the counter resets on
-    # every deploy (--force-recreate). Avoids endless startup loops.
+    image: ghcr.io/s4nxez/hackathon-nisar-sar-change-detection-back:${IMAGE_TAG:-latest}
+    # Bounded retries: a broken Flyway migration must not restart forever
     restart: on-failure:5
     depends_on:
       mysql:
         condition: service_healthy
-    env_file:
-      - ./server/.env
     environment:
       DB_URL: jdbc:mysql://mysql:3306/NisarSar
-      DB_USER: ${MYSQL_USER}
+      DB_USER: root
       DB_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       SPRING_PROFILES_ACTIVE: spring
-      # River lifeline record written by the monitor worker, served under /api/monitor
-      MONITOR_DATA_DIR: /data/monitor
-    volumes:
-      - monitor_data:/data/monitor:ro
-    networks:
-      - NisarSar-net
-
-  # River lifeline monitor worker (processing/): searches ASF for new NISAR passes every 6 hours and writes the record
-  # to the monitor_data volume, which the backend serves. Reading NISAR products needs a NASA Earthdata token
-  # (EARTHDATA_TOKEN in .env); without it the worker logs the failed round and tries again on the next one.
-  # See docs/river-monitor.md.
-  monitor:
-    image: ghcr.io/s4nxez/nisar-sar-change-detection-processing:${NISAR_IMAGE_TAG:-latest}
-    restart: always
-    command: ["watch", "--hours", "6"]
-    environment:
+      RIVER_DATA_DIR: /data
+      # /api/v1 source: "pipeline" (the worker's results) or "files" (RIVER_DATA_DIR). Set it in the .env
+      RIVER_SOURCE: ${RIVER_SOURCE:-files}
+      # The area /health and /meta describe; empty = the first one found
+      DEFAULT_AOI: ${DEFAULT_AOI:-}
+      # Worker pipeline (api/worker-api.md): the worker's shared secret, the Earthdata token that reads NISAR
+      # products, and whether the backend runs its recurring work (pass search, gauge, staging)
+      WORKER_TOKEN: ${WORKER_TOKEN:-}
       EARTHDATA_TOKEN: ${EARTHDATA_TOKEN:-}
-      MONITOR_DATA_DIR: /data/monitor
-    volumes:
-      - monitor_data:/data/monitor
-    networks:
-      - NisarSar-net
-    # Public resolvers: on the Pi, the network's own DNS (aardvark, rootless with pasta) does not forward outside names,
-    # and the worker only talks to outside services (ASF, Earthdata, ANA, OpenStreetMap), never to the other containers
+      PIPELINE_SCHEDULE: ${PIPELINE_SCHEDULE:-true}
+      # Experimental early warning (docs/early-warning.md): aois/<id>/early_warning.json in the folder mounted below
+      RIVER_EARLY_WARNING_DIR: /early-warning
+    # Public resolvers for outside names (ASF, Earthdata, Planetary Computer, ANA, Open-Meteo): on the Pi the network's
+    # own DNS (aardvark, rootless with pasta) does not forward them. Stack names (mysql) still resolve: aardvark
+    # answers them and only forwards the rest to these.
     dns:
       - 1.1.1.1
       - 8.8.8.8
+    volumes:
+      - ${RIVER_DATA_HOST_DIR:-./fixtures/data}:/data:ro,Z
+      - rasters:/var/lib/river-lifeline/rasters
+      # RIVER_EARLY_WARNING_HOST_DIR in the .env: a folder outside the checkout; by default this empty one (404)
+      - ${RIVER_EARLY_WARNING_HOST_DIR:-./early-warning}:/early-warning:ro,Z
+    networks:
+      - NisarSar-net
+
+  # Processing (worker/, api/worker-api.md): leases jobs from the backend's internal API, judges the passes and posts
+  # the results back. Stateless: no volume. It needs the same WORKER_TOKEN as the backend (the .env).
+  worker:
+    image: ghcr.io/s4nxez/hackathon-nisar-sar-change-detection-worker:${IMAGE_TAG:-latest}
+    # A backend that is down is waited for, not a crash; a restart only follows a crash (e.g. out of memory), and
+    # the backend hands the job out again when its lease expires
+    restart: always
+    depends_on:
+      - backend
+    environment:
+      WORKER_TOKEN: ${WORKER_TOKEN:-}
+      BACKEND_URL: http://backend:8080
+    networks:
+      - NisarSar-net
 
   frontend:
-    image: ghcr.io/s4nxez/nisar-sar-change-detection-front:${NISAR_IMAGE_TAG:-latest}
+    image: ghcr.io/s4nxez/hackathon-nisar-sar-change-detection-front:${IMAGE_TAG:-latest}
     restart: always
     networks:
       - NisarSar-net
 
   caddy:
-    image: caddy:latest
+    image: docker.io/library/caddy:2
     restart: always
     ports:
-      - "127.0.0.1:${NISAR_HTTP_PORT:-8089}:80"
-    environment:
-      # Read by the Caddyfile: /pr-<N>/ goes to the preview of pull request N (develop stack only)
-      NISAR_PR_PREVIEWS: ${NISAR_PR_PREVIEWS:-false}
+      - "127.0.0.1:8091:80"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:Z
       - caddy_data:/data
@@ -89,10 +94,9 @@ services:
 
 volumes:
   mysql_data:
-  monitor_data:
+  rasters:
   caddy_data:
   caddy_config:
 
 networks:
   NisarSar-net:
-    external: false

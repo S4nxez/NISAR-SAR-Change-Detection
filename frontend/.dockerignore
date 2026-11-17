@@ -1,5 +1,5 @@
-# Not served by nginx: tests and the files that only exist to run them
-tests/
-package.json
-package-lock.json
-node_modules/
+# nginx serves everything copied into the image: ship only the app
+*
+!index.html
+!src/
+!public/

@@ -37,15 +37,6 @@ build/
 ### Mac OS ###
 .DS_Store
 
-### Vim ###
-*.swp
-*.swo
-
-### Fractal Model Lab ###
-# Build outputs of its Makefile (OBJ_DIR and NAME)
-fractal_model_lab/obj/
-fractal_model_lab/fractal_lab
-
 ### own ###
 *.pdf
 *.zip
@@ -53,17 +44,13 @@ SpringBoot/.idea/modules.xml
 SpringBoot/.idea/modules.xml
 .env
 
-### local development environment (make up) ###
-.dev/
+### Node ###
+node_modules/
 
 ### Python ###
 __pycache__/
-.coverage
-*.pyc
-
-### Node (frontend tests) ###
-node_modules/
 *.egg-info/
+.venv/
+.pytest_cache/
 .ruff_cache/
-# River lifeline record written by a local run of the worker (MONITOR_DATA_DIR default)
-processing/output/
+/.idea
