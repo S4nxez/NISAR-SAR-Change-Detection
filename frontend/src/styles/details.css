@@ -1,0 +1,285 @@
+/* The headline band: the day's result as a sentence, above the map (never over the radar) */
+
+.headline {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  grid-template-areas:
+    "meta meta"
+    "title sub";
+  align-items: end;
+  gap: 8px 32px;
+  padding: 20px 30px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.headline-meta {
+  grid-area: meta;
+  margin: 0;
+}
+
+.headline-title {
+  grid-area: title;
+  margin: 0;
+  font: 700 clamp(22px, 2.4vw, 34px) / 1.15 var(--text);
+  text-wrap: balance;
+}
+
+.headline-count {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 1.75em;
+  line-height: 0.8;
+  vertical-align: -0.06em;
+}
+
+.headline-count-alert {
+  color: var(--isolated);
+}
+
+.headline-count-clear {
+  color: var(--connected);
+}
+
+.headline-sub {
+  grid-area: sub;
+  max-width: 52ch;
+  margin: 0;
+  color: var(--dust);
+}
+
+/* Section heads and the hand-drawn SVG charts (the early warning's) */
+
+.log-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.section-copy {
+  max-width: 72ch;
+  margin: 8px 0 0;
+  color: var(--dust);
+}
+
+.log-svg {
+  display: block;
+  overflow: visible;
+}
+
+.log-base,
+.log-tick {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+
+.log-text {
+  fill: var(--faint);
+  font: 10px var(--mono);
+}
+
+.log-today {
+  stroke: var(--dust);
+  stroke-dasharray: 1 3;
+}
+
+.log-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.log-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The desk: the pass in figures beside the selected community's dossier */
+
+.desk {
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr);
+  border-bottom: 1px solid var(--rule);
+}
+
+.desk-ledger,
+.desk-dossier {
+  padding: 26px 30px;
+}
+
+.desk-ledger {
+  border-right: 1px solid var(--rule);
+}
+
+.ledger {
+  margin: 14px 0 0;
+}
+
+.ledger-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 2px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.ledger-row dt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.ledger-row dd {
+  margin: 0;
+}
+
+.ledger-value {
+  font: 600 20px var(--mono);
+  text-align: right;
+}
+
+.ledger-value small {
+  color: var(--dust);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.ledger-note {
+  grid-column: 1 / -1;
+  color: var(--dust);
+  font-size: 13px;
+}
+
+.ledger-note b {
+  color: var(--star);
+  font-family: var(--mono);
+  font-weight: 600;
+}
+
+.dossier-name {
+  margin: 14px 0 6px;
+  font: 700 26px/1.2 var(--text);
+}
+
+.dossier-copy {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--dust);
+}
+
+.dossier-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font-weight: 700;
+}
+
+.dossier-warning {
+  max-width: 60ch;
+  margin: 12px 0 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--at-risk);
+  color: var(--at-risk);
+}
+
+.dossier-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 16px 28px;
+  margin: 20px 0 0;
+}
+
+.dossier-facts dd {
+  margin: 4px 0 0;
+  font: 600 14px var(--mono);
+}
+
+.history {
+  margin-top: 24px;
+}
+
+.history > .telemetry {
+  margin: 0 0 10px;
+}
+
+.history-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  height: 110px;
+  margin: 0;
+  padding: 0 4px;
+  list-style: none;
+  border-bottom: 1px solid var(--rule);
+}
+
+.history-bar {
+  flex: 1;
+  max-width: 12px;
+  height: var(--h);
+  transform: skewX(var(--skew));
+  background: var(--faint);
+}
+
+.history-connected {
+  background: var(--connected);
+}
+
+.history-at_risk {
+  background: var(--at-risk);
+}
+
+.history-isolated {
+  background: var(--isolated);
+}
+
+.history-bar.is-current {
+  outline: 2px solid var(--selected);
+  outline-offset: 1px;
+}
+
+.history-dates {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px 0 0;
+}
+
+/* How the radar decides */
+
+.method {
+  padding: 30px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.method-columns {
+  columns: 3;
+  column-gap: 40px;
+  margin-top: 16px;
+  color: var(--dust);
+}
+
+.method-columns p {
+  margin: 0 0 16px;
+  break-inside: avoid;
+}
+
+/* Footer */
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding: 20px 30px 28px;
+  color: var(--faint);
+}
+
+.footer [hidden] {
+  display: none;
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Smoke test for a running NISAR SAR stack, through the entry point users hit (Caddy).
+# Smoke test for a running stack, through the entry point users hit (Caddy).
 #
 # Usage: tools/ci/smoke-test.sh [BASE_URL]
 #   BASE_URL       where Caddy serves the app (default: http://127.0.0.1:8089,
@@ -8,17 +8,17 @@
 #   SMOKE_TIMEOUT  seconds to wait for the backend to answer (default: 180)
 #
 # Checks:
-#   - backend: GET <base>/api/sites, the request the frontend makes, answers 200
-#     with a non-empty catalog read from MySQL: Spring started, the Flyway
-#     migrations ran and the database connection works.
+#   - backend: GET <base>/api/v1/health answers 200 with "status": "ok" and a
+#     loaded catalog: Spring started, the Flyway migrations ran against MySQL
+#     and the API read a catalog from its data (CONTRACTS.md).
 #   - frontend: GET <base>/ serves the app page and every local asset it
 #     references answers 200 (JavaScript modules with a JavaScript MIME type).
 #
 # Exits 1 if any check fails, 2 on usage errors. Needs curl and jq.
 #
-# Used by the startup check of the validate job (build.yml) and, after each
-# deployment, by Deploy (deploy.yml), which runs it on the Raspberry Pi from
-# stdin (ssh ... bash -s): no command may read stdin.
+# Used after each deployment by Deploy (deploy.yml) and PR preview
+# (preview.yml), which run it on the Raspberry Pi from stdin (ssh ... bash -s):
+# no command may read stdin. CI (ci.yml) checks the stack with scripts/smoke.sh.
 set -euo pipefail
 
 BASE_URL="${1:-http://127.0.0.1:8089}"
@@ -97,29 +97,28 @@ is_module() { [[ "${1%%[?#]*}" =~ \.m?js$ ]]; }
 
 echo "Smoke testing $BASE_URL (backend timeout: ${TIMEOUT}s)"
 
-# --- Backend: wait for Spring to answer, then check the catalog it reads from MySQL
+# --- Backend: wait for Spring to answer and to load a catalog (it reads it shortly after starting)
+HEALTH_IS_OK='.status == "ok" and .catalog.loaded == true'
+HEALTH_SUMMARY='"api \(.api_version), catalog schema \(.catalog.schema_version) generated \(.catalog.generated_at)"'
+healthy() { [[ "$STATUS" == 200 ]] && jq -e "$HEALTH_IS_OK" "$TMP/body" >/dev/null 2>&1; }
+
 start=$SECONDS
 while :; do
-  fetch "$BASE_URL/api/sites"
+  fetch "$BASE_URL/api/v1/health"
   elapsed=$((SECONDS - start))
-  if [[ "$STATUS" == 200 ]] || (( elapsed >= TIMEOUT )); then break; fi
+  if healthy || (( elapsed >= TIMEOUT )); then break; fi
   echo "  waiting for the backend (${elapsed}s/${TIMEOUT}s): $(result)"
   sleep "$RETRY_INTERVAL"
 done
 
-CATALOG_IS_VALID='
-  (.countries | type == "array" and length > 0)
-  and ([.countries[].sites[]?] | length > 0 and all(.id | type == "string" and length > 0))
-  and (.observationDates | type == "array" and length > 0)'
-CATALOG_SUMMARY='"\(.countries | length) countries, \([.countries[].sites[]] | length) sites, \(.observationDates | length) observation dates"'
-
 if [[ "$STATUS" != 200 ]]; then
-  fail "backend: GET /api/sites did not answer 200 within ${TIMEOUT}s (last: $(result))" \
+  fail "backend: GET /api/v1/health did not answer 200 within ${TIMEOUT}s (last: $(result))" \
     "$(body_detail)" "$(backend_hint)"
-elif ! jq -e "$CATALOG_IS_VALID" "$TMP/body" >/dev/null 2>&1; then
-  fail "backend: GET /api/sites answered 200 without a non-empty site catalog" "$(body_detail)"
+elif ! healthy; then
+  fail "backend: GET /api/v1/health answered 200 without status ok and a loaded catalog within ${TIMEOUT}s" \
+    "$(body_detail)" "Check RIVER_DATA_DIR / RIVER_SOURCE in the backend logs: the API found no usable catalog."
 else
-  pass "backend: GET /api/sites -> 200, $(jq -r "$CATALOG_SUMMARY" "$TMP/body") read from the database"
+  pass "backend: GET /api/v1/health -> 200, $(jq -r "$HEALTH_SUMMARY" "$TMP/body")"
 fi
 
 # --- Frontend: the app page, then every local asset it references

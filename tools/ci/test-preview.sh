@@ -10,7 +10,7 @@
 # preview.sh runs from stdin as in PR preview (bash -s) and the fake reads its stdin: a command reading it before
 # bash has read the whole script would eat the rest of it.
 #
-# Exits 1 if any check fails. Run by the validate job (build.yml).
+# Exits 1 if any check fails. Run by CI (ci.yml).
 #
 # The tests given to check are single-quoted: it evaluates them once the command has run.
 # shellcheck disable=SC2016
@@ -21,13 +21,14 @@ SCRIPT="$ROOT/tools/ci/preview.sh"
 BACK=ghcr.io/s4nxez/nisar-sar-change-detection-back
 FRONT=ghcr.io/s4nxez/nisar-sar-change-detection-front
 PROJECT=nisar-sar-change-detection-develop
-RECORD="${PROJECT}_monitor_data"
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 DEVELOP="$TMP/develop"
 mkdir -p "$TMP/bin" "$DEVELOP"
 cp "$ROOT/podman-compose.yml" "$DEVELOP/"
+# The fixtures Deploy copies into the develop stack's checkout
+mkdir -p "$DEVELOP/fixtures/data"
 DEVELOP="$(cd "$DEVELOP" && pwd -P)"
 
 # --- Fake. State files: images (refs), volumes (names), containers (name), calls (changes made)
@@ -39,7 +40,6 @@ S="$FAKE_STATE"
 ARGS="$*"
 unsupported() { echo "fake podman: unsupported call: podman $ARGS" >&2; exit 99; }
 networks='{{range $name, $_ := .NetworkSettings.Networks}}{{$name}}{{"\n"}}{{end}}'
-project='{{index .Config.Labels "com.docker.compose.project"}}'
 describe='{{.Id}}|{{.Created.Format "2006-01-02 15:04 MST"}}|{{index .Labels "org.opencontainers.image.revision"}}'
 case "${1:-} ${2:-}" in
   "ps --no-trunc")
@@ -54,7 +54,6 @@ case "${1:-} ${2:-}" in
   "inspect --format")
     case "$3 $4" in
       "$networks caddy-dev") echo nisar-dev-net ;;
-      "$project caddy-dev") echo "${FAKE_PROJECT-nisar-sar-change-detection-develop}" ;;
       "{{.State.Health.Status}} nisar-pr-"*-mysql) echo healthy ;;
       *) unsupported ;;
     esac ;;
@@ -75,8 +74,6 @@ case "${1:-} ${2:-}" in
   "pull -q")
     echo "$3" >> "$S/images"
     echo "podman $ARGS" >> "$S/calls" ;;
-  "volume exists")
-    grep -qxF "$3" "$S/volumes" ;;
   "run -d")
     [[ "$3" == --name ]] || unsupported
     echo "$4" >> "$S/containers"
@@ -135,46 +132,31 @@ nothing_started() { [[ ! -s "$S/containers" ]]; }
 
 echo "Testing tools/ci/preview.sh with a fake podman"
 
-echo "--- river record"
-fresh "${PROJECT}_mysql_data" "$RECORD"
+echo "--- river data"
+fresh "${PROJECT}_mysql_data"
 run deploy 15
-check "deploy with develop's record volume succeeds and starts mysql, backend and frontend" \
+check "deploy with develop's fixtures succeeds and starts mysql, backend and frontend" \
   eval 'rc_is 0 && started nisar-pr-15-mysql >/dev/null && started nisar-pr-15-backend >/dev/null && started nisar-pr-15-frontend >/dev/null'
-check "deploy with develop's record volume mounts it read-only in the backend" \
-  eval 'run_has nisar-pr-15-backend "-v $RECORD:/data/monitor:ro" && run_has nisar-pr-15-backend "-e MONITOR_DATA_DIR=/data/monitor"'
-check "deploy with develop's record volume says which record the preview serves" \
-  says "river record: $RECORD (the develop stack's), read-only"
-check "deploy mounts the record only in the backend, not in mysql or the frontend" \
-  eval '[[ "$(started nisar-pr-15-mysql)" != *monitor* && "$(started nisar-pr-15-frontend)" != *monitor* ]]'
-check "deploy runs the backend image of the pull request, after the record" \
-  eval '[[ "$(started nisar-pr-15-backend)" == *"/data/monitor:ro $BACK:pr-15" ]] && run_has nisar-pr-15-frontend "--restart always --label nisar.preview.pr=15"'
+check "deploy mounts develop's fixtures read-only in the backend as its data folder" \
+  eval 'run_has nisar-pr-15-backend "-v $DEVELOP/fixtures/data:/data:ro" && run_has nisar-pr-15-backend "-e RIVER_DATA_DIR=/data"'
+check "deploy serves the fixtures as files and runs no recurring pipeline work (no outside services)" \
+  eval 'run_has nisar-pr-15-backend "-e RIVER_SOURCE=files" && run_has nisar-pr-15-backend "-e PIPELINE_SCHEDULE=false"'
+check "deploy says which data the preview serves" \
+  says "river data: $DEVELOP/fixtures/data (the develop stack's fixtures), read-only"
+check "deploy mounts the data only in the backend, not in mysql or the frontend" \
+  eval '[[ "$(started nisar-pr-15-mysql)" != *fixtures* && "$(started nisar-pr-15-frontend)" != *fixtures* ]]'
+check "deploy runs the backend image of the pull request, after the data" \
+  eval '[[ "$(started nisar-pr-15-backend)" == *"/data:ro $BACK:pr-15" ]] && run_has nisar-pr-15-frontend "--restart always --label nisar.preview.pr=15"'
 
 fresh
+rm -rf "$DEVELOP/fixtures"
 run deploy 15
-check "deploy without develop's record volume still starts the preview" \
-  eval 'rc_is 0 && started nisar-pr-15-backend >/dev/null && started nisar-pr-15-frontend >/dev/null'
-check "deploy without develop's record volume gives the backend no record (it creates no volume)" \
-  eval '[[ "$(started nisar-pr-15-backend)" != *monitor* && "$(started nisar-pr-15-backend)" == *" $BACK:pr-15" ]]'
-check "deploy without develop's record volume says the monitor page has no record" \
-  says "river record: none, the develop stack has no $RECORD volume yet"
-
-fresh "nisar-sar-change-detection_monitor_data"
-run deploy 15
-check "deploy never mounts production's record volume" \
-  eval 'rc_is 0 && [[ "$(started nisar-pr-15-backend)" != *monitor* ]]'
-
-fresh "other-stack_monitor_data"
-run deploy 15 FAKE_PROJECT=other-stack
-check "the record volume follows the develop stack's podman-compose project" \
-  eval 'rc_is 0 && run_has nisar-pr-15-backend "-v other-stack_monitor_data:/data/monitor:ro"'
-
-fresh "$RECORD"
-run deploy 15 FAKE_PROJECT=
-check "deploy fails and starts nothing when the develop stack's Caddy has no podman-compose project" \
-  eval 'rc_is 1 && says "Could not find the podman-compose project of the develop stack" && nothing_started'
+check "deploy fails and starts nothing when the develop stack's checkout has no fixtures" \
+  eval 'rc_is 1 && says "has no fixtures/data" && says "deploy develop first" && nothing_started'
+mkdir -p "$DEVELOP/fixtures/data"
 
 echo "--- develop stack"
-fresh "$RECORD"
+fresh
 run deploy 15 FAKE_NO_CADDY=1
 check "deploy fails and starts nothing without the develop stack's Caddy" \
   eval 'rc_is 1 && says "has no running caddy container" && nothing_started'

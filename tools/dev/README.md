@@ -9,7 +9,13 @@
 | Frontend | VS Code Go Live (configured, extension installed automatically) or live-server in Docker, reloading on save and with `/api` forwarded to the server | `http://127.0.0.1:5500` |
 
 The database uses the same defaults as `application.properties`, so the server launched
-from IntelliJ connects without changing anything.
+from IntelliJ connects without changing anything. Run from `server/`, the server serves the
+repository's fixtures (`fixtures/data`, `RIVER_SOURCE=files`): no worker and no outside data
+are needed to work on the API or the frontend.
+
+`make stack` runs instead the whole stack as in production, built from this checkout
+(`scripts/local-stack.ps1`: backend, worker, MySQL and Caddy, plus the frontend from disk on
+`http://localhost:5500`), until you stop it. See `docs/devops.md`.
 
 ## IntelliJ workflow
 
@@ -25,8 +31,8 @@ make status        # who holds each port: PID, origin (make / IntelliJ / Docker)
 - No Docker: explains how to install it. Docker Desktop stopped: starts it and waits. Windows
   containers mode: switches it to Linux.
 - JDK: looks for a 21 in `JAVA_HOME`, `PATH`, `~\.jdks` (the ones IntelliJ downloads) and the
-  usual install paths. If there is none, the server runs in Docker. It must be 21: Lombok
-  1.18.30 does not compile on 22 or later.
+  usual install paths. If there is none, the server runs in Docker. It must be 21, the
+  version the server targets (`server/pom.xml`).
 - Maven: `server\mvnw.cmd`, otherwise `mvn` on PATH, otherwise the one bundled with IntelliJ.
 - VS Code without Live Server: installs `ritwickdey.LiveServer`. No VS Code: live-server in Docker.
 - Busy ports: tells this server (reused) apart from an unrelated process (warns;
