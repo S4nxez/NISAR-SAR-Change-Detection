@@ -49,6 +49,8 @@ services:
       - "127.0.0.1:${SERVER_PORT:-8080}:8080"
     volumes:
       - ../../server:/app
+      # The data the API serves: run from server/, it reads ../fixtures/data (RIVER_DATA_DIR in application.properties)
+      - ../../fixtures:/fixtures:ro
       # the container's own target/: does not clobber the one IntelliJ builds on Windows
       - server_target:/app/target
       - maven_repo:/root/.m2

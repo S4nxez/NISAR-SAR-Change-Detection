@@ -1,83 +1,67 @@
 # AGENTS.md
 
-Instructions for AI coding agents (Claude Code, Codex, Copilot, Cursor...) and for
-humans contributing to this repository.
+Rules for everyone who changes this repository, people and coding agents alike.
 
 ## Language: English only
 
-Everything that is written into the repository or its GitHub history must be in
-**English**, whatever language the conversation with the agent or the issue uses:
+Everything in the repository and in git is written in English: code, identifiers, comments, user-facing text, SQL
+data and comments, documentation, commit messages, branch names, pull request titles and descriptions, and review
+comments. No Spanish or any other language, even when you are being instructed in another language.
 
-- Source code: identifiers, comments, log messages, error messages and any text
-  shown to users (frontend, API responses, TUI of the model lab), tests and their
-  names.
-- Documentation: READMEs, `docs/`, roadmap items, code examples.
-- Configuration and scripts: comments in YAML, Containerfiles, shell, PowerShell,
-  Makefiles, SQL migrations, CI workflows.
-- Git and GitHub: branch names, commit messages, pull request titles and
-  descriptions, review comments, issues.
-- Data written by migrations or seed scripts (names, descriptions).
+## Every change ships with unit tests
 
-Before committing, check the diff for Spanish (accents, `ñ`, `¿`, `¡` and common
-words are a quick signal). Translate text you touch, even if it was not yours.
+- A change to behavior comes with unit tests in the same pull request: new code gets new tests, changed code gets
+  updated tests, and a bug fix gets a test that fails without the fix.
+- CI enforces it on pull requests (`scripts/check-tests-changed.sh`): changes to `server/src/main/java` require changes
+  to `server/src/test/java`, changes to `frontend/src/**/*.js` require changes to `frontend/tests`, and changes to
+  `worker/src` require changes to `worker/tests`.
+- Backend: JUnit 5, Mockito and AssertJ in `server/src/test/java`, mirroring the main packages. Unit tests never need a
+  database. Run `mvn -f server/pom.xml test`.
+- Frontend: `node:test` and jsdom in `frontend/tests/*.test.js`. Browser globals (Leaflet's `L`, `fetch`) are
+  faked. Run `npm --prefix frontend test`.
+- Worker: pytest in `worker/tests`, with the in-memory fakes of `worker/tests/fakes.py` for the ports. Run `pytest` in
+  `worker/` (setup in `worker/README.md`).
+- Deployment tools: the shell tests `tools/ci/test-rollback.sh` and `tools/ci/test-preview.sh` (fake `podman`, no
+  container runs) cover `tools/ci/rollback.sh` and `tools/ci/preview.sh`. Run them after changing those scripts.
+- All tests pass before you push.
 
-Exceptions, kept on purpose:
+## Formatting
 
-- Proper nouns (place names such as `Albufera de Valencia`, `Serrania de Cuenca`).
-- Applied Flyway migrations (`server/src/main/resources/db/migration/V*__*.sql`)
-  are immutable: editing them, even a comment, changes their checksum and breaks
-  startup in every environment. Fix their content with a new migration instead.
+Prettier formats `frontend/`, Spotless with palantir-java-format formats `server/`, Ruff formats and lints `worker/`.
+The pre-commit hook applies them (enable it once per clone with `npm --prefix frontend install`). Don't reformat code unrelated to your change.
 
-## Tests: every code change ships with its unit tests
+## Architecture
 
-When you add or change code that can be tested, add or update its unit tests in the
-same pull request (and preferably the same commit). A change without them is not
-finished:
+- Three layers. The worker (`worker/`) does all the processing and talks only to the backend, through the internal
+  worker API (`api/worker-api.yaml`, explained in `api/worker-api.md`). The backend (`server/`) is the intermediary: it
+  alone calls the external services (ASF, Earthdata, Planetary Computer, ANA, Open-Meteo), keeps the area files, the
+  database and the raster store, hands jobs with all their inputs to the worker and stores its results; it never
+  computes science (it only paints the layer images from the result rasters). The UI talks only to the backend, under
+  `/api/v1` (GET only), which serves the worker's results (`RIVER_SOURCE=pipeline`, production) or the files of
+  `RIVER_DATA_DIR` (`RIVER_SOURCE=files`, the default, for local runs on the fixtures).
+- Nothing is specific to one area: each study area is a file `server/src/main/resources/areas/<id>.json` (with its
+  communities and occurrence next to it) and, for `/api/v1`, a folder `aois/<id>/`. Never hardcode an area, a width or
+  a coverage threshold in the backend or the UI.
+- The server follows hexagonal architecture with DDD in two bounded contexts, `monitoring` (`/api/v1`) and `pipeline`
+  (the worker API and the external sources): `domain` (model, rules) ← `application` (use cases and ports) ←
+  `infrastructure` (web, database, file system and HTTP adapters, Spring wiring). Domain and application don't use
+  Spring or Jackson, and neither context uses the other. `server/src/test/java/com/riverlifeline/ArchitectureTest.java`
+  fails the build on a violation.
+- The worker follows clean architecture: `domain` ← `application` ← `adapters` ← `entrypoints`, each layer importing
+  only the ones inside it. `worker/tests/test_architecture.py` fails the build on a violation.
 
-- New behaviour comes with tests of that behaviour, including its edge and error
-  cases (empty input, missing data, invalid user input, failing network calls).
-- A bug fix comes with a test that fails without the fix.
-- Refactoring keeps the existing tests green; change a test only when the behaviour
-  it checks changes on purpose, and say so in the pull request.
-- Testable means logic: calculations, parsing, rules, state, formatting, data
-  transformations, request handling, CI scripts. Markup, styles and generated data
-  need no unit tests. Keep code that only wires a framework or a browser API thin
-  and move its logic into modules that can be tested.
-- Write code so it can be tested: pure functions for the logic, side effects (DOM,
-  network, files, clock, environment) at the edges and passed in where possible.
-- Unit tests never use the network or real credentials: mock or inject the HTTP
-  client, use temporary directories, keep fixtures next to the tests.
-- Run the tests before committing. They run in the `validate` job of Build Images
-  (`.github/workflows/build.yml`) on every pull request into `develop` and every
-  push to `develop` and `main`, and nothing is deployed while one fails.
+## Workflow
 
-| Project | Tests | Run them |
-|---|---|---|
-| `server/` | JUnit, `server/src/test` | `cd server && mvn verify` |
-| `frontend/` | `node:test`, `frontend/tests` (`jsdom` for page tests) | `cd frontend && npm ci && npm test` |
-| `processing/` | `unittest`, `processing/tests` | `python -m pip install -e processing && python -m unittest discover -s processing/tests -t processing` |
-| `tools/ci/` | shell test scripts, `tools/ci/test-*.sh` | `tools/ci/test-rollback.sh && tools/ci/test-preview.sh` |
-| `fractal_model_lab/` | no test harness yet: it must compile with `-Werror` | `make -C fractal_model_lab` |
-
-A new project, language or test suite gets its command added to the `validate` job
-and to this table in the same pull request.
-
-## Git conventions
-
-- Commit messages and PR titles: `type(scope): description`
-  (`feat`, `fix`, `doc`, `refactor`, `test`, `ci`, `chore`...), imperative mood.
-- Work on a branch and open pull requests against `develop`; `main` is
-  updated by the weekly release merge.
-- Never commit secrets or environment files (`.env`).
-
-## Project map
-
-| Path | What |
-|---|---|
-| `server/` | Spring Boot 3 backend (Java 21, Maven, Flyway, MySQL) |
-| `frontend/` | Vanilla JS/HTML/CSS served by nginx under a path prefix (use relative URLs); calls `api/*` on the same origin |
-| `processing/` | Python NISAR radar processing (river lifeline monitor): a batch worker that writes the record the backend serves under `api/monitor` |
-| `fractal_model_lab/` | C/ncurses TUI, follows 42's Norminette (see its README) |
-| `data/` | CSV sources and the synthetic SQL generator |
-| `tools/ci/`, `.github/workflows/` | Validation, image builds, deploy and PR previews |
-| `podman-compose.yml`, `Caddyfile` | Production stack on the Raspberry Pi |
+- Short-lived branch, pull request to `develop`, green CI, merge. Every pull request into `develop` gets a preview, and every
+  push to `develop` deploys the develop stack (QA, `/terra-pulse-dev`). The weekly release merge brings `develop` into
+  `main`, which Build Images and Deploy release to production (`/terra-pulse`) on their own. Never work on `main`.
+- Conventional commits: `feat(scope): ...`, `fix`, `test`, `chore`, `docs`, `style`.
+- Flyway: never edit a migration that has been merged; add a new `V<n>__` file, and agree on the number with the team.
+- Data contract: the files processing writes and the `/api/v1` JSON follow CONTRACTS.md. Changing them means a PR
+  that updates the contract, `fixtures/data` and every layer together.
+- The frontend calls the API with relative URLs (`./api/...`) because the app is served under a path prefix.
+- CI/CD, local setup and rollback: `docs/devops.md`; the deployment pipeline, the develop stack, PR previews and
+  rollback in detail: `tools/ci/README.md`.
+- Windows development environment: `make` (or `dev.cmd`) at the root, see `tools/dev/README.md`.
+- `tools/roadmap-agent/` implements items of `docs/roadmap-*.md` unattended and opens pull requests into `develop`; a
+  person always reviews and merges them.

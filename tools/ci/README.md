@@ -7,7 +7,7 @@ Files used by the GitHub Actions pipeline in `.github/workflows/`.
 ```
 
 Weekly merge (weekly-merge.yml, Wed 21:00 UTC): PR develop ─> main (squash) ─┐
-push to main ────────────────────────────────────────────────────────────────┴─> Build Images (build.yml): validate ─> build (multi-arch images pushed to GHCR)
+push to main ────────────────────────────────────────────────────────────────┴─> Build Images (build.yml): ci ─> build (multi-arch images pushed to GHCR)
                                                                                                                          └─> Deploy (deploy.yml): mark the running version as known-good ─> deploy on the Pi
                                                                                                                                                   ─> post-deployment smoke test ─> rollback if anything failed
 push to main ─> Sync main into develop (sync-main.yml): merges main back into develop, so the next release PR doesn't conflict
@@ -35,36 +35,34 @@ Setup: a fine-grained PAT of the repository owner for this repository with *Cont
 as the `RELEASE_TOKEN` repository secret, and *Settings → Actions → General → Allow GitHub Actions to create and approve pull requests*
 enabled (for the approval).
 
-`validate` is the pre-deployment validation stage. `build` needs it and Deploy only runs when the whole Build Images workflow succeeds
-(Develop's deploy job only once its images job succeeds), so if any check fails no image is pushed and the Raspberry Pi keeps running the current version.
+`ci` is the pre-deployment validation stage: CI (`ci.yml`), the same workflow every pull request runs, called by Build Images.
+`build` needs it and Deploy only runs when the whole Build Images workflow succeeds (Develop's deploy job only once its images job
+succeeds), so if any check fails no image is pushed and the Raspberry Pi keeps running the current version. `build` reuses the backend jar
+CI built and tested.
 
 | Step | Fails when |
 |---|---|
-| Frontend - check JavaScript syntax | An ES module under `frontend/` has a syntax error (`node --check`, the frontend has no build step) |
-| Frontend - run unit tests | A test under `frontend/tests` fails (`npm test`: `node:test`, with `jsdom` for the page tests). They also check that every page declares its icon and that no local URL starts with `/`, which would escape the path prefix of production, develop and PR previews |
-| Processing - run unit tests | A test under `processing/tests` fails (`unittest`, no network access): water mask, routes, catalog, OpenStreetMap places, river gauge, Sentinel-1, remote reads, the accuracy benchmark and the commands of the river lifeline monitor. The `lifeline` package is installed from `processing/pyproject.toml` (pinned dependencies) |
-| Rollback - test rollback.sh | `test-rollback.sh` fails: `rollback.sh` no longer marks or restores the known-good images as it should (tested against fake `podman` and `podman-compose`, no container runs) |
-| Preview - test preview.sh | `test-preview.sh` fails: `preview.sh deploy` no longer starts a preview as it should, e.g. without the develop stack's river record (tested against a fake `podman`, no container runs) |
-| Model lab - compile | `fractal_model_lab` does not compile from sources (`-Werror`, so warnings too) |
-| Backend - compile, run tests and package | `mvn verify` fails: compilation errors or failing tests (every test under `server/src/test` runs) |
-| Startup check - prepare environment | `podman-compose.yml` plus `compose.ci.yml` is not a valid compose configuration |
-| Startup check - build images | A `Containerfile` does not build |
-| Startup check - start stack | A container cannot start or MySQL never becomes healthy |
-| Startup check - smoke test | `smoke-test.sh` fails: Spring initialization, Flyway migrations, database connection, Caddy routing or frontend assets |
+| Pull request - code changes come with tests | Pull requests only: `scripts/check-tests-changed.sh` finds code changed without its tests (see `AGENTS.md`) |
+| Frontend - formatting, syntax check, unit tests | Prettier finds unformatted files, an ES module under `frontend/` has a syntax error (`node --check`, the frontend has no build step) or a test under `frontend/tests` fails (`node:test` with `jsdom`) |
+| Worker - formatting, lint and unit tests | Ruff or a test under `worker/tests` fails (pytest, architecture rules included) |
+| Deploy tools - rollback.sh and preview.sh tests | `test-rollback.sh` or `test-preview.sh` fails: `rollback.sh` no longer marks or restores the known-good images as it should, or `preview.sh deploy` no longer starts a preview as it should (tested against fake `podman` and `podman-compose`, no container runs) |
+| Backend - build, test and formatting | `mvn verify` fails: compilation errors, failing tests (every test under `server/src/test`) or unformatted Java (Spotless) |
+| Stack - start | `podman-compose.yml` plus `compose.build.yml` is not a valid compose configuration, a `Containerfile` does not build or a container cannot start |
+| Stack - smoke test | `scripts/smoke.sh` fails: `/api/v1/health` does not say `"status":"ok"` (Spring, Flyway, MySQL, the catalog of the fixtures) or `/` does not serve the page |
 
-The startup check runs the production `podman-compose.yml` (services, env vars, healthcheck, `Caddyfile`, published port) with `docker compose`,
-layered with `compose.ci.yml`, against a fresh database with throwaway credentials. The river lifeline worker (`monitor`) is built from the
-commit too, but there it only prints its help and exits: the check never contacts NASA.
+The stack check runs the production `podman-compose.yml` (services, env vars, healthcheck, `Caddyfile`, published port) with `docker compose`,
+layered with `compose.build.yml` (images built from the commit), against a fresh database with throwaway credentials. The backend serves the
+repository's fixtures (`fixtures/data`), and the worker starts with it and polls the backend's worker API.
 
-### River lifeline worker
+### Worker
 
-The `monitor` service runs the processing image (`nisar-sar-change-detection-processing`, built by Build Images for `latest` and `develop`,
-not for PR previews) and writes the record to the stack's `monitor_data` volume, which the backend mounts read-only and serves under
-`/api/monitor` (see `docs/river-monitor.md`). It reads NISAR products with `EARTHDATA_TOKEN` from the stack's `.env`; without it each round
-fails and is logged (`podman-compose logs monitor`) and the page says the record has not been built. The worker resolves names with public
-DNS servers (`dns` in `podman-compose.yml`): the network's own DNS on the Pi does not forward outside names. Each stack has its own volume, so production
-and develop process the passes separately; PR previews read develop's (see [PR previews](#pr-previews)). `rollback.sh` only switches the
-backend and the frontend: the worker keeps the deployed image.
+The `worker` service (`worker/`, see `api/worker-api.md`) leases jobs from the backend's internal worker API, judges the passes and posts the
+results back. Its image is published as `nisar-sar-change-detection-processing`, the public GHCR package the Pi pulls without credentials
+(built by Build Images for `latest` and `develop`, not for PR previews). It needs the same `WORKER_TOKEN` as the backend, from the stack's
+`.env`: without it the worker API is off and the worker exits (and restarts). The backend serves `/api/v1` from the fixtures
+(`RIVER_SOURCE=files`, the default) or from the worker's results (`RIVER_SOURCE=pipeline`, which needs `EARTHDATA_TOKEN` to stage NISAR
+passes and `PIPELINE_SCHEDULE=true` for the recurring work): see `docs/devops.md`. `rollback.sh` only switches the backend and the
+frontend: the worker keeps the deployed image.
 
 ## Post-deployment smoke test
 
@@ -75,11 +73,11 @@ and the frontend is served, then the same through the public URL. Deploy fails i
 | Step | Fails when |
 |---|---|
 | Check the stack settings | A setting of the stack to deploy is not valid, or a stack other than production uses production's checkout, image tag or port ([Develop stack](#develop-stack)) |
-| Check the stack on the Pi | The stack's checkout has no `podman-compose.yml`, `.env` or `server/.env` (the develop stack is not set up yet), or a stack other than production would be deployed with less than 2 GB free on the Pi. Nothing has changed then |
+| Check the stack on the Pi | The stack's checkout has no `podman-compose.yml` or `.env` (the develop stack is not set up yet), or a stack other than production would be deployed with less than 2 GB free on the Pi. Nothing has changed then |
 | Stack files - podman-compose.yml and Caddyfile of this commit | The Pi can't be reached or the files can't be written. Copies the deployed commit's `podman-compose.yml` and `Caddyfile` into the stack's checkout when they differ (a notice says so), since nothing else updates it: a new service or volume would otherwise not be deployed. In production's checkout they may then show as modified. Nothing else has changed if it fails |
 | Deploy | An image cannot be pulled or `podman-compose up` fails |
 | Smoke test - deployed stack | `smoke-test.sh http://127.0.0.1:8089` (Caddy) fails on the Pi: the backend does not answer within 120 s (Spring initialization, Flyway migrations on the production data, database connection), Caddy does not route `/api/*`, or the page or one of its assets is not served |
-| Smoke test - public URL | The same checks fail at `https://raspberrypi.tail0a4b52.ts.net/terra-pulse`, through Tailscale Funnel, as browsers reach the app (the frontend calls `../api/sites`, under the `/terra-pulse` prefix). Only runs once the stack passed, so the cause is in front of Caddy: the Funnel mapping (`tailscale serve status` on the Pi) or a URL that ignores the prefix, e.g. an absolute asset path |
+| Smoke test - public URL | The same checks fail at `https://raspberrypi.tail0a4b52.ts.net/terra-pulse`, through Tailscale Funnel, as browsers reach the app (the frontend calls `./api/v1/...`, under the `/terra-pulse` prefix). Only runs once the stack passed, so the cause is in front of Caddy: the Funnel mapping (`tailscale serve status` on the Pi) or a URL that ignores the prefix, e.g. an absolute asset path |
 
 ## Rollback
 
@@ -146,7 +144,7 @@ podman-compose up -d --force-recreate
 A second deployment of the app on the Pi, from `develop`, for QA: what is merged into `develop` runs there first, and only reaches production
 with the weekly merge. Every push to `develop` runs **Develop** (`develop.yml`), which calls the production workflows themselves:
 
-1. **Build Images** (`build.yml`): the same `validate` stage, then the images are pushed tagged `develop` instead of `latest`.
+1. **Build Images** (`build.yml`): the same `ci` stage, then the images are pushed tagged `develop` instead of `latest`.
 2. **Deploy** (`deploy.yml`): the same deployment, smoke tests and rollback, on the develop stack. If anything fails, it rolls back to `develop-known-good`.
 
 Called from `develop`, both workflows run as they are in the pushed commit: a change to the pipeline itself is tried on the develop stack before
@@ -188,16 +186,16 @@ changes on the Pi:
 ```bash
 git clone --branch develop https://github.com/S4nxez/NISAR-SAR-Change-Detection.git /opt/NISAR-SAR-Change-Detection-develop
 cd /opt/NISAR-SAR-Change-Detection-develop
-# Its own database password. NISAR_* make podman-compose, run by hand here, act on the develop stack too. Add
-# EARTHDATA_TOKEN=<NASA Earthdata token> for the river lifeline worker (see "River lifeline worker" above)
-printf 'MYSQL_ROOT_PASSWORD=%s\nMYSQL_USER=root\nNISAR_IMAGE_TAG=develop\nNISAR_HTTP_PORT=8090\n' "$(openssl rand -hex 16)" > .env
-: > server/.env
-chmod 600 .env server/.env
+# Its own database password and worker token. NISAR_* make podman-compose, run by hand here, act on the develop stack
+# too. The API serves the fixtures; see "Worker" above for RIVER_SOURCE=pipeline
+printf 'MYSQL_ROOT_PASSWORD=%s\nWORKER_TOKEN=%s\nRIVER_SOURCE=files\nPIPELINE_SCHEDULE=false\nNISAR_IMAGE_TAG=develop\nNISAR_HTTP_PORT=8090\nNISAR_PR_PREVIEWS=true\n' \
+  "$(openssl rand -hex 16)" "$(openssl rand -hex 16)" > .env
+chmod 600 .env
 ```
 
 Write this `.env` from scratch rather than copying production's, and never set `COMPOSE_PROJECT_NAME` in it: the compose project comes from the
 directory name, which keeps the containers and the database of the two stacks apart. Then re-run the failed Develop run (or push to `develop`).
-The first deployment creates the develop database (Flyway migrations and their demo data) and has no `develop-known-good` to roll back to yet.
+The first deployment creates the develop database (Flyway migrations) and has no `develop-known-good` to roll back to yet.
 Deploy keeps its `podman-compose.yml` and `Caddyfile` at the deployed commit (as production's) and pulls the images; the rest of the checkout
 is only updated by hand (`git pull`) and nothing in it is used by the stack.
 
@@ -223,8 +221,8 @@ podman-compose logs backend
 Every pull request into `develop` from a branch of this repository gets a preview, to try its changes before they are merged: **PR preview**
 (`preview.yml`) runs on every push to it.
 
-1. **Build Images** (`build.yml`): the same `validate` stage on the pull request merged into `develop` (as GitHub tests pull requests), then
-   the images are pushed tagged `pr-<N>`. If validate fails nothing is deployed.
+1. **Build Images** (`build.yml`): the same `ci` stage on the pull request merged into `develop` (as GitHub tests pull requests), then
+   the images are pushed tagged `pr-<N>`. If CI fails nothing is deployed.
 2. **Deploy the preview**: `preview.sh deploy <N>`, run on the Pi like the other scripts, starts three containers on the develop stack's network:
    `nisar-pr-<N>-mysql`, `nisar-pr-<N>-backend` and `nisar-pr-<N>-frontend`. The develop stack's Caddy serves them at `/pr-<N>/`, so the
    preview is at `<develop URL>/pr-<N>/`, e.g. `https://raspberrypi.tail0a4b52.ts.net/terra-pulse-dev/pr-12/`.
@@ -242,9 +240,9 @@ How a preview relates to the other stacks:
 - **Database**: each preview has its own MySQL, empty on every deployment (no volume): Flyway runs the pull request's migrations and demo
   data from scratch, so a pull request may change its own migrations. It can't share the develop stack's MySQL, the migrations use the
   `NisarSar` database by name (`USE NisarSar`) and would write into develop's data.
-- **River record** (`api/monitor`): the preview's backend mounts the develop stack's `monitor_data` volume read-only
-  (`<project>_monitor_data`, written by develop's monitor worker), so a preview shows develop's record. Previews run no monitor worker.
-  If develop has no such volume yet, the preview starts without a record and its page says the area is not published.
+- **River data** (`/api/v1`): the preview's backend serves the develop stack's fixtures, its checkout's `fixtures/data` (which Deploy
+  copies there) mounted read-only, with `RIVER_SOURCE=files` and `PIPELINE_SCHEDULE=false`: previews run no worker and never call outside
+  services. Without that folder (develop not deployed yet) the preview is not deployed.
 - **Production**: untouched. `preview.sh` refuses production's checkout, the previews never join production's network, and production's
   Caddy has `NISAR_PR_PREVIEWS` unset, so `/terra-pulse/pr-<N>/` is the app's path as before.
 - **Resources**: at most 3 previews at once (`MAX_PREVIEWS`), each a MySQL, a backend and an nginx, about 600 MB of RAM. A fourth pull request's
@@ -284,24 +282,22 @@ With previews running, `podman-compose down` in the develop checkout can't remov
 
 | File | Purpose |
 |---|---|
-| `smoke-test.sh` | Checks a running stack through Caddy: `GET /api/sites` returns a non-empty catalog read from MySQL, and the page and every local asset it references are served. Usage: `smoke-test.sh [BASE_URL]` (default `http://127.0.0.1:8089`), waits up to `SMOKE_TIMEOUT` seconds (default 180) for the backend. Used by the startup check and the post-deployment smoke test |
+| `smoke-test.sh` | Checks a running stack through Caddy: `GET /api/v1/health` says `"status":"ok"` with a loaded catalog, and the page and every local asset it references are served. Usage: `smoke-test.sh [BASE_URL]` (default `http://127.0.0.1:8089`), waits up to `SMOKE_TIMEOUT` seconds (default 180) for the backend. Used by the post-deployment smoke tests of Deploy and PR preview (CI uses `scripts/smoke.sh`) |
 | `rollback.sh` | Rollback of the stack on the Pi to its `known-good` images: `status` (read-only), `mark` (tags the images the backend and frontend containers run as `known-good`), `restore` (switches those containers back to them). `DEPLOY_DIR` and `NISAR_IMAGE_TAG` select the stack, production by default. Used by Deploy and by hand, see [Rollback](#rollback) and [Develop stack](#develop-stack) |
-| `test-rollback.sh` | Tests of `rollback.sh` against fake `podman` and `podman-compose` commands, for production's and the develop stack's checkouts: no container runs, only bash is needed. Run by validate |
-| `test-preview.sh` | Tests of `preview.sh deploy` against a fake `podman`: the river record it mounts and its failures. No container runs, only bash is needed. Run by validate |
-| `preview.sh` | PR previews on the develop stack: `deploy <N>` (its own MySQL, backend and frontend, from scratch, with develop's river record), `remove <N>`, `status <N>`, `list`. Used by PR preview and by hand, see [PR previews](#pr-previews) |
+| `test-rollback.sh` | Tests of `rollback.sh` against fake `podman` and `podman-compose` commands, for production's and the develop stack's checkouts: no container runs, only bash is needed. Run by CI |
+| `test-preview.sh` | Tests of `preview.sh deploy` against a fake `podman`: the data it mounts and its failures. No container runs, only bash is needed. Run by CI |
+| `preview.sh` | PR previews on the develop stack: `deploy <N>` (its own MySQL, backend and frontend, from scratch, on develop's fixtures), `remove <N>`, `status <N>`, `list`. Used by PR preview and by hand, see [PR previews](#pr-previews) |
 | `pr-comment.sh` | Creates or updates the one comment of `github-actions[bot]` that starts with a marker on a pull request: the preview link |
-| `compose.ci.yml` | Compose override that builds `backend` and `frontend` from the checkout instead of using the published `:latest` images |
 
-## When validate fails
+## When CI fails
 
 - The run marks the failing step. The smoke test prints a `[FAIL]` line per failed check, with a hint of where to look, and adds it as an annotation on the run summary.
-- If the startup check fails, **Startup check - container status and logs** prints `docker compose ps -a` (crashed or restarting containers),
-  annotates the innermost `Caused by:` of the backend's first start (usually the root cause of a Spring startup failure,
-  e.g. `Access denied for user ...` or the SQL error of a broken migration) and prints each service's logs in a collapsible group.
+- If the stack check fails, **Stack - logs** prints `docker compose ps -a` (crashed or restarting containers) and the backend, worker and
+  MySQL logs (usually a `Caused by:` of a Spring startup failure, e.g. the SQL error of a broken migration).
 
 ## When Deploy fails
 
-- The smoke test output is the same as in validate: a `[FAIL]` line per failed check, with a hint, also annotated on the run summary.
+- The smoke test prints a `[FAIL]` line per failed check, with a hint, also annotated on the run summary.
 - If the deployment or the deployed stack check failed, **Smoke test - container status and logs** prints `podman-compose ps` from the Pi,
   annotates the innermost `Caused by:` of the new backend's first start and prints the backend and mysql logs in collapsible groups,
   before the rollback removes those containers.
@@ -317,15 +313,15 @@ it checks the deployed stack as Deploy does, and `tools/ci/smoke-test.sh https:/
 `tools/ci/test-rollback.sh` and `tools/ci/test-preview.sh` run anywhere with bash (they fake podman): run them after changing `rollback.sh`
 or `preview.sh`.
 
-To reproduce the whole startup check use a separate worktree, since it writes `.env` and `server/.env`, and not on the Raspberry Pi,
+To reproduce the stack check use a separate worktree, since it writes `.env`, and not on the Raspberry Pi,
 where `127.0.0.1:8089` is the production Caddy (and `127.0.0.1:8090` the develop stack's):
 
 ```bash
 git worktree add ../nisar-ci HEAD && cd ../nisar-ci
-(cd server && mvn -B -ntp verify)
-printf 'MYSQL_ROOT_PASSWORD=%s\nMYSQL_USER=root\n' "$(openssl rand -hex 16)" > .env && : > server/.env
-export COMPOSE_FILE=podman-compose.yml:tools/ci/compose.ci.yml COMPOSE_PROJECT_NAME=nisarsar-ci
-docker compose build && docker compose up -d --no-build
-tools/ci/smoke-test.sh
+mvn -B -ntp -f server/pom.xml verify
+printf 'MYSQL_ROOT_PASSWORD=%s\nWORKER_TOKEN=%s\n' "$(openssl rand -hex 16)" "$(openssl rand -hex 16)" > .env
+export COMPOSE_FILE=podman-compose.yml:compose.build.yml COMPOSE_PROJECT_NAME=ci
+docker compose up -d --build
+scripts/smoke.sh http://127.0.0.1:8089 180 && tools/ci/smoke-test.sh
 docker compose down -v
 ```
