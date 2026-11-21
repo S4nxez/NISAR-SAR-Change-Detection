@@ -160,7 +160,7 @@
       </svg>
       <div class="mast-title">
         <p class="mast-kicker telemetry">NASA Space Apps 2026 · <span data-area-region>Amazonas</span></p>
-        <h1 class="wordmark">River Lifeline</h1>
+        <h1 class="wordmark"><span class="wordmark-text">River Lifeline</span></h1>
         <p class="mast-sub telemetry">NISAR L-band radar · <span data-area-name>Tefé</span></p>
       </div>
     </header>
@@ -198,17 +198,35 @@
         </div>
         <span class="tab-indicator" aria-hidden="true"></span>
       </div>
-      <button
-        id="theme-toggle"
-        class="theme-toggle"
-        type="button"
-        role="switch"
-        aria-checked="true"
-        aria-label="Night mode"
-      >
-        <span class="theme-toggle-label telemetry" aria-hidden="true">Night</span>
-        <span class="theme-toggle-track" aria-hidden="true"><span class="theme-toggle-thumb"></span></span>
-      </button>
+      <!-- Right: where the wordmark lands on scrolling (src/components/mastScroll.js), then the night/day switch -->
+      <div class="tabs-end">
+        <button class="tabs-brand" type="button" aria-label="River Lifeline: back to the top" tabindex="-1">
+          <svg
+            class="tabs-brand-leaves"
+            viewBox="-22 -4 44 36"
+            width="30"
+            height="25"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <use href="#leaf" class="leaf-b" transform="translate(-2 4) rotate(-58) scale(0.62)" />
+            <use href="#leaf" class="leaf-b" transform="translate(2 4) rotate(58) scale(0.62)" />
+            <use href="#leaf" class="leaf-a" transform="translate(0 0) rotate(0) scale(0.7)" />
+          </svg>
+          <span class="tabs-brand-name">River Lifeline</span>
+        </button>
+        <button
+          id="theme-toggle"
+          class="theme-toggle"
+          type="button"
+          role="switch"
+          aria-checked="true"
+          aria-label="Night mode"
+        >
+          <span class="theme-toggle-label telemetry" aria-hidden="true">Night</span>
+          <span class="theme-toggle-track" aria-hidden="true"><span class="theme-toggle-thumb"></span></span>
+        </button>
+      </div>
     </div>
 
     <main>

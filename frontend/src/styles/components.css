@@ -55,12 +55,22 @@ main {
 
 /* The scene: the day's headline and the map on the left, the community list on the right */
 
+/* The map tab on a page width, with margins like the forecast tab's: the scene is a card, the desk and the method
+   follow it at the same width */
+#panel-map {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 24px 30px 8px;
+}
+
 .scene {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 360px;
   grid-template-rows: minmax(0, 1fr);
-  height: clamp(600px, 88vh, 920px);
-  border-bottom: 1px solid var(--rule);
+  height: clamp(600px, 84vh, 900px);
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
 }
 
 .scene-main {
