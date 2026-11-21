@@ -153,3 +153,46 @@ def is_landscape(core: str) -> bool:
 def _fold_keeping_separators(text: str) -> str:
     ascii_text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
     return " ".join(re.sub(r"[^A-Z0-9\-/,;()]+", " ", ascii_text.upper()).split())
+
+
+# Leading words of census locality names that say what the place is, not what it is called
+_CENSUS_PREFIXES = ("COMUNIDADE RIBEIRINHA ", "COMUNIDADE ", "COMUNIADE ", "COMINIDADE ", "LOCALIDADE ", "COM ")
+_LOWER_WORDS = {"DE", "DO", "DA", "DOS", "DAS", "E"}
+# The census writes names without accents; these are the accented words common in the area's place names
+_ACCENTED = {
+    "SAO": "São", "JOAO": "João", "JOSE": "José", "SEBASTIAO": "Sebastião", "CONCEICAO": "Conceição",
+    "INDIGENA": "Indígena", "ESPERANCA": "Esperança", "JERUSALEM": "Jerusalém", "SIAO": "Sião", "UNIAO": "União",
+    "MISSAO": "Missão", "MISSOES": "Missões", "PAVAO": "Pavão", "CAIAMBE": "Caiambé", "TEFE": "Tefé",
+    "ALVARAES": "Alvarães", "MACEDONIA": "Macedônia", "CAUACU": "Cauaçu", "ACU": "Açu", "IGARAPE": "Igarapé",
+    "PARANA": "Paraná", "GLORIA": "Glória", "ALIANCA": "Aliança", "PRAINHA": "Prainha", "TUIUCA": "Tuiuca",
+    "MAMIRAUA": "Mamirauá", "FATIMA": "Fátima", "NAZARE": "Nazaré", "JESUS": "Jesus", "AGRICOLA": "Agrícola",
+    "CATUA": "Catuá", "JUTICA": "Jutica", "ICE": "Içé", "GENIPAUA": "Genipaúa", "PE": "Pé", "PAI": "Pai",
+}  # fmt: skip
+
+
+def display_name(census_locality: str) -> str:
+    """A census locality as a place name: "COMUNIDADE RIBEIRINHA SAO JOAO DO COPEA" -> "São João do Copea"."""
+
+    name = fold(census_locality)
+    for prefix in _CENSUS_PREFIXES:
+        # "Comunidade Indígena" is the name's own first words
+        if name.startswith(prefix) and len(name) > len(prefix) and not name.startswith(prefix + "INDIGENA"):
+            name = name[len(prefix) :]
+            break
+    words = name.split()
+    while len(words) > 1 and words[0] in _LOWER_WORDS:
+        words = words[1:]  # "COMUNIDADE DO PIRANHAL" -> "Piranhal"
+    return " ".join(
+        w.lower() if i > 0 and w in _LOWER_WORDS else _ACCENTED.get(w, w.capitalize()) for i, w in enumerate(words)
+    )
+
+
+def is_proper_name(census_locality: str) -> bool:
+    """Whether a census locality names a community, not a river, a street or a single farm ("RIO TEFE", "RUA IRMAO
+    FALCO", "SITIO URUCUI"). Roads out of town (ramal, estrada) name the communities along them."""
+    core = place_core(census_locality)
+    words = core.split()
+    if not words or fold(census_locality).startswith(("SITIO ", "FAZENDA ", "BAIRRO ")):
+        return False
+    road = words[0] in ("RAMAL", "ESTRADA") and len(words) > 1
+    return road or not is_landscape(core)

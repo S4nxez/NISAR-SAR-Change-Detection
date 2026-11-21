@@ -91,3 +91,28 @@ def median_point(points: Sequence[tuple[float, float]]) -> tuple[float, float]:
     if len(points) % 2:
         return lons[mid], lats[mid]
     return (lons[mid - 1] + lons[mid]) / 2, (lats[mid - 1] + lats[mid]) / 2
+
+
+_GEOHASH_ALPHABET = "0123456789bcdefghjkmnpqrstuvwxyz"
+
+
+def geohash(lon: float, lat: float, length: int = 8) -> str:
+    """The standard geohash of a point: 8 characters are a cell of about 38 m x 19 m. Points close together share a
+    prefix, and the hash decodes back to the cell."""
+    lon_range, lat_range = [-180.0, 180.0], [-90.0, 90.0]
+    chars, bits, value, even = [], 0, 0, True
+    while len(chars) < length:
+        ranges, coordinate = (lon_range, lon) if even else (lat_range, lat)
+        middle = (ranges[0] + ranges[1]) / 2
+        value <<= 1
+        if coordinate >= middle:
+            value |= 1
+            ranges[0] = middle
+        else:
+            ranges[1] = middle
+        even = not even
+        bits += 1
+        if bits == 5:
+            chars.append(_GEOHASH_ALPHABET[value])
+            bits, value = 0, 0
+    return "".join(chars)

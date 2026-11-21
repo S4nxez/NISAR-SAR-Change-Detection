@@ -5,9 +5,13 @@
   the enumerator's GPS point, the locality name and the kind of address (dwelling, school, health...).
 - INEP Censo Escolar microdata: every school, its enrolments by stage and how many pupils use public school transport.
   It has no coordinates: schools are placed with the CNEFE (schools.py).
+- Google Open Buildings v3: building footprints detected in satellite imagery (CC BY 4.0 / ODbL), in S2 tiles listed
+  by an index GeoJSON. Independent physical evidence of houses where the census has none, but it misses many small
+  houses under the canopy.
 """
 
 import csv
+import gzip
 import io
 import json
 import re
@@ -17,7 +21,7 @@ from collections.abc import Iterable, Iterator
 from pathlib import Path
 
 from area_data.geo import in_circle, polygon_meets_circle
-from area_data.model import Address, Circle, School
+from area_data.model import Address, Building, Circle, School
 
 IBGE_MESH_URL = (
     "https://servicodados.ibge.gov.br/api/v3/malhas/paises/BR"
@@ -28,6 +32,7 @@ CNEFE_URL = (
     "Arquivos_CNEFE/CSV/Municipio/"
 )
 INEP_URL = "https://download.inep.gov.br/dados_abertos/microdados_censo_escolar_{year}.zip"
+OPEN_BUILDINGS_TILES_URL = "https://openbuildings-public-dot-gweb-research.uw.r.appspot.com/public/tiles.geojson"
 USER_AGENT = "area-data/0.1 (study area checks)"
 
 
@@ -109,6 +114,7 @@ def parse_cnefe(lines: Iterable[str], circle: Circle, margin_m: float = 0.0) -> 
             lat=lat,
             establishment=(row.get("DSC_ESTABELECIMENTO") or "").strip(),
             precision=int(row.get("NV_GEO_COORD") or 1),
+            urban=(row.get("NUM_QUADRA") or "0").strip() not in ("0", ""),
         )
 
 
@@ -162,3 +168,37 @@ def inep_schools(downloads: Downloads, year: int, municipalities: set[str]) -> l
         member = next(n for n in archive.namelist() if re.search(r"microdados_ed_basica_\d{4}\.csv$", n))
         with archive.open(member) as raw:
             return list(parse_inep(io.TextIOWrapper(raw, encoding="latin-1"), municipalities))
+
+
+# --- Google Open Buildings ---
+
+
+def open_buildings_tiles(index: dict, circle: Circle) -> list[str]:
+    """URLs of the tiles of the index GeoJSON that touch the circle."""
+    urls = []
+    for feature in index["features"]:
+        geometry = feature["geometry"]
+        polygons = geometry["coordinates"] if geometry["type"] == "MultiPolygon" else [geometry["coordinates"]]
+        if polygon_meets_circle(polygons, circle):
+            urls.append(feature["properties"]["tile_url"])
+    return urls
+
+
+def parse_open_buildings(
+    lines: Iterable[str], circle: Circle, margin_m: float = 0.0, min_confidence: float = 0.0
+) -> Iterator[Building]:
+    """The buildings of an Open Buildings CSV within the circle (plus the margin) and at least that confident."""
+    for row in csv.DictReader(lines):
+        lon, lat, confidence = float(row["longitude"]), float(row["latitude"]), float(row["confidence"])
+        if confidence >= min_confidence and in_circle(circle, lon, lat, margin_m):
+            yield Building(lon, lat, float(row["area_in_meters"]), confidence)
+
+
+def open_buildings(downloads: Downloads, circle: Circle, margin_m: float, min_confidence: float) -> list[Building]:
+    index = json.loads(downloads.fetch(OPEN_BUILDINGS_TILES_URL, "open_buildings_tiles.geojson").read_text("utf-8"))
+    buildings: list[Building] = []
+    for url in open_buildings_tiles(index, circle):
+        path = downloads.fetch(url, "open_buildings_" + url.rsplit("/", 1)[-1])
+        with gzip.open(path, "rt", encoding="utf-8") as lines:
+            buildings += parse_open_buildings(lines, circle, margin_m, min_confidence)
+    return buildings

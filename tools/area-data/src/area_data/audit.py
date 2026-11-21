@@ -14,11 +14,11 @@ file (an OpenStreetMap place point) is compared with them:
 Settlements with at least `min_unlisted` dwellings that no community stands for are reported as missing from the file.
 """
 
-from collections import Counter
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field, replace
 
 from area_data.geo import in_circle, median_point, metres, single_link_groups
-from area_data.model import Address, Area, Community, Settlement
+from area_data.model import Address, Area, Community, Settlement, SettlementPart
 from area_data.text import place_core, similarity
 
 # Precision levels of a CNEFE coordinate taken at the address (original, adjusted or estimated); 4 to 6 are the
@@ -74,7 +74,17 @@ def settlements_from(addresses: list[Address], params: AuditParams) -> list[Sett
     out = []
     for group in single_link_groups(points, params.link_m):
         lon, lat = median_point([points[i] for i in group])
-        localities = Counter(dwellings[i].locality for i in group if dwellings[i].locality)
+        by_locality: dict[str, list[int]] = defaultdict(list)
+        for i in group:
+            by_locality[dwellings[i].locality].append(i)
+        parts = sorted(
+            (
+                SettlementPart(name, *median_point([points[i] for i in members]), len(members))
+                for name, members in by_locality.items()
+                if name
+            ),
+            key=lambda p: -p.dwellings,
+        )
         municipalities = Counter(dwellings[i].municipality for i in group)
         out.append(
             Settlement(
@@ -82,7 +92,9 @@ def settlements_from(addresses: list[Address], params: AuditParams) -> list[Sett
                 lat=lat,
                 dwellings=len(group),
                 municipality=municipalities.most_common(1)[0][0],
-                localities=tuple(name for name, _ in localities.most_common()) or ("",),
+                localities=tuple(p.locality for p in parts) or ("",),
+                parts=tuple(parts),
+                urban_share=sum(1 for i in group if dwellings[i].urban) / len(group),
             )
         )
     return sorted(out, key=lambda s: -s.dwellings)
@@ -90,7 +102,7 @@ def settlements_from(addresses: list[Address], params: AuditParams) -> list[Sett
 
 def name_score(name: str, settlement: Settlement) -> float:
     core = place_core(name)
-    return max((similarity(core, place_core(locality)) for locality in settlement.localities[:3]), default=0.0)
+    return max((similarity(core, place_core(locality)) for locality in settlement.localities), default=0.0)
 
 
 def check_community(community: Community, settlements: list[Settlement], params: AuditParams) -> CommunityCheck:

@@ -1,5 +1,14 @@
 from area_data.model import Circle
-from area_data.sources import CNEFE_URL, cnefe_file_url, links, municipalities_in, parse_cnefe, parse_inep
+from area_data.sources import (
+    CNEFE_URL,
+    cnefe_file_url,
+    links,
+    municipalities_in,
+    open_buildings_tiles,
+    parse_cnefe,
+    parse_inep,
+    parse_open_buildings,
+)
 
 CNEFE_HEADER = "COD_MUNICIPIO;DSC_LOCALIDADE;LATITUDE;LONGITUDE;NV_GEO_COORD;COD_ESPECIE;DSC_ESTABELECIMENTO"
 INEP_HEADER = (
@@ -71,3 +80,28 @@ def test_cnefe_file_url_finds_the_state_folder_and_the_municipality_zip():
         }
     )
     assert cnefe_file_url(downloads, "1304203") == CNEFE_URL + "13_AM/1304203_TEFE.zip"
+
+
+def test_parse_open_buildings_keeps_the_confident_buildings_in_the_circle():
+    lines = [
+        "latitude,longitude,area_in_meters,confidence,geometry,full_plus_code",
+        '-0.001,0.001,40.5,0.81,"POLYGON(...)",X',
+        '-0.001,0.002,12.0,0.66,"POLYGON(...)",X',
+        '-1.0,1.0,40.0,0.9,"POLYGON(...)",X',
+    ]
+    buildings = list(parse_open_buildings(lines, Circle(0, 0, 5_000), min_confidence=0.7))
+    assert [(b.area_m2, b.confidence) for b in buildings] == [(40.5, 0.81)]
+
+
+def test_open_buildings_tiles_are_those_touching_the_circle():
+    def tile(url, lon0):
+        ring = [[lon0, -1], [lon0 + 2, -1], [lon0 + 2, 1], [lon0, 1], [lon0, -1]]
+        return {"properties": {"tile_url": url}, "geometry": {"type": "Polygon", "coordinates": [ring]}}
+
+    index = {"features": [tile("near", -1), tile("far", 10)]}
+    assert open_buildings_tiles(index, Circle(0, 0, 10_000)) == ["near"]
+
+
+def test_parse_cnefe_marks_addresses_on_town_blocks_as_urban():
+    lines = [CNEFE_HEADER + ";NUM_QUADRA", "1;CENTRO;0;0;1;1;;12", "1;BACURI;0;0;1;1;;0"]
+    assert [a.urban for a in parse_cnefe(lines, Circle(0, 0, 1_000))] == [True, False]

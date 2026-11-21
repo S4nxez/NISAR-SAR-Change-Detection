@@ -29,6 +29,8 @@ class Community:
     place: str
     lon: float
     lat: float
+    # OpenStreetMap mapped a pier or port where its people reach the water
+    has_access: bool = False
 
 
 # CNEFE address kinds (COD_ESPECIE)
@@ -49,10 +51,22 @@ class Address:
     establishment: str = ""
     # NV_GEO_COORD: 1 original census coordinate ... 6 census tract
     precision: int = 1
+    # On a numbered block of a town (NUM_QUADRA other than 0); rural addresses have none
+    urban: bool = False
 
     @property
     def is_dwelling(self) -> bool:
         return self.kind in (DWELLING, COLLECTIVE_DWELLING)
+
+
+@dataclass(frozen=True)
+class SettlementPart:
+    """The dwellings of a settlement that share a locality name: one community of a riverbank string of them."""
+
+    locality: str
+    lon: float
+    lat: float
+    dwellings: int
 
 
 @dataclass(frozen=True)
@@ -65,10 +79,24 @@ class Settlement:
     municipality: str
     # Localities of its dwellings, most frequent first
     localities: tuple[str, ...]
+    # The same, with where each locality's dwellings are
+    parts: tuple[SettlementPart, ...] = ()
+    # Share of its dwellings on town blocks
+    urban_share: float = 0.0
 
     @property
     def name(self) -> str:
         return self.localities[0]
+
+
+@dataclass(frozen=True)
+class Building:
+    """A building footprint detected in satellite imagery (Google Open Buildings)."""
+
+    lon: float
+    lat: float
+    area_m2: float
+    confidence: float
 
 
 @dataclass(frozen=True)

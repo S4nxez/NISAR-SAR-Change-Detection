@@ -2,9 +2,11 @@ import pytest
 
 from area_data.text import (
     address_places,
+    display_name,
     distinctive,
     fold,
     is_landscape,
+    is_proper_name,
     name_suffix_place,
     place_core,
     school_core,
@@ -88,3 +90,33 @@ def test_is_landscape():
     assert is_landscape("RIO SOLIMOES")
     assert is_landscape("IGARAPE")
     assert not is_landscape("IGARAPE ACU")
+
+
+@pytest.mark.parametrize(
+    ("locality", "name"),
+    [
+        ("COMUNIDADE RIBEIRINHA SAO JOAO DO COPEA", "São João do Copea"),
+        ("COMUNIDADE DO PIRANHAL", "Piranhal"),
+        ("COMUNIDADE INDIGENA SAO JOAO DO COPEA", "Comunidade Indígena São João do Copea"),
+        ("ALDEIA INDIGENA NOVA MACEDONIA", "Aldeia Indígena Nova Macedônia"),
+        ("VILA DE NOGUEIRA", "Vila de Nogueira"),
+    ],
+)
+def test_display_name_turns_a_census_locality_into_a_place_name(locality, name):
+    assert display_name(locality) == name
+
+
+@pytest.mark.parametrize(
+    ("locality", "proper"),
+    [
+        ("JUTICA", True),
+        ("RAMAL DO PAVAO", True),
+        ("RIO TEFE", False),
+        ("RUA IRMAO FALCO", False),
+        ("SITIO URUCUI", False),
+        ("BAIRRO SANTA LUZIA", False),
+        ("", False),
+    ],
+)
+def test_is_proper_name(locality, proper):
+    assert is_proper_name(locality) is proper

@@ -1,6 +1,6 @@
 import pytest
 
-from area_data.geo import in_circle, median_point, metres, polygon_meets_circle, single_link_groups
+from area_data.geo import geohash, in_circle, median_point, metres, polygon_meets_circle, single_link_groups
 from area_data.model import Circle
 
 
@@ -43,3 +43,13 @@ def test_single_link_groups_chains_close_points_and_splits_distant_ones():
 def test_median_point_is_not_pulled_by_an_outlier():
     assert median_point([(0, 0), (1, 1), (2, 2), (100, 100), (3, 3)]) == (2, 2)
     assert median_point([(0, 0), (2, 4)]) == (1, 2)
+
+
+def test_geohash_matches_the_reference_encoding():
+    # The classic example of the geohash reference: 42.6 N, 5.6 W is ezs42
+    assert geohash(-5.6, 42.6, 5) == "ezs42"
+    assert len(geohash(-64.71, -3.35)) == 8
+
+
+def test_geohash_of_close_points_shares_a_prefix():
+    assert geohash(-64.7100, -3.3500)[:6] == geohash(-64.7103, -3.3502)[:6]

@@ -3,8 +3,13 @@
 How well the communities of `server/src/main/resources/areas/tefe_communities.geojson` match the ground, and which of
 them have to travel to school, checked without field work against the 2022 census and the school census. Produced
 with [`tools/area-data`](../tools/area-data/README.md) (`area-data check server/src/main/resources/areas/tefe.json`),
-run on 2026-11-21 with CNEFE 2022 and INEP Censo Escolar 2024. Nothing in the area files has changed yet: this is the
-evidence to decide what to change.
+run on 2026-11-21 with CNEFE 2022 and INEP Censo Escolar 2024, on the OpenStreetMap list the area file had then (now
+`tools/area-data/sources/tefe_osm_places.geojson`).
+
+**The list has since been rebuilt** from these findings (`area-data rebuild`): 209 communities with `geo-` ids, placed
+at their census dwellings, 33 suspicious OSM points dropped. What changed, point by point:
+[`docs/communities/tefe-rebuild.md`](communities/tefe-rebuild.md); old to new ids:
+[`docs/communities/tefe-id-map.csv`](communities/tefe-id-map.csv).
 
 ## Why these sources
 
@@ -78,9 +83,8 @@ Bacuri school), Vila Valente (47), Glória (34), Méria (27) and Caburinim de Ci
 
 ## Next steps
 
-1. Review the misplaced, duplicate and ambiguous communities on a map and fix the area file (moving points,
-   removing duplicates), then decide what to do with the `not_found` ones.
-2. Add the missing riverside and indigenous settlements as communities.
-3. Use the census dwellings as the size of each community, instead of the population OSM almost never has.
-4. Keep the school access per community as an input for the connectivity criteria: a community that sends its
+1. ~~Fix the misplaced, duplicate and ambiguous communities, decide on the `not_found` ones, add the missing
+   settlements and record the census dwellings of each community~~: done by the rebuild (see above).
+2. Review on a map the communities the rebuild left at medium or low confidence, and the dropped points.
+3. Keep the school access per community as an input for the connectivity criteria: a community that sends its
    children to another community's school depends on that route.
