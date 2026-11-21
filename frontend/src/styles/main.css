@@ -58,6 +58,71 @@
   box-sizing: border-box;
 }
 
+/* When the forecast expects a cut-off, in the map's own colours and with their meaning: red when the route is about
+   to go, amber while it is close, softening as it recedes, grey when far off and green when it holds. Built on the
+   theme's tokens, so each theme gets its own shades. The red is the map's with a quarter of the page's grey in it: a
+   whole list of it at full strength glares, where the map only shows it as small glyphs. */
+:root {
+  --when-week: color-mix(in srgb, var(--isolated) 75%, var(--dust));
+  --when-fortnight: var(--at-risk);
+  --when-month: color-mix(in srgb, var(--at-risk) 55%, var(--faint));
+  --when-later: var(--dust);
+  --when-none: var(--connected);
+}
+
+/* Scrollbars: a thin pill in the gauge's colour (the same as the tab line) on no track at all, so the page and its
+   lists scroll like instruments of the room rather than the system's grey bars. Brighter over the area it scrolls. */
+
+:root {
+  --scroll-thumb: color-mix(in srgb, var(--gauge) 30%, transparent);
+  --scroll-thumb-hover: color-mix(in srgb, var(--gauge) 70%, transparent);
+}
+
+/* Chromium and Safari: full control of the shape. The transparent border insets the pill from the edge. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+  background: transparent;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: var(--scroll-thumb) padding-box;
+}
+
+:not(html):hover::-webkit-scrollbar-thumb {
+  background-color: var(--scroll-thumb-hover);
+}
+
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  border-width: 2px;
+  background-color: var(--gauge);
+}
+
+/* Firefox, which has no ::-webkit-scrollbar: the standard properties. Only there, since Chromium ignores the
+   pseudo-elements above on any element that sets them. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-thumb) transparent;
+  }
+
+  :not(html):hover {
+    scrollbar-color: var(--scroll-thumb-hover) transparent;
+  }
+}
+
 html {
   background: var(--night);
   scroll-behavior: smooth;
@@ -189,18 +254,6 @@ a {
   text-wrap: balance;
 }
 
-.mast-bar {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 16px;
-  min-height: 64px;
-  padding: 12px 28px;
-  border-top: 1px solid var(--rule);
-  background: var(--deck);
-}
-
 .mast-status {
   display: flex;
   align-items: center;
@@ -215,31 +268,40 @@ a {
   background: var(--connected);
 }
 
-/* Mission clock: Situation on ‹ day › · Play record */
+/* Mission clock: a compact panel over the map's top left corner. Situation on ‹ day › ▶ */
 
 .clock {
+  top: 14px;
+  left: 14px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  padding: 5px 5px 5px 12px;
+  backdrop-filter: blur(6px);
+}
+
+.clock-label {
+  font-size: 9.5px;
+  white-space: nowrap;
 }
 
 .clock-day {
   display: flex;
-  gap: 4px;
+  gap: 2px;
 }
 
 .clock-step,
 .clock-date {
-  height: 36px;
+  height: 30px;
   border: 1px solid var(--rule);
   border-radius: 4px;
   background: var(--deck);
   color: var(--star);
-  font: 600 13px var(--mono);
+  font: 600 12px var(--mono);
 }
 
 .clock-step {
-  width: 36px;
+  width: 28px;
   cursor: pointer;
 }
 
@@ -253,20 +315,20 @@ a {
 }
 
 .clock-date {
-  padding: 0 10px;
+  padding: 0 8px;
   color-scheme: inherit;
 }
 
 .clock-play {
-  height: 36px;
-  padding: 0 16px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
   border: 1px solid var(--gauge);
-  border-radius: 4px;
+  border-radius: 50%;
   background: transparent;
   color: var(--gauge);
-  font: 600 11px var(--mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   cursor: pointer;
 }
 
@@ -317,4 +379,80 @@ a {
 .theme-toggle[aria-checked="true"] .theme-toggle-thumb {
   transform: translateX(16px);
   background: var(--gauge);
+}
+
+/* Views: the map of the pass and the forecast, as tabs under the mast, between what every tab shares: the data's
+   status and the night/day switch. Above the clock bar, which slides out from behind it. */
+
+.tabs {
+  position: sticky;
+  top: 0;
+  z-index: 1100;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 0 28px;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  background: var(--deck);
+}
+
+.tabs-track {
+  position: relative;
+}
+
+.tabs-list {
+  display: flex;
+  gap: 4px;
+}
+
+/* The line under the tab on screen: moved and resized to the picked tab by src/components/tabs.js */
+.tab-indicator {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--gauge);
+  pointer-events: none;
+}
+
+.tabs-track.is-ready .tab-indicator {
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 0;
+  background: none;
+  color: var(--dust);
+  font: 700 12px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--star);
+}
+
+.tab[aria-selected="true"] {
+  color: var(--star);
+}
+
+.tab-tag {
+  padding: 1px 7px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  color: var(--faint);
+  font-size: 9px;
+  font-weight: 400;
 }

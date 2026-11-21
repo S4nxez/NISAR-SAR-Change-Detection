@@ -1,15 +1,17 @@
 // The page: one area, one NISAR pass at a time. It loads the overview, keeps the user's choices in `state` and
 // redraws the parts that depend on them. Every part reads from `state`; the map is driven through its controls.
+// Two tabs: the map of the pass on screen (the main view) and the forecast (the experimental early warning).
 import { neighbourPass, passForDay, renderClock, selectablePasses } from "./components/clock.js";
 import { filterCommunities, renderCommunityList, renderListFilters } from "./components/communityList.js";
 import { renderDossier } from "./components/dossier.js";
-import { renderEarlyWarningPanel, renderLimits } from "./components/earlyWarningPanel.js";
+import { renderCommunityCard, renderEarlyWarningPanel, renderLimits } from "./components/earlyWarningPanel.js";
 import { renderHeadline } from "./components/headline.js";
 import { renderPlate } from "./components/imagePlate.js";
 import { renderLayerControls } from "./components/layerControls.js";
 import { renderLedger } from "./components/ledger.js";
 import { renderLevelForecastChart } from "./components/levelForecastChart.js";
 import { renderMapKey } from "./components/mapKey.js";
+import { setUpTabs } from "./components/tabs.js";
 import { formatShortDay, formatUtcTime } from "./format.js";
 import { readHash, writeHash } from "./hashState.js";
 import { imageryChoices, layersToShow } from "./imagery.js";
@@ -19,6 +21,8 @@ import { bySeverity } from "./status.js";
 import { currentTheme, toggleTheme } from "./theme.js";
 
 const PLAY_STEP_MS = 1300;
+// The tab a page opens on, left out of the URL so a link to the main view stays as it was
+const MAIN_TAB = "map";
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -40,10 +44,14 @@ const state = {
   selectedId: null,
   history: null,
   playing: false,
+  tab: MAIN_TAB,
 };
 let mapControls;
-// The early warning: its own section at the bottom, never read by the rest of the page
-const earlyWarning = { report: null, selectedId: null };
+// Leaflet cannot lay a map out in a hidden tab: it is created the first time the map tab shows
+let mapStarted = false;
+// The early warning: the forecast tab, never read by the rest of the page. `loaded` once the API answered; `window`
+// is the cut-off window its list is filtered on.
+const earlyWarning = { report: null, selectedId: null, loaded: false, window: "all" };
 let playTimer = null;
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -148,42 +156,65 @@ function renderDesk() {
   });
 }
 
-/** The early warning section: its list, and the level chart of the community picked in it. */
+/** The forecast tab: the early warning's list and the level chart of the community picked in it, or why there's none. */
 function renderEarlyWarning() {
   const { report } = earlyWarning;
   const content = $("#early-warning-content");
-  if (!report || !content) return;
-  const listed = report.communities.filter((item) => item.class === "monitored");
-  if (!listed.some((item) => item.community_id === earlyWarning.selectedId)) {
-    earlyWarning.selectedId = null;
+  if (!content) return;
+  const figure = $("#early-warning-figure");
+  if (figure) figure.hidden = !report;
+  if (!report) {
+    if (earlyWarning.loaded) {
+      content.innerHTML = '<p class="ew-empty">No early warning has been published for this area yet.</p>';
+    }
+    return;
   }
+  renderEarlyWarningList(content, report);
+  // The chart is drawn to its width, which a hidden tab doesn't have: it is drawn when the tab shows
+  if ($("#panel-forecast")?.hidden) return;
+  const community = report.communities.find((item) => item.community_id === earlyWarning.selectedId) ?? null;
+  renderLevelForecastChart($("#level-forecast-chart"), report, { community });
+  const card = $("#early-warning-community");
+  if (card) renderCommunityCard(card, report, community, { name: communityName(community?.community_id) });
+}
+
+/** A community's name from the main view, which the early warning doesn't carry. */
+function communityName(id) {
+  return state.communities.find((community) => community.id === id)?.name ?? null;
+}
+
+/**
+ * The early warning's communities in the window picked, the selected one highlighted. When the selected one isn't
+ * listed (none yet, or filtered out), the first one listed is picked, so the chart and the card follow the filter.
+ */
+function renderEarlyWarningList(content, report) {
   const names = Object.fromEntries(state.communities.map((community) => [community.id, community.name]));
   const shown = renderEarlyWarningPanel(content, report, {
     names,
     selectedId: earlyWarning.selectedId,
+    windowId: earlyWarning.window,
     onSelect: (id) => {
       earlyWarning.selectedId = id;
       renderEarlyWarning();
     },
+    onWindow: (window) => {
+      earlyWarning.window = window;
+      renderEarlyWarning();
+    },
   });
-  if (!earlyWarning.selectedId && shown.length) {
+  if (shown.length && !shown.some((item) => item.community_id === earlyWarning.selectedId)) {
     earlyWarning.selectedId = shown[0].community_id;
-    renderEarlyWarning();
-    return;
+    renderEarlyWarningList(content, report);
   }
-  const community = report.communities.find((item) => item.community_id === earlyWarning.selectedId) ?? null;
-  renderLevelForecastChart($("#level-forecast-chart"), report, { community });
 }
 
-/** Shows the early warning section only when the API has one; nothing else on the page depends on it. */
+/** Fills the forecast tab with the API's early warning, or says there is none; nothing else depends on it. */
 async function setUpEarlyWarning() {
-  const section = $("#early-warning");
-  if (!section) return;
+  if (!$("#early-warning")) return;
   const report = await loadEarlyWarning();
-  if (!report) return;
   earlyWarning.report = report;
-  section.hidden = false;
-  renderLimits($("#early-warning-limits"), report);
+  earlyWarning.loaded = true;
+  if (report) renderLimits($("#early-warning-limits"), report);
   renderEarlyWarning();
 }
 
@@ -237,7 +268,7 @@ function imageFailed(layerId) {
 }
 
 function saveView() {
-  writeHash({ day: state.day, communityId: state.selectedId });
+  writeHash({ day: state.day, communityId: state.selectedId, tab: state.tab === MAIN_TAB ? null : state.tab });
 }
 
 /** Everything that depends on the pass on screen. */
@@ -367,6 +398,55 @@ function setUpThemeToggle() {
   });
 }
 
+/** The map and the forecast tabs: each one catches up when it shows, and the URL keeps the one on screen. */
+function setUpViewTabs(wanted) {
+  const tabs = setUpTabs($('[role="tablist"]'), {
+    initial: wanted,
+    indicator: $(".tab-indicator"),
+    onChange: (tab) => {
+      state.tab = tab;
+      if (tab === MAIN_TAB) {
+        if (mapStarted) mapControls?.refreshSize();
+        else startMap();
+      } else {
+        renderEarlyWarning();
+      }
+      saveView();
+    },
+  });
+  state.tab = tabs.current() ?? MAIN_TAB;
+  // The tabs change width when the window does and when the web fonts replace the fallback one
+  globalThis.addEventListener?.("resize", tabs.refresh);
+  document.fonts?.ready.then(tabs.refresh);
+}
+
+/** Draws the map once; it then catches up with whatever the user changed while it was being laid out. */
+function startMap() {
+  if (mapStarted || !state.overview) return;
+  mapStarted = true;
+  const { overview } = state;
+  createMap({
+    area: overview.area,
+    hub: overview.hub,
+    communities: state.communities,
+    onSelect: (id) => select(id, { fly: false }),
+    theme: currentTheme(),
+    onImageError: imageFailed,
+  })
+    .then((controls) => {
+      mapControls = controls;
+      controls.setCommunities(state.communities);
+      controls.setBasemap(state.basemap);
+      renderList();
+      if (state.selectedId) controls.selectCommunity(state.selectedId, { fly: false });
+      applyImagery();
+    })
+    .catch((error) => {
+      $("#map").innerHTML = '<p class="map-error">Map could not load. Check your connection and reload.</p>';
+      console.error("Map initialisation failed:", error);
+    });
+}
+
 /** A button that shows and hides the panel body it controls (`aria-controls`). */
 function setUpPanelToggle(button, open) {
   const body = button && document.getElementById(button.getAttribute("aria-controls"));
@@ -397,6 +477,9 @@ function setUpResize() {
 }
 
 async function init() {
+  // A shared link opens the same view: its tab, its day, then its community
+  const asked = readHash();
+  setUpViewTabs(asked.tab);
   setUpThemeToggle();
   // The layers start folded, so the map shows first; a soft periodic nudge on their toggle (CSS) invites a click
   setUpPanelToggle($("#layers-toggle"), false);
@@ -416,32 +499,9 @@ async function init() {
   renderFilters();
   renderPassViews();
   setUpEarlyWarning();
+  if (state.tab === MAIN_TAB) startMap();
 
-  createMap({
-    area: overview.area,
-    hub: overview.hub,
-    communities: state.communities,
-    onSelect: (id) => select(id, { fly: false }),
-    theme: currentTheme(),
-    onImageError: imageFailed,
-  })
-    .then((controls) => {
-      mapControls = controls;
-      // Catch up with whatever the user changed while the map was being laid out
-      controls.setCommunities(state.communities);
-      controls.setBasemap(state.basemap);
-      renderList();
-      if (state.selectedId) controls.selectCommunity(state.selectedId, { fly: false });
-      applyImagery();
-    })
-    .catch((error) => {
-      $("#map").innerHTML = '<p class="map-error">Map could not load. Check your connection and reload.</p>';
-      console.error("Map initialisation failed:", error);
-    });
-
-  // A shared link opens the same view: its day, then its community
-  // (or, without one, the latest complete pass: the latest pass may lack an image)
-  const asked = readHash();
+  // The link's day (or, without one, the latest complete pass: the latest pass may lack an image)
   const wanted = asked.day ?? state.day;
   const pass = wanted ? passForDay(passes(), wanted) : null;
   if (pass && pass.id !== state.passId) await changePass(pass.id, asked.day ? { day: asked.day } : {});

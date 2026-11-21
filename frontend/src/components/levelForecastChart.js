@@ -1,6 +1,7 @@
 // The river level behind the early warning: what the gauge read, the median forecast and its 10-90 % range, against
-// the levels below which the selected community is at risk or cut off. Drawn by hand in SVG like the pass log, in the
-// gauge's colour: never the status colours, a probability is not an observed status. The geometry
+// the levels below which the selected community is at risk or cut off. The river in the gauge's lavender, as on the
+// map; the selected community's thresholds in the map's amber and red, with the levels between them (at risk) and
+// below the lower one (cut off) shaded, so where the forecast enters each reads at a glance. The geometry
 // (`forecastScene`) is plain numbers, kept apart from the markup so it can be checked on its own.
 import { daysBetween, escapeHtml, formatMonthTick } from "../format.js";
 
@@ -13,7 +14,8 @@ const pathOf = (points) =>
 
 /**
  * Everything the chart draws, in pixels, for a chart `width` px wide: the `observed` and `median` lines, the `band`
- * between p10 and p90, the selected community's `thresholds`, the `issued` day, month `ticks` and the level `scale`.
+ * between p10 and p90, the selected community's `thresholds` and the `zones` they bound (`atRisk` between them,
+ * `cutOff` below the lower one, each `{ top, bottom }` or null), the `issued` day, month `ticks` and the level `scale`.
  */
 export function forecastScene(report, community, width) {
   const observed = (report?.observed_level ?? []).filter((row) => row.level_cm != null);
@@ -60,9 +62,23 @@ export function forecastScene(report, community, width) {
           .join(" ")
       : null,
     thresholds: thresholds.map((threshold) => ({ ...threshold, y: y(threshold.cm) })),
+    zones: thresholdZones(community, y, base),
     issued: report?.issued_at ? x(report.issued_at) : null,
     ticks,
     scale,
+  };
+}
+
+/**
+ * The levels the selected community's thresholds bound, in pixels: at risk between its two thresholds (when the
+ * at-risk one is the higher), cut off from the lower one down to the base. Null for a zone without its thresholds.
+ */
+export function thresholdZones(community, y, base) {
+  const atRisk = community?.at_risk_below_cm ?? null;
+  const cutOff = community?.isolated_below_cm ?? null;
+  return {
+    atRisk: atRisk != null && cutOff != null && atRisk > cutOff ? { top: y(atRisk), bottom: y(cutOff) } : null,
+    cutOff: cutOff != null ? { top: y(cutOff), bottom: base } : null,
   };
 }
 
@@ -70,7 +86,8 @@ const LEGEND = `<ul class="log-legend telemetry">
   <li><i class="ew-swatch ew-swatch-observed"></i>River level (cm)</li>
   <li><i class="ew-swatch ew-swatch-median"></i>Forecast median</li>
   <li><i class="ew-swatch ew-swatch-band"></i>10-90 % range</li>
-  <li><i class="ew-swatch ew-swatch-threshold"></i>Selected community: at risk / cut off below</li>
+  <li><i class="ew-swatch ew-swatch-at-risk"></i>At risk below</li>
+  <li><i class="ew-swatch ew-swatch-cut-off"></i>Cut off below</li>
 </ul>`;
 
 /** Draws the chart in `container`, to its width, for the `community` picked in the list (no thresholds without one). */
@@ -104,12 +121,21 @@ export function renderLevelForecastChart(container, report, { community = null }
       return `<g class="ew-threshold ew-threshold-${threshold.kind}"><line x1="${MARGIN.left}" x2="${right}" y1="${threshold.y.toFixed(1)}" y2="${threshold.y.toFixed(1)}"/>${text(MARGIN.left + 4, labelY, `${escapeHtml(threshold.label)} ${threshold.cm} cm`)}</g>`;
     })
     .join("");
+  const zone = (kind, box) =>
+    box && box.bottom > box.top
+      ? `<rect class="ew-zone ew-zone-${kind}" x="${MARGIN.left}" y="${box.top.toFixed(1)}" width="${(right - MARGIN.left).toFixed(1)}" height="${(box.bottom - box.top).toFixed(1)}"/>`
+      : "";
+  const zones = zone("at-risk", scene.zones.atRisk) + zone("cut-off", scene.zones.cutOff);
+  // The cut-off zone fades away below its line: told apart from the flat at-risk band, and never a block of red
+  const fade = scene.zones.cutOff
+    ? `<defs><linearGradient id="ew-cut-off-fade" x1="0" y1="0" x2="0" y2="1"><stop class="ew-fade-top" offset="0"/><stop class="ew-fade-bottom" offset="1"/></linearGradient></defs>`
+    : "";
   const issued =
     scene.issued == null
       ? ""
       : `<line class="log-today" x1="${scene.issued.toFixed(1)}" x2="${scene.issued.toFixed(1)}" y1="${MARGIN.top}" y2="${scene.base}"/>${text(scene.issued + 4, MARGIN.top + 8, "forecast issued")}`;
   container.innerHTML = `<svg class="log-svg ew-chart" viewBox="0 0 ${width} ${CHART_HEIGHT}" width="100%" height="${CHART_HEIGHT}" role="img" aria-label="River level: observed, forecast and the selected community's thresholds">
-      ${scale}<line class="log-base" x1="${MARGIN.left}" x2="${right}" y1="${scene.base}" y2="${scene.base}"/>${ticks}
+      ${fade}${zones}${scale}<line class="log-base" x1="${MARGIN.left}" x2="${right}" y1="${scene.base}" y2="${scene.base}"/>${ticks}
       ${scene.band ? `<polygon class="ew-band" points="${scene.band}"/>` : ""}
       ${scene.observed ? `<path class="ew-observed" d="${scene.observed}"/>` : ""}
       ${scene.median ? `<path class="ew-median" d="${scene.median}"/>` : ""}

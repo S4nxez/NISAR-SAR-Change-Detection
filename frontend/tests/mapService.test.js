@@ -345,3 +345,13 @@ test("without bounds the map frames every place, and a single place by its centr
   });
   assert.deepEqual(lone.view, { center: [-3.295, -64.86], zoom: 9 });
 });
+
+test("refreshSize has Leaflet measure the map again, after its tab was hidden", async () => {
+  const fresh = installLeaflet();
+  const map = await createMap({ area, hub, communities, onSelect: () => {} });
+  fresh.invalidated = false;
+
+  map.refreshSize();
+
+  assert.equal(fresh.invalidated, true);
+});

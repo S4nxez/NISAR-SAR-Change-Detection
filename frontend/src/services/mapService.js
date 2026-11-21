@@ -161,6 +161,8 @@ export async function createMap({
     setCommunities: (next) => setCommunities(next, onSelect),
     setVisibleIds,
     showImagery,
+    // After its container was hidden (another tab) or resized while hidden: Leaflet measures it again
+    refreshSize: () => map.invalidateSize(),
   };
 }
 

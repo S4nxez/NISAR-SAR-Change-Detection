@@ -222,11 +222,11 @@ test("play record runs from the first pass to the last, one every 1.3 s, then st
 
   document.querySelector(".clock-play").click();
   await waitFor(() => /28 Aug 2026/.test(document.querySelector("#headline").textContent));
-  assert.equal(document.querySelector(".clock-play").textContent, "Pause");
+  assert.equal(document.querySelector(".clock-play").getAttribute("aria-label"), "Pause");
 
   t.mock.timers.tick(1300);
   await waitFor(() => /9 Sep 2026/.test(document.querySelector("#headline").textContent));
-  assert.equal(document.querySelector(".clock-play").textContent, "Play record");
+  assert.equal(document.querySelector(".clock-play").getAttribute("aria-label"), "Play record");
 });
 
 test("the filters and the search narrow the list and the map together", async () => {

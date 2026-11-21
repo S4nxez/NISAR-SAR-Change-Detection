@@ -1,9 +1,11 @@
-/* The early warning: a band like the pass log's, in the gauge's colour. Never the status colours of the main view:
-   a probability is not an observed status. */
+/* The early warning: the forecast tab. The river level in the gauge's lavender, as on the map; when each community is
+   expected to be cut off in the map's own status colours (--when-*, main.css). */
 
 .early-warning {
+  max-width: 1500px;
+  min-height: clamp(560px, 80vh, 920px);
+  margin: 0 auto;
   padding: 28px 30px 24px;
-  border-bottom: 1px solid var(--rule);
 }
 
 .ew-tag {
@@ -23,6 +25,38 @@
   margin-top: 18px;
 }
 
+/* The chart column sets the height of the row; the list column fills it and its list scrolls inside, so neither
+   column leaves a gap beside the other. Out of the flow (absolute), the list adds nothing to the row's height. */
+.ew-list-column {
+  position: relative;
+  min-height: 480px;
+}
+
+.ew-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Only the list gives way to the height: the headline, the spread and the filters above it keep theirs */
+.ew-content > :not(.ew-list) {
+  flex-shrink: 0;
+}
+
+/* Without a report (loading, none published) there is no chart column: the message sits in the flow */
+.ew-columns:has(> .ew-figure[hidden]) {
+  display: block;
+}
+
+.ew-columns:has(> .ew-figure[hidden]) .ew-list-column {
+  min-height: 0;
+}
+
+.ew-columns:has(> .ew-figure[hidden]) .ew-content {
+  position: static;
+}
+
 .ew-headline {
   margin: 0;
   padding-left: 12px;
@@ -35,7 +69,8 @@
 }
 
 .ew-list {
-  max-height: 340px;
+  flex: 1 1 auto;
+  min-height: 0;
   margin: 0;
   padding: 0;
   overflow-y: auto;
@@ -43,15 +78,103 @@
   list-style: none;
 }
 
+/* The cut-off windows: each element of a window takes its colour through --when */
+.ew-when-week {
+  --when: var(--when-week);
+}
+
+.ew-when-fortnight {
+  --when: var(--when-fortnight);
+}
+
+.ew-when-month {
+  --when: var(--when-month);
+}
+
+.ew-when-later {
+  --when: var(--when-later);
+}
+
+.ew-when-none {
+  --when: var(--when-none);
+}
+
+/* How the communities spread over the windows: one bar of coloured segments */
+.ew-spread {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  margin: 2px 0 12px;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.ew-seg {
+  min-width: 6px;
+  background: var(--when);
+}
+
+/* The filters: one bar of segments, one per window with communities, each underlined in its window's colour. On a
+   single row whatever the number of windows; a narrow screen scrolls it sideways rather than wrapping it. */
+.ew-filters {
+  display: flex;
+  margin-bottom: 12px;
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  scrollbar-width: none;
+}
+
+.ew-filter {
+  display: inline-flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 0;
+  border-left: 1px solid var(--rule);
+  background: transparent;
+  box-shadow: inset 0 -2px 0 var(--when, transparent);
+  color: var(--dust);
+  font: 600 10px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ew-filter:first-child {
+  border-left: 0;
+}
+
+.ew-filter:hover {
+  color: var(--star);
+}
+
+.ew-filter[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--when, var(--star)) 16%, transparent);
+  box-shadow: inset 0 -3px 0 var(--when, var(--star));
+  color: var(--star);
+}
+
+.ew-filter-count {
+  color: var(--star);
+  font-weight: 700;
+}
+
+/* A community: a stripe and a badge in its window's colour, so how soon reads before any word */
 .ew-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 4px 12px;
+  align-items: center;
+  gap: 6px 12px;
   width: 100%;
-  padding: 9px 6px;
+  padding: 10px 10px 10px 16px;
   border: 0;
   border-bottom: 1px solid var(--rule-soft);
   background: transparent;
+  box-shadow: inset 4px 0 0 var(--when);
   text-align: left;
   cursor: pointer;
 }
@@ -61,13 +184,27 @@
 }
 
 .ew-row.is-selected {
-  background: var(--deck-2);
-  box-shadow: inset 2px 0 0 var(--gauge);
+  background: color-mix(in srgb, var(--when) 10%, var(--deck-2));
+  box-shadow:
+    inset 4px 0 0 var(--when),
+    inset 0 0 0 1px color-mix(in srgb, var(--when) 45%, transparent);
 }
 
 .ew-name {
   font-weight: 700;
   color: var(--star);
+}
+
+.ew-when {
+  justify-self: end;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--when) 16%, transparent);
+  color: var(--when);
+  font: 700 10.5px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .ew-date {
@@ -77,18 +214,24 @@
 .ew-chips {
   display: flex;
   flex-wrap: wrap;
-  grid-column: 1 / -1;
   gap: 6px;
 }
 
+/* A chance of 50 % or more is tinted, outlined and bold: it stands out without a row of solid colour */
 .ew-chip {
   padding: 1px 8px;
-  border: 1px solid color-mix(in srgb, var(--gauge) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--when, var(--gauge)) 55%, transparent);
   border-radius: 999px;
-  color: var(--gauge);
+  color: var(--when, var(--gauge));
   font: 600 10px var(--mono);
   letter-spacing: 0.06em;
   font-variant-numeric: tabular-nums;
+}
+
+.ew-chip.is-likely {
+  border-color: var(--when, var(--gauge));
+  background: color-mix(in srgb, var(--when, var(--gauge)) 20%, transparent);
+  font-weight: 700;
 }
 
 .ew-empty {
@@ -121,18 +264,56 @@
   stroke-dasharray: 5 4;
 }
 
+/* The selected community's thresholds: the map's amber (at risk) and red (cut off), thick enough to read at once, their
+   labels in the same colour with a halo of the page so the forecast band never swallows them */
 .ew-threshold line {
-  stroke: var(--star);
-  stroke-width: 1;
+  stroke-width: 2;
 }
 
 .ew-threshold-at-risk line {
-  stroke: var(--dust);
-  stroke-dasharray: 6 4;
+  stroke: var(--at-risk);
+  stroke-dasharray: 7 4;
 }
 
 .ew-threshold-cut-off line {
-  stroke-dasharray: 2 3;
+  stroke: var(--when-week);
+}
+
+.ew-threshold text {
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--night);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.ew-threshold-at-risk text {
+  fill: var(--at-risk);
+}
+
+.ew-threshold-cut-off text {
+  fill: var(--when-week);
+}
+
+/* The levels they bound, under everything else and faint: at risk between them as a flat band, cut off below the
+   lower one fading from its line to nothing, so the two never read as one block */
+.ew-zone-at-risk {
+  fill: var(--at-risk);
+  fill-opacity: 0.09;
+}
+
+.ew-zone-cut-off {
+  fill: url(#ew-cut-off-fade);
+}
+
+.ew-fade-top {
+  stop-color: var(--when-week);
+  stop-opacity: 0.1;
+}
+
+.ew-fade-bottom {
+  stop-color: var(--when-week);
+  stop-opacity: 0;
 }
 
 .ew-swatch {
@@ -152,27 +333,199 @@
   background: color-mix(in srgb, var(--gauge) 16%, transparent);
 }
 
-.ew-swatch-threshold {
-  border-top: 2px dotted var(--star);
+.ew-swatch-at-risk {
+  border-top: 2px dashed var(--at-risk);
 }
 
-.ew-method {
-  margin-top: 22px;
-  font-size: 13.5px;
+.ew-swatch-cut-off {
+  border-top: 2px solid var(--when-week);
 }
 
-.ew-method p {
-  margin: 0 0 12px;
+/* The selected community, under the chart: what it would take to cut it off and how likely that is */
+
+.ew-community {
+  margin-top: 18px;
+}
+
+.ew-card {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: 20px 32px;
+  padding: 18px 20px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--deck);
+  box-shadow: inset 3px 0 0 var(--when);
+}
+
+.ew-card p {
+  margin: 0;
+}
+
+.ew-card-name {
+  margin: 6px 0 4px;
+  font: 700 22px/1.2 var(--text);
+  color: var(--star);
+}
+
+.ew-card-cutoff {
+  color: var(--dust);
+}
+
+.ew-card-cutoff b {
+  color: var(--when);
+}
+
+.ew-card-cutoff .ew-when {
+  margin-left: 6px;
+}
+
+.ew-card-levels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 12px 18px;
+  margin: 18px 0 0;
+}
+
+.ew-card-levels dd {
+  margin: 4px 0 0;
+  font: 700 16px var(--mono);
+  color: var(--star);
+}
+
+.ew-card-levels dt,
+.ew-card-levels small {
+  white-space: nowrap;
+}
+
+.ew-card-levels small {
+  display: block;
+  margin-top: 2px;
+  font: 400 12px/1.4 var(--text);
+  color: var(--dust);
+}
+
+.ew-chance-list {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ew-chance {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 46px;
+  align-items: center;
+  gap: 10px;
+}
+
+.ew-chance-bar {
+  position: relative;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--deck-2);
+}
+
+.ew-chance-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+}
+
+.ew-chance-risk,
+.ew-key-risk {
+  background: color-mix(in srgb, var(--when) 32%, transparent);
+}
+
+.ew-chance-cut,
+.ew-key-cut {
+  background: var(--when);
+}
+
+.ew-chance-value {
+  color: var(--star);
+  font: 700 12px var(--mono);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ew-card .ew-chance-key {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.ew-chance-key i {
+  display: inline-block;
+  width: 14px;
+  height: 6px;
+  border-radius: 999px;
+}
+
+.ew-chance-key .ew-key-risk {
+  margin-left: 10px;
+}
+
+/* Before you trust it: how it works, set in columns of a reading width, then what it cannot see, as numbered cards
+   in a row. Stacked, so neither leaves a gap beside the other. */
+
+.ew-notes {
+  display: grid;
+  gap: 36px;
+  margin-top: 44px;
+  padding-top: 32px;
+  border-top: 1px solid var(--rule);
+}
+
+.ew-notes[hidden] {
+  display: none;
+}
+
+.ew-notes-text {
+  /* Two columns of a reading width where there is room, like an article, instead of one line too long or half the
+     width empty */
+  columns: 2 34ch;
+  column-gap: 56px;
+  margin: 16px 0 0;
+  color: var(--star);
+  font-size: 16.5px;
+  line-height: 1.75;
+  text-wrap: pretty;
 }
 
 .ew-limits-list {
-  margin: 0;
-  padding-left: 18px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.ew-limits-list li {
-  margin-bottom: 6px;
-  break-inside: avoid;
+.ew-limit {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--rule-soft);
+  border-radius: 6px;
+  background: var(--deck);
+}
+
+.ew-limit-index {
+  padding-top: 2px;
+  color: var(--gauge);
+  font: 700 12px var(--mono);
+}
+
+.ew-limit p {
+  margin: 0;
+  color: var(--dust);
+  font-size: 14.5px;
+  line-height: 1.55;
 }
 
 @media (max-width: 900px) {
@@ -180,7 +533,21 @@
     padding: 24px 16px;
   }
 
-  .ew-columns {
+  .ew-columns,
+  .ew-card {
     grid-template-columns: 1fr;
+  }
+
+  /* One column: the list back in the flow, with a height of its own */
+  .ew-list-column {
+    min-height: 0;
+  }
+
+  .ew-content {
+    position: static;
+  }
+
+  .ew-list {
+    max-height: 60vh;
   }
 }

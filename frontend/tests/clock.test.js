@@ -73,6 +73,21 @@ test("the clock steps, picks a day and plays, with the ends disabled", () => {
   assert.deepEqual(calls, [["step", -1], ["day", "2026-10-11"], ["play"]]);
 });
 
+test("the play button is an icon named Play record, for screen readers and in its tooltip", () => {
+  const container = installDom('<div id="c"></div>').querySelector("#c");
+  renderClock(
+    container,
+    { passes, passId: "b", day: "2026-10-11", today: "2026-11-15", playing: false },
+    { onDay() {}, onStep() {}, onPlay() {} },
+  );
+
+  const play = container.querySelector(".clock-play");
+  assert.equal(play.getAttribute("aria-label"), "Play record");
+  assert.equal(play.title, "Play record");
+  assert.equal(play.getAttribute("aria-pressed"), "false");
+  assert.ok(play.querySelector("svg[aria-hidden='true']"));
+});
+
 test("while playing, the button says Pause and is pressed", () => {
   const container = installDom('<div id="c"></div>').querySelector("#c");
   renderClock(
@@ -86,7 +101,8 @@ test("while playing, the button says Pause and is pressed", () => {
   );
 
   const play = container.querySelector(".clock-play");
-  assert.equal(play.textContent, "Pause");
+  assert.equal(play.getAttribute("aria-label"), "Pause");
+  assert.equal(play.title, "Pause");
   assert.equal(play.getAttribute("aria-pressed"), "true");
 });
 
