@@ -264,18 +264,56 @@
   stroke-dasharray: 5 4;
 }
 
+/* The selected community's thresholds: the map's amber (at risk) and red (cut off), thick enough to read at once, their
+   labels in the same colour with a halo of the page so the forecast band never swallows them */
 .ew-threshold line {
-  stroke: var(--star);
-  stroke-width: 1;
+  stroke-width: 2;
 }
 
 .ew-threshold-at-risk line {
-  stroke: var(--dust);
-  stroke-dasharray: 6 4;
+  stroke: var(--at-risk);
+  stroke-dasharray: 7 4;
 }
 
 .ew-threshold-cut-off line {
-  stroke-dasharray: 2 3;
+  stroke: var(--when-week);
+}
+
+.ew-threshold text {
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--night);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.ew-threshold-at-risk text {
+  fill: var(--at-risk);
+}
+
+.ew-threshold-cut-off text {
+  fill: var(--when-week);
+}
+
+/* The levels they bound, under everything else and faint: at risk between them as a flat band, cut off below the
+   lower one fading from its line to nothing, so the two never read as one block */
+.ew-zone-at-risk {
+  fill: var(--at-risk);
+  fill-opacity: 0.09;
+}
+
+.ew-zone-cut-off {
+  fill: url(#ew-cut-off-fade);
+}
+
+.ew-fade-top {
+  stop-color: var(--when-week);
+  stop-opacity: 0.1;
+}
+
+.ew-fade-bottom {
+  stop-color: var(--when-week);
+  stop-opacity: 0;
 }
 
 .ew-swatch {
@@ -295,8 +333,12 @@
   background: color-mix(in srgb, var(--gauge) 16%, transparent);
 }
 
-.ew-swatch-threshold {
-  border-top: 2px dotted var(--star);
+.ew-swatch-at-risk {
+  border-top: 2px dashed var(--at-risk);
+}
+
+.ew-swatch-cut-off {
+  border-top: 2px solid var(--when-week);
 }
 
 /* The selected community, under the chart: what it would take to cut it off and how likely that is */

@@ -16,7 +16,12 @@ import {
   sortedCommunities,
   windowCounts,
 } from "../src/components/earlyWarningPanel.js";
-import { CHART_HEIGHT, forecastScene, renderLevelForecastChart } from "../src/components/levelForecastChart.js";
+import {
+  CHART_HEIGHT,
+  forecastScene,
+  renderLevelForecastChart,
+  thresholdZones,
+} from "../src/components/levelForecastChart.js";
 import { REPORT } from "./helpers/earlyWarning.js";
 
 test("the headline says how early the warnings came, how many and how many were wrong", () => {
@@ -327,4 +332,45 @@ test("the card takes the colour of its community's window and says how soon", ()
 
   assert.ok(container.querySelector(".ew-card").classList.contains("ew-when-week"));
   assert.equal(container.querySelector(".ew-card-cutoff .ew-when").textContent, "in 7 days");
+});
+
+test("the thresholds bound an at-risk zone between them and a cut-off zone below the lower one", () => {
+  const y = (cm) => 1000 - cm; // higher level, smaller y, as on screen
+  assert.deepEqual(thresholdZones({ at_risk_below_cm: 900, isolated_below_cm: 860 }, y, 500), {
+    atRisk: { top: 100, bottom: 140 },
+    cutOff: { top: 140, bottom: 500 },
+  });
+  assert.deepEqual(thresholdZones({ at_risk_below_cm: null, isolated_below_cm: 860 }, y, 500), {
+    atRisk: null,
+    cutOff: { top: 140, bottom: 500 },
+  });
+  assert.equal(
+    thresholdZones({ at_risk_below_cm: 860, isolated_below_cm: 860 }, y, 500).atRisk,
+    null,
+    "no zone when both thresholds are the same level",
+  );
+  assert.deepEqual(thresholdZones(null, y, 500), { atRisk: null, cutOff: null });
+});
+
+test("the chart shades the selected community's zones under everything else, and none without a community", () => {
+  const document = installDom('<div id="c"></div>');
+  const chart = document.querySelector("#c");
+
+  renderLevelForecastChart(chart, REPORT, { community: soonCommunity() });
+  const zones = [...chart.querySelectorAll(".ew-zone")];
+  assert.deepEqual(
+    zones.map((zone) => zone.getAttribute("class")),
+    ["ew-zone ew-zone-at-risk", "ew-zone ew-zone-cut-off"],
+  );
+  const [atRisk, cutOff] = zones.map((zone) => [Number(zone.getAttribute("y")), Number(zone.getAttribute("height"))]);
+  assert.ok(Math.abs(atRisk[0] + atRisk[1] - cutOff[0]) < 0.2, "the at-risk zone ends where the cut-off one starts");
+  const markup = chart.innerHTML;
+  assert.ok(markup.indexOf("ew-zone") < markup.indexOf("ew-band"), "drawn before the forecast band");
+  assert.ok(chart.querySelector(".ew-swatch-at-risk") && chart.querySelector(".ew-swatch-cut-off"));
+
+  assert.ok(chart.querySelector("linearGradient#ew-cut-off-fade"), "the cut-off zone fades from its line");
+
+  renderLevelForecastChart(chart, REPORT);
+  assert.equal(chart.querySelectorAll(".ew-zone").length, 0);
+  assert.equal(chart.querySelector("linearGradient"), null);
 });
