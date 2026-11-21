@@ -59,11 +59,22 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: worker/pyproject.toml
+          cache-dependency-path: |
+            worker/pyproject.toml
+            tools/area-data/pyproject.toml
 
       # Ruff (formatting + lint) and pytest, architecture rules included (worker/tests/test_architecture.py)
       - name: Worker - formatting, lint and unit tests
         working-directory: worker
+        run: |
+          pip install -e ".[dev]"
+          ruff format --check .
+          ruff check .
+          pytest
+
+      # Offline checks of the area files against the census (tools/area-data/README.md); its tests need no network
+      - name: Area data tool - formatting, lint and unit tests
+        working-directory: tools/area-data
         run: |
           pip install -e ".[dev]"
           ruff format --check .
