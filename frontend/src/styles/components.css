@@ -55,9 +55,11 @@ main {
 
 /* The scene: the day's headline and the map on the left, the community list on the right */
 
-/* The map tab keeps the page's bands and rules, a narrow gutter on each side so the map doesn't touch the window */
+/* The map tab keeps the page's bands and rules. A gutter on the left, as wide as the tab bar's, keeps the map off the
+   window's edge and lines it up with the bar; on the right the community list stays a side panel against the edge,
+   as a panel with its own background would look cut off short of it. */
 #panel-map {
-  padding: 0 20px;
+  padding-left: 28px;
 }
 
 .scene {
