@@ -103,17 +103,12 @@
 .desk {
   display: grid;
   grid-template-columns: 380px minmax(0, 1fr);
-  margin-top: 24px;
   border-bottom: 1px solid var(--rule);
 }
 
 .desk-ledger,
 .desk-dossier {
   padding: 26px 30px;
-}
-
-.desk-ledger {
-  padding-left: 0;
 }
 
 .desk-ledger {
@@ -258,7 +253,8 @@
 /* How the radar decides */
 
 .method {
-  padding: 30px 0;
+  padding: 30px;
+  border-bottom: 1px solid var(--rule);
 }
 
 .method-columns {

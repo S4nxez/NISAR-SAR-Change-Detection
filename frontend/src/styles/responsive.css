@@ -119,15 +119,12 @@
     padding-inline: 16px;
   }
 
-  /* The map tab's margins narrow to the phone's; the sections inside take none of their own */
+  /* Full width on a phone, as the sections inside keep their own 16 px */
   #panel-map {
-    padding: 16px 16px 8px;
-  }
-  .scene {
-    border-radius: 8px;
+    padding: 0;
   }
   .method {
-    padding: 24px 0;
+    padding: 24px 16px;
   }
   .log-head {
     flex-direction: column;
@@ -138,7 +135,7 @@
   }
   .desk-ledger,
   .desk-dossier {
-    padding: 24px 0;
+    padding: 24px 16px;
   }
   .desk-ledger {
     border-right: 0;
