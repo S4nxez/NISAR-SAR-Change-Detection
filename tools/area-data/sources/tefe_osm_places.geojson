@@ -1,6 +1,7 @@
 {
  "type": "FeatureCollection",
  "attribution": "© OpenStreetMap contributors (ODbL)",
+ "osm_base": "2026-11-21T22:32:06Z",
  "features": [
   {
    "type": "Feature",
@@ -2396,21 +2397,6 @@
   {
    "type": "Feature",
    "properties": {
-    "id": "osm416757401",
-    "name": "São Francisco",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.444105,
-     -3.511668
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
     "id": "osm3675584336",
     "name": "São Francisco",
     "place": "hamlet"
@@ -2450,6 +2436,21 @@
     "coordinates": [
      -64.936626,
      -3.624811
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "osm416757401",
+    "name": "São Francisco",
+    "place": "hamlet"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.444105,
+     -3.511668
     ]
    }
   },
@@ -2711,21 +2712,6 @@
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860640",
-    "name": "São Luis do Macari",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.595619,
-     -3.33099
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
     "id": "osm10654589227",
     "name": "São Luis do Macari",
     "place": "hamlet"
@@ -2735,6 +2721,21 @@
     "coordinates": [
      -64.590705,
      -3.347451
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "osm3986860640",
+    "name": "São Luis do Macari",
+    "place": "hamlet"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.595619,
+     -3.33099
     ]
    }
   },

@@ -3,12 +3,15 @@ import json
 import pytest
 from factories import AREA, community, dwellings, school, school_point
 
+from area_data import cli
 from area_data.audit import AuditParams, audit
-from area_data.cli import main, read_area
+from area_data.cli import Built, build, build_command, id_map_text, read_area
+from area_data.config import load
 from area_data.model import Building
-from area_data.rebuild import RebuildParams, rebuild
+from area_data.rebuild import Rebuild, RebuildParams, rebuild
 from area_data.report import communities_collection, rebuild_report, write_all
 from area_data.schools import locate, schooling
+from area_data.sources import Downloads
 
 
 def test_write_all_writes_the_tables_maps_and_summary(tmp_path):
@@ -83,12 +86,14 @@ def test_the_rebuilt_list_and_its_report():
     assert "| Jurupari |" in report
 
 
-def test_rebuild_refuses_a_rebuilt_list_as_its_osm_source(tmp_path):
+def area_with(tmp_path, snapshot_id):
+    """An area file, its OSM snapshot and its config in tmp_path; the snapshot's one place has the given id."""
     feature = {
-        "properties": {"id": "geo-6x3utxgb", "name": "Bacuri", "place": "hamlet"},
+        "properties": {"id": snapshot_id, "name": "Bacuri", "place": "hamlet"},
         "geometry": {"type": "Point", "coordinates": [-64.79, -3.38]},
     }
-    (tmp_path / "x_communities.geojson").write_text(json.dumps({"features": [feature]}), encoding="utf-8")
+    for name in ("x_communities.geojson", "x_osm_places.geojson"):
+        (tmp_path / name).write_text(json.dumps({"features": [feature]}), encoding="utf-8")
     spec = {
         "id": "x",
         "circle": {"lon": -64.75, "lat": -3.4, "radius_km": 55},
@@ -96,7 +101,49 @@ def test_rebuild_refuses_a_rebuilt_list_as_its_osm_source(tmp_path):
         "communities": "x_communities.geojson",
     }
     (tmp_path / "x.json").write_text(json.dumps(spec), encoding="utf-8")
-    args = ["rebuild", str(tmp_path / "x.json"), "--osm", str(tmp_path / "x_communities.geojson")]
+    config = {
+        "area_file": "x.json",
+        "osm_snapshot": "x_osm_places.geojson",
+        "report": "x-rebuild.md",
+        "id_map": "x-id-map.csv",
+    }
+    (tmp_path / "x_config.json").write_text(json.dumps(config), encoding="utf-8")
+    return load(tmp_path / "x_config.json")
 
-    with pytest.raises(SystemExit, match="is a rebuilt list"):
-        main(args + ["--out", str(tmp_path / "out"), "--cache", str(tmp_path / "cache")])
+
+def test_build_refuses_a_built_list_as_its_osm_snapshot(tmp_path):
+    cfg = area_with(tmp_path, "geo-6x3utxgb")
+    with pytest.raises(SystemExit, match="is a built list"):
+        build(cfg, Downloads(tmp_path / "cache"))
+
+
+def test_build_check_passes_when_the_committed_files_are_what_the_build_gives(tmp_path, monkeypatch, capsys):
+    cfg = area_with(tmp_path, "osm1")
+    files = {
+        tmp_path / "x_communities.geojson": json.dumps({"features": []}, indent=1) + "\n",
+        tmp_path / "x-rebuild.md": "# Report\n",
+    }
+    monkeypatch.setattr(cli, "build", lambda cfg, downloads: Built(files, None, 0))
+    (tmp_path / "x_communities.geojson").write_text('{"features": []}', encoding="utf-8")  # same JSON, other layout
+    (tmp_path / "x-rebuild.md").write_bytes(b"# Report\r\n")  # same text, Windows line ends
+
+    build_command(cfg, Downloads(tmp_path / "cache"), check_only=True)
+    assert capsys.readouterr().out.count("ok") == 2
+
+    (tmp_path / "x-rebuild.md").write_text("# Edited by hand\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match="not what its config and sources give"):
+        build_command(cfg, Downloads(tmp_path / "cache"), check_only=True)
+
+
+def test_build_writes_every_file_with_lf(tmp_path, monkeypatch):
+    cfg = area_with(tmp_path, "osm1")
+    files = {tmp_path / "docs" / "x-rebuild.md": "# Report\nline\n"}
+    monkeypatch.setattr(cli, "build", lambda cfg, downloads: Built(files, Rebuild([], [], []), 1))
+
+    build_command(cfg, Downloads(tmp_path / "cache"), check_only=False)
+
+    assert (tmp_path / "docs" / "x-rebuild.md").read_bytes() == b"# Report\nline\n"
+
+
+def test_id_map_text():
+    assert id_map_text(Rebuild([], [], [])) == "old_id,new_id,change\n"

@@ -71,6 +71,10 @@ class RebuiltCommunity:
     population: int | None = None
     satellite_buildings: int = 0
     id: str = ""
+    # Set by decisions (decisions.py): why, and where and how it was before
+    decisions: list[str] = field(default_factory=list)
+    moved_from: list[float] | None = None
+    renamed_from: str | None = None
 
     @property
     def moved_m(self) -> float | None:
@@ -82,11 +86,13 @@ class Dropped:
     """An OSM community left out of the new list, and why."""
 
     community: Community
-    reason: str  # no_evidence, or merged
+    reason: str  # no_evidence, merged, or decision
     detail: str
     merged_into: str = ""
     buildings_near: int = 0
     buildings_1km: int = 0
+    # The OSM points of a community dropped by a decision
+    osm_ids: tuple[str, ...] = ()
 
 
 @dataclass
@@ -100,7 +106,8 @@ class Rebuild:
         """(old id, new id, what happened) for every community of the old file."""
         rows = [(osm_id, c.id, "kept") for c in self.communities for osm_id in c.osm_ids[:1]]
         rows += [(osm_id, c.id, "merged") for c in self.communities for osm_id in c.osm_ids[1:]]
-        rows += [(d.community.id, "", d.reason) for d in self.dropped if d.reason != "merged"]
+        rows += [(d.community.id, "", d.reason) for d in self.dropped if d.reason == "no_evidence"]
+        rows += [(osm_id, "", d.reason) for d in self.dropped if d.reason == "decision" for osm_id in d.osm_ids]
         return sorted(rows)
 
 
@@ -340,16 +347,15 @@ def _namesake(kept: list[RebuiltCommunity], name: str, lon: float, lat: float, p
 
 
 def assign_ids(kept: list[RebuiltCommunity], current: list[dict], params: RebuildParams) -> None:
-    """Reuse the id of the current file's community each one comes from; give the others a new geohash id."""
+    """Give an id to the communities that have none: the id of the current file's community each one comes from (same
+    OSM point, or same census locality or name close to where it was built), else a new geohash id."""
     given = [f for f in current if str(f.get("id", "")).startswith(ID_PREFIX)]
-    taken = set()
+    taken = {c.id for c in kept if c.id}
     for community in kept:
+        if community.id:
+            continue
         for f in given:
-            same_osm = set(f.get("osm_ids") or []) & set(community.osm_ids)
-            close_namesake = metres(f["lon"], f["lat"], community.lon, community.lat) <= params.reuse_m and (
-                place_core(f["name"]) == place_core(community.name)
-            )
-            if f["id"] not in taken and (same_osm or close_namesake):
+            if f["id"] not in taken and _same_community(f, community, params):
                 community.id = f["id"]
                 taken.add(f["id"])
                 break
@@ -362,3 +368,16 @@ def assign_ids(kept: list[RebuiltCommunity], current: list[dict], params: Rebuil
             candidate, n = f"{base}-{n}", n + 1
         community.id = candidate
         taken.add(candidate)
+
+
+def _same_community(feature: dict, community: RebuiltCommunity, params: RebuildParams) -> bool:
+    if set(feature.get("osm_ids") or []) & set(community.osm_ids):
+        return True
+    # Where the build put it, before a decision moved or renamed it
+    lon, lat = feature.get("moved_from") or (feature["lon"], feature["lat"])
+    if metres(lon, lat, community.lon, community.lat) > params.reuse_m:
+        return False
+    if community.census_locality and feature.get("census_locality") == community.census_locality:
+        return True
+    names = {place_core(feature["name"]), place_core(feature.get("renamed_from") or "")}
+    return place_core(community.name) in names

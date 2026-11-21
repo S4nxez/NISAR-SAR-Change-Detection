@@ -6,7 +6,7 @@ with [`tools/area-data`](../tools/area-data/README.md) (`area-data check server/
 run on 2026-11-21 with CNEFE 2022 and INEP Censo Escolar 2024, on the OpenStreetMap list the area file had then (now
 `tools/area-data/sources/tefe_osm_places.geojson`).
 
-**The list has since been rebuilt** from these findings (`area-data rebuild`): 209 communities with `geo-` ids, placed
+**The list has since been rebuilt** from these findings (`area-data build tefe`, config `tools/area-data/areas/tefe.json`): 209 communities with `geo-` ids, placed
 at their census dwellings, 33 suspicious OSM points dropped. What changed, point by point:
 [`docs/communities/tefe-rebuild.md`](communities/tefe-rebuild.md); old to new ids:
 [`docs/communities/tefe-id-map.csv`](communities/tefe-id-map.csv).

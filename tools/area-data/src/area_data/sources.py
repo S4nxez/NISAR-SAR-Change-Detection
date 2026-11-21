@@ -42,9 +42,13 @@ class Downloads:
     def __init__(self, cache_dir: Path, log=print):
         self.cache_dir = cache_dir
         self.log = log
+        # Every file a run read, for its provenance
+        self.used: list[Path] = []
 
     def fetch(self, url: str, name: str) -> Path:
         path = self.cache_dir / name
+        if path not in self.used:
+            self.used.append(path)
         if path.exists():
             return path
         self.cache_dir.mkdir(parents=True, exist_ok=True)

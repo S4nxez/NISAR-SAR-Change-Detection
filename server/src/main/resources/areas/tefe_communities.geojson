@@ -1,6 +1,54 @@
 {
  "type": "FeatureCollection",
  "attribution": "IBGE CNEFE 2022; Google Open Buildings v3 (CC BY 4.0, ODbL); © OpenStreetMap contributors (ODbL)",
+ "generator": {
+  "tool": "tools/area-data",
+  "command": "area-data build tefe",
+  "config": "tools/area-data/areas/tefe.json",
+  "config_sha256": "bf219de48790493ebab2bd8b85a7631bcb74014e3dd65b756bb2c021583842b7",
+  "inputs": [
+   {
+    "file": "tools/area-data/sources/tefe_osm_places.geojson",
+    "sha256": "3b63ce62da176b41e30ec9a26fa1c86600eedb588cade82609278d327e67f530",
+    "note": "OpenStreetMap as of 2026-11-21T22:32:06Z"
+   },
+   {
+    "file": "cnefe_1300029_ALVARAES.zip",
+    "sha256": "3146a3e179150f0b8a0a92bef81683b21d43913c16edc1fd8fe3032cfe35db94",
+    "note": "IBGE CNEFE 2022"
+   },
+   {
+    "file": "cnefe_1302801_MARAA.zip",
+    "sha256": "b79965440c3e576787519c779d88c5e19ff574d90da3a63785bab2dab13b74c0",
+    "note": "IBGE CNEFE 2022"
+   },
+   {
+    "file": "cnefe_1304203_TEFE.zip",
+    "sha256": "38da42ebd61237a7f3036801256096498e8fa352c61fe8a2be8db5f969fe6bc3",
+    "note": "IBGE CNEFE 2022"
+   },
+   {
+    "file": "cnefe_1304260_UARINI.zip",
+    "sha256": "c6c95436a7788cde28070c08b95ef78a81ed68bf06b752ce1c8247190af5e747",
+    "note": "IBGE CNEFE 2022"
+   },
+   {
+    "file": "ibge_municipalities_br.geojson",
+    "sha256": "5efffedf8772dc8654322affafac4e3e8b001839e7c2af5cab4eb1094dcd6240",
+    "note": "IBGE municipal mesh"
+   },
+   {
+    "file": "open_buildings_921_buildings.csv.gz",
+    "sha256": "59c5b189fbb83c10686f63a4526d1ee76f9d8bea3114922b49b0e0a413f2ee51",
+    "note": "Google Open Buildings v3"
+   },
+   {
+    "file": "open_buildings_tiles.geojson",
+    "sha256": "f63227f3da41a40381d16b5bf6a9a1101a3a462650a69ff3049c6d775e6f1e77",
+    "note": "Google Open Buildings v3, tile index"
+   }
+  ]
+ },
  "features": [
   {
    "type": "Feature",
