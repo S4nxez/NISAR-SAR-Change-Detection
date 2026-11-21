@@ -163,131 +163,173 @@
         <h1 class="wordmark">River Lifeline</h1>
         <p class="mast-sub telemetry">NISAR L-band radar · <span data-area-name>Tefé</span></p>
       </div>
-      <div class="mast-bar">
-        <p class="mast-status telemetry">
-          <span class="live-dot" aria-hidden="true"></span><span id="data-mode">Loading</span>
-        </p>
-        <div id="clock" class="clock"></div>
-        <button
-          id="theme-toggle"
-          class="theme-toggle"
-          type="button"
-          role="switch"
-          aria-checked="true"
-          aria-label="Night mode"
-        >
-          <span class="theme-toggle-label telemetry" aria-hidden="true">Night</span>
-          <span class="theme-toggle-track" aria-hidden="true"><span class="theme-toggle-thumb"></span></span>
-        </button>
-      </div>
     </header>
 
-    <main>
-      <section class="scene" aria-label="The situation on the pass shown">
-        <div class="scene-main">
-          <div id="headline" class="headline" aria-live="polite"></div>
-          <div class="map-stage">
-            <div
-              id="map"
-              role="application"
-              aria-label="Map of the communities by water-route status, with the radar images of the pass"
-            ></div>
-
-            <div class="map-panel layers-panel">
-              <button
-                id="layers-toggle"
-                class="layers-toggle"
-                type="button"
-                aria-expanded="true"
-                aria-controls="layer-controls"
-              >
-                Layers
-              </button>
-              <div id="layer-controls" class="layer-controls"></div>
-            </div>
-
-            <p id="image-plate" class="image-plate" hidden></p>
-            <div id="map-key" class="map-panel map-key" role="group" aria-label="Map key"></div>
-          </div>
+    <!-- Shared by every tab: the data's status, the views and the night/day switch -->
+    <div class="tabs">
+      <p class="mast-status telemetry">
+        <span class="live-dot" aria-hidden="true"></span><span id="data-mode">Loading</span>
+      </p>
+      <div class="tabs-track">
+        <div class="tabs-list" role="tablist" aria-label="Views">
+          <button
+            id="tab-map"
+            class="tab"
+            type="button"
+            role="tab"
+            data-tab="map"
+            aria-controls="panel-map"
+            aria-selected="true"
+          >
+            Map
+          </button>
+          <button
+            id="tab-forecast"
+            class="tab"
+            type="button"
+            role="tab"
+            data-tab="forecast"
+            aria-controls="panel-forecast"
+            aria-selected="false"
+            tabindex="-1"
+          >
+            Forecast <span class="tab-tag">Experimental</span>
+          </button>
         </div>
+        <span class="tab-indicator" aria-hidden="true"></span>
+      </div>
+      <button
+        id="theme-toggle"
+        class="theme-toggle"
+        type="button"
+        role="switch"
+        aria-checked="true"
+        aria-label="Night mode"
+      >
+        <span class="theme-toggle-label telemetry" aria-hidden="true">Night</span>
+        <span class="theme-toggle-track" aria-hidden="true"><span class="theme-toggle-thumb"></span></span>
+      </button>
+    </div>
 
-        <aside class="roster" aria-labelledby="roster-title">
-          <div class="roster-head">
-            <h2 id="roster-title" class="section-title">Communities</h2>
-            <span id="list-count" class="telemetry"></span>
-          </div>
-          <input
-            id="list-search"
-            class="roster-search"
-            type="search"
-            placeholder="Find a community"
-            aria-label="Find a community"
-          />
-          <div id="list-filters" class="pills" role="group" aria-label="Show communities"></div>
-          <div id="community-list" class="roster-list" tabindex="-1"></div>
-          <div id="list-download" class="roster-download" hidden>
-            <span class="telemetry">Download this day</span>
-            <a class="pill" data-format="csv" download>CSV</a>
-            <a class="pill" data-format="geojson" download>GeoJSON</a>
-          </div>
-        </aside>
-      </section>
+    <main>
+      <div id="panel-map" class="tab-panel" role="tabpanel" aria-labelledby="tab-map">
+        <section class="scene" aria-label="The situation on the pass shown">
+          <div class="scene-main">
+            <div id="headline" class="headline" aria-live="polite"></div>
+            <div class="map-stage">
+              <div
+                id="map"
+                role="application"
+                aria-label="Map of the communities by water-route status, with the radar images of the pass"
+              ></div>
 
-      <section id="early-warning" class="early-warning" hidden aria-labelledby="early-warning-title">
-        <div class="log-head">
-          <div>
-            <h2 id="early-warning-title" class="section-title">
-              Early warning <span class="ew-tag telemetry">Hindcast · experimental</span>
-            </h2>
-            <p class="section-copy">
-              Had this run during the 2026 dry season, how many days ahead would it have said which communities were
-              going to lose their water route? Each forecast below used only the data of its day.
+              <!-- The mission clock: the pass the map shows, floating over its top left corner -->
+              <div id="clock" class="map-panel clock"></div>
+
+              <div class="map-panel layers-panel">
+                <button
+                  id="layers-toggle"
+                  class="layers-toggle"
+                  type="button"
+                  aria-expanded="true"
+                  aria-controls="layer-controls"
+                >
+                  Layers
+                </button>
+                <div id="layer-controls" class="layer-controls"></div>
+              </div>
+
+              <p id="image-plate" class="image-plate" hidden></p>
+              <div id="map-key" class="map-panel map-key" role="group" aria-label="Map key"></div>
+            </div>
+          </div>
+
+          <aside class="roster" aria-labelledby="roster-title">
+            <div class="roster-head">
+              <h2 id="roster-title" class="section-title">Communities</h2>
+              <span id="list-count" class="telemetry"></span>
+            </div>
+            <input
+              id="list-search"
+              class="roster-search"
+              type="search"
+              placeholder="Find a community"
+              aria-label="Find a community"
+            />
+            <div id="list-filters" class="pills" role="group" aria-label="Show communities"></div>
+            <div id="community-list" class="roster-list" tabindex="-1"></div>
+            <div id="list-download" class="roster-download" hidden>
+              <span class="telemetry">Download this day</span>
+              <a class="pill" data-format="csv" download>CSV</a>
+              <a class="pill" data-format="geojson" download>GeoJSON</a>
+            </div>
+          </aside>
+        </section>
+
+        <section class="desk">
+          <div class="desk-ledger">
+            <h2 class="section-title">On this pass</h2>
+            <div id="ledger"></div>
+          </div>
+          <div class="desk-dossier">
+            <h2 class="section-title">Community</h2>
+            <div id="dossier" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <section class="method" aria-labelledby="method-title">
+          <h2 id="method-title" class="section-title">How the radar decides</h2>
+          <div class="method-columns">
+            <p>
+              Calm water reflects the radar pulse away from the satellite and shows up dark. On every pass we map that
+              water, look for a continuous water path from each community's landing to
+              <span data-hub-name>the hub town</span>, and measure the narrowest point of that path.
+            </p>
+            <p>
+              A community counts as isolated only when two passes in a row show no water route. Places that never show a
+              route the radar can resolve, and places away from any water, are left out of the counts.
+            </p>
+            <p>
+              The radar sees water, not depth. A channel can still be there and be too shallow for boats, which is why
+              narrow routes are flagged as at risk. Check against river gauges and local reports before acting.
+            </p>
+            <p>
+              Water under floating plants or flooded forest shows on its own layer: the radar sees the water beneath,
+              but such stretches can be closed to boats, so they are never counted as a route.
             </p>
           </div>
-        </div>
-        <div class="ew-columns">
-          <div id="early-warning-content" class="ew-content"></div>
-          <div class="ew-figure">
-            <p class="telemetry ew-figure-title">River level at <span data-gauge-name>the river gauge</span></p>
-            <div id="level-forecast-chart" class="ew-chart-wrap"></div>
+        </section>
+      </div>
+
+      <div id="panel-forecast" class="tab-panel" role="tabpanel" aria-labelledby="tab-forecast" hidden>
+        <section id="early-warning" class="early-warning" aria-labelledby="early-warning-title">
+          <div class="log-head">
+            <div>
+              <h2 id="early-warning-title" class="section-title">
+                Early warning <span class="ew-tag telemetry">Hindcast · experimental</span>
+              </h2>
+              <p class="section-copy">
+                Had this run during the 2026 dry season, how many days ahead would it have said which communities were
+                going to lose their water route? Each forecast below used only the data of its day.
+              </p>
+            </div>
           </div>
-        </div>
-        <div class="method-columns ew-method" id="early-warning-limits"></div>
-      </section>
-
-      <section class="desk">
-        <div class="desk-ledger">
-          <h2 class="section-title">On this pass</h2>
-          <div id="ledger"></div>
-        </div>
-        <div class="desk-dossier">
-          <h2 class="section-title">Community</h2>
-          <div id="dossier" aria-live="polite"></div>
-        </div>
-      </section>
-
-      <section class="method" aria-labelledby="method-title">
-        <h2 id="method-title" class="section-title">How the radar decides</h2>
-        <div class="method-columns">
-          <p>
-            Calm water reflects the radar pulse away from the satellite and shows up dark. On every pass we map that
-            water, look for a continuous water path from each community's landing to
-            <span data-hub-name>the hub town</span>, and measure the narrowest point of that path.
-          </p>
-          <p>
-            A community counts as isolated only when two passes in a row show no water route. Places that never show a
-            route the radar can resolve, and places away from any water, are left out of the counts.
-          </p>
-          <p>
-            The radar sees water, not depth. A channel can still be there and be too shallow for boats, which is why
-            narrow routes are flagged as at risk. Check against river gauges and local reports before acting.
-          </p>
-          <p>
-            Water under floating plants or flooded forest shows on its own layer: the radar sees the water beneath, but
-            such stretches can be closed to boats, so they are never counted as a route.
-          </p>
-        </div>
-      </section>
+          <!-- The list takes the height of the chart column and scrolls inside it: no gap beside either -->
+          <div class="ew-columns">
+            <div class="ew-list-column">
+              <div id="early-warning-content" class="ew-content" aria-live="polite">
+                <p class="ew-empty">Loading the early warning…</p>
+              </div>
+            </div>
+            <div id="early-warning-figure" class="ew-figure" hidden>
+              <p class="telemetry ew-figure-title">River level at <span data-gauge-name>the river gauge</span></p>
+              <div id="level-forecast-chart" class="ew-chart-wrap"></div>
+              <div id="early-warning-community" class="ew-community" aria-live="polite"></div>
+            </div>
+          </div>
+          <div id="early-warning-limits" class="ew-notes" aria-label="Before you trust it" role="region" hidden></div>
+        </section>
+      </div>
     </main>
 
     <footer class="footer telemetry">

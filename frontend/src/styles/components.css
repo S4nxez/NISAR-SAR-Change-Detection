@@ -1,3 +1,58 @@
+/* A tab coming in slides from the side of the tab it replaces (src/components/tabs.js sets data-enter); a panel
+   coming back from display: none starts its animation again. No fill mode: once in, the panel keeps no transform,
+   which would break the sticky elements inside it. */
+
+main {
+  overflow-x: clip;
+}
+
+.tab-panel[data-enter="forward"] {
+  animation: tab-in-forward 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+.tab-panel[data-enter="back"] {
+  animation: tab-in-back 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+@keyframes tab-in-forward {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+
+@keyframes tab-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(-32px);
+  }
+}
+
+/* Then the map's instruments settle on it: the top ones drop in, the bottom ones rise */
+.tab-panel[data-enter] .clock,
+.tab-panel[data-enter] .layers-panel {
+  animation: panel-drop 0.42s 0.16s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+.tab-panel[data-enter] .map-key,
+.tab-panel[data-enter] .image-plate {
+  animation: panel-rise 0.42s 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+@keyframes panel-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes panel-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
 /* The scene: the day's headline and the map on the left, the community list on the right */
 
 .scene {
@@ -116,7 +171,7 @@
 }
 
 .glyph-outlined {
-  stroke: #ffffff;
+  stroke: #000000;
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
 }

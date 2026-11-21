@@ -1,4 +1,4 @@
-// The early warning section in the whole page: shown only when the API has one, and never touching the main view.
+// The early warning in the whole page: its own forecast tab, next to the map's, never touching the main view.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -20,15 +20,28 @@ const PAGE = `
   <span data-area-name></span><span data-hub-name></span><span data-gauge-name></span><span data-gauge-source></span>
   <span id="data-mode"></span><div id="clock"></div>
   <button id="theme-toggle" type="button" role="switch" aria-checked="true"></button>
-  <div id="headline"></div><div id="map"></div>
-  <button id="layers-toggle" aria-controls="layer-controls" aria-expanded="true">Layers</button>
-  <div id="layer-controls"></div><p id="image-plate" hidden></p><div id="map-key"></div>
-  <span id="list-count"></span><input id="list-search" /><div id="list-filters"></div><div id="community-list"></div>
-  <div id="list-download" hidden><a data-format="csv"></a><a data-format="geojson"></a></div>
-    <div id="ledger"></div><div id="dossier"></div><span id="record-updated" hidden></span>
-  <section id="early-warning" hidden>
-    <div id="early-warning-content"></div><div id="level-forecast-chart"></div><div id="early-warning-limits"></div>
-  </section>`;
+  <div role="tablist">
+    <button id="tab-map" role="tab" data-tab="map" aria-controls="panel-map">Map</button>
+    <button id="tab-forecast" role="tab" data-tab="forecast" aria-controls="panel-forecast">Forecast</button>
+  </div>
+  <div id="panel-map" role="tabpanel">
+    <div id="headline"></div><div id="map"></div>
+    <button id="layers-toggle" aria-controls="layer-controls" aria-expanded="true">Layers</button>
+    <div id="layer-controls"></div><p id="image-plate" hidden></p><div id="map-key"></div>
+    <span id="list-count"></span><input id="list-search" /><div id="list-filters"></div><div id="community-list"></div>
+    <div id="list-download" hidden><a data-format="csv"></a><a data-format="geojson"></a></div>
+    <div id="ledger"></div><div id="dossier"></div>
+  </div>
+  <div id="panel-forecast" role="tabpanel" hidden>
+    <section id="early-warning">
+      <div id="early-warning-content"><p>Loading</p></div>
+      <div id="early-warning-figure" hidden>
+        <div id="level-forecast-chart"></div><div id="early-warning-community"></div>
+      </div>
+      <div id="early-warning-limits"></div>
+    </section>
+  </div>
+  <span id="record-updated" hidden></span>`;
 
 const API = "./api/v1/aois/tefe";
 const OVERVIEW = apiOverview([
@@ -38,8 +51,10 @@ const OVERVIEW = apiOverview([
 
 let copies = 0;
 
-async function startApp(earlyWarning) {
+/** Loads the page with `earlyWarning` as the API's answer (undefined: 404), opening on `hash`. */
+async function startApp(earlyWarning, { hash = "" } = {}) {
   const document = installDom(PAGE);
+  if (hash) window.location.hash = hash;
   globalThis.location = window.location;
   globalThis.history = window.history;
   const map = installLeaflet();
@@ -66,41 +81,119 @@ async function startApp(earlyWarning) {
   };
   await import(`../src/app.js?ew=${++copies}`);
   await waitFor(() => document.querySelector("#community-list").children.length > 0);
-  await waitFor(() => map.invalidated);
-  await new Promise((resolve) => setTimeout(resolve, 20));
-  return { document };
+  if (!hash.includes("t=forecast")) await waitFor(() => map.invalidated);
+  await waitFor(() => !/Loading/.test(document.querySelector("#early-warning-content").textContent));
+  return { document, map };
 }
 
-test("on 404 the section stays hidden", async () => {
+const $ = (document, selector) => document.querySelector(selector);
+
+test("the page opens on the map tab, the forecast tab hidden and out of the URL", async () => {
+  const { document } = await startApp(REPORT);
+
+  assert.equal($(document, "#panel-map").hidden, false);
+  assert.equal($(document, "#panel-forecast").hidden, true);
+  assert.equal($(document, "#tab-map").getAttribute("aria-selected"), "true");
+  assert.doesNotMatch(window.location.hash, /t=/);
+});
+
+test("on 404 the forecast tab says no early warning is published, without a chart", async () => {
   const { document } = await startApp(undefined);
 
-  assert.equal(document.querySelector("#early-warning").hidden, true);
-  assert.equal(document.querySelector("#early-warning-content").innerHTML, "");
+  $(document, "#tab-forecast").click();
+
+  assert.match($(document, "#early-warning-content").textContent, /No early warning has been published/);
+  assert.equal($(document, "#early-warning-figure").hidden, true);
+  assert.equal($(document, "#level-forecast-chart").innerHTML, "");
 });
 
-test("with an early warning the section shows, open, and the main view says exactly the same", async () => {
+test("the forecast tab shows the early warning and its chart, and the main view says exactly the same", async () => {
   const without = await startApp(undefined);
-  const ledger = without.document.querySelector("#ledger").textContent;
-  const headline = without.document.querySelector("#headline").textContent;
+  const ledger = $(without.document, "#ledger").textContent;
+  const headline = $(without.document, "#headline").textContent;
 
   const { document } = await startApp(REPORT);
-  await waitFor(() => !document.querySelector("#early-warning").hidden);
+  $(document, "#tab-forecast").click();
 
-  assert.match(document.querySelector("#early-warning-content").textContent, /Uarini/);
-  assert.ok(document.querySelector("#level-forecast-chart svg"), "the chart is drawn without a click");
+  assert.equal($(document, "#panel-forecast").hidden, false);
+  assert.equal($(document, "#panel-map").hidden, true);
+  assert.match(window.location.hash, /t=forecast/);
+  assert.match($(document, "#early-warning-content").textContent, /Uarini/);
+  assert.equal($(document, "#early-warning-figure").hidden, false);
+  assert.ok($(document, "#level-forecast-chart svg"), "the chart is drawn without a click on a community");
   assert.equal(document.querySelectorAll("#early-warning-limits li").length, 2);
-  assert.equal(document.querySelector("#ledger").textContent, ledger);
-  assert.equal(document.querySelector("#headline").textContent, headline);
+  assert.equal($(document, "#ledger").textContent, ledger);
+  assert.equal($(document, "#headline").textContent, headline);
 });
 
-test("picking a community in the section draws its thresholds", async () => {
+test("the chart waits for its tab: a hidden tab has no width to draw it to", async () => {
   const { document } = await startApp(REPORT);
-  await waitFor(() => !document.querySelector("#early-warning").hidden);
+
+  assert.match($(document, "#early-warning-content").textContent, /Uarini/, "the list is ready");
+  assert.equal($(document, "#level-forecast-chart").innerHTML, "");
+});
+
+test("picking a community in the forecast tab draws its thresholds", async () => {
+  const { document } = await startApp(REPORT);
+  $(document, "#tab-forecast").click();
 
   document.querySelector('[data-community="late"]').click();
 
   assert.equal(document.querySelector('[data-community="late"]').getAttribute("aria-pressed"), "true");
   assert.equal(document.querySelectorAll("#level-forecast-chart .ew-threshold").length, 1);
+  assert.equal($(document, "#early-warning-community .ew-card-name").textContent, "Nogueira");
+});
+
+test("a window filter narrows the list, and the chart and card move to its first community", async () => {
+  const { document } = await startApp(REPORT);
+  $(document, "#tab-forecast").click();
+  assert.equal($(document, "#early-warning-community .ew-card-name").textContent, "Uarini");
+
+  $(document, '[data-window="later"]').click();
+
+  assert.deepEqual(
+    [...document.querySelectorAll(".ew-row")].map((row) => row.dataset.community),
+    ["late"],
+  );
+  assert.equal($(document, '[data-window="later"]').getAttribute("aria-pressed"), "true");
+  assert.equal($(document, "#early-warning-community .ew-card-name").textContent, "Nogueira");
+
+  $(document, '[data-window="all"]').click();
+  assert.equal(document.querySelectorAll(".ew-row").length, 3);
+  assert.equal($(document, "#early-warning-community .ew-card-name").textContent, "Nogueira", "the pick is kept");
+});
+
+test("the card under the chart follows the community picked, named as on the map", async () => {
+  const { document } = await startApp(REPORT);
+  $(document, "#tab-forecast").click();
+
+  assert.equal($(document, "#early-warning-community .ew-card-name").textContent, "Uarini");
+  assert.match($(document, "#early-warning-community").textContent, /Cut off expected around/);
+});
+
+test("a link to the forecast tab opens on it; the map is laid out only once its tab shows", async () => {
+  const { document, map } = await startApp(REPORT, { hash: "#t=forecast" });
+  await waitFor(() => $(document, "#level-forecast-chart svg"));
+
+  assert.equal($(document, "#panel-forecast").hidden, false);
+  assert.equal(map.mapContainer, null, "no map drawn in a hidden tab");
+
+  $(document, "#tab-map").click();
+  await waitFor(() => map.invalidated);
+
+  assert.equal(map.mapContainer, "map");
+  assert.equal($(document, "#panel-map").hidden, false);
+  assert.doesNotMatch(window.location.hash, /t=/);
+});
+
+test("back on the map tab, Leaflet measures the map again", async () => {
+  const { document, map } = await startApp(REPORT);
+  $(document, "#tab-forecast").click();
+  map.invalidated = false;
+
+  $(document, "#tab-map").click();
+
+  assert.equal(map.invalidated, true);
 });
 
 test("loadEarlyWarning is null on 404, on a failed request and on a document that is not experimental", async () => {
