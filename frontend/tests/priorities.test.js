@@ -87,7 +87,6 @@ test("all of them: those of the tiers first, in order, then the rest by name", (
   const result = priorities();
   assert.deepEqual(ids(result.all), ["gone", "now", "week", "month", "narrow", "maybe", "safe"]);
   assert.equal(result.all.at(-1).tier, null);
-  assert.equal(result.all[0].atRiskCm, 1540);
 });
 
 test("at the same chance the other horizons decide, then the highest cut-off level, then the name", () => {

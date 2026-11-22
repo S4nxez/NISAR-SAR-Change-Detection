@@ -1,5 +1,5 @@
 /* The forecast of one community in detail (src/components/communityForecast.js): a search, what is expected of it, the
-   river against its levels and the figures beside it. */
+   river against its cut-off level and the figures beside it. */
 
 .cf {
   display: flex;
@@ -188,10 +188,6 @@
   display: block;
   padding: 6px 4px;
   font-size: 12.5px;
-}
-
-.cf-chance-narrow .pr-chance {
-  background: color-mix(in srgb, var(--at-risk) calc(var(--p) * 55%), var(--deck-2));
 }
 
 .cf-list {

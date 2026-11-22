@@ -2,7 +2,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { assessment, community, installDom } from "./helpers/browser.js";
-import { outlookText, radarPoints, renderCommunityForecast, verdictOf } from "../src/components/communityForecast.js";
+import {
+  cutOffTier,
+  outlookText,
+  radarPoints,
+  renderCommunityForecast,
+  verdictOf,
+} from "../src/components/communityForecast.js";
 import { prioritiesOf } from "../src/priorities.js";
 import { REPORT } from "./helpers/earlyWarning.js";
 
@@ -66,25 +72,30 @@ test("one still linked: how far it is from being cut off, when, and what the rad
 test("its title calls each tier by its name", () => {
   assert.equal(verdictOf({ tier: "cut" }), "Cut off");
   assert.equal(verdictOf({ tier: "week" }), "Cut off expected: within 7 days");
-  assert.equal(verdictOf({ tier: "narrowing" }), "Route narrowing");
+  assert.equal(verdictOf({ tier: "narrowing" }), "No cut-off expected", "a narrow route is a route");
+  assert.equal(cutOffTier({ tier: "narrowing" }), null);
+  assert.equal(cutOffTier({ tier: "week" }).label, "Within 7 days");
   assert.equal(verdictOf({ tier: null }), "No cut-off expected");
 });
 
-test("the radar passes with a level, in words; a loss to confirm says so", () => {
+test("the radar passes with a level, in words; a loss to confirm says so and a narrow route is a route", () => {
   const history = {
     assessments: [
       assessment("2026-08-01", "connected", 100),
+      assessment("2026-08-19", "at_risk", 0, "narrow_route"),
       assessment("2026-08-31", "at_risk", null, "no_route_unconfirmed"),
       assessment("2026-09-12", "isolated", null, "no_route_confirmed"),
     ],
   };
   const levels = new Map([
+    ["2026-08-19", 1020],
     ["2026-08-31", 900.4],
     ["2026-09-12", 860],
   ]);
   assert.deepEqual(
     radarPoints(history, levels).map((point) => [point.date, point.cm, point.mark, point.label]),
     [
+      ["2026-08-19", 1020, "connected", "19 Aug 2026: Connected, river at 1020 cm"],
       ["2026-08-31", 900.4, "lost", "31 Aug 2026: Lost, to confirm, river at 900 cm"],
       ["2026-09-12", 860, "isolated", "12 Sep 2026: Isolated, river at 860 cm"],
     ],
@@ -117,8 +128,6 @@ function drawn({ id = "soon", history = null, report = REPORT } = {}) {
       history,
       levels: new Map([["2026-08-31", 900]]),
       hubName: "Tefé",
-      thresholdM: 60,
-      classesM: [40, 60, 100],
     },
     { onMap: (one) => picked.push(one) },
   );
@@ -132,7 +141,7 @@ const factsOf = (container) =>
     ]),
   );
 
-test("it names the community, says what is expected, and gives its levels and chances", () => {
+test("it names the community, says what is expected, and gives its cut-off level and chances, nothing of how wide its route is", () => {
   const { container, picked } = drawn();
   assert.equal(container.querySelector(".cf-name").textContent, "Uarini");
   assert.equal(container.querySelector(".cf-where").textContent, "Hamlet · 39 km N of Tefé");
@@ -140,21 +149,21 @@ test("it names the community, says what is expected, and gives its levels and ch
   assert.match(container.querySelector(".cf-outlook").textContent, /has to fall 40 cm to its cut-off level \(860 cm\)/);
   assert.ok(container.querySelector(".cf-chart svg"));
   assert.deepEqual(
-    [...container.querySelectorAll(".cf-chance-cut .pr-chance")].map((cell) => cell.textContent),
+    [...container.querySelectorAll(".cf-chances .pr-chance")].map((cell) => cell.textContent),
     ["40 %", "70 %", "90 %"],
   );
   assert.deepEqual(factsOf(container), {
     "Cut off below": "860 cm",
-    "Under 60 m wide below": "900 cm",
     "River on 1 Sep": "900 cm40 cm above its cut-off level",
     "Cut off expected": "~ 8 Sepin 7 days",
-    "Radar of 31 Aug": "At risk",
+    "Radar of 31 Aug": "Connected",
   });
+  assert.doesNotMatch(container.textContent, /narrow|wide|at risk/i);
   container.querySelector("[data-on-map]").click();
   assert.deepEqual(picked, ["soon"]);
 });
 
-test("its history adds what the radar saw: on the chart, the route's narrowest point and when it was last linked", () => {
+test("its history adds what the radar saw: on the chart, and when it was last linked", () => {
   const history = {
     assessments: [
       assessment("2026-08-19", "at_risk", 40, "narrow_route"),
@@ -163,9 +172,7 @@ test("its history adds what the radar saw: on the chart, the route's narrowest p
   };
   const { container } = drawn({ history });
   assert.equal(container.querySelectorAll(".ew-pass").length, 1);
-  const facts = factsOf(container);
-  assert.equal(facts["Narrowest point of the route"], "no routeon 31 Aug");
-  assert.equal(facts["Last linked to Tefé"], "19 Aug 2026");
+  assert.equal(factsOf(container)["Last linked to Tefé"], "19 Aug 2026");
   const none = drawn({ history: { assessments: [assessment("2026-08-31", "isolated", null, "no_route_confirmed")] } });
   assert.equal(factsOf(none.container)["Last linked to Tefé"], "not on record");
 });

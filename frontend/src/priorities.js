@@ -169,7 +169,6 @@ export function prioritiesOf(report, { communities = [], hub = null, radar = nul
       cutoffDate: community.expected_cutoff_date ?? null,
       inDays: community.expected_cutoff_date ? daysBetween(issuedAt, community.expected_cutoff_date) : null,
       cutOffCm,
-      atRiskCm: community.at_risk_below_cm ?? null,
       ...untilOf(report, cutOffCm),
       marginCm: levelCm != null && cutOffCm != null ? Math.round(levelCm - cutOffCm) : null,
       radarStatus,

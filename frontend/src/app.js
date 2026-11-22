@@ -4,7 +4,7 @@
 import { neighbourPass, passForDay, renderClock, selectablePasses } from "./components/clock.js";
 import { filterCommunities, renderCommunityList, renderListFilters } from "./components/communityList.js";
 import { renderDossier } from "./components/dossier.js";
-import { renderCommunityForecast } from "./components/communityForecast.js";
+import { cutOffTier, renderCommunityForecast } from "./components/communityForecast.js";
 import { setUpCommunitySearch } from "./components/communitySearch.js";
 import { renderHeadline } from "./components/headline.js";
 import { renderLayerControls } from "./components/layerControls.js";
@@ -17,8 +17,8 @@ import { readHash, writeHash } from "./hashState.js";
 import { imageryChoices, layersToShow } from "./imagery.js";
 import { exportUrl, loadEarlyWarning, loadHistory, loadOverview, loadPass } from "./services/api.js";
 import { BASEMAP_CREDITS, createMap } from "./services/mapService.js";
-import { TIERS, prioritiesOf } from "./priorities.js";
-import { bySeverity } from "./status.js";
+import { prioritiesOf } from "./priorities.js";
+import { bySeverity, routeMark } from "./status.js";
 import { currentTheme, toggleTheme } from "./theme.js";
 
 const PLAY_STEP_MS = 1300;
@@ -223,8 +223,6 @@ function renderCommunityView() {
       history: earlyWarning.histories.get(item?.id) ?? null,
       levels: passLevels(),
       hubName: hubName(),
-      thresholdM: area()?.connectedMinWidthM ?? null,
-      classesM: classes(),
     },
     { onMap: showOnMap },
   );
@@ -266,8 +264,8 @@ function setUpForecastSearch() {
         id: item.id,
         name: item.name,
         where: item.place ? `${Math.round(item.place.km)} km ${item.place.wind}` : "",
-        note: TIERS.find((tier) => tier.id === item.tier)?.label ?? "",
-        mark: item.radarMark,
+        note: cutOffTier(item)?.label ?? "",
+        mark: routeMark(item.radarMark),
       })),
     onPick: pickForecast,
   });

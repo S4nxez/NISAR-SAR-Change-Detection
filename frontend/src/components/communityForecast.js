@@ -1,20 +1,23 @@
-// The forecast of one community, in detail: what is expected of it in a sentence, the river against its levels with
-// every radar pass on it, how likely each thing is and what the radar saw. Why it is (or isn't) among the priorities.
-import { escapeHtml, formatDay, formatShortDay, widthClassLabel } from "../format.js";
+// The forecast of one community, in detail: what is expected of it in a sentence, the river against its cut-off level
+// with every radar pass on it, how likely it is to be cut off and what the radar saw. Only that matters here: a route is
+// a route, however narrow.
+import { escapeHtml, formatDay, formatShortDay } from "../format.js";
 import { TIERS, chanceText } from "../priorities.js";
-import { KIND_LABELS, MARKS, markOfAssessment } from "../status.js";
+import { KIND_LABELS, MARKS, markOfAssessment, routeMark } from "../status.js";
 import { lastLinked } from "./dossier.js";
 import { glyph } from "./glyph.js";
 import { renderLevelForecastChart } from "./levelForecastChart.js";
 
 const days = (count) => `${count} ${count === 1 ? "day" : "days"}`;
 
+/** The group of a community among those cut off or expected to be; null for the rest, narrow routes included. */
+export const cutOffTier = (item) => TIERS.find((tier) => tier.id === item.tier && tier.focus) ?? null;
+
 /** What the tier of a community is called in its title. */
 export function verdictOf(item) {
   if (item.tier === "cut") return "Cut off";
-  if (item.tier === "narrowing") return "Route narrowing";
-  if (!item.tier) return "No cut-off expected";
-  return `Cut off expected: ${TIERS.find((tier) => tier.id === item.tier).label.toLowerCase()}`;
+  const tier = cutOffTier(item);
+  return tier ? `Cut off expected: ${tier.label.toLowerCase()}` : "No cut-off expected";
 }
 
 /** When the river is forecast back over a community's cut-off level, as the end of a sentence. */
@@ -65,7 +68,7 @@ export function radarPoints(history, levels) {
   return (history?.assessments ?? [])
     .filter((item) => levels.has(item.acquiredOn))
     .map((item) => {
-      const mark = markOfAssessment(item);
+      const mark = routeMark(markOfAssessment(item));
       return {
         date: item.acquiredOn,
         cm: levels.get(item.acquiredOn),
@@ -79,17 +82,17 @@ const fact = (label, value, small = "") =>
   `<div><dt class="telemetry">${escapeHtml(label)}</dt><dd>${value}${small ? `<small>${escapeHtml(small)}</small>` : ""}</dd></div>`;
 const centimetres = (cm) => (cm == null ? "—" : `${Math.round(cm)} cm`);
 
-function chanceRow(label, item, field, tone) {
+function chanceRow(item) {
   const cells = item.chances
     .map(
-      (value) =>
-        `<td><span class="pr-chance" style="--p: ${(value[field] ?? 0).toFixed(2)}">${chanceText(value[field])}</span></td>`,
+      ({ isolated }) =>
+        `<td><span class="pr-chance" style="--p: ${(isolated ?? 0).toFixed(2)}">${chanceText(isolated)}</span></td>`,
     )
     .join("");
-  return `<tr class="cf-chance-${tone}"><th scope="row">${label}</th>${cells}</tr>`;
+  return `<tr><th scope="row">Cut off</th>${cells}</tr>`;
 }
 
-function facts(item, { history, priorities, hubName, thresholdM, classesM }) {
+function facts(item, { history, priorities, hubName }) {
   const { radarDay, issuedAt, levelCm } = priorities;
   const margin =
     item.marginCm == null
@@ -100,9 +103,9 @@ function facts(item, { history, priorities, hubName, thresholdM, classesM }) {
   const latest = (history?.assessments ?? []).filter((entry) => entry.status !== "no_data").at(-1) ?? null;
   const linked = history && latest ? lastLinked(history.assessments, latest.acquiredOn) : null;
   const below = item.marginCm != null && item.marginCm <= 0;
+  const radarMark = routeMark(item.radarMark);
   return [
     fact("Cut off below", centimetres(item.cutOffCm)),
-    fact(thresholdM ? `Under ${thresholdM} m wide below` : "Narrow route below", centimetres(item.atRiskCm)),
     fact(`River on ${formatShortDay(issuedAt)}`, centimetres(levelCm), margin),
     below && (item.untilDate || item.untilBeyond)
       ? fact(
@@ -117,17 +120,10 @@ function facts(item, { history, priorities, hubName, thresholdM, classesM }) {
             item.inDays <= 1 ? "any day" : `in ${days(item.inDays)}`,
           )
         : fact("Cut off expected", "No"),
-    item.radarMark && radarDay
+    radarMark && radarDay
       ? fact(
           `Radar of ${formatShortDay(radarDay)}`,
-          `<span class="cf-status">${glyph(item.radarMark, 11)}${MARKS[item.radarMark].label}</span>`,
-        )
-      : "",
-    latest
-      ? fact(
-          "Narrowest point of the route",
-          escapeHtml(widthClassLabel(latest.routeWidthM, latest.status, classesM, latest.reason)),
-          `on ${formatShortDay(latest.acquiredOn)}`,
+          `<span class="cf-status">${glyph(radarMark, 11)}${MARKS[radarMark].label}</span>`,
         )
       : "",
     latest ? fact(`Last linked to ${hubName}`, linked ? formatDay(linked.acquiredOn) : "not on record") : "",
@@ -137,7 +133,7 @@ function facts(item, { history, priorities, hubName, thresholdM, classesM }) {
 /**
  * Fills `container` with the forecast of `item` (one of the priorities' `all`). `context` brings the `report`, the
  * `priorities` it comes from, the community's `history` (null while it loads), the `levels` of the radar passes by day
- * and what the page calls things (`hubName`, `thresholdM`, `classesM`). `onMap(id)` hears of the way to the map.
+ * and the hub's name (`hubName`). `onMap(id)` hears of the way to the map.
  */
 export function renderCommunityForecast(container, item, context, { onMap = () => {} } = {}) {
   if (!item) {
@@ -148,13 +144,13 @@ export function renderCommunityForecast(container, item, context, { onMap = () =
   const kind = KIND_LABELS[item.kind] ?? "Community";
   const where = item.place ? `${kind} · ${Math.round(item.place.km)} km ${item.place.wind} of ${hubName}` : kind;
   container.innerHTML = `
-    <header class="cf-head pr-tier-${item.tier ?? "none"}">
+    <header class="cf-head pr-tier-${cutOffTier(item)?.id ?? "none"}">
       <p class="cf-title"><b class="cf-name">${escapeHtml(item.name)}</b> <span class="cf-where">${escapeHtml(where)}</span> <span class="cf-verdict">${verdictOf(item)}</span> <button type="button" class="pill cf-on-map" data-on-map="${escapeHtml(item.id)}">See it on the map</button></p>
       <p class="cf-outlook">${escapeHtml(outlookText(item, priorities))}</p>
     </header>
     <div class="cf-body">
       <figure class="cf-figure">
-        <figcaption class="telemetry">The river, its levels and what the radar saw on each pass</figcaption>
+        <figcaption class="telemetry">The river, its cut-off level and what the radar saw on each pass</figcaption>
         <div class="cf-chart"></div>
       </figure>
       <aside class="cf-facts">
@@ -162,7 +158,7 @@ export function renderCommunityForecast(container, item, context, { onMap = () =
           <thead><tr><th scope="col">Chance on that day</th>${priorities.horizons
             .map((horizon) => `<th scope="col">${horizon.days} d<small>${formatShortDay(horizon.date)}</small></th>`)
             .join("")}</tr></thead>
-          <tbody>${chanceRow("Cut off", item, "isolated", "cut")}${chanceRow("Narrow or cut off", item, "atRisk", "narrow")}</tbody>
+          <tbody>${chanceRow(item)}</tbody>
         </table>
         <dl class="cf-list">${facts(item, context)}</dl>
       </aside>

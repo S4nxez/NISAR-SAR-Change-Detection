@@ -48,7 +48,8 @@ The forecast tab has views of its own (`#t=forecast&s=<view>`):
   their distance and direction from the hub and a map of their numbers. A group too big to fit goes in columns, then in
   pages. `src/priorities.js` sorts them; a forecast older than 10 days is flagged as a test on past data.
 - **Community by community:** a search for any monitored community and its forecast in detail: what is expected of it in
-  a sentence, the river against its levels with every radar pass on it, its chances and what the radar saw.
+  a sentence, the river against its cut-off level with every radar pass on it, its chances and what the radar saw. Only
+  losing the route counts there: a narrow one is a route like any other.
 
 The map tab fits the window, without page scroll (`src/styles/one-screen.css`): the masthead shrinks with the window's
 height and docks into the tab bar when it is short, and on a phone the layers fold over the map and the list is a

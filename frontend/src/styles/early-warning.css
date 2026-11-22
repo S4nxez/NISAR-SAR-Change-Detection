@@ -1,5 +1,5 @@
-/* The forecast's chart of the river: the level in the gauge's lavender, as on the map; the community's levels in the
-   map's own status colours. */
+/* The forecast's chart of the river: the level in the gauge's lavender, as on the map; the community's cut-off
+   level in red. */
 
 .ew-empty {
   padding: 10px 6px;
@@ -27,22 +27,15 @@
   stroke-dasharray: 5 4;
 }
 
-/* The selected community's thresholds: the map's amber (at risk) and red (cut off), thick enough to read at once, their
-   labels in the same colour with a halo of the page so the forecast band never swallows them */
+/* The selected community's cut-off level, thick enough to read at once, its label with a halo of the page so the
+   forecast band never swallows it */
 .ew-threshold line {
+  stroke: var(--when-week);
   stroke-width: 2;
 }
 
-.ew-threshold-at-risk line {
-  stroke: var(--at-risk);
-  stroke-dasharray: 7 4;
-}
-
-.ew-threshold-cut-off line {
-  stroke: var(--when-week);
-}
-
 .ew-threshold text {
+  fill: var(--when-week);
   font-weight: 700;
   paint-order: stroke;
   stroke: var(--night);
@@ -50,22 +43,8 @@
   stroke-linejoin: round;
 }
 
-.ew-threshold-at-risk text {
-  fill: var(--at-risk);
-}
-
-.ew-threshold-cut-off text {
-  fill: var(--when-week);
-}
-
-/* The levels they bound, under everything else and faint: at risk between them as a flat band, cut off below the
-   lower one fading from its line to nothing, so the two never read as one block */
-.ew-zone-at-risk {
-  fill: var(--at-risk);
-  fill-opacity: 0.09;
-}
-
-.ew-zone-cut-off {
+/* The levels below it, under everything else and faint, fading from its line to nothing */
+.ew-zone {
   fill: url(#ew-cut-off-fade);
 }
 
@@ -94,10 +73,6 @@
   height: 10px;
   border: 0;
   background: color-mix(in srgb, var(--gauge) 16%, transparent);
-}
-
-.ew-swatch-at-risk {
-  border-top: 2px dashed var(--at-risk);
 }
 
 .ew-swatch-cut-off {
