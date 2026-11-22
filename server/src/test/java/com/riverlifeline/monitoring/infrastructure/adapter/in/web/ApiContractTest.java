@@ -219,10 +219,14 @@ class ApiContractTest {
         mvc.perform(get(TEFE + "/early-warning"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType("application/json"))
-                .andExpect(jsonPath("$.schema_version").value("1.0.0"))
+                .andExpect(jsonPath("$.schema_version").value("1.1.0"))
                 .andExpect(jsonPath("$.aoi_id").value("tefe"))
                 .andExpect(jsonPath("$.experimental").value(true))
-                .andExpect(jsonPath("$.hindcast.issues.length()").value(3));
+                .andExpect(jsonPath("$.hindcast.issues.length()").value(3))
+                .andExpect(jsonPath("$.method.thresholds.prior").value("river_twin"))
+                .andExpect(jsonPath("$.communities[0].isolated_below_range_cm.length()")
+                        .value(2))
+                .andExpect(jsonPath("$.communities[0].observations.nisar").isNumber());
     }
 
     @Test

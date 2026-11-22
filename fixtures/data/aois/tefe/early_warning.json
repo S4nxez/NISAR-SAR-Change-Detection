@@ -1,15 +1,16 @@
 {
- "schema_version": "1.0.0",
+ "schema_version": "1.1.0",
  "aoi_id": "tefe",
- "generated_at": "2026-11-15T13:09:31Z",
+ "generated_at": "2026-11-22T16:55:14Z",
  "experimental": true,
  "method": {
-  "summary": "Each pixel is dry when the gauge is below the level it was dry at in 1984-2021 (JRC water occurrence against the gauge record); the routes of the method run on that water at every level, giving each community the level below which it is at risk or cut off. An anomaly-persistence forecast of the gauge, with the spread of its past errors, turns those levels into probabilities and an expected cut-off date. FIXTURE: the passes are hand-made (fixtures/data/aois/tefe/early_warning_passes.json, invented statuses, no water masks), so the hindcast numbers only exercise the page; they are not results.",
+  "summary": "Each pixel is dry when the gauge is below the level it was dry at in 1984-2021 (JRC water occurrence against the gauge record); the routes of the method run on that water at every level, giving each community the level below which it is at risk or cut off. Those levels are the prior: every NISAR pass and Sentinel-1 scene that judged the community at a known gauge level updates them, leaving a most likely level and a range. An anomaly-persistence forecast of the gauge, with the spread of its past errors, turns those levels into probabilities and an expected cut-off date. FIXTURE: the passes are hand-made (fixtures/data/aois/tefe/early_warning_passes.json, invented statuses, no water masks), so the hindcast numbers only exercise the page; they are not results.",
   "limitations": [
    "Width is not depth: a channel wide enough on the radar can still be too shallow for a boat.",
    "The water occurrence ends in 2021, and sediment moves channels: the drying map ages.",
    "Lake Tefé does not always follow the gauge on the Solimões: its level lags and differs.",
-   "One dry season of radar labels (2026) to check it against.",
+   "The hindcast is scored on one dry season of NISAR passes (2026).",
+   "Sentinel-1 (C band) sees little under trees and reads wind-roughened water as land: a scene weighs less than a NISAR pass, but many scenes wrong the same way still move a level.",
    "A hindcast is not a promise: the next drought will not repeat the last one."
   ],
   "level_step_cm": 10.0,
@@ -17,7 +18,24 @@
    410.0,
    1730.0
   ],
-  "occurrence_no_data_share": 0.0
+  "occurrence_no_data_share": 0.0,
+  "thresholds": {
+   "prior": "river_twin",
+   "prior_sd_cm": 25.0,
+   "prior_sd_learnt": true,
+   "error_rates": {
+    "nisar": 0.05,
+    "sentinel1": 0.15
+   },
+   "levels_cm": [
+    410.0,
+    2100.0
+   ],
+   "observations": {
+    "nisar": 8,
+    "sentinel1": 0
+   }
+  }
  },
  "gauge": {
   "station_code": "12900001",
@@ -1534,6 +1552,22 @@
    "class": "monitored",
    "at_risk_below_cm": 1400.0,
    "isolated_below_cm": 1350.0,
+   "at_risk_below_range_cm": [
+    1370.0,
+    1430.0
+   ],
+   "isolated_below_range_cm": [
+    1320.0,
+    1380.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1400.0,
+    "isolated_below_cm": 1350.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.78549,
@@ -1565,6 +1599,22 @@
    "class": "monitored",
    "at_risk_below_cm": 1610.0,
    "isolated_below_cm": 1410.0,
+   "at_risk_below_range_cm": [
+    1580.0,
+    1640.0
+   ],
+   "isolated_below_range_cm": [
+    1380.0,
+    1440.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1610.0,
+    "isolated_below_cm": 1410.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.94965,
@@ -1594,8 +1644,24 @@
   {
    "community_id": "osm3986860600",
    "class": "monitored",
-   "at_risk_below_cm": 1730.0,
+   "at_risk_below_cm": 1740.0,
    "isolated_below_cm": 1490.0,
+   "at_risk_below_range_cm": [
+    1730.0,
+    1770.0
+   ],
+   "isolated_below_range_cm": [
+    1460.0,
+    1520.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1730.0,
+    "isolated_below_cm": 1490.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.79395,
@@ -1625,8 +1691,24 @@
   {
    "community_id": "osm3986860623",
    "class": "monitored",
-   "at_risk_below_cm": 1730.0,
+   "at_risk_below_cm": 1740.0,
    "isolated_below_cm": 1490.0,
+   "at_risk_below_range_cm": [
+    1730.0,
+    1770.0
+   ],
+   "isolated_below_range_cm": [
+    1460.0,
+    1520.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1730.0,
+    "isolated_below_cm": 1490.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.79395,
@@ -1658,6 +1740,22 @@
    "class": "monitored",
    "at_risk_below_cm": 1570.0,
    "isolated_below_cm": 1500.0,
+   "at_risk_below_range_cm": [
+    1540.0,
+    1600.0
+   ],
+   "isolated_below_range_cm": [
+    1470.0,
+    1530.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1570.0,
+    "isolated_below_cm": 1500.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.64869,
@@ -1689,6 +1787,22 @@
    "class": "monitored",
    "at_risk_below_cm": 1550.0,
    "isolated_below_cm": 1270.0,
+   "at_risk_below_range_cm": [
+    1520.0,
+    1580.0
+   ],
+   "isolated_below_range_cm": [
+    1240.0,
+    1300.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1550.0,
+    "isolated_below_cm": 1270.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -65.00509,
@@ -1700,12 +1814,12 @@
     {
      "horizon_days": 7,
      "p_at_risk": 1.0,
-     "p_isolated": 0.918
+     "p_isolated": 0.868
     },
     {
      "horizon_days": 14,
      "p_at_risk": 1.0,
-     "p_isolated": 1.0
+     "p_isolated": 0.998
     },
     {
      "horizon_days": 30,
@@ -1720,17 +1834,33 @@
    "class": "monitored",
    "at_risk_below_cm": 1340.0,
    "isolated_below_cm": 1230.0,
+   "at_risk_below_range_cm": [
+    1310.0,
+    1370.0
+   ],
+   "isolated_below_range_cm": [
+    1200.0,
+    1260.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1340.0,
+    "isolated_below_cm": 1230.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": null,
    "warnings": [
     {
      "horizon_days": 7,
-     "p_at_risk": 1.0,
-     "p_isolated": 0.575
+     "p_at_risk": 0.999,
+     "p_isolated": 0.58
     },
     {
      "horizon_days": 14,
      "p_at_risk": 1.0,
-     "p_isolated": 1.0
+     "p_isolated": 0.962
     },
     {
      "horizon_days": 30,
@@ -1745,6 +1875,22 @@
    "class": "monitored",
    "at_risk_below_cm": 1550.0,
    "isolated_below_cm": 1110.0,
+   "at_risk_below_range_cm": [
+    1520.0,
+    1580.0
+   ],
+   "isolated_below_range_cm": [
+    1080.0,
+    1140.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1550.0,
+    "isolated_below_cm": 1110.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -65.00509,
@@ -1756,17 +1902,17 @@
     {
      "horizon_days": 7,
      "p_at_risk": 1.0,
-     "p_isolated": 0.0
+     "p_isolated": 0.003
     },
     {
      "horizon_days": 14,
      "p_at_risk": 1.0,
-     "p_isolated": 0.46
+     "p_isolated": 0.463
     },
     {
      "horizon_days": 30,
      "p_at_risk": 1.0,
-     "p_isolated": 0.886
+     "p_isolated": 0.885
     }
    ],
    "expected_cutoff_date": "2026-09-16"
@@ -1776,6 +1922,22 @@
    "class": "monitored",
    "at_risk_below_cm": 1330.0,
    "isolated_below_cm": 1090.0,
+   "at_risk_below_range_cm": [
+    1300.0,
+    1360.0
+   ],
+   "isolated_below_range_cm": [
+    1060.0,
+    1120.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1330.0,
+    "isolated_below_cm": 1090.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.88557,
@@ -1786,7 +1948,7 @@
    "warnings": [
     {
      "horizon_days": 7,
-     "p_at_risk": 1.0,
+     "p_at_risk": 0.998,
      "p_isolated": 0.0
     },
     {
@@ -1807,6 +1969,22 @@
    "class": "monitored",
    "at_risk_below_cm": 1130.0,
    "isolated_below_cm": 1080.0,
+   "at_risk_below_range_cm": [
+    1100.0,
+    1160.0
+   ],
+   "isolated_below_range_cm": [
+    1050.0,
+    1110.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1130.0,
+    "isolated_below_cm": 1080.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.98619,
@@ -1817,18 +1995,18 @@
    "warnings": [
     {
      "horizon_days": 7,
-     "p_at_risk": 0.0,
+     "p_at_risk": 0.016,
      "p_isolated": 0.0
     },
     {
      "horizon_days": 14,
-     "p_at_risk": 0.551,
+     "p_at_risk": 0.553,
      "p_isolated": 0.332
     },
     {
      "horizon_days": 30,
-     "p_at_risk": 0.942,
-     "p_isolated": 0.804
+     "p_at_risk": 0.934,
+     "p_isolated": 0.803
     }
    ],
    "expected_cutoff_date": "2026-09-18"
@@ -1838,6 +2016,22 @@
    "class": "monitored",
    "at_risk_below_cm": 1090.0,
    "isolated_below_cm": 1040.0,
+   "at_risk_below_range_cm": [
+    1060.0,
+    1120.0
+   ],
+   "isolated_below_range_cm": [
+    1010.0,
+    1070.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1090.0,
+    "isolated_below_cm": 1040.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.79647,
@@ -1854,7 +2048,7 @@
     {
      "horizon_days": 14,
      "p_at_risk": 0.375,
-     "p_isolated": 0.16
+     "p_isolated": 0.163
     },
     {
      "horizon_days": 30,
@@ -1869,6 +2063,22 @@
    "class": "monitored",
    "at_risk_below_cm": 1120.0,
    "isolated_below_cm": 1040.0,
+   "at_risk_below_range_cm": [
+    1090.0,
+    1150.0
+   ],
+   "isolated_below_range_cm": [
+    1010.0,
+    1070.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1120.0,
+    "isolated_below_cm": 1040.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.88215,
@@ -1879,17 +2089,17 @@
    "warnings": [
     {
      "horizon_days": 7,
-     "p_at_risk": 0.0,
+     "p_at_risk": 0.007,
      "p_isolated": 0.0
     },
     {
      "horizon_days": 14,
-     "p_at_risk": 0.504,
-     "p_isolated": 0.16
+     "p_at_risk": 0.508,
+     "p_isolated": 0.163
     },
     {
      "horizon_days": 30,
-     "p_at_risk": 0.914,
+     "p_at_risk": 0.911,
      "p_isolated": 0.693
     }
    ],
@@ -1900,6 +2110,22 @@
    "class": "monitored",
    "at_risk_below_cm": 1020.0,
    "isolated_below_cm": 1000.0,
+   "at_risk_below_range_cm": [
+    990.0,
+    1050.0
+   ],
+   "isolated_below_range_cm": [
+    970.0,
+    1030.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1020.0,
+    "isolated_below_cm": 1000.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.76245,
@@ -1915,13 +2141,13 @@
     },
     {
      "horizon_days": 14,
-     "p_at_risk": 0.074,
-     "p_isolated": 0.0
+     "p_at_risk": 0.09,
+     "p_isolated": 0.037
     },
     {
      "horizon_days": 30,
      "p_at_risk": 0.638,
-     "p_isolated": 0.582
+     "p_isolated": 0.583
     }
    ],
    "expected_cutoff_date": "2026-09-26"
@@ -1931,6 +2157,22 @@
    "class": "monitored",
    "at_risk_below_cm": 1020.0,
    "isolated_below_cm": 1000.0,
+   "at_risk_below_range_cm": [
+    990.0,
+    1050.0
+   ],
+   "isolated_below_range_cm": [
+    970.0,
+    1030.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1020.0,
+    "isolated_below_cm": 1000.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.76245,
@@ -1946,13 +2188,13 @@
     },
     {
      "horizon_days": 14,
-     "p_at_risk": 0.074,
-     "p_isolated": 0.0
+     "p_at_risk": 0.09,
+     "p_isolated": 0.037
     },
     {
      "horizon_days": 30,
      "p_at_risk": 0.638,
-     "p_isolated": 0.582
+     "p_isolated": 0.583
     }
    ],
    "expected_cutoff_date": "2026-09-26"
@@ -1962,6 +2204,22 @@
    "class": "monitored",
    "at_risk_below_cm": 1020.0,
    "isolated_below_cm": 1000.0,
+   "at_risk_below_range_cm": [
+    990.0,
+    1050.0
+   ],
+   "isolated_below_range_cm": [
+    970.0,
+    1030.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1020.0,
+    "isolated_below_cm": 1000.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.76245,
@@ -1977,13 +2235,13 @@
     },
     {
      "horizon_days": 14,
-     "p_at_risk": 0.074,
-     "p_isolated": 0.0
+     "p_at_risk": 0.09,
+     "p_isolated": 0.037
     },
     {
      "horizon_days": 30,
      "p_at_risk": 0.638,
-     "p_isolated": 0.582
+     "p_isolated": 0.583
     }
    ],
    "expected_cutoff_date": "2026-09-26"
@@ -1993,6 +2251,22 @@
    "class": "monitored",
    "at_risk_below_cm": 1020.0,
    "isolated_below_cm": 1000.0,
+   "at_risk_below_range_cm": [
+    990.0,
+    1050.0
+   ],
+   "isolated_below_range_cm": [
+    970.0,
+    1030.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1020.0,
+    "isolated_below_cm": 1000.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.76245,
@@ -2008,13 +2282,13 @@
     },
     {
      "horizon_days": 14,
-     "p_at_risk": 0.074,
-     "p_isolated": 0.0
+     "p_at_risk": 0.09,
+     "p_isolated": 0.037
     },
     {
      "horizon_days": 30,
      "p_at_risk": 0.638,
-     "p_isolated": 0.582
+     "p_isolated": 0.583
     }
    ],
    "expected_cutoff_date": "2026-09-26"
@@ -2024,6 +2298,22 @@
    "class": "monitored",
    "at_risk_below_cm": 1700.0,
    "isolated_below_cm": 1000.0,
+   "at_risk_below_range_cm": [
+    1670.0,
+    1730.0
+   ],
+   "isolated_below_range_cm": [
+    970.0,
+    1030.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1700.0,
+    "isolated_below_cm": 1000.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.82167,
@@ -2040,12 +2330,12 @@
     {
      "horizon_days": 14,
      "p_at_risk": 1.0,
-     "p_isolated": 0.0
+     "p_isolated": 0.037
     },
     {
      "horizon_days": 30,
      "p_at_risk": 1.0,
-     "p_isolated": 0.582
+     "p_isolated": 0.583
     }
    ],
    "expected_cutoff_date": "2026-09-26"
@@ -2055,6 +2345,22 @@
    "class": "monitored",
    "at_risk_below_cm": 1180.0,
    "isolated_below_cm": 980.0,
+   "at_risk_below_range_cm": [
+    1150.0,
+    1210.0
+   ],
+   "isolated_below_range_cm": [
+    950.0,
+    1010.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1180.0,
+    "isolated_below_cm": 980.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.98385,
@@ -2065,18 +2371,18 @@
    "warnings": [
     {
      "horizon_days": 7,
-     "p_at_risk": 0.188,
+     "p_at_risk": 0.205,
      "p_isolated": 0.0
     },
     {
      "horizon_days": 14,
-     "p_at_risk": 0.786,
-     "p_isolated": 0.0
+     "p_at_risk": 0.784,
+     "p_isolated": 0.011
     },
     {
      "horizon_days": 30,
-     "p_at_risk": 1.0,
-     "p_isolated": 0.527
+     "p_at_risk": 0.996,
+     "p_isolated": 0.529
     }
    ],
    "expected_cutoff_date": "2026-09-29"
@@ -2086,6 +2392,22 @@
    "class": "monitored",
    "at_risk_below_cm": 1610.0,
    "isolated_below_cm": 960.0,
+   "at_risk_below_range_cm": [
+    1580.0,
+    1640.0
+   ],
+   "isolated_below_range_cm": [
+    930.0,
+    990.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1610.0,
+    "isolated_below_cm": 960.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.96261,
@@ -2102,12 +2424,12 @@
     {
      "horizon_days": 14,
      "p_at_risk": 1.0,
-     "p_isolated": 0.0
+     "p_isolated": 0.002
     },
     {
      "horizon_days": 30,
      "p_at_risk": 1.0,
-     "p_isolated": 0.475
+     "p_isolated": 0.476
     }
    ],
    "expected_cutoff_date": "2026-10-04"
@@ -2117,6 +2439,22 @@
    "class": "monitored",
    "at_risk_below_cm": 720.0,
    "isolated_below_cm": 720.0,
+   "at_risk_below_range_cm": [
+    690.0,
+    750.0
+   ],
+   "isolated_below_range_cm": [
+    690.0,
+    750.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 720.0,
+    "isolated_below_cm": 720.0
+   },
+   "observations": {
+    "nisar": 1,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.77109,
@@ -2137,8 +2475,8 @@
     },
     {
      "horizon_days": 30,
-     "p_at_risk": 0.0,
-     "p_isolated": 0.0
+     "p_at_risk": 0.001,
+     "p_isolated": 0.001
     }
    ],
    "expected_cutoff_date": null
@@ -2148,6 +2486,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -2157,6 +2499,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 1,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -2188,6 +2546,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -2197,6 +2559,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -2206,6 +2572,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 1,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -2237,6 +2619,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -2246,6 +2632,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -2255,6 +2645,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 1,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -2286,6 +2692,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 1,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -2317,6 +2739,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -2324,8 +2750,24 @@
   {
    "community_id": "osm3924265055",
    "class": "monitored",
-   "at_risk_below_cm": 1730.0,
+   "at_risk_below_cm": 1740.0,
    "isolated_below_cm": 890.0,
+   "at_risk_below_range_cm": [
+    1730.0,
+    1770.0
+   ],
+   "isolated_below_range_cm": [
+    860.0,
+    920.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1730.0,
+    "isolated_below_cm": 890.0
+   },
+   "observations": {
+    "nisar": 1,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.32109,
@@ -2357,6 +2799,22 @@
    "class": "monitored",
    "at_risk_below_cm": 960.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    930.0,
+    990.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 960.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 1,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.72933,
@@ -2372,12 +2830,12 @@
     },
     {
      "horizon_days": 14,
-     "p_at_risk": 0.0,
+     "p_at_risk": 0.002,
      "p_isolated": 0.0
     },
     {
      "horizon_days": 30,
-     "p_at_risk": 0.475,
+     "p_at_risk": 0.476,
      "p_isolated": 0.251
     }
    ],
@@ -2388,6 +2846,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 1,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.60045,
@@ -2419,6 +2893,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -2428,6 +2906,22 @@
    "class": "monitored",
    "at_risk_below_cm": 1670.0,
    "isolated_below_cm": 890.0,
+   "at_risk_below_range_cm": [
+    1640.0,
+    1700.0
+   ],
+   "isolated_below_range_cm": [
+    860.0,
+    920.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1670.0,
+    "isolated_below_cm": 890.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.38535,
@@ -2459,6 +2953,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.60045,
@@ -2490,6 +3000,22 @@
    "class": "monitored",
    "at_risk_below_cm": 960.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    930.0,
+    990.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 960.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.72933,
@@ -2505,12 +3031,12 @@
     },
     {
      "horizon_days": 14,
-     "p_at_risk": 0.0,
+     "p_at_risk": 0.002,
      "p_isolated": 0.0
     },
     {
      "horizon_days": 30,
-     "p_at_risk": 0.475,
+     "p_at_risk": 0.476,
      "p_isolated": 0.251
     }
    ],
@@ -2521,6 +3047,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.60045,
@@ -2552,6 +3094,22 @@
    "class": "monitored",
    "at_risk_below_cm": 1240.0,
    "isolated_below_cm": 890.0,
+   "at_risk_below_range_cm": [
+    1210.0,
+    1270.0
+   ],
+   "isolated_below_range_cm": [
+    860.0,
+    920.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1240.0,
+    "isolated_below_cm": 890.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.52359,
@@ -2562,12 +3120,12 @@
    "warnings": [
     {
      "horizon_days": 7,
-     "p_at_risk": 0.661,
+     "p_at_risk": 0.659,
      "p_isolated": 0.0
     },
     {
      "horizon_days": 14,
-     "p_at_risk": 1.0,
+     "p_at_risk": 0.979,
      "p_isolated": 0.0
     },
     {
@@ -2583,6 +3141,22 @@
    "class": "monitored",
    "at_risk_below_cm": 1240.0,
    "isolated_below_cm": 890.0,
+   "at_risk_below_range_cm": [
+    1210.0,
+    1270.0
+   ],
+   "isolated_below_range_cm": [
+    860.0,
+    920.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1240.0,
+    "isolated_below_cm": 890.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.52359,
@@ -2593,12 +3167,12 @@
    "warnings": [
     {
      "horizon_days": 7,
-     "p_at_risk": 0.661,
+     "p_at_risk": 0.659,
      "p_isolated": 0.0
     },
     {
      "horizon_days": 14,
-     "p_at_risk": 1.0,
+     "p_at_risk": 0.979,
      "p_isolated": 0.0
     },
     {
@@ -2614,6 +3188,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.60045,
@@ -2645,6 +3235,22 @@
    "class": "monitored",
    "at_risk_below_cm": 1230.0,
    "isolated_below_cm": 890.0,
+   "at_risk_below_range_cm": [
+    1200.0,
+    1260.0
+   ],
+   "isolated_below_range_cm": [
+    860.0,
+    920.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1230.0,
+    "isolated_below_cm": 890.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.57543,
@@ -2655,12 +3261,12 @@
    "warnings": [
     {
      "horizon_days": 7,
-     "p_at_risk": 0.575,
+     "p_at_risk": 0.58,
      "p_isolated": 0.0
     },
     {
      "horizon_days": 14,
-     "p_at_risk": 1.0,
+     "p_at_risk": 0.962,
      "p_isolated": 0.0
     },
     {
@@ -2676,6 +3282,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -2707,6 +3329,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -2738,6 +3376,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -2769,6 +3423,22 @@
    "class": "monitored",
    "at_risk_below_cm": 1230.0,
    "isolated_below_cm": 890.0,
+   "at_risk_below_range_cm": [
+    1200.0,
+    1260.0
+   ],
+   "isolated_below_range_cm": [
+    860.0,
+    920.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1230.0,
+    "isolated_below_cm": 890.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.57543,
@@ -2779,12 +3449,12 @@
    "warnings": [
     {
      "horizon_days": 7,
-     "p_at_risk": 0.575,
+     "p_at_risk": 0.58,
      "p_isolated": 0.0
     },
     {
      "horizon_days": 14,
-     "p_at_risk": 1.0,
+     "p_at_risk": 0.962,
      "p_isolated": 0.0
     },
     {
@@ -2800,6 +3470,22 @@
    "class": "monitored",
    "at_risk_below_cm": 1240.0,
    "isolated_below_cm": 890.0,
+   "at_risk_below_range_cm": [
+    1210.0,
+    1270.0
+   ],
+   "isolated_below_range_cm": [
+    860.0,
+    920.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1240.0,
+    "isolated_below_cm": 890.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.52359,
@@ -2810,12 +3496,12 @@
    "warnings": [
     {
      "horizon_days": 7,
-     "p_at_risk": 0.661,
+     "p_at_risk": 0.659,
      "p_isolated": 0.0
     },
     {
      "horizon_days": 14,
-     "p_at_risk": 1.0,
+     "p_at_risk": 0.979,
      "p_isolated": 0.0
     },
     {
@@ -2831,6 +3517,22 @@
    "class": "monitored",
    "at_risk_below_cm": 1240.0,
    "isolated_below_cm": 890.0,
+   "at_risk_below_range_cm": [
+    1210.0,
+    1270.0
+   ],
+   "isolated_below_range_cm": [
+    860.0,
+    920.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1240.0,
+    "isolated_below_cm": 890.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.52359,
@@ -2841,12 +3543,12 @@
    "warnings": [
     {
      "horizon_days": 7,
-     "p_at_risk": 0.661,
+     "p_at_risk": 0.659,
      "p_isolated": 0.0
     },
     {
      "horizon_days": 14,
-     "p_at_risk": 1.0,
+     "p_at_risk": 0.979,
      "p_isolated": 0.0
     },
     {
@@ -2862,6 +3564,22 @@
    "class": "monitored",
    "at_risk_below_cm": 1240.0,
    "isolated_below_cm": 890.0,
+   "at_risk_below_range_cm": [
+    1210.0,
+    1270.0
+   ],
+   "isolated_below_range_cm": [
+    860.0,
+    920.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1240.0,
+    "isolated_below_cm": 890.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.52359,
@@ -2872,12 +3590,12 @@
    "warnings": [
     {
      "horizon_days": 7,
-     "p_at_risk": 0.661,
+     "p_at_risk": 0.659,
      "p_isolated": 0.0
     },
     {
      "horizon_days": 14,
-     "p_at_risk": 1.0,
+     "p_at_risk": 0.979,
      "p_isolated": 0.0
     },
     {
@@ -2893,6 +3611,22 @@
    "class": "monitored",
    "at_risk_below_cm": 1240.0,
    "isolated_below_cm": 890.0,
+   "at_risk_below_range_cm": [
+    1210.0,
+    1270.0
+   ],
+   "isolated_below_range_cm": [
+    860.0,
+    920.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1240.0,
+    "isolated_below_cm": 890.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.52359,
@@ -2903,12 +3637,12 @@
    "warnings": [
     {
      "horizon_days": 7,
-     "p_at_risk": 0.661,
+     "p_at_risk": 0.659,
      "p_isolated": 0.0
     },
     {
      "horizon_days": 14,
-     "p_at_risk": 1.0,
+     "p_at_risk": 0.979,
      "p_isolated": 0.0
     },
     {
@@ -2924,6 +3658,22 @@
    "class": "monitored",
    "at_risk_below_cm": 1230.0,
    "isolated_below_cm": 890.0,
+   "at_risk_below_range_cm": [
+    1200.0,
+    1260.0
+   ],
+   "isolated_below_range_cm": [
+    860.0,
+    920.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1230.0,
+    "isolated_below_cm": 890.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.57543,
@@ -2934,12 +3684,12 @@
    "warnings": [
     {
      "horizon_days": 7,
-     "p_at_risk": 0.575,
+     "p_at_risk": 0.58,
      "p_isolated": 0.0
     },
     {
      "horizon_days": 14,
-     "p_at_risk": 1.0,
+     "p_at_risk": 0.962,
      "p_isolated": 0.0
     },
     {
@@ -2955,6 +3705,22 @@
    "class": "monitored",
    "at_risk_below_cm": 1240.0,
    "isolated_below_cm": 890.0,
+   "at_risk_below_range_cm": [
+    1210.0,
+    1270.0
+   ],
+   "isolated_below_range_cm": [
+    860.0,
+    920.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1240.0,
+    "isolated_below_cm": 890.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.52359,
@@ -2965,12 +3731,12 @@
    "warnings": [
     {
      "horizon_days": 7,
-     "p_at_risk": 0.661,
+     "p_at_risk": 0.659,
      "p_isolated": 0.0
     },
     {
      "horizon_days": 14,
-     "p_at_risk": 1.0,
+     "p_at_risk": 0.979,
      "p_isolated": 0.0
     },
     {
@@ -2986,6 +3752,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -3017,6 +3799,22 @@
    "class": "monitored",
    "at_risk_below_cm": 1240.0,
    "isolated_below_cm": 890.0,
+   "at_risk_below_range_cm": [
+    1210.0,
+    1270.0
+   ],
+   "isolated_below_range_cm": [
+    860.0,
+    920.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1240.0,
+    "isolated_below_cm": 890.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.52359,
@@ -3027,12 +3825,12 @@
    "warnings": [
     {
      "horizon_days": 7,
-     "p_at_risk": 0.661,
+     "p_at_risk": 0.659,
      "p_isolated": 0.0
     },
     {
      "horizon_days": 14,
-     "p_at_risk": 1.0,
+     "p_at_risk": 0.979,
      "p_isolated": 0.0
     },
     {
@@ -3048,6 +3846,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -3079,6 +3893,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.60045,
@@ -3110,6 +3940,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.60045,
@@ -3141,6 +3987,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.60045,
@@ -3172,6 +4034,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -3203,6 +4081,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -3234,6 +4128,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -3265,6 +4175,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.60045,
@@ -3296,6 +4222,22 @@
    "class": "monitored",
    "at_risk_below_cm": 1240.0,
    "isolated_below_cm": 890.0,
+   "at_risk_below_range_cm": [
+    1210.0,
+    1270.0
+   ],
+   "isolated_below_range_cm": [
+    860.0,
+    920.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1240.0,
+    "isolated_below_cm": 890.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.52359,
@@ -3306,12 +4248,12 @@
    "warnings": [
     {
      "horizon_days": 7,
-     "p_at_risk": 0.661,
+     "p_at_risk": 0.659,
      "p_isolated": 0.0
     },
     {
      "horizon_days": 14,
-     "p_at_risk": 1.0,
+     "p_at_risk": 0.979,
      "p_isolated": 0.0
     },
     {
@@ -3327,6 +4269,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -3336,6 +4282,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -3367,6 +4329,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -3398,6 +4376,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -3429,6 +4423,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -3438,6 +4436,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -3447,6 +4449,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -3478,6 +4496,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -3487,6 +4509,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -3518,6 +4556,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -3527,6 +4569,22 @@
    "class": "monitored",
    "at_risk_below_cm": 720.0,
    "isolated_below_cm": 720.0,
+   "at_risk_below_range_cm": [
+    690.0,
+    750.0
+   ],
+   "isolated_below_range_cm": [
+    690.0,
+    750.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 720.0,
+    "isolated_below_cm": 720.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": null,
    "warnings": [
     {
@@ -3541,8 +4599,8 @@
     },
     {
      "horizon_days": 30,
-     "p_at_risk": 0.0,
-     "p_isolated": 0.0
+     "p_at_risk": 0.001,
+     "p_isolated": 0.001
     }
    ],
    "expected_cutoff_date": null
@@ -3552,6 +4610,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -3583,6 +4657,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -3592,6 +4670,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -3601,6 +4683,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -3610,6 +4696,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -3619,6 +4709,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -3650,6 +4756,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -3659,6 +4769,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -3668,6 +4782,22 @@
    "class": "monitored",
    "at_risk_below_cm": 770.0,
    "isolated_below_cm": 770.0,
+   "at_risk_below_range_cm": [
+    740.0,
+    800.0
+   ],
+   "isolated_below_range_cm": [
+    740.0,
+    800.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 770.0,
+    "isolated_below_cm": 770.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": null,
    "warnings": [
     {
@@ -3682,8 +4812,8 @@
     },
     {
      "horizon_days": 30,
-     "p_at_risk": 0.003,
-     "p_isolated": 0.003
+     "p_at_risk": 0.026,
+     "p_isolated": 0.026
     }
    ],
    "expected_cutoff_date": null
@@ -3693,6 +4823,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -3724,6 +4870,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -3755,6 +4917,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -3764,6 +4930,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -3773,6 +4943,22 @@
    "class": "monitored",
    "at_risk_below_cm": 720.0,
    "isolated_below_cm": 720.0,
+   "at_risk_below_range_cm": [
+    690.0,
+    750.0
+   ],
+   "isolated_below_range_cm": [
+    690.0,
+    750.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 720.0,
+    "isolated_below_cm": 720.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": null,
    "warnings": [
     {
@@ -3787,8 +4973,8 @@
     },
     {
      "horizon_days": 30,
-     "p_at_risk": 0.0,
-     "p_isolated": 0.0
+     "p_at_risk": 0.001,
+     "p_isolated": 0.001
     }
    ],
    "expected_cutoff_date": null
@@ -3798,6 +4984,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -3807,6 +4997,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -3816,6 +5010,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -3847,6 +5057,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -3878,6 +5104,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -3909,6 +5151,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -3940,6 +5198,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -3949,6 +5211,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -3958,6 +5224,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -3967,6 +5237,22 @@
    "class": "monitored",
    "at_risk_below_cm": 720.0,
    "isolated_below_cm": 720.0,
+   "at_risk_below_range_cm": [
+    690.0,
+    750.0
+   ],
+   "isolated_below_range_cm": [
+    690.0,
+    750.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 720.0,
+    "isolated_below_cm": 720.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.77631,
@@ -3987,8 +5273,8 @@
     },
     {
      "horizon_days": 30,
-     "p_at_risk": 0.0,
-     "p_isolated": 0.0
+     "p_at_risk": 0.001,
+     "p_isolated": 0.001
     }
    ],
    "expected_cutoff_date": null
@@ -3998,6 +5284,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -4029,6 +5331,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -4060,6 +5378,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -4069,6 +5391,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -4100,6 +5438,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -4109,6 +5451,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -4140,6 +5498,22 @@
    "class": "monitored",
    "at_risk_below_cm": 770.0,
    "isolated_below_cm": 770.0,
+   "at_risk_below_range_cm": [
+    740.0,
+    800.0
+   ],
+   "isolated_below_range_cm": [
+    740.0,
+    800.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 770.0,
+    "isolated_below_cm": 770.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": null,
    "warnings": [
     {
@@ -4154,8 +5528,8 @@
     },
     {
      "horizon_days": 30,
-     "p_at_risk": 0.003,
-     "p_isolated": 0.003
+     "p_at_risk": 0.026,
+     "p_isolated": 0.026
     }
    ],
    "expected_cutoff_date": null
@@ -4165,6 +5539,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -4196,6 +5586,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -4227,6 +5633,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -4258,6 +5680,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -4289,6 +5727,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -4298,6 +5740,22 @@
    "class": "monitored",
    "at_risk_below_cm": 940.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    910.0,
+    970.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 940.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.98259,
@@ -4329,6 +5787,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -4360,6 +5834,22 @@
    "class": "monitored",
    "at_risk_below_cm": 770.0,
    "isolated_below_cm": 720.0,
+   "at_risk_below_range_cm": [
+    740.0,
+    800.0
+   ],
+   "isolated_below_range_cm": [
+    690.0,
+    750.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 770.0,
+    "isolated_below_cm": 720.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.92931,
@@ -4380,8 +5870,8 @@
     },
     {
      "horizon_days": 30,
-     "p_at_risk": 0.003,
-     "p_isolated": 0.0
+     "p_at_risk": 0.026,
+     "p_isolated": 0.001
     }
    ],
    "expected_cutoff_date": null
@@ -4391,6 +5881,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -4400,6 +5894,22 @@
    "class": "monitored",
    "at_risk_below_cm": 810.0,
    "isolated_below_cm": 770.0,
+   "at_risk_below_range_cm": [
+    780.0,
+    840.0
+   ],
+   "isolated_below_range_cm": [
+    740.0,
+    800.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 810.0,
+    "isolated_below_cm": 770.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": null,
    "warnings": [
     {
@@ -4414,8 +5924,8 @@
     },
     {
      "horizon_days": 30,
-     "p_at_risk": 0.102,
-     "p_isolated": 0.003
+     "p_at_risk": 0.104,
+     "p_isolated": 0.026
     }
    ],
    "expected_cutoff_date": null
@@ -4425,6 +5935,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -4434,6 +5948,22 @@
    "class": "monitored",
    "at_risk_below_cm": 940.0,
    "isolated_below_cm": 850.0,
+   "at_risk_below_range_cm": [
+    910.0,
+    970.0
+   ],
+   "isolated_below_range_cm": [
+    820.0,
+    880.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 940.0,
+    "isolated_below_cm": 850.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.97755,
@@ -4465,6 +5995,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -4474,6 +6008,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -4483,6 +6021,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -4492,6 +6034,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -4501,6 +6047,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -4510,6 +6060,22 @@
    "class": "monitored",
    "at_risk_below_cm": 870.0,
    "isolated_below_cm": 830.0,
+   "at_risk_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "isolated_below_range_cm": [
+    800.0,
+    860.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 870.0,
+    "isolated_below_cm": 830.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": null,
    "warnings": [
     {
@@ -4535,6 +6101,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -4544,6 +6114,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -4575,6 +6161,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -4606,6 +6208,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -4637,6 +6255,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -4668,6 +6302,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -4677,6 +6315,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -4686,6 +6328,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -4695,6 +6341,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -4726,6 +6388,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 890.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    860.0,
+    920.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 890.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.83931,
@@ -4757,6 +6435,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 920.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 920.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.83229,
@@ -4788,6 +6482,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -4797,6 +6495,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -4806,6 +6508,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -4837,6 +6555,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -4868,6 +6602,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -4877,6 +6615,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -4886,6 +6628,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -4917,6 +6675,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -4926,6 +6688,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -4935,6 +6701,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -4966,6 +6748,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -4975,6 +6761,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -4984,6 +6774,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -5015,6 +6821,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -5024,6 +6834,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -5055,6 +6881,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -5064,6 +6894,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -5073,6 +6907,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -5082,6 +6920,22 @@
    "class": "monitored",
    "at_risk_below_cm": 890.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    860.0,
+    920.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 890.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.67371,
@@ -5113,6 +6967,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -5122,6 +6980,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -5131,6 +6993,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -5140,6 +7006,22 @@
    "class": "monitored",
    "at_risk_below_cm": 870.0,
    "isolated_below_cm": 850.0,
+   "at_risk_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "isolated_below_range_cm": [
+    820.0,
+    880.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 870.0,
+    "isolated_below_cm": 850.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": null,
    "warnings": [
     {
@@ -5165,6 +7047,22 @@
    "class": "monitored",
    "at_risk_below_cm": 850.0,
    "isolated_below_cm": 830.0,
+   "at_risk_below_range_cm": [
+    820.0,
+    880.0
+   ],
+   "isolated_below_range_cm": [
+    800.0,
+    860.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 850.0,
+    "isolated_below_cm": 830.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.69405,
@@ -5196,6 +7094,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -5205,6 +7107,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -5214,6 +7120,22 @@
    "class": "monitored",
    "at_risk_below_cm": 940.0,
    "isolated_below_cm": 920.0,
+   "at_risk_below_range_cm": [
+    910.0,
+    970.0
+   ],
+   "isolated_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 940.0,
+    "isolated_below_cm": 920.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.81051,
@@ -5245,6 +7167,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -5254,6 +7180,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -5263,6 +7193,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -5272,6 +7206,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -5281,6 +7219,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -5290,6 +7232,22 @@
    "class": "monitored",
    "at_risk_below_cm": 890.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    860.0,
+    920.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 890.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.67371,
@@ -5321,6 +7279,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -5330,6 +7292,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -5339,6 +7305,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -5370,6 +7352,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -5401,6 +7399,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -5432,6 +7446,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -5463,6 +7493,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -5472,6 +7506,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -5481,6 +7519,22 @@
    "class": "monitored",
    "at_risk_below_cm": 940.0,
    "isolated_below_cm": 920.0,
+   "at_risk_below_range_cm": [
+    910.0,
+    970.0
+   ],
+   "isolated_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 940.0,
+    "isolated_below_cm": 920.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.81051,
@@ -5512,6 +7566,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -5543,6 +7613,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -5574,6 +7660,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -5583,6 +7673,22 @@
    "class": "monitored",
    "at_risk_below_cm": 890.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    860.0,
+    920.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 890.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.66723,
@@ -5614,6 +7720,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -5623,6 +7733,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -5654,6 +7780,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -5685,6 +7827,22 @@
    "class": "monitored",
    "at_risk_below_cm": 940.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    910.0,
+    970.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 940.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.59685,
@@ -5716,6 +7874,22 @@
    "class": "monitored",
    "at_risk_below_cm": 890.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    860.0,
+    920.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 890.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.67371,
@@ -5747,6 +7921,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -5756,6 +7934,22 @@
    "class": "monitored",
    "at_risk_below_cm": 810.0,
    "isolated_below_cm": 810.0,
+   "at_risk_below_range_cm": [
+    780.0,
+    840.0
+   ],
+   "isolated_below_range_cm": [
+    780.0,
+    840.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 810.0,
+    "isolated_below_cm": 810.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": null,
    "warnings": [
     {
@@ -5770,8 +7964,8 @@
     },
     {
      "horizon_days": 30,
-     "p_at_risk": 0.102,
-     "p_isolated": 0.102
+     "p_at_risk": 0.104,
+     "p_isolated": 0.104
     }
    ],
    "expected_cutoff_date": null
@@ -5781,6 +7975,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -5790,6 +7988,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -5799,6 +8001,22 @@
    "class": "monitored",
    "at_risk_below_cm": 890.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    860.0,
+    920.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 890.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -5830,6 +8048,22 @@
    "class": "monitored",
    "at_risk_below_cm": 870.0,
    "isolated_below_cm": 850.0,
+   "at_risk_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "isolated_below_range_cm": [
+    820.0,
+    880.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 870.0,
+    "isolated_below_cm": 850.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.67677,
@@ -5861,6 +8095,22 @@
    "class": "monitored",
    "at_risk_below_cm": 810.0,
    "isolated_below_cm": 810.0,
+   "at_risk_below_range_cm": [
+    780.0,
+    840.0
+   ],
+   "isolated_below_range_cm": [
+    780.0,
+    840.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 810.0,
+    "isolated_below_cm": 810.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": null,
    "warnings": [
     {
@@ -5875,8 +8125,8 @@
     },
     {
      "horizon_days": 30,
-     "p_at_risk": 0.102,
-     "p_isolated": 0.102
+     "p_at_risk": 0.104,
+     "p_isolated": 0.104
     }
    ],
    "expected_cutoff_date": null
@@ -5886,6 +8136,22 @@
    "class": "monitored",
    "at_risk_below_cm": 810.0,
    "isolated_below_cm": 810.0,
+   "at_risk_below_range_cm": [
+    780.0,
+    840.0
+   ],
+   "isolated_below_range_cm": [
+    780.0,
+    840.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 810.0,
+    "isolated_below_cm": 810.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": null,
    "warnings": [
     {
@@ -5900,8 +8166,8 @@
     },
     {
      "horizon_days": 30,
-     "p_at_risk": 0.102,
-     "p_isolated": 0.102
+     "p_at_risk": 0.104,
+     "p_isolated": 0.104
     }
    ],
    "expected_cutoff_date": null
@@ -5911,6 +8177,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -5920,6 +8190,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -5951,6 +8237,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -5982,6 +8284,22 @@
    "class": "monitored",
    "at_risk_below_cm": 1240.0,
    "isolated_below_cm": 890.0,
+   "at_risk_below_range_cm": [
+    1210.0,
+    1270.0
+   ],
+   "isolated_below_range_cm": [
+    860.0,
+    920.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 1240.0,
+    "isolated_below_cm": 890.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.52359,
@@ -5992,12 +8310,12 @@
    "warnings": [
     {
      "horizon_days": 7,
-     "p_at_risk": 0.661,
+     "p_at_risk": 0.659,
      "p_isolated": 0.0
     },
     {
      "horizon_days": 14,
-     "p_at_risk": 1.0,
+     "p_at_risk": 0.979,
      "p_isolated": 0.0
     },
     {
@@ -6013,6 +8331,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -6044,6 +8378,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -6053,6 +8391,10 @@
    "class": "unresolved",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -6062,6 +8404,22 @@
    "class": "monitored",
    "at_risk_below_cm": 720.0,
    "isolated_below_cm": 720.0,
+   "at_risk_below_range_cm": [
+    690.0,
+    750.0
+   ],
+   "isolated_below_range_cm": [
+    690.0,
+    750.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 720.0,
+    "isolated_below_cm": 720.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": null,
    "warnings": [
     {
@@ -6076,8 +8434,8 @@
     },
     {
      "horizon_days": 30,
-     "p_at_risk": 0.0,
-     "p_isolated": 0.0
+     "p_at_risk": 0.001,
+     "p_isolated": 0.001
     }
    ],
    "expected_cutoff_date": null
@@ -6087,6 +8445,10 @@
    "class": "inland",
    "at_risk_below_cm": null,
    "isolated_below_cm": null,
+   "at_risk_below_range_cm": null,
+   "isolated_below_range_cm": null,
+   "twin": null,
+   "observations": null,
    "bottleneck": null,
    "warnings": [],
    "expected_cutoff_date": null
@@ -6096,6 +8458,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -6127,6 +8505,22 @@
    "class": "monitored",
    "at_risk_below_cm": 920.0,
    "isolated_below_cm": 870.0,
+   "at_risk_below_range_cm": [
+    890.0,
+    950.0
+   ],
+   "isolated_below_range_cm": [
+    840.0,
+    900.0
+   ],
+   "twin": {
+    "at_risk_below_cm": 920.0,
+    "isolated_below_cm": 870.0
+   },
+   "observations": {
+    "nisar": 0,
+    "sentinel1": 0
+   },
    "bottleneck": {
     "location": [
      -64.68523,
@@ -6188,400 +8582,400 @@
   "false_alarms": [],
   "predicted_cutoffs": {
    "2026-08-01": {
-    "osm3924302389": null,
-    "osm3986860652": null,
-    "osm3986860641": null,
-    "osm3986860634": null,
-    "osm3984712006": null,
-    "osm3986860615": null,
-    "osm3924302371": null,
-    "osm3986860636": "2026-09-27",
-    "osm3924267797": null,
-    "osm3986858849": null,
-    "osm3986858845": null,
-    "osm416757401": null,
-    "osm3984833607": null,
-    "osm3984833653": null,
-    "osm3986860576": null,
-    "osm2661355762": null,
-    "osm3986860622": null,
-    "osm3924267817": null,
-    "osm3924302382": null,
-    "osm3984833624": null,
-    "osm3984833616": null,
-    "osm3984833643": null,
-    "osm3924302381": null,
-    "osm3984712000": null,
-    "osm3984833648": "2026-09-23",
-    "osm3984833637": null,
-    "osm3924267758": null,
-    "osm415524054": null,
-    "osm3984835457": null,
-    "osm3924302387": null,
-    "osm3986860629": null,
-    "osm3986858851": null,
-    "osm3986860646": null,
-    "osm3984833619": null,
-    "osm3675584336": null,
-    "osm3986860632": null,
-    "osm3924302384": "2026-10-07",
-    "osm3986860619": null,
-    "osm3986860562": "2026-09-11",
-    "osm3984833647": null,
-    "osm3986860596": null,
-    "osm3986860572": null,
     "osm3924302370": null,
-    "osm3924302375": null,
-    "osm3986860640": null,
-    "osm3986858853": null,
-    "osm3924302385": null,
-    "osm3924302383": null,
-    "osm3986860637": null,
-    "osm3984712024": null,
-    "osm3986860569": null,
-    "osm3986860565": null,
-    "osm3986860610": null,
-    "osm9829129139": null,
-    "osm3984712003": null,
-    "osm3984835460": null,
-    "osm3984833646": null,
-    "osm3984833618": null,
-    "osm3984833621": null,
-    "osm3984833628": null,
-    "osm3984833638": null,
-    "osm8632395939": null,
-    "osm3984833629": null,
-    "osm3984712016": "2026-09-22",
-    "osm3986860651": null,
-    "osm3984833614": null,
-    "osm3984833631": null,
-    "osm3924267813": null,
-    "osm3984833636": null,
-    "osm3924302374": null,
-    "osm3984833650": null,
-    "osm3986860653": null,
-    "osm3924302380": "2026-10-07",
-    "osm3984833644": null,
-    "osm3984711997": "2026-09-03",
-    "osm3986860573": null,
-    "osm3675578808": null,
-    "osm3984833620": "2026-09-09",
-    "osm3984711996": "2026-10-07",
-    "osm3986860580": null,
-    "osm3924302378": null,
-    "osm3924302376": null,
-    "osm3924265055": null,
-    "osm3924302393": null,
-    "osm3924302395": null,
-    "osm3984833652": "2026-08-30",
-    "osm8583554431": "2026-09-27",
-    "osm3924302386": null,
-    "osm3986860568": null,
-    "osm3924267833": "2026-10-07",
-    "osm3984833630": null,
-    "osm3986860602": null,
-    "osm3986860650": null,
-    "osm3986860583": null,
-    "osm3986858854": null,
-    "osm416652595": null,
-    "osm3986860644": null,
-    "osm416757398": null,
-    "osm9755637967": "2026-08-23",
-    "osm3924302390": null,
-    "osm3924302391": null,
-    "osm3984833655": null,
-    "osm3986860639": null,
-    "osm3986860614": null,
-    "osm3984835463": null,
-    "osm3924302396": null,
-    "osm3924267772": null,
-    "osm3986860627": null,
-    "osm3984833626": "2026-09-20",
-    "osm8583188413": null,
-    "osm3924302388": null,
-    "osm3924302377": null,
-    "osm3675584335": null,
-    "osm3986860585": null,
-    "osm3924267831": null,
-    "osm10300290342": null,
+    "osm3924302371": null,
     "osm3924302372": null,
+    "osm3984711996": "2026-10-07",
+    "osm415524054": null,
+    "osm3984833607": null,
     "osm3984833608": null,
-    "osm3984712038": null,
-    "osm3986860600": "2026-08-24",
-    "osm3924302394": null,
-    "osm3984833640": null,
+    "osm3924265055": null,
+    "osm3986858845": null,
+    "osm3924267758": null,
+    "osm3986858849": null,
+    "osm3986858851": null,
+    "osm3986858853": null,
+    "osm9829129139": null,
+    "osm3986858854": null,
     "osm3924302373": null,
-    "osm3924302392": null,
-    "osm3986860589": null,
-    "osm3986860598": null,
-    "osm3984833656": null,
-    "osm3986860623": "2026-08-24",
+    "osm3984711997": "2026-09-03",
+    "osm3924302374": null,
+    "osm2661355762": null,
+    "osm3924302375": null,
+    "osm3924302376": null,
+    "osm416652595": null,
+    "osm3986860562": "2026-09-11",
+    "osm3984833614": null,
+    "osm3924302377": null,
+    "osm3984833616": null,
+    "osm3984712000": null,
+    "osm3984712003": null,
+    "osm9755637967": "2026-08-23",
+    "osm3924267772": null,
+    "osm3986860565": null,
+    "osm3984833618": null,
+    "osm3986860568": null,
+    "osm3984833619": null,
+    "osm3986860569": null,
+    "osm3984833620": "2026-09-09",
+    "osm3924302378": null,
+    "osm3984712006": null,
+    "osm3984833621": null,
+    "osm3986860572": null,
     "osm3924302379": null,
-    "osm3924267828": "2026-10-07"
+    "osm3986860573": null,
+    "osm10300290342": null,
+    "osm3984833624": null,
+    "osm3984712016": "2026-09-22",
+    "osm3984833626": "2026-09-20",
+    "osm3984833628": null,
+    "osm3924302380": "2026-10-07",
+    "osm3986860576": null,
+    "osm3984833629": null,
+    "osm3924302381": null,
+    "osm3675578808": null,
+    "osm3924302382": null,
+    "osm3984833630": null,
+    "osm3984833631": null,
+    "osm3986860580": null,
+    "osm3986860583": null,
+    "osm3986860585": null,
+    "osm3986860589": null,
+    "osm3924302383": null,
+    "osm3986860596": null,
+    "osm416757398": null,
+    "osm3984833636": null,
+    "osm3986860598": null,
+    "osm3986860600": "2026-08-24",
+    "osm8583554431": "2026-09-27",
+    "osm3986860602": null,
+    "osm8632395939": null,
+    "osm3984833637": null,
+    "osm3984833638": null,
+    "osm3924302384": "2026-10-07",
+    "osm3984833640": null,
+    "osm3924267797": null,
+    "osm3924302385": null,
+    "osm3924302386": null,
+    "osm3986860610": null,
+    "osm3984712024": null,
+    "osm3924302387": null,
+    "osm3924302388": null,
+    "osm3986860614": null,
+    "osm3986860615": null,
+    "osm3984833643": null,
+    "osm3984833644": null,
+    "osm3986860619": null,
+    "osm3924302389": null,
+    "osm3924302390": null,
+    "osm3984833646": null,
+    "osm3986860622": null,
+    "osm3984833647": null,
+    "osm3924302391": null,
+    "osm3675584335": null,
+    "osm3986860623": "2026-08-24",
+    "osm3924267813": null,
+    "osm8583188413": null,
+    "osm3986860627": null,
+    "osm3986860629": null,
+    "osm416757401": null,
+    "osm3675584336": null,
+    "osm3924302392": null,
+    "osm3984833648": "2026-09-23",
+    "osm3924267817": null,
+    "osm3986860632": null,
+    "osm3984833650": null,
+    "osm3986860634": null,
+    "osm3924302393": null,
+    "osm3984833653": null,
+    "osm3986860636": "2026-09-27",
+    "osm3984833652": "2026-08-30",
+    "osm3924302395": null,
+    "osm3986860639": null,
+    "osm3986860637": null,
+    "osm3924302394": null,
+    "osm3984833655": null,
+    "osm3986860640": null,
+    "osm3986860641": null,
+    "osm3984833656": null,
+    "osm3924267828": "2026-10-07",
+    "osm3984835457": null,
+    "osm3924267831": null,
+    "osm3986860644": null,
+    "osm3984835460": null,
+    "osm3924267833": "2026-10-07",
+    "osm3986860646": null,
+    "osm3984712038": null,
+    "osm3924302396": null,
+    "osm3986860650": null,
+    "osm3984835463": null,
+    "osm3986860651": null,
+    "osm3986860652": null,
+    "osm3986860653": null
    },
    "2026-08-15": {
-    "osm3924302389": null,
-    "osm3986860652": null,
-    "osm3986860641": null,
-    "osm3986860634": null,
-    "osm3984712006": null,
-    "osm3986860615": null,
-    "osm3924302371": null,
-    "osm3986860636": "2026-09-26",
-    "osm3924267797": null,
-    "osm3986858849": null,
-    "osm3986858845": null,
-    "osm416757401": null,
-    "osm3984833607": null,
-    "osm3984833653": null,
-    "osm3986860576": null,
-    "osm2661355762": null,
-    "osm3986860622": null,
-    "osm3924267817": null,
-    "osm3924302382": null,
-    "osm3984833624": null,
-    "osm3984833616": null,
-    "osm3984833643": null,
-    "osm3924302381": null,
-    "osm3984712000": null,
-    "osm3984833648": "2026-09-22",
-    "osm3984833637": null,
-    "osm3924267758": null,
-    "osm415524054": null,
-    "osm3984835457": null,
-    "osm3924302387": null,
-    "osm3986860629": null,
-    "osm3986858851": null,
-    "osm3986860646": null,
-    "osm3984833619": null,
-    "osm3675584336": null,
-    "osm3986860632": null,
-    "osm3924302384": "2026-10-04",
-    "osm3986860619": null,
-    "osm3986860562": "2026-09-11",
-    "osm3984833647": null,
-    "osm3986860596": null,
-    "osm3986860572": null,
     "osm3924302370": null,
-    "osm3924302375": null,
-    "osm3986860640": null,
-    "osm3986858853": null,
-    "osm3924302385": null,
-    "osm3924302383": null,
-    "osm3986860637": null,
-    "osm3984712024": null,
-    "osm3986860569": null,
-    "osm3986860565": null,
-    "osm3986860610": null,
-    "osm9829129139": null,
-    "osm3984712003": null,
-    "osm3984835460": null,
-    "osm3984833646": null,
-    "osm3984833618": null,
-    "osm3984833621": null,
-    "osm3984833628": null,
-    "osm3984833638": null,
-    "osm8632395939": null,
-    "osm3984833629": null,
-    "osm3984712016": "2026-09-21",
-    "osm3986860651": null,
-    "osm3984833614": null,
-    "osm3984833631": null,
-    "osm3924267813": null,
-    "osm3984833636": null,
-    "osm3924302374": null,
-    "osm3984833650": null,
-    "osm3986860653": null,
-    "osm3924302380": "2026-10-04",
-    "osm3984833644": null,
-    "osm3984711997": "2026-09-03",
-    "osm3986860573": null,
-    "osm3675578808": null,
-    "osm3984833620": "2026-09-08",
-    "osm3984711996": "2026-10-04",
-    "osm3986860580": null,
-    "osm3924302378": null,
-    "osm3924302376": null,
-    "osm3924265055": null,
-    "osm3924302393": null,
-    "osm3924302395": null,
-    "osm3984833652": "2026-08-29",
-    "osm8583554431": "2026-09-26",
-    "osm3924302386": null,
-    "osm3986860568": null,
-    "osm3924267833": "2026-10-04",
-    "osm3984833630": null,
-    "osm3986860602": null,
-    "osm3986860650": null,
-    "osm3986860583": null,
-    "osm3986858854": null,
-    "osm416652595": null,
-    "osm3986860644": null,
-    "osm416757398": null,
-    "osm9755637967": "2026-08-22",
-    "osm3924302390": null,
-    "osm3924302391": null,
-    "osm3984833655": null,
-    "osm3986860639": null,
-    "osm3986860614": null,
-    "osm3984835463": null,
-    "osm3924302396": null,
-    "osm3924267772": null,
-    "osm3986860627": null,
-    "osm3984833626": "2026-09-19",
-    "osm8583188413": null,
-    "osm3924302388": null,
-    "osm3924302377": null,
-    "osm3675584335": null,
-    "osm3986860585": null,
-    "osm3924267831": null,
-    "osm10300290342": null,
+    "osm3924302371": null,
     "osm3924302372": null,
+    "osm3984711996": "2026-10-04",
+    "osm415524054": null,
+    "osm3984833607": null,
     "osm3984833608": null,
-    "osm3984712038": null,
-    "osm3986860600": "2026-08-23",
-    "osm3924302394": null,
-    "osm3984833640": null,
+    "osm3924265055": null,
+    "osm3986858845": null,
+    "osm3924267758": null,
+    "osm3986858849": null,
+    "osm3986858851": null,
+    "osm3986858853": null,
+    "osm9829129139": null,
+    "osm3986858854": null,
     "osm3924302373": null,
-    "osm3924302392": null,
-    "osm3986860589": null,
-    "osm3986860598": null,
-    "osm3984833656": null,
-    "osm3986860623": "2026-08-23",
+    "osm3984711997": "2026-09-03",
+    "osm3924302374": null,
+    "osm2661355762": null,
+    "osm3924302375": null,
+    "osm3924302376": null,
+    "osm416652595": null,
+    "osm3986860562": "2026-09-11",
+    "osm3984833614": null,
+    "osm3924302377": null,
+    "osm3984833616": null,
+    "osm3984712000": null,
+    "osm3984712003": null,
+    "osm9755637967": "2026-08-22",
+    "osm3924267772": null,
+    "osm3986860565": null,
+    "osm3984833618": null,
+    "osm3986860568": null,
+    "osm3984833619": null,
+    "osm3986860569": null,
+    "osm3984833620": "2026-09-08",
+    "osm3924302378": null,
+    "osm3984712006": null,
+    "osm3984833621": null,
+    "osm3986860572": null,
     "osm3924302379": null,
-    "osm3924267828": "2026-10-04"
+    "osm3986860573": null,
+    "osm10300290342": null,
+    "osm3984833624": null,
+    "osm3984712016": "2026-09-21",
+    "osm3984833626": "2026-09-19",
+    "osm3984833628": null,
+    "osm3924302380": "2026-10-04",
+    "osm3986860576": null,
+    "osm3984833629": null,
+    "osm3924302381": null,
+    "osm3675578808": null,
+    "osm3924302382": null,
+    "osm3984833630": null,
+    "osm3984833631": null,
+    "osm3986860580": null,
+    "osm3986860583": null,
+    "osm3986860585": null,
+    "osm3986860589": null,
+    "osm3924302383": null,
+    "osm3986860596": null,
+    "osm416757398": null,
+    "osm3984833636": null,
+    "osm3986860598": null,
+    "osm3986860600": "2026-08-23",
+    "osm8583554431": "2026-09-26",
+    "osm3986860602": null,
+    "osm8632395939": null,
+    "osm3984833637": null,
+    "osm3984833638": null,
+    "osm3924302384": "2026-10-04",
+    "osm3984833640": null,
+    "osm3924267797": null,
+    "osm3924302385": null,
+    "osm3924302386": null,
+    "osm3986860610": null,
+    "osm3984712024": null,
+    "osm3924302387": null,
+    "osm3924302388": null,
+    "osm3986860614": null,
+    "osm3986860615": null,
+    "osm3984833643": null,
+    "osm3984833644": null,
+    "osm3986860619": null,
+    "osm3924302389": null,
+    "osm3924302390": null,
+    "osm3984833646": null,
+    "osm3986860622": null,
+    "osm3984833647": null,
+    "osm3924302391": null,
+    "osm3675584335": null,
+    "osm3986860623": "2026-08-23",
+    "osm3924267813": null,
+    "osm8583188413": null,
+    "osm3986860627": null,
+    "osm3986860629": null,
+    "osm416757401": null,
+    "osm3675584336": null,
+    "osm3924302392": null,
+    "osm3984833648": "2026-09-22",
+    "osm3924267817": null,
+    "osm3986860632": null,
+    "osm3984833650": null,
+    "osm3986860634": null,
+    "osm3924302393": null,
+    "osm3984833653": null,
+    "osm3986860636": "2026-09-26",
+    "osm3984833652": "2026-08-29",
+    "osm3924302395": null,
+    "osm3986860639": null,
+    "osm3986860637": null,
+    "osm3924302394": null,
+    "osm3984833655": null,
+    "osm3986860640": null,
+    "osm3986860641": null,
+    "osm3984833656": null,
+    "osm3924267828": "2026-10-04",
+    "osm3984835457": null,
+    "osm3924267831": null,
+    "osm3986860644": null,
+    "osm3984835460": null,
+    "osm3924267833": "2026-10-04",
+    "osm3986860646": null,
+    "osm3984712038": null,
+    "osm3924302396": null,
+    "osm3986860650": null,
+    "osm3984835463": null,
+    "osm3986860651": null,
+    "osm3986860652": null,
+    "osm3986860653": null
    },
    "2026-09-01": {
-    "osm3924302389": null,
-    "osm3986860652": null,
-    "osm3986860641": null,
-    "osm3986860634": null,
-    "osm3984712006": null,
-    "osm3986860615": null,
-    "osm3924302371": null,
-    "osm3986860636": "2026-09-22",
-    "osm3924267797": null,
-    "osm3986858849": null,
-    "osm3986858845": null,
-    "osm416757401": null,
-    "osm3984833607": null,
-    "osm3984833653": null,
-    "osm3986860576": null,
-    "osm2661355762": null,
-    "osm3986860622": null,
-    "osm3924267817": null,
-    "osm3924302382": null,
-    "osm3984833624": null,
-    "osm3984833616": "2026-09-29",
-    "osm3984833643": null,
-    "osm3924302381": null,
-    "osm3984712000": null,
-    "osm3984833648": "2026-09-18",
-    "osm3984833637": null,
-    "osm3924267758": null,
-    "osm415524054": null,
-    "osm3984835457": null,
-    "osm3924302387": null,
-    "osm3986860629": null,
-    "osm3986858851": null,
-    "osm3986860646": "2026-10-04",
-    "osm3984833619": null,
-    "osm3675584336": null,
-    "osm3986860632": null,
-    "osm3924302384": "2026-09-26",
-    "osm3986860619": null,
-    "osm3986860562": "2026-09-08",
-    "osm3984833647": null,
-    "osm3986860596": null,
-    "osm3986860572": null,
     "osm3924302370": null,
-    "osm3924302375": null,
-    "osm3986860640": null,
-    "osm3986858853": null,
-    "osm3924302385": null,
-    "osm3924302383": null,
-    "osm3986860637": null,
-    "osm3984712024": null,
-    "osm3986860569": null,
-    "osm3986860565": null,
-    "osm3986860610": null,
-    "osm9829129139": null,
-    "osm3984712003": null,
-    "osm3984835460": null,
-    "osm3984833646": null,
-    "osm3984833618": null,
-    "osm3984833621": null,
-    "osm3984833628": null,
-    "osm3984833638": null,
-    "osm8632395939": null,
-    "osm3984833629": null,
-    "osm3984712016": "2026-09-18",
-    "osm3986860651": null,
-    "osm3984833614": null,
-    "osm3984833631": null,
-    "osm3924267813": null,
-    "osm3984833636": null,
-    "osm3924302374": null,
-    "osm3984833650": null,
-    "osm3986860653": null,
-    "osm3924302380": "2026-09-26",
-    "osm3984833644": null,
-    "osm3984711997": "2026-09-02",
-    "osm3986860573": null,
-    "osm3675578808": null,
-    "osm3984833620": "2026-09-05",
-    "osm3984711996": "2026-09-26",
-    "osm3986860580": null,
-    "osm3924302378": null,
-    "osm3924302376": null,
-    "osm3924265055": null,
-    "osm3924302393": null,
-    "osm3924302395": null,
-    "osm3984833652": "2026-09-02",
-    "osm8583554431": "2026-09-22",
-    "osm3924302386": null,
-    "osm3986860568": null,
-    "osm3924267833": "2026-09-26",
-    "osm3984833630": null,
-    "osm3986860602": null,
-    "osm3986860650": null,
-    "osm3986860583": null,
-    "osm3986858854": null,
-    "osm416652595": null,
-    "osm3986860644": null,
-    "osm416757398": null,
-    "osm9755637967": "2026-09-02",
-    "osm3924302390": null,
-    "osm3924302391": null,
-    "osm3984833655": null,
-    "osm3986860639": null,
-    "osm3986860614": null,
-    "osm3984835463": null,
-    "osm3924302396": null,
-    "osm3924267772": null,
-    "osm3986860627": null,
-    "osm3984833626": "2026-09-16",
-    "osm8583188413": null,
-    "osm3924302388": null,
-    "osm3924302377": null,
-    "osm3675584335": null,
-    "osm3986860585": null,
-    "osm3924267831": null,
-    "osm10300290342": null,
+    "osm3924302371": null,
     "osm3924302372": null,
+    "osm3984711996": "2026-09-26",
+    "osm415524054": null,
+    "osm3984833607": null,
     "osm3984833608": null,
-    "osm3984712038": null,
-    "osm3986860600": "2026-09-02",
-    "osm3924302394": null,
-    "osm3984833640": null,
+    "osm3924265055": null,
+    "osm3986858845": null,
+    "osm3924267758": null,
+    "osm3986858849": null,
+    "osm3986858851": null,
+    "osm3986858853": null,
+    "osm9829129139": null,
+    "osm3986858854": null,
     "osm3924302373": null,
-    "osm3924302392": null,
-    "osm3986860589": null,
-    "osm3986860598": null,
-    "osm3984833656": null,
-    "osm3986860623": "2026-09-02",
+    "osm3984711997": "2026-09-02",
+    "osm3924302374": null,
+    "osm2661355762": null,
+    "osm3924302375": null,
+    "osm3924302376": null,
+    "osm416652595": null,
+    "osm3986860562": "2026-09-08",
+    "osm3984833614": null,
+    "osm3924302377": null,
+    "osm3984833616": "2026-09-29",
+    "osm3984712000": null,
+    "osm3984712003": null,
+    "osm9755637967": "2026-09-02",
+    "osm3924267772": null,
+    "osm3986860565": null,
+    "osm3984833618": null,
+    "osm3986860568": null,
+    "osm3984833619": null,
+    "osm3986860569": null,
+    "osm3984833620": "2026-09-05",
+    "osm3924302378": null,
+    "osm3984712006": null,
+    "osm3984833621": null,
+    "osm3986860572": null,
     "osm3924302379": null,
-    "osm3924267828": "2026-09-26"
+    "osm3986860573": null,
+    "osm10300290342": null,
+    "osm3984833624": null,
+    "osm3984712016": "2026-09-18",
+    "osm3984833626": "2026-09-16",
+    "osm3984833628": null,
+    "osm3924302380": "2026-09-26",
+    "osm3986860576": null,
+    "osm3984833629": null,
+    "osm3924302381": null,
+    "osm3675578808": null,
+    "osm3924302382": null,
+    "osm3984833630": null,
+    "osm3984833631": null,
+    "osm3986860580": null,
+    "osm3986860583": null,
+    "osm3986860585": null,
+    "osm3986860589": null,
+    "osm3924302383": null,
+    "osm3986860596": null,
+    "osm416757398": null,
+    "osm3984833636": null,
+    "osm3986860598": null,
+    "osm3986860600": "2026-09-02",
+    "osm8583554431": "2026-09-22",
+    "osm3986860602": null,
+    "osm8632395939": null,
+    "osm3984833637": null,
+    "osm3984833638": null,
+    "osm3924302384": "2026-09-26",
+    "osm3984833640": null,
+    "osm3924267797": null,
+    "osm3924302385": null,
+    "osm3924302386": null,
+    "osm3986860610": null,
+    "osm3984712024": null,
+    "osm3924302387": null,
+    "osm3924302388": null,
+    "osm3986860614": null,
+    "osm3986860615": null,
+    "osm3984833643": null,
+    "osm3984833644": null,
+    "osm3986860619": null,
+    "osm3924302389": null,
+    "osm3924302390": null,
+    "osm3984833646": null,
+    "osm3986860622": null,
+    "osm3984833647": null,
+    "osm3924302391": null,
+    "osm3675584335": null,
+    "osm3986860623": "2026-09-02",
+    "osm3924267813": null,
+    "osm8583188413": null,
+    "osm3986860627": null,
+    "osm3986860629": null,
+    "osm416757401": null,
+    "osm3675584336": null,
+    "osm3924302392": null,
+    "osm3984833648": "2026-09-18",
+    "osm3924267817": null,
+    "osm3986860632": null,
+    "osm3984833650": null,
+    "osm3986860634": null,
+    "osm3924302393": null,
+    "osm3984833653": null,
+    "osm3986860636": "2026-09-22",
+    "osm3984833652": "2026-09-02",
+    "osm3924302395": null,
+    "osm3986860639": null,
+    "osm3986860637": null,
+    "osm3924302394": null,
+    "osm3984833655": null,
+    "osm3986860640": null,
+    "osm3986860641": null,
+    "osm3984833656": null,
+    "osm3924267828": "2026-09-26",
+    "osm3984835457": null,
+    "osm3924267831": null,
+    "osm3986860644": null,
+    "osm3984835460": null,
+    "osm3924267833": "2026-09-26",
+    "osm3986860646": "2026-10-04",
+    "osm3984712038": null,
+    "osm3924302396": null,
+    "osm3986860650": null,
+    "osm3984835463": null,
+    "osm3986860651": null,
+    "osm3986860652": null,
+    "osm3986860653": null
    }
   },
   "summary": {
@@ -6612,22 +9006,54 @@
      "isolated": 2
     }
    },
-   "agreement": 0.5833
+   "agreement": 0.5833,
+   "agreement_by_sensor": {
+    "nisar": 0.5833,
+    "sentinel1": null
+   }
+  },
+  "threshold_confusion": {
+   "observed_vs_predicted": {
+    "connected": {
+     "connected": 12,
+     "at_risk": 2,
+     "isolated": 5
+    },
+    "at_risk": {
+     "connected": 0,
+     "at_risk": 0,
+     "isolated": 0
+    },
+    "isolated": {
+     "connected": 3,
+     "at_risk": 0,
+     "isolated": 2
+    }
+   },
+   "agreement": 0.5833,
+   "agreement_by_sensor": {
+    "nisar": 0.5833,
+    "sentinel1": null
+   },
+   "held_out": "each observation, predicted from the community's other observations"
   },
   "passes": [
    {
     "pass_id": "handmade-2026-08-20",
     "date": "2026-08-20",
+    "sensor": "nisar",
     "level_cm": 1510.5
    },
    {
     "pass_id": "handmade-2026-09-20",
     "date": "2026-09-20",
+    "sensor": "nisar",
     "level_cm": 1003.0
    },
    {
     "pass_id": "handmade-2026-10-20",
     "date": "2026-10-20",
+    "sensor": "nisar",
     "level_cm": 827.0
    }
   ]
