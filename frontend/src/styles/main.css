@@ -495,12 +495,3 @@ a {
 .tab[aria-selected="true"] {
   color: var(--star);
 }
-
-.tab-tag {
-  padding: 1px 7px;
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  color: var(--faint);
-  font-size: 9px;
-  font-weight: 400;
-}
