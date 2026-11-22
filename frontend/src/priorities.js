@@ -3,7 +3,7 @@
 // likely to be within 7, 8 to 14 or 15 to 30 days. Only losing the route counts: a narrow one is a route. Plain data, no
 // DOM.
 import { addDays, daysBetween } from "./format.js";
-import { foundRoute, markOf, routeMark, statusOf } from "./status.js";
+import { foundRoute, markOf, statusOf } from "./status.js";
 
 /** From this chance on a community is expected to be cut off within a horizon. */
 export const LIKELY = 0.5;
@@ -162,7 +162,7 @@ export function prioritiesOf(report, { communities = [], hub = null, radar = nul
       ...untilOf(report, cutOffCm),
       marginCm: levelCm != null && cutOffCm != null ? Math.round(levelCm - cutOffCm) : null,
       radarStatus,
-      radarMark: onRadar ? routeMark(markOf(onRadar)) : null,
+      radarMark: onRadar ? markOf(onRadar) : null,
       // Unknown, not lost, where the pass didn't see it
       radarRoute: onRadar && radarStatus !== "no_data" ? foundRoute(onRadar.latest) : null,
     });

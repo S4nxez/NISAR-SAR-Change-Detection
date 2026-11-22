@@ -46,9 +46,6 @@ export function markOfAssessment(assessment) {
 /** How a community is drawn: as its latest assessment. */
 export const markOf = (community) => markOfAssessment(community.latest);
 
-/** A mark where only losing the route matters: at risk still has one, however narrow. */
-export const routeMark = (mark) => (mark === "at_risk" ? "connected" : mark);
-
 /** A route lost on this pass only: counted as at risk until the next pass confirms it. */
 export const isUnconfirmedLoss = (community) => markOf(community) === LOST_MARK;
 

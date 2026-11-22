@@ -1,9 +1,9 @@
 // The forecast of one community, in detail: what is expected of it in a sentence, the river against its cut-off level
-// with every radar pass on it, how likely it is to be cut off and what the radar saw. Only that matters here: a route is
-// a route, however narrow.
+// with every radar pass on it, how likely it is to be cut off and what the radar saw. How wide the
+// route is stays out: it only shows as the radar's mark of at risk.
 import { escapeHtml, formatDay, formatShortDay } from "../format.js";
 import { TIERS, chanceText } from "../priorities.js";
-import { KIND_LABELS, MARKS, markOfAssessment, routeMark } from "../status.js";
+import { KIND_LABELS, MARKS, markOfAssessment } from "../status.js";
 import { lastLinked } from "./dossier.js";
 import { glyph } from "./glyph.js";
 import { renderLevelForecastChart } from "./levelForecastChart.js";
@@ -65,7 +65,7 @@ export function radarPoints(history, levels) {
   return (history?.assessments ?? [])
     .filter((item) => levels.has(item.acquiredOn))
     .map((item) => {
-      const mark = routeMark(markOfAssessment(item));
+      const mark = markOfAssessment(item);
       return {
         date: item.acquiredOn,
         cm: levels.get(item.acquiredOn),

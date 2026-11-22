@@ -105,7 +105,7 @@ test("the chart takes the height it is given, never less than its own", () => {
   Object.defineProperty(chart, "clientHeight", { configurable: true, get: () => 500 });
   renderLevelForecastChart(chart, REPORT);
   assert.equal(chart.querySelector("svg").getAttribute("height"), "440", "the legend of a small one is on two lines");
-  Object.defineProperty(chart, "clientWidth", { configurable: true, get: () => 1200 });
+  Object.defineProperty(chart, "clientWidth", { configurable: true, get: () => 1300 });
   renderLevelForecastChart(chart, REPORT);
   assert.equal(chart.querySelector("svg").getAttribute("height"), "466");
 });

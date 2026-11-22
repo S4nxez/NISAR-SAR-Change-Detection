@@ -89,7 +89,7 @@ const legend = (radar) => `<ul class="log-legend telemetry">
 // What the legend under it takes of the box the chart has (px), on one line or, in a narrow chart, on two
 const LEGEND_HEIGHT = 34;
 const LEGEND_LINE = 26;
-const LEGEND_WIDTH = 1080;
+const LEGEND_WIDTH = 1240;
 const RADAR_SIZE = 12;
 
 /**

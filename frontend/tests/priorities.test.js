@@ -149,10 +149,10 @@ test("each one says when, how far the river is from its cut-off, and what the ra
   assert.equal(week.place.wind, "SW");
 });
 
-test("a narrow route is a route: the radar saw it linked", () => {
+test("a narrow route is marked as at risk, and it is still a route", () => {
   const narrow = community({ id: "week", latest: { status: "at_risk", reason: "narrow_route", routeWidthM: 40 } });
   const item = priorities({ radar: { day: "2026-08-31", communities: [narrow] } }).all.find(({ id }) => id === "week");
-  assert.equal(item.radarMark, "connected");
+  assert.equal(item.radarMark, "at_risk");
   assert.equal(item.radarRoute, true);
 });
 
@@ -296,7 +296,7 @@ test("a card per tier, empty ones out of reach, and the group within 7 days firs
   assert.equal(cards[1].getAttribute("aria-pressed"), "true");
   assert.match(cards[0].textContent, /No water route on the radar, 31 Aug/);
   assert.match(cards[1].textContent, /By 8 Sep · river ~1221 cm/);
-  assert.doesNotMatch(container.textContent, /narrow route|at risk/i);
+  assert.doesNotMatch(container.textContent, /narrow route/i);
   assert.deepEqual(rows(container), ["now", "week"]);
   assert.match(container.querySelector(".pr-list-title").textContent, /Within 7 days most likely to be cut off first/);
   assert.match(container.textContent, /2 more have a 20–50 % chance/);

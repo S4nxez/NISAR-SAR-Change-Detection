@@ -69,7 +69,7 @@ test("its title calls each tier by its name", () => {
   assert.equal(verdictOf({ tier: null }), "No cut-off expected");
 });
 
-test("the radar passes with a level, in words; a loss to confirm says so and a narrow route is a route", () => {
+test("the radar passes with a level, in words; a narrow route is at risk and a loss to confirm says so", () => {
   const history = {
     assessments: [
       assessment("2026-08-01", "connected", 100),
@@ -86,7 +86,7 @@ test("the radar passes with a level, in words; a loss to confirm says so and a n
   assert.deepEqual(
     radarPoints(history, levels).map((point) => [point.date, point.cm, point.mark, point.label]),
     [
-      ["2026-08-19", 1020, "connected", "19 Aug 2026: Connected, river at 1020 cm"],
+      ["2026-08-19", 1020, "at_risk", "19 Aug 2026: At risk, river at 1020 cm"],
       ["2026-08-31", 900.4, "lost", "31 Aug 2026: Lost, to confirm, river at 900 cm"],
       ["2026-09-12", 860, "isolated", "12 Sep 2026: Isolated, river at 860 cm"],
     ],
@@ -147,9 +147,9 @@ test("it names the community, says what is expected, and gives its cut-off level
     "Cut off below": "860 cm",
     "River on 1 Sep": "900 cm40 cm above its cut-off level",
     "Cut off expected": "~ 8 Sepin 7 days",
-    "Radar of 31 Aug": "Connected",
+    "Radar of 31 Aug": "At risk",
   });
-  assert.doesNotMatch(container.textContent, /narrow|wide|at risk/i);
+  assert.doesNotMatch(container.textContent, /narrow|wide/i);
   container.querySelector("[data-on-map]").click();
   assert.deepEqual(picked, ["soon"]);
 });

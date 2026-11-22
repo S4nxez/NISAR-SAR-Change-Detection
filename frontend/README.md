@@ -40,8 +40,8 @@ population, distance to water...) is simply not shown.
 - **Community card:** picking a community, on the map or in the list, opens its dossier on the map next to it: its
   status, its route and its history. Closing the card leaves nothing picked.
 
-The forecast tab has views of its own (`#t=forecast&s=<view>`). Only losing the route counts in them: a narrow one is a
-route like any other.
+The forecast tab has views of its own (`#t=forecast&s=<view>`). Only losing the route counts in them: a narrow one
+shows as the radar's mark of at risk, with no forecast of its own.
 
 - **Priorities** (the first): where to put the focus and the resources, without scrolling. How many communities need
   attention and by when, then one group at a time (it opens on the next 7 days): the ones already cut off, by how long
