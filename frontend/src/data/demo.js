@@ -137,7 +137,6 @@ export function demoOverview() {
       latest: latestKnown(assessments(track)),
     })),
     imagery: [],
-    plate: null,
     recordUpdatedAt: null,
   };
 }
@@ -146,7 +145,7 @@ export function demoOverview() {
 export function demoPass(passId) {
   const index = passes.findIndex((pass) => pass.id === passId);
   if (index < 0) return null;
-  return { communities: communitiesOn(index), imagery: [], plate: null };
+  return { communities: communitiesOn(index), imagery: [] };
 }
 
 /** The demo history of a community, as `loadHistory` returns it, or null for an unknown id. */

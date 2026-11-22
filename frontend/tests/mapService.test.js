@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { community, installLeaflet } from "./helpers/browser.js";
 import {
+  BASEMAP_CREDITS,
   SATELLITE_URL,
   createMap,
   imagesAreSharp,
@@ -84,7 +85,7 @@ test("draws the map in #map, framed on the area's bounds once laid out, wheel zo
   assert.equal(leaflet.invalidated, true);
 });
 
-test("keeps the zoom buttons bottom left, above the image plate", () => {
+test("keeps the zoom buttons bottom left", () => {
   assert.deepEqual(leaflet.zoomControl, { position: "bottomleft" });
 });
 
@@ -111,6 +112,12 @@ test("starts on the CARTO day map (Voyager) with the API key, keeping its attrib
 test("tileUrl gives Dark Matter for the dark theme and the day map for anything else", () => {
   assert.match(tileUrl("dark"), /basemaps\.cartocdn\.com\/dark_all\/.*\?key=cb1_/);
   assert.equal(tileUrl("sepia"), tileUrl("light"));
+});
+
+test("no attribution bar over the map: the credits are given for the layers panel to show", () => {
+  assert.equal(leaflet.options.attributionControl, false);
+  assert.match(BASEMAP_CREDITS.map, /openstreetmap\.org\/copyright.*carto\.com/);
+  assert.match(BASEMAP_CREDITS.satellite, /EOX/);
 });
 
 test("setTheme switches the basemap between day and night", () => {
@@ -196,9 +203,8 @@ test("showCard opens the community's card next to it, clear of the panels, and r
   assert.deepEqual(popup.latLng, [-3.221, -64.804]);
   assert.equal(popup.content, content);
   assert.equal(popup.options.className, "dossier-popup");
-  // Below the clock and the layers, left of the key, and never taller than the map
+  // Below the clock and the layers, and never taller than the map
   assert.ok(popup.options.autoPanPaddingTopLeft[1] >= 60);
-  assert.ok(popup.options.autoPanPaddingBottomRight[0] >= 262);
   assert.ok(popup.options.maxHeight < leaflet.size.y);
 
   const other = { remove() {} };
@@ -216,7 +222,6 @@ test("on a phone the card is as wide as the map allows, and keeps clear of its e
   const { options } = leaflet.popup;
   assert.equal(options.maxWidth, 260);
   assert.equal(options.autoPanPaddingTopLeft[1], options.autoPanPaddingTopLeft[0]);
-  assert.ok(options.autoPanPaddingBottomRight[0] < 30);
   assert.ok(options.maxHeight >= 140);
 
   // In a hidden tab the map has no size: the card stays as it is

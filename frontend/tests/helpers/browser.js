@@ -124,8 +124,9 @@ export function installLeaflet({ zoom = 2 } = {}) {
   });
 
   globalThis.L = {
-    map: (container) => {
+    map: (container, options) => {
       recorded.mapContainer = container;
+      recorded.options = options;
       return map;
     },
     control: {

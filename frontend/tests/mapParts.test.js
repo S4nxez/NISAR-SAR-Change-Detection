@@ -1,9 +1,8 @@
-// The small pieces around the map: status glyphs, the image plate, the map key, and the view kept in the URL hash.
+// The small pieces around the map: status glyphs, the map key, and the view kept in the URL hash.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { community, installDom } from "./helpers/browser.js";
 import { glyph } from "../src/components/glyph.js";
-import { plateText, renderPlate } from "../src/components/imagePlate.js";
 import { renderMapKey } from "../src/components/mapKey.js";
 import { hashFor, readHash } from "../src/hashState.js";
 
@@ -15,48 +14,6 @@ test("each status is drawn as its own shape, coloured by the theme", () => {
   // An unknown status draws as no data rather than failing
   assert.match(glyph("flooded"), /glyph-no_data/);
   assert.match(glyph("connected"), /aria-hidden="true"/);
-});
-
-const plate = {
-  platform: "NISAR",
-  band: "L",
-  polarizations: ["HH", "HV"],
-  track: 161,
-  orbitDirection: "ascending",
-  acquiredAt: "2026-10-23T10:02:00Z",
-  pixelSizeM: 20,
-  coverage: 1,
-  product: "GCOV",
-};
-
-test("the plate reads like a mission's image caption", () => {
-  const text = plateText(plate, "radar_hh");
-  assert.equal(text.platform, "NISAR");
-  assert.deepEqual(text.parts, [
-    "L-band HH",
-    "Track 161 ↑ ascending",
-    "23 Oct 2026 10:02 UTC",
-    "20 m grid",
-    "100 % of the area",
-  ]);
-  assert.ok(plateText({ ...plate, product: "GCOV beta" }, null).parts.includes("beta product"));
-});
-
-test("with Sentinel-1 on the map the plate says it is the cross-check image", () => {
-  const text = plateText(plate, "sentinel1_vv");
-  assert.equal(text.platform, "Sentinel-1");
-  assert.deepEqual(text.parts, ["C-band VV", "cross-check of the NISAR pass of 23 Oct 2026"]);
-});
-
-test("the plate hides when the pass has no image card", () => {
-  const container = installDom('<p id="p"></p>').querySelector("#p");
-
-  renderPlate(container, plate, "radar_hh");
-  assert.equal(container.hidden, false);
-  assert.equal(container.querySelector("b").textContent, "NISAR");
-
-  renderPlate(container, null, "radar_hh");
-  assert.equal(container.hidden, true);
 });
 
 const communities = [
@@ -73,7 +30,7 @@ const previous = {
   counts: { isolated: 0, atRisk: 1, connected: 3, noData: 0 },
 };
 const plain = (element) => element.textContent.replace(/\s+/g, " ").trim();
-const keyRows = (container) => [...container.querySelectorAll(".key-row")].map(plain);
+const keyRows = (container) => [...container.querySelectorAll(".key-item")].map(plain);
 
 test("the map key shows every status's glyph with its count on the pass and its change since the one before", () => {
   const container = installDom('<div id="k"></div>').querySelector("#k");
@@ -86,11 +43,11 @@ test("the map key shows every status's glyph with its count on the pass and its 
     "Connected 1 −2",
     "No data 1 +1",
     "Changed status 2",
-    "River level 797 cm −132 cm",
+    "River level at Tefé-Missões 797 cm −132 cm",
   ]);
   assert.equal(container.querySelectorAll("svg.glyph").length, 4);
   assert.equal(plain(container.querySelector(".key-hub-row")), "Tefé, the hub");
-  assert.match(container.querySelector(".key-note").textContent, /Changes since 11 Oct.*River gauge: Tefé-Missões/);
+  assert.equal(plain(container.querySelector(".key-lead")), "On this pass Changes since 11 Oct");
 });
 
 test("the statuses of the key add up to the communities watched", () => {
@@ -98,9 +55,8 @@ test("the statuses of the key add up to the communities watched", () => {
 
   renderMapKey(container, { hubName: "Tefé", pass, previous, communities });
 
-  const values = [...container.querySelector(".key-list").querySelectorAll(".key-value")].map((value) =>
-    Number(value.textContent),
-  );
+  // The four statuses; after them come other figures
+  const values = [...container.querySelectorAll(".key-value")].slice(0, 4).map((value) => Number(value.textContent));
   assert.equal(
     values.reduce((sum, value) => sum + value, 0),
     communities.length,
@@ -119,7 +75,7 @@ test("the first pass has nothing to compare with, and a pass without a level lea
   });
 
   assert.deepEqual(keyRows(container), ["Isolated 1", "At risk 1", "Connected 1", "No data 1"]);
-  assert.equal(plain(container.querySelector(".key-note")), "First pass on record");
+  assert.equal(plain(container.querySelector(".key-lead")), "On this pass First pass on record");
 });
 
 test("without a pass it is just the key, and the names in it are safe to show", () => {
@@ -129,7 +85,7 @@ test("without a pass it is just the key, and the names in it are safe to show", 
 
   assert.deepEqual(keyRows(container), ["Isolated", "At risk", "Connected", "No data"]);
   assert.equal(plain(container.querySelector(".key-hub-row")), "<i>Tefé</i>, the hub");
-  assert.equal(container.querySelector(".key-note"), null);
+  assert.equal(plain(container.querySelector(".key-lead")), "On this pass");
 
   renderMapKey(container);
   assert.equal(plain(container.querySelector(".key-hub-row")), "Hub");

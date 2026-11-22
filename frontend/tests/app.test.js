@@ -22,8 +22,7 @@ const PAGE = `
   <div id="headline"></div>
   <div id="map"></div>
   <button id="layers-toggle" aria-controls="layer-controls" aria-expanded="true">Layers</button>
-  <div id="layer-controls"></div><p id="image-plate" hidden></p>
-  <button id="key-toggle" aria-controls="map-key" aria-expanded="true">On this pass</button><div id="map-key"></div>
+  <div id="layer-controls"></div><div id="map-key"></div>
   <div class="scene"><button id="roster-toggle" aria-expanded="false">List</button></div>
   <button id="method-open">How the radar decides</button><dialog id="method"></dialog>
   <span id="list-count"></span><input id="list-search" /><div id="list-filters"></div><div id="community-list"></div>
@@ -134,8 +133,7 @@ test("shows the live monitor: the day's sentence, the communities most in need f
   assert.deepEqual(names(document), ["Nogueira", "Uarini", "Caiambé", "Alvarães"]);
   assert.equal(document.querySelector("#list-count").textContent, "4 of 4");
   assert.match(document.querySelector("#map-key").textContent, /Isolated\s*2\s*\+2\s*At risk/);
-  assert.match(document.querySelector("#map-key").textContent, /Changes since 28 Aug.*River gauge: Tefé-Missões/);
-  assert.match(document.querySelector("#image-plate").textContent, /NISAR · L-band HH · Track 97 ↓ descending/);
+  assert.match(document.querySelector("#map-key").textContent, /Changes since 28 Aug.*River level at Tefé-Missões/s);
   assert.match(document.querySelector("#record-updated").textContent, /Record updated 2026-11-15 04:54 UTC/);
 });
 
@@ -204,21 +202,6 @@ test("filtering the picked community out closes its card", async () => {
 test("the tab on screen is on the body, for the map's one-screen layout", async () => {
   const { document } = await startApp(liveApi);
   assert.equal(document.body.dataset.view, "map");
-});
-
-test("the key starts open on a wide page and folded on a narrow one", async () => {
-  const wide = await startApp(liveApi);
-  assert.equal(wide.document.querySelector("#map-key").hidden, false);
-
-  globalThis.matchMedia = (query) => ({ matches: query.includes("max-width: 900px") });
-  try {
-    const { document } = await startApp(liveApi);
-    assert.equal(document.querySelector("#map-key").hidden, true);
-    document.querySelector("#key-toggle").click();
-    assert.equal(document.querySelector("#map-key").hidden, false);
-  } finally {
-    delete globalThis.matchMedia;
-  }
 });
 
 test("on a phone the list is a drawer: it opens and folds, and picking a community folds it", async () => {
@@ -371,6 +354,16 @@ test("an image the API fails to serve is flagged in the panel", async () => {
   map.images.find((image) => image.url.endsWith("water.png")).handlers.error();
 
   assert.match(document.querySelector('[data-overlay="water"]').parentElement.textContent, /unavailable/);
+});
+
+test("the layers panel credits the basemap on screen", async () => {
+  const { document, map } = await startLive();
+  const credits = () => document.querySelector("#layer-controls .control-credits").textContent;
+  assert.equal(map.options.attributionControl, false);
+  assert.match(credits(), /OpenStreetMap.*CARTO/);
+
+  document.querySelector('[data-basemap="satellite"]').click();
+  assert.match(credits(), /EOX/);
 });
 
 test("the layers panel starts folded, so the map shows first, and unfolds and folds", async () => {

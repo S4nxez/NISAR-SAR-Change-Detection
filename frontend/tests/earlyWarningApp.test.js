@@ -27,7 +27,7 @@ const PAGE = `
   <div id="panel-map" role="tabpanel">
     <div id="headline"></div><div id="map"></div>
     <button id="layers-toggle" aria-controls="layer-controls" aria-expanded="true">Layers</button>
-    <div id="layer-controls"></div><p id="image-plate" hidden></p><div id="map-key"></div>
+    <div id="layer-controls"></div><div id="map-key"></div>
     <span id="list-count"></span><input id="list-search" /><div id="list-filters"></div><div id="community-list"></div>
     <div id="list-download" hidden><a data-format="csv"></a><a data-format="geojson"></a></div>
   </div>

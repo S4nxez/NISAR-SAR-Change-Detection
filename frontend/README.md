@@ -15,7 +15,7 @@ It only talks to the backend, with relative URLs (the app is served under a path
 | `GET ./api/v1/aois/{aoi}`                           | The area: name, circle, bounds, width classes, gauge and the hub  |
 | `GET ./api/v1/aois/{aoi}/summary`                   | The latest evaluated pass and when the record was last updated    |
 | `GET ./api/v1/aois/{aoi}/passes`                    | Every pass, with its orbit and counts: the clock and the pass log |
-| `GET ./api/v1/aois/{aoi}/passes/{pass}`             | A pass's images (`layers`) and the plate of its radar image       |
+| `GET ./api/v1/aois/{aoi}/passes/{pass}`             | A pass's images (`layers`)                                        |
 | `GET ./api/v1/aois/{aoi}/passes/{pass}/communities` | Every monitored community's status on that pass (`latest` first)  |
 | `GET ./api/v1/aois/{aoi}/passes/{pass}/layers/*`    | The images themselves, through the `url` of each layer            |
 | `GET ./api/v1/aois/{aoi}/communities/{id}`          | One community's card: monitored or not, its route on every pass   |
@@ -35,21 +35,20 @@ population, distance to water...) is simply not shown.
   live in the URL hash (`#d=2026-10-23&c=<id>`), so a link opens the same view.
 - **Scene:** the day's sentence above the map, and the community list beside it (search, filters, download). The
   filters narrow the map too.
-- **On this pass:** the map key, with the pass in figures: how many communities are in each status and how that moved
-  since the pass before, how many changed, and the river level.
+- **On this pass:** the band under the map: its key, with the pass in figures (how many communities are in each status
+  and how that moved since the pass before, how many changed, and the river level).
 - **Community card:** picking a community, on the map or in the list, opens its dossier on the map next to it: its
   status, its route and its history. Closing the card leaves nothing picked.
-- **How the radar decides:** the method and the sources, in a dialog opened from the footer.
+- **How the radar decides:** the method and the sources, in a dialog opened from the footer of the forecast tab.
 
 The map tab fits the window, without page scroll (`src/styles/one-screen.css`): the masthead shrinks with the window's
-height and docks into the tab bar when it is short, and on a phone the key and the layers fold over the map and the
-list is a drawer. A window under 560 px tall scrolls instead.
+height and docks into the tab bar when it is short, and on a phone the layers fold over the map and the list is a
+drawer. A window under 560 px tall scrolls instead.
 
 ## The map
 
 On it: the communities as status glyphs (a shape per status, never colour alone) that shrink as you zoom out, the
-hub as a white diamond, the watched area's circle, the layers panel (folded at first), the plate of the radar image
-and the map key. The layers panel picks the basemap (map or satellite photo), the radar image and its opacity, and the
+hub as a white diamond, the watched area's circle, the layers panel (folded at first). The layers panel picks the basemap (map or satellite photo), the radar image and its opacity, and the
 analysis overlays the pass serves (water, change...), named and defaulted from `/meta`.
 
 - **Radar:** one image at a time, Off, NISAR or Sentinel-1, to compare by switching between them. NISAR is the
@@ -70,7 +69,7 @@ analysis overlays the pass serves (water, change...), named and defaulted from `
 - `src/theme.js`: the light/dark switch.
 - `src/imagery.js`: which images the map draws (radar sources, overlays, the user's choices).
 - `src/services/api.js`: the backend calls and the demo fallback. `src/services/mapService.js`: Leaflet map.
-- `src/components/`: the headline, the mission clock, the community list, the layers panel, the image plate, the map
+- `src/components/`: the headline, the mission clock, the community list, the layers panel, the map
   key ("On this pass"), the dossier, the early warning, the dialog, and the status glyphs they share.
 - `tests/`: `node:test` + jsdom, with Leaflet and `fetch` faked.
 

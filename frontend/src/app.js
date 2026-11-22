@@ -7,7 +7,6 @@ import { setUpDialog } from "./components/dialog.js";
 import { renderDossier } from "./components/dossier.js";
 import { renderCommunityCard, renderEarlyWarningPanel, renderLimits } from "./components/earlyWarningPanel.js";
 import { renderHeadline } from "./components/headline.js";
-import { renderPlate } from "./components/imagePlate.js";
 import { renderLayerControls } from "./components/layerControls.js";
 import { renderLevelForecastChart } from "./components/levelForecastChart.js";
 import { renderMapKey } from "./components/mapKey.js";
@@ -17,15 +16,13 @@ import { formatShortDay, formatUtcTime } from "./format.js";
 import { readHash, writeHash } from "./hashState.js";
 import { imageryChoices, layersToShow } from "./imagery.js";
 import { exportUrl, loadEarlyWarning, loadHistory, loadOverview, loadPass } from "./services/api.js";
-import { createMap } from "./services/mapService.js";
+import { BASEMAP_CREDITS, createMap } from "./services/mapService.js";
 import { bySeverity } from "./status.js";
 import { currentTheme, toggleTheme } from "./theme.js";
 
 const PLAY_STEP_MS = 1300;
 // The tab a page opens on, left out of the URL so a link to the main view stays as it was
 const MAIN_TAB = "map";
-// Below this width (responsive.css) the page is one column: the panels over the map start folded
-const NARROW = "(max-width: 900px)";
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -38,7 +35,6 @@ const state = {
   passFailed: false,
   communities: [],
   imagery: [],
-  plate: null,
   choices: { radar: null, opacity: 1, overlays: {} },
   basemap: "map",
   filter: "all",
@@ -243,7 +239,6 @@ async function setUpEarlyWarning() {
 
 function applyImagery() {
   mapControls?.showImagery(layersToShow(state.choices, state.imagery));
-  renderPlate($("#image-plate"), state.plate, state.choices.radar);
 }
 
 function renderControls() {
@@ -253,6 +248,7 @@ function renderControls() {
       passes: passes(),
       passId: state.passId,
       basemap: state.basemap,
+      credits: BASEMAP_CREDITS[state.basemap],
       imagery: state.imagery,
       choices: state.choices,
       unavailable: state.unavailable,
@@ -349,7 +345,6 @@ async function changePass(passId, { day = null } = {}) {
   if (loaded) {
     state.communities = bySeverity(loaded.communities);
     state.imagery = loaded.imagery;
-    state.plate = loaded.plate;
     state.unavailable = new Set();
     state.choices = imageryChoices(state.imagery, state.choices);
     mapControls?.setCommunities(state.communities);
@@ -541,7 +536,6 @@ async function init() {
   setUpThemeToggle();
   // The layers start folded, so the map shows first; a soft periodic nudge on their toggle (CSS) invites a click
   setUpPanelToggle($("#layers-toggle"), false);
-  setUpPanelToggle($("#key-toggle"), !globalThis.matchMedia?.(NARROW).matches);
   setUpListDrawer();
   setUpDialog($("#method-open"), $("#method"));
   setUpSearch();
@@ -553,7 +547,6 @@ async function init() {
   state.passId = overview.passId;
   state.communities = bySeverity(overview.communities);
   state.imagery = overview.imagery;
-  state.plate = overview.plate;
   state.choices = imageryChoices(overview.imagery);
   state.day = currentPass()?.acquiredOn ?? null;
   applyArea();

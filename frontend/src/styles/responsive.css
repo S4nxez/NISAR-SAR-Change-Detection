@@ -52,9 +52,7 @@
     min-height: 340px;
   }
   .clock,
-  .layers-panel,
-  .image-plate,
-  .map-key {
+  .layers-panel {
     position: static;
     width: auto;
     max-width: none;
@@ -82,17 +80,6 @@
   }
   .layer-controls {
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  }
-  .image-plate {
-    margin: 0;
-  }
-  .map-key {
-    margin: 0;
-    border-width: 1px 0 0;
-    border-radius: 0;
-  }
-  .leaflet-bottom.leaflet-left {
-    bottom: 0;
   }
   .roster {
     border-left: 0;

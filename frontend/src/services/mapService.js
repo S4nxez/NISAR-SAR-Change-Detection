@@ -5,12 +5,10 @@ import { STATUSES, statusOf } from "../status.js";
 const FALLBACK_ZOOM = 9;
 const COMMUNITY_ZOOM = 12;
 const HUB_SIZE = 16;
-// The card of the selected community (px): its width, and the room it keeps clear of the panels over the map. The map
-// moves to make that room: the clock and the layers at the top, and the key on the right. A map without the width for
-// the card and the key hides the key while the card is open, and a phone's every panel (one-screen.css).
+// The card of the selected community (px): its width, and the room it keeps clear of the clock and the layers at the
+// top of the map, which moves to make that room. A phone hides its panels while the card is open (one-screen.css).
 const CARD_WIDTH = 320;
-const CARD_CLEARANCE = { top: 66, side: 14, bottom: 14, key: 290 };
-const CARD_WIDE_MAP = 670;
+const CARD_CLEARANCE = { top: 66, side: 14, bottom: 14 };
 const CARD_PHONE_MAP = 500;
 // What the card's frame and tip take of its height
 const CARD_FRAME = 60;
@@ -36,6 +34,9 @@ const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright
 export const SATELLITE_URL = "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/default/g/{z}/{y}/{x}.jpg";
 const SATELLITE_ATTRIBUTION =
   '<a href="https://s2maps.eu">Sentinel-2 cloudless</a> by <a href="https://eox.at">EOX</a> (Copernicus Sentinel data 2023)';
+
+/** Whose basemap it is, as its licence asks to say (HTML): the layers panel shows it, not a bar over the map. */
+export const BASEMAP_CREDITS = { map: CARTO_ATTRIBUTION, satellite: SATELLITE_ATTRIBUTION };
 
 // The monitor's images sit between the basemap (tile pane, 200) and the markers (overlay pane, 400)
 const IMAGERY_PANE = "imagery";
@@ -129,7 +130,7 @@ export async function createMap({
   widthClassesM = area?.widthClassesM ?? [];
   markers.clear();
   images.clear();
-  map = L.map("map", { zoomControl: false, scrollWheelZoom: true, zoomSnap: 0.25 });
+  map = L.map("map", { zoomControl: false, attributionControl: false, scrollWheelZoom: true, zoomSnap: 0.25 });
   frame(area, hub, communities);
   L.control.zoom({ position: "bottomleft" }).addTo(map);
   map.createPane(IMAGERY_PANE).style.zIndex = 300;
@@ -369,7 +370,7 @@ function openCard() {
   const { x: width, y: height } = map.getSize();
   // A map in a hidden tab has no room for it: it opens when the tab shows
   if (!width || !height) return;
-  const { top, side, bottom, key } = CARD_CLEARANCE;
+  const { top, side, bottom } = CARD_CLEARANCE;
   const above = width < CARD_PHONE_MAP ? side : top;
   // One width whatever the community: the card doesn't jump while its history loads
   const cardWidth = Math.min(CARD_WIDTH, width - 80);
@@ -378,7 +379,7 @@ function openCard() {
     maxWidth: cardWidth,
     maxHeight: Math.max(CARD_MIN_HEIGHT, height - above - bottom - CARD_FRAME),
     autoPanPaddingTopLeft: [side, above],
-    autoPanPaddingBottomRight: [width >= CARD_WIDE_MAP ? key : side, bottom],
+    autoPanPaddingBottomRight: [side, bottom],
   });
   popup.setLatLng(entry.marker.getLatLng()).setContent(card.content);
   if (!popup.isOpen()) popup.openOn(map);
