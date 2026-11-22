@@ -274,19 +274,21 @@
           </button>
 
           <aside id="roster" class="roster" aria-labelledby="roster-title">
-            <div class="roster-head">
-              <h2 id="roster-title" class="section-title">Communities</h2>
-              <span id="list-count" class="telemetry"></span>
+            <div class="roster-body">
+              <div class="roster-head">
+                <h2 id="roster-title" class="section-title">Communities</h2>
+                <span id="list-count" class="telemetry"></span>
+              </div>
+              <input
+                id="list-search"
+                class="roster-search"
+                type="search"
+                placeholder="Find a community"
+                aria-label="Find a community"
+              />
+              <div id="list-filters" class="pills" role="group" aria-label="Show communities"></div>
+              <div id="community-list" class="roster-list" tabindex="-1"></div>
             </div>
-            <input
-              id="list-search"
-              class="roster-search"
-              type="search"
-              placeholder="Find a community"
-              aria-label="Find a community"
-            />
-            <div id="list-filters" class="pills" role="group" aria-label="Show communities"></div>
-            <div id="community-list" class="roster-list" tabindex="-1"></div>
             <div id="list-download" class="roster-download" hidden>
               <span class="telemetry">Download this day</span>
               <a class="pill" data-format="csv" download>CSV</a>

@@ -54,13 +54,6 @@ main {
 
 /* The scene: the day's headline and the map on the left, the community list on the right */
 
-/* The map tab keeps the page's bands and rules. A gutter on the left, as wide as the tab bar's, keeps the map off the
-   window's edge and lines it up with the bar; on the right the community list stays a side panel against the edge,
-   as a panel with its own background would look cut off short of it. */
-#panel-map {
-  padding-left: 28px;
-}
-
 .scene {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 360px;
@@ -459,7 +452,7 @@ main {
   justify-content: center;
   gap: 3px;
   margin: 0;
-  padding: 9px 22px 9px 30px;
+  padding: 9px 22px 9px 28px;
   font: 12px/1.3 var(--text);
 }
 
@@ -556,6 +549,13 @@ main {
   min-height: 0;
   border-left: 1px solid var(--rule);
   background: var(--deck);
+}
+
+.roster-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .roster-head {

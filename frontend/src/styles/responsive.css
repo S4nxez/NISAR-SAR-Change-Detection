@@ -100,10 +100,6 @@
     padding-inline: 16px;
   }
 
-  /* Full width on a phone, as the sections inside keep their own 16 px */
-  #panel-map {
-    padding: 0;
-  }
   .log-head {
     flex-direction: column;
     align-items: flex-start;

@@ -21,10 +21,33 @@
     height: clamp(80px, 15vh, 150px);
   }
 
-  /* The sentence on one line where it fits, the line on the ones at risk after it */
+  /* The sentence on one line where it fits, the line on the ones at risk after it. The map starts at the window's edge;
+     the text over and under it lines up with the tab bar's. */
   [data-view="map"] .headline {
     grid-template-columns: minmax(0, max-content) minmax(260px, 1fr);
     align-items: baseline;
+    padding-left: 28px;
+  }
+
+  /* The map's column and the list share their last row: the band of figures and the download, one line above both */
+  .scene {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .scene-main,
+  .roster {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+  }
+  .roster-body {
+    grid-row: 1 / 3;
+  }
+  .roster-download {
+    grid-row: 3;
+  }
+  /* Without a download (the demo data) the list takes its row too */
+  .roster:has(.roster-download[hidden]) .roster-body {
+    grid-row: 1 / -1;
   }
 }
 
@@ -72,6 +95,13 @@
   }
   .key-value {
     font-size: 15px;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1350px) {
+  .key-lead,
+  .key-item:first-child {
+    padding-left: 28px;
   }
 }
 
