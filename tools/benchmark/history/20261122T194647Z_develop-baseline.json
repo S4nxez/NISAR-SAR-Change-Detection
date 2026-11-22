@@ -1,8 +1,8 @@
 {
  "exam_version": 4,
  "label": "develop-baseline",
- "created_utc": "2026-11-22T13:46:03Z",
- "commit": "74a6b23",
+ "created_utc": "2026-11-22T19:46:47Z",
+ "commit": "c15b69a",
  "dirty": false,
  "area": "tefe",
  "method": {
@@ -199,7 +199,7 @@
    "unverified_route": [],
    "hub_link": null,
    "status": {},
-   "seconds": 97.1
+   "seconds": 96.5
   },
   {
    "id": "2025-11-04_t097D",
@@ -1246,7 +1246,7 @@
      9387
     ]
    },
-   "seconds": 75.3
+   "seconds": 75.0
   },
   {
    "id": "2026-01-08_t169D",
@@ -1268,7 +1268,7 @@
    "unverified_route": [],
    "hub_link": null,
    "status": {},
-   "seconds": 34.5
+   "seconds": 34.2
   },
   {
    "id": "2026-06-25_t161A",
@@ -2315,7 +2315,7 @@
      null
     ]
    },
-   "seconds": 160.8
+   "seconds": 158.9
   },
   {
    "id": "2026-06-30_t060A",
@@ -2337,7 +2337,7 @@
    "unverified_route": [],
    "hub_link": null,
    "status": {},
-   "seconds": 67.0
+   "seconds": 66.2
   },
   {
    "id": "2026-07-07_t161A",
@@ -3384,7 +3384,7 @@
      null
     ]
    },
-   "seconds": 152.3
+   "seconds": 150.6
   },
   {
    "id": "2026-07-12_t060A",
@@ -3406,7 +3406,7 @@
    "unverified_route": [],
    "hub_link": null,
    "status": {},
-   "seconds": 94.9
+   "seconds": 94.2
   },
   {
    "id": "2026-07-19_t161A",
@@ -4453,7 +4453,7 @@
      null
     ]
    },
-   "seconds": 189.9
+   "seconds": 203.3
   },
   {
    "id": "2026-07-24_t060A",
@@ -4475,7 +4475,7 @@
    "unverified_route": [],
    "hub_link": null,
    "status": {},
-   "seconds": 100.9
+   "seconds": 116.1
   },
   {
    "id": "2026-08-12_t169D",
@@ -4497,7 +4497,7 @@
    "unverified_route": [],
    "hub_link": null,
    "status": {},
-   "seconds": 35.9
+   "seconds": 44.4
   },
   {
    "id": "2026-08-17_t060A",
@@ -4519,7 +4519,7 @@
    "unverified_route": [],
    "hub_link": null,
    "status": {},
-   "seconds": 23.3
+   "seconds": 28.7
   },
   {
    "id": "2026-08-19_t097D",
@@ -5566,7 +5566,7 @@
      15944
     ]
    },
-   "seconds": 37.5
+   "seconds": 44.3
   },
   {
    "id": "2026-08-24_t161A",
@@ -6613,7 +6613,7 @@
      9406
     ]
    },
-   "seconds": 111.8
+   "seconds": 126.8
   },
   {
    "id": "2026-08-24_t169D",
@@ -6635,7 +6635,7 @@
    "unverified_route": [],
    "hub_link": null,
    "status": {},
-   "seconds": 103.5
+   "seconds": 134.8
   },
   {
    "id": "2026-08-29_t060A",
@@ -6657,7 +6657,7 @@
    "unverified_route": [],
    "hub_link": null,
    "status": {},
-   "seconds": 21.7
+   "seconds": 30.3
   },
   {
    "id": "2026-08-31_t097D",
@@ -7704,7 +7704,7 @@
      15987
     ]
    },
-   "seconds": 113.0
+   "seconds": 145.3
   },
   {
    "id": "2026-09-05_t161A",
@@ -8751,7 +8751,7 @@
      9406
     ]
    },
-   "seconds": 108.8
+   "seconds": 124.7
   },
   {
    "id": "2026-09-05_t169D",
@@ -8773,7 +8773,7 @@
    "unverified_route": [],
    "hub_link": null,
    "status": {},
-   "seconds": 70.6
+   "seconds": 90.5
   },
   {
    "id": "2026-09-10_t060A",
@@ -8795,7 +8795,7 @@
    "unverified_route": [],
    "hub_link": null,
    "status": {},
-   "seconds": 22.2
+   "seconds": 30.0
   },
   {
    "id": "2026-09-12_t097D",
@@ -9855,7 +9855,7 @@
      16028
     ]
    },
-   "seconds": 38.6
+   "seconds": 46.9
   },
   {
    "id": "2026-09-17_t161A",
@@ -10913,7 +10913,7 @@
      9406
     ]
    },
-   "seconds": 77.2
+   "seconds": 75.4
   },
   {
    "id": "2026-09-22_t060A",
@@ -10935,7 +10935,7 @@
    "unverified_route": [],
    "hub_link": null,
    "status": {},
-   "seconds": 12.7
+   "seconds": 12.5
   },
   {
    "id": "2026-09-24_t097D",
@@ -11985,7 +11985,7 @@
      16085
     ]
    },
-   "seconds": 115.8
+   "seconds": 111.8
   },
   {
    "id": "2026-09-29_t161A",
@@ -13032,7 +13032,7 @@
      9438
     ]
    },
-   "seconds": 154.7
+   "seconds": 146.6
   },
   {
    "id": "2026-09-29_t169D",
@@ -13054,7 +13054,7 @@
    "unverified_route": [],
    "hub_link": null,
    "status": {},
-   "seconds": 125.2
+   "seconds": 106.6
   },
   {
    "id": "2026-10-04_t060A",
@@ -13076,7 +13076,7 @@
    "unverified_route": [],
    "hub_link": null,
    "status": {},
-   "seconds": 104.0
+   "seconds": 93.8
   },
   {
    "id": "2026-10-06_t097D",
@@ -14125,7 +14125,7 @@
      9434
     ]
    },
-   "seconds": 87.2
+   "seconds": 74.5
   },
   {
    "id": "2026-10-11_t161A",
@@ -15172,7 +15172,7 @@
      9168
     ]
    },
-   "seconds": 187.2
+   "seconds": 145.2
   },
   {
    "id": "2026-10-11_t169D",
@@ -15194,7 +15194,7 @@
    "unverified_route": [],
    "hub_link": null,
    "status": {},
-   "seconds": 156.5
+   "seconds": 138.9
   },
   {
    "id": "2026-10-16_t060A",
@@ -15216,7 +15216,7 @@
    "unverified_route": [],
    "hub_link": null,
    "status": {},
-   "seconds": 25.0
+   "seconds": 21.6
   },
   {
    "id": "2026-10-23_t161A",
@@ -16263,7 +16263,7 @@
      9447
     ]
    },
-   "seconds": 175.4
+   "seconds": 146.2
   }
  ],
  "skipped_passes": [
@@ -16315,9 +16315,9 @@
     "recall": 0.9771
    },
    "recall_by_width": {
-    "narrow_lt60m": 0.7433,
-    "medium_60_200m": 0.9732,
-    "wide_ge200m": 0.9988
+    "narrow_lt60m": 0.3877,
+    "medium_60_200m": 0.8555,
+    "wide_ge200m": 0.9871
    },
    "false_water": {
     "shore": 0.0737,
@@ -16359,11 +16359,12 @@
     "omission": {
      "cloud_edge": 141832,
      "swath_edge": 361,
-     "narrow_channel": 167740,
-     "vegetation": 21166,
-     "threshold": 11071,
-     "wind_roughness": 1185,
-     "unexplained": 4596,
+     "narrow_channel": 46735,
+     "shore_mixed_pixel": 106160,
+     "vegetation": 34992,
+     "threshold": 11526,
+     "wind_roughness": 1377,
+     "unexplained": 4968,
      "river_level_change": 62111
     }
    },
@@ -16378,15 +16379,16 @@
     },
     "omission": {
      "reference": 141832,
-     "processing": 11432,
-     "resolution": 167740,
-     "radar_physics": 22351,
-     "unexplained": 4596,
+     "processing": 11887,
+     "resolution": 152895,
+     "radar_physics": 36369,
+     "unexplained": 4968,
      "timing": 62111
     }
    },
    "case_causes": {
-    "narrow_channel": 16,
+    "narrow_channel": 14,
+    "shore_mixed_pixel": 2,
     "river_level_change": 1,
     "cloud_edge": 2,
     "sentinel1_mud": 1
@@ -16476,16 +16478,16 @@
      "recall": 0.9661,
      "recall_by_width": {
       "narrow_lt60m": {
-       "pixels": 191635,
-       "recall": 0.7392
+       "pixels": 22436,
+       "recall": 0.407
       },
       "medium_60_200m": {
-       "pixels": 341927,
-       "recall": 0.9763
+       "pixels": 181058,
+       "recall": 0.8407
       },
       "wide_ge200m": {
-       "pixels": 1196222,
-       "recall": 0.9995
+       "pixels": 1526290,
+       "recall": 0.9892
       }
      },
      "false_water": {
@@ -16551,11 +16553,12 @@
      "omission": {
       "cloud_edge": 47484,
       "swath_edge": 8,
-      "narrow_channel": 9306,
-      "vegetation": 925,
-      "threshold": 526,
-      "wind_roughness": 159,
-      "unexplained": 250
+      "narrow_channel": 2204,
+      "shore_mixed_pixel": 5135,
+      "vegetation": 2420,
+      "threshold": 713,
+      "wind_roughness": 281,
+      "unexplained": 413
      }
     },
     "cases": 0
@@ -16604,16 +16607,16 @@
      "recall": 0.9674,
      "recall_by_width": {
       "narrow_lt60m": {
-       "pixels": 199552,
-       "recall": 0.7663
+       "pixels": 23913,
+       "recall": 0.4187
       },
       "medium_60_200m": {
-       "pixels": 352344,
-       "recall": 0.9759
+       "pixels": 187274,
+       "recall": 0.8693
       },
       "wide_ge200m": {
-       "pixels": 1282736,
-       "recall": 0.9964
+       "pixels": 1623445,
+       "recall": 0.9868
       }
      },
      "false_water": {
@@ -16681,11 +16684,12 @@
      "omission": {
       "cloud_edge": 24381,
       "swath_edge": 221,
-      "narrow_channel": 26237,
-      "vegetation": 1308,
-      "threshold": 6062,
-      "wind_roughness": 229,
-      "unexplained": 1367
+      "narrow_channel": 7898,
+      "shore_mixed_pixel": 17296,
+      "vegetation": 2255,
+      "threshold": 6117,
+      "wind_roughness": 230,
+      "unexplained": 1407
      }
     },
     "cases": 0
@@ -16734,16 +16738,16 @@
      "recall": 0.9676,
      "recall_by_width": {
       "narrow_lt60m": {
-       "pixels": 206709,
-       "recall": 0.7489
+       "pixels": 23764,
+       "recall": 0.3954
       },
       "medium_60_200m": {
-       "pixels": 377592,
-       "recall": 0.9728
+       "pixels": 187275,
+       "recall": 0.8527
       },
       "wide_ge200m": {
-       "pixels": 1364142,
-       "recall": 0.9993
+       "pixels": 1737404,
+       "recall": 0.9878
       }
      },
      "false_water": {
@@ -16803,11 +16807,12 @@
      "omission": {
       "cloud_edge": 13634,
       "swath_edge": 126,
-      "narrow_channel": 40045,
-      "vegetation": 7069,
-      "threshold": 1107,
-      "wind_roughness": 319,
-      "unexplained": 843
+      "narrow_channel": 10682,
+      "shore_mixed_pixel": 24925,
+      "vegetation": 11387,
+      "threshold": 1167,
+      "wind_roughness": 335,
+      "unexplained": 887
      }
     },
     "cases": 12
@@ -16856,16 +16861,16 @@
      "recall": 0.9563,
      "recall_by_width": {
       "narrow_lt60m": {
-       "pixels": 244261,
-       "recall": 0.679
+       "pixels": 28780,
+       "recall": 0.2494
       },
       "medium_60_200m": {
-       "pixels": 442926,
-       "recall": 0.9637
+       "pixels": 233564,
+       "recall": 0.8158
       },
       "wide_ge200m": {
-       "pixels": 1515110,
-       "recall": 0.9989
+       "pixels": 1939953,
+       "recall": 0.9837
       }
      },
      "false_water": {
@@ -16938,11 +16943,12 @@
      },
      "omission": {
       "cloud_edge": 16842,
-      "narrow_channel": 63856,
-      "vegetation": 11616,
-      "threshold": 2120,
-      "wind_roughness": 262,
-      "unexplained": 1521
+      "narrow_channel": 17627,
+      "shore_mixed_pixel": 39270,
+      "vegetation": 18375,
+      "threshold": 2205,
+      "wind_roughness": 279,
+      "unexplained": 1619
      }
     },
     "cases": 1
@@ -16991,16 +16997,16 @@
      "recall": 0.9629,
      "recall_by_width": {
       "narrow_lt60m": {
-       "pixels": 223278,
-       "recall": 0.7123
+       "pixels": 28693,
+       "recall": 0.3558
       },
       "medium_60_200m": {
-       "pixels": 403345,
-       "recall": 0.9639
+       "pixels": 205920,
+       "recall": 0.8277
       },
       "wide_ge200m": {
-       "pixels": 1526769,
-       "recall": 0.9993
+       "pixels": 1918779,
+       "recall": 0.9865
       }
      },
      "false_water": {
@@ -17073,10 +17079,11 @@
       "cloud_edge": 5749,
       "river_level_change": 62111,
       "swath_edge": 6,
-      "narrow_channel": 11307,
-      "vegetation": 180,
-      "threshold": 344,
-      "wind_roughness": 121,
+      "narrow_channel": 2043,
+      "shore_mixed_pixel": 9082,
+      "vegetation": 326,
+      "threshold": 365,
+      "wind_roughness": 136,
       "unexplained": 59
      }
     },
@@ -17126,16 +17133,16 @@
      "recall": 0.9743,
      "recall_by_width": {
       "narrow_lt60m": {
-       "pixels": 160050,
-       "recall": 0.8184
+       "pixels": 20438,
+       "recall": 0.4927
       },
       "medium_60_200m": {
-       "pixels": 302335,
-       "recall": 0.9855
+       "pixels": 151239,
+       "recall": 0.9223
       },
       "wide_ge200m": {
-       "pixels": 878722,
-       "recall": 0.9988
+       "pixels": 1169430,
+       "recall": 0.9894
       }
      },
      "false_water": {
@@ -17193,11 +17200,12 @@
      },
      "omission": {
       "cloud_edge": 23451,
-      "narrow_channel": 10001,
-      "vegetation": 30,
-      "threshold": 646,
-      "wind_roughness": 62,
-      "unexplained": 315
+      "narrow_channel": 4712,
+      "shore_mixed_pixel": 5105,
+      "vegetation": 134,
+      "threshold": 681,
+      "wind_roughness": 83,
+      "unexplained": 339
      }
     },
     "cases": 3
@@ -17246,16 +17254,16 @@
      "recall": 0.9745,
      "recall_by_width": {
       "narrow_lt60m": {
-       "pixels": 84466,
-       "recall": 0.8108
+       "pixels": 10336,
+       "recall": 0.5226
       },
       "medium_60_200m": {
-       "pixels": 156921,
-       "recall": 0.9887
+       "pixels": 76836,
+       "recall": 0.9269
       },
       "wide_ge200m": {
-       "pixels": 459538,
-       "recall": 0.9998
+       "pixels": 613753,
+       "recall": 0.9881
       }
      },
      "false_water": {
@@ -17311,11 +17319,12 @@
      },
      "omission": {
       "cloud_edge": 10291,
-      "narrow_channel": 6988,
-      "vegetation": 38,
-      "threshold": 266,
+      "narrow_channel": 1569,
+      "shore_mixed_pixel": 5347,
+      "vegetation": 95,
+      "threshold": 278,
       "wind_roughness": 33,
-      "unexplained": 241
+      "unexplained": 244
      }
     },
     "cases": 0
@@ -17331,7 +17340,8 @@
     "cause": "narrow_channel",
     "family": "resolution",
     "causes": {
-     "narrow_channel": 6
+     "narrow_channel": 5,
+     "shore_mixed_pixel": 1
     },
     "culprit_px": 6,
     "lon": -64.41757,
@@ -17352,7 +17362,8 @@
     "cause": "narrow_channel",
     "family": "resolution",
     "causes": {
-     "narrow_channel": 6
+     "narrow_channel": 5,
+     "shore_mixed_pixel": 1
     },
     "culprit_px": 6,
     "lon": -64.41757,
@@ -17373,7 +17384,8 @@
     "cause": "narrow_channel",
     "family": "resolution",
     "causes": {
-     "narrow_channel": 6
+     "narrow_channel": 5,
+     "shore_mixed_pixel": 1
     },
     "culprit_px": 6,
     "lon": -64.41757,
@@ -17394,7 +17406,8 @@
     "cause": "narrow_channel",
     "family": "resolution",
     "causes": {
-     "narrow_channel": 6
+     "narrow_channel": 5,
+     "shore_mixed_pixel": 1
     },
     "culprit_px": 6,
     "lon": -64.41757,
@@ -17415,7 +17428,8 @@
     "cause": "narrow_channel",
     "family": "resolution",
     "causes": {
-     "narrow_channel": 6
+     "narrow_channel": 5,
+     "shore_mixed_pixel": 1
     },
     "culprit_px": 6,
     "lon": -64.41757,
@@ -17433,10 +17447,11 @@
     "kind": "false_isolated",
     "status": "isolated",
     "reference_status": "at_risk",
-    "cause": "narrow_channel",
+    "cause": "shore_mixed_pixel",
     "family": "resolution",
     "causes": {
-     "narrow_channel": 37
+     "narrow_channel": 15,
+     "shore_mixed_pixel": 22
     },
     "culprit_px": 37,
     "lon": -64.88143,
@@ -17457,7 +17472,8 @@
     "cause": "narrow_channel",
     "family": "resolution",
     "causes": {
-     "narrow_channel": 6
+     "narrow_channel": 5,
+     "shore_mixed_pixel": 1
     },
     "culprit_px": 6,
     "lon": -64.41757,
@@ -17478,7 +17494,8 @@
     "cause": "narrow_channel",
     "family": "resolution",
     "causes": {
-     "narrow_channel": 6
+     "narrow_channel": 5,
+     "shore_mixed_pixel": 1
     },
     "culprit_px": 6,
     "lon": -64.41757,
@@ -17499,7 +17516,8 @@
     "cause": "narrow_channel",
     "family": "resolution",
     "causes": {
-     "narrow_channel": 7
+     "narrow_channel": 5,
+     "shore_mixed_pixel": 2
     },
     "culprit_px": 7,
     "lon": -64.41793,
@@ -17520,7 +17538,8 @@
     "cause": "narrow_channel",
     "family": "resolution",
     "causes": {
-     "narrow_channel": 6
+     "narrow_channel": 5,
+     "shore_mixed_pixel": 1
     },
     "culprit_px": 6,
     "lon": -64.41757,
@@ -17538,10 +17557,10 @@
     "kind": "false_isolated",
     "status": "isolated",
     "reference_status": "at_risk",
-    "cause": "narrow_channel",
+    "cause": "shore_mixed_pixel",
     "family": "resolution",
     "causes": {
-     "narrow_channel": 1
+     "shore_mixed_pixel": 1
     },
     "culprit_px": 1,
     "lon": -64.84111,
@@ -17562,7 +17581,8 @@
     "cause": "narrow_channel",
     "family": "resolution",
     "causes": {
-     "narrow_channel": 6
+     "narrow_channel": 5,
+     "shore_mixed_pixel": 1
     },
     "culprit_px": 6,
     "lon": -64.41757,
@@ -17583,7 +17603,8 @@
     "cause": "narrow_channel",
     "family": "resolution",
     "causes": {
-     "narrow_channel": 20
+     "narrow_channel": 16,
+     "shore_mixed_pixel": 4
     },
     "culprit_px": 20,
     "lon": -64.88251,
@@ -17680,7 +17701,7 @@
     "family": "timing",
     "causes": {
      "river_level_change": 22,
-     "narrow_channel": 18
+     "shore_mixed_pixel": 18
     },
     "culprit_px": 40,
     "lon": -64.88125,
@@ -17899,8 +17920,8 @@
     "kinds": [
      "false_isolated"
     ],
-    "cause": "narrow_channel",
-    "family": "resolution",
+    "cause": "river_level_change",
+    "family": "timing",
     "communities": [
      "Jaguarí"
     ],
@@ -17941,7 +17962,7 @@
     "kinds": [
      "false_isolated"
     ],
-    "cause": "narrow_channel",
+    "cause": "shore_mixed_pixel",
     "family": "resolution",
     "communities": [
      "São Jose"
@@ -18050,18 +18071,18 @@
       "pending": 201
      },
      "narrow_channel": {
-      "cases": 97,
+      "cases": 93,
       "nisar": 91,
       "sentinel1": 0,
       "undecidable": 0,
-      "pending": 6
+      "pending": 2
      },
      "shore_mixed_pixel": {
-      "cases": 24,
+      "cases": 28,
       "nisar": 18,
       "sentinel1": 0,
       "undecidable": 0,
-      "pending": 6
+      "pending": 10
      },
      "wind_roughness": {
       "cases": 13,
@@ -22055,10 +22076,10 @@
      "kind": "false_isolated",
      "status": "isolated",
      "reference_status": "at_risk",
-     "cause": "narrow_channel",
+     "cause": "shore_mixed_pixel",
      "family": "resolution",
      "causes": {
-      "narrow_channel": 65,
+      "shore_mixed_pixel": 65,
       "threshold": 1,
       "unexplained": 53
      },
@@ -23996,11 +24017,12 @@
      "kind": "false_isolated",
      "status": "isolated",
      "reference_status": "at_risk",
-     "cause": "narrow_channel",
+     "cause": "shore_mixed_pixel",
      "family": "resolution",
      "causes": {
-      "narrow_channel": 77,
-      "unexplained": 44
+      "narrow_channel": 2,
+      "shore_mixed_pixel": 69,
+      "unexplained": 50
      },
      "culprit_px": 121,
      "lon": -64.80655,
@@ -27811,10 +27833,10 @@
      "kind": "false_isolated",
      "status": "isolated",
      "reference_status": "at_risk",
-     "cause": "narrow_channel",
+     "cause": "shore_mixed_pixel",
      "family": "resolution",
      "causes": {
-      "narrow_channel": 67,
+      "shore_mixed_pixel": 67,
       "threshold": 1,
       "unexplained": 52
      },
@@ -29152,10 +29174,10 @@
      "kind": "false_isolated",
      "status": "isolated",
      "reference_status": "at_risk",
-     "cause": "narrow_channel",
+     "cause": "shore_mixed_pixel",
      "family": "resolution",
      "causes": {
-      "narrow_channel": 68,
+      "shore_mixed_pixel": 68,
       "threshold": 1,
       "unexplained": 51
      },
@@ -32076,7 +32098,7 @@
      "kinds": [
       "false_isolated"
      ],
-     "cause": "narrow_channel",
+     "cause": "shore_mixed_pixel",
      "family": "resolution",
      "communities": [
       "Novo Amparo"
@@ -32903,7 +32925,7 @@
   "synthetic_dangerous": 5,
   "synthetic_conservative": 5,
   "optical_iou": 0.9292,
-  "optical_recall_narrow": 0.7433,
+  "optical_recall_narrow": 0.3877,
   "optical_false_water_shore": 0.0737,
   "status_agreement": 0.9568,
   "false_route": 1,

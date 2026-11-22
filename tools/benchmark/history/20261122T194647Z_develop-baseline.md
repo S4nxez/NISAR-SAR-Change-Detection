@@ -1,6 +1,6 @@
 # Benchmark: develop-baseline
 
-Exam version 4 · area `tefe` · 2026-11-22T13:46:03Z · commit `74a6b23`
+Exam version 4 · area `tefe` · 2026-11-22T19:46:47Z · commit `c15b69a`
 
 ## Scorecard
 
@@ -9,7 +9,7 @@ Exam version 4 · area `tefe` · 2026-11-22T13:46:03Z · commit `74a6b23`
 | Synthetic correct | 0.800 | share of lane results that are right (higher is better) |
 | Synthetic dangerous | 5 | lane results showing a route that does not exist or is too narrow |
 | Water IoU vs reference | 0.929 | agreement of the water mask with the reference consensus |
-| Narrow recall | 0.743 | share of reference channels under 60 m mapped as water |
+| Narrow recall | 0.388 | share of reference channels under 60 m mapped as water |
 | False water at shore | 0.074 | share of shoreline land mapped as water (lower is better) |
 | Status agreement | 0.957 | community status equal to the one from the reference water |
 | False routes | 1 | community shown with a route the reference water does not have (lower is better; not yet checked by a person) |
@@ -60,7 +60,7 @@ Anchor: the clearest Sentinel-2 L2A date within 2 days of the pass, at least 30%
 
 | IoU | F1 | Precision | Recall | Recall < 60 m | Recall 60-200 m | Recall >= 200 m | False water shore | False water far | IoU vs Sentinel-2 only |
 |---|---|---|---|---|---|---|---|---|---|
-| 0.929 | 0.963 | 0.961 | 0.966 | 0.743 | 0.973 | 0.999 | 0.074 | 0.002 | 0.922 |
+| 0.929 | 0.963 | 0.961 | 0.966 | 0.388 | 0.856 | 0.987 | 0.074 | 0.002 | 0.922 |
 
 Community status against the status the worker's own route rule gives on the consensus water (463 decided community-pass pairs; inland places left out). Undecided: the status changes depending on whether the disputed pixels are water or land.
 
@@ -92,24 +92,24 @@ Every pixel where the water mask and the consensus disagree gets the first cause
 | Cause | Family | Commission km² | Omission km² | Meaning |
 |---|---|---|---|---|
 | cloud_edge | reference | 98.530 | 56.850 | near a cloud or cloud shadow of the Sentinel-2 scene: the optical reference may be wrong |
-| narrow_channel | resolution | 0.000 | 67.230 | reference channel narrower than 60 m |
+| shore_mixed_pixel | resolution | 29.600 | 42.550 | within one pixel of the shore: a 20 m pixel holds both water and land |
 | river_level_change | timing | 12.520 | 24.890 | seasonal ground, and the river level changed between the pass and the reference date |
-| threshold | processing | 31.940 | 4.440 | backscatter within the margin of the water threshold: a small change of threshold flips it |
-| shore_mixed_pixel | resolution | 29.600 | 0.000 | within one pixel of the shore: a 20 m pixel holds both water and land |
-| vegetation | radar_physics | 0.000 | 8.480 | plants on the water (NISAR vegetated class, DSWx-S1 inundated vegetation or a WorldCover wetland): L-band double bounce, not open water |
-| unexplained | unexplained | 3.820 | 1.840 | no rule explains it |
+| threshold | processing | 31.940 | 4.620 | backscatter within the margin of the water threshold: a small change of threshold flips it |
+| narrow_channel | resolution | 0.000 | 18.730 | reference channel narrower than 60 m |
+| vegetation | radar_physics | 0.000 | 14.020 | plants on the water (NISAR vegetated class, DSWx-S1 inundated vegetation or a WorldCover wetland): L-band double bounce, not open water |
+| unexplained | unexplained | 3.820 | 1.990 | no rule explains it |
 | smooth_ground | radar_physics | 5.620 | 0.000 | seasonal ground (bank, mud, sand) clearly dark in L-band |
 | swath_edge | processing | 4.810 | 0.140 | near the edge of the NISAR swath or a data gap |
-| wind_roughness | radar_physics | 0.000 | 0.470 | permanent water clearly brighter than the threshold: wind or rain roughens it |
+| wind_roughness | radar_physics | 0.000 | 0.550 | permanent water clearly brighter than the threshold: wind or rain roughens it |
 
 | Family | Commission km² | Omission km² | Meaning |
 |---|---|---|---|
 | reference | 98.530 | 56.850 | the reference itself may be wrong |
 | timing | 12.520 | 24.890 | the river changed between the pass and the reference |
-| processing | 36.750 | 4.580 | a step of our processing |
-| resolution | 29.600 | 67.230 | the 20 m grid cannot resolve it |
-| radar_physics | 5.620 | 8.960 | L-band radar sees the surface differently from optical sensors |
-| unexplained | 3.820 | 1.840 | no rule explains it |
+| processing | 36.750 | 4.760 | a step of our processing |
+| resolution | 29.600 | 61.280 | the 20 m grid cannot resolve it |
+| radar_physics | 5.620 | 14.580 | L-band radar sees the surface differently from optical sensors |
+| unexplained | 3.820 | 1.990 | no rule explains it |
 
 Cases: communities whose status differs from the decided reference. The culprit pixels are the fewest disputed pixels a route crosses between the hub and the community.
 
@@ -120,12 +120,12 @@ Cases: communities whose status differs from the decided reference. The culprit 
 | 2026-08-19_t097D | Cacai | false_isolated | isolated | at_risk | narrow_channel | resolution | 6 | -64.41757, -3.52583 | no | – |
 | 2026-08-19_t097D | Cairara | false_isolated | isolated | at_risk | narrow_channel | resolution | 6 | -64.41757, -3.52583 | no | – |
 | 2026-08-19_t097D | Feliciana | false_isolated | isolated | at_risk | narrow_channel | resolution | 6 | -64.41757, -3.52583 | no | – |
-| 2026-08-19_t097D | Jaguarí | false_isolated | isolated | at_risk | narrow_channel | resolution | 37 | -64.88143, -3.09635 | no | – |
+| 2026-08-19_t097D | Jaguarí | false_isolated | isolated | at_risk | shore_mixed_pixel | resolution | 37 | -64.88143, -3.09635 | no | – |
 | 2026-08-19_t097D | Macedo | false_isolated | isolated | at_risk | narrow_channel | resolution | 6 | -64.41757, -3.52583 | no | – |
 | 2026-08-19_t097D | Marajo | false_isolated | isolated | at_risk | narrow_channel | resolution | 6 | -64.41757, -3.52583 | no | – |
 | 2026-08-19_t097D | Miriti | false_isolated | isolated | at_risk | narrow_channel | resolution | 7 | -64.41793, -3.52601 | no | – |
 | 2026-08-19_t097D | Moura | false_isolated | isolated | at_risk | narrow_channel | resolution | 6 | -64.41757, -3.52583 | no | – |
-| 2026-08-19_t097D | São Jose | false_isolated | isolated | at_risk | narrow_channel | resolution | 1 | -64.84111, -3.05567 | no | – |
+| 2026-08-19_t097D | São Jose | false_isolated | isolated | at_risk | shore_mixed_pixel | resolution | 1 | -64.84111, -3.05567 | no | – |
 | 2026-08-19_t097D | Uirapuru | false_isolated | isolated | at_risk | narrow_channel | resolution | 6 | -64.41757, -3.52583 | no | – |
 | 2026-08-24_t161A | Jaguarí | false_isolated | isolated | at_risk | narrow_channel | resolution | 20 | -64.88251, -3.09743 | no | – |
 | 2026-08-31_t097D | Alencar | overconfident | connected | at_risk | narrow_channel | resolution | 6 | -64.79845, -3.12803 | no | – |
@@ -168,8 +168,8 @@ Other places with disagreements (cause known or already reviewed):
 |---|---|---|---|---|---|
 | Boca do Mamiraua | overconfident | narrow_channel |  | Alencar | 2026-08-31_t097D |
 | Caiambé | false_isolated | narrow_channel |  | Acapu, Barreirinha, Cacai, Cairara, Feliciana, Macedo, Marajo, Miriti, Moura, Uirapuru | 2026-08-19_t097D |
-| Jaquiri | false_isolated | narrow_channel |  | Jaguarí | 2026-08-19_t097D, 2026-08-24_t161A, 2026-08-31_t097D |
-| São Jose | false_isolated | narrow_channel |  | São Jose | 2026-08-19_t097D |
+| Jaquiri | false_isolated | river_level_change |  | Jaguarí | 2026-08-19_t097D, 2026-08-24_t161A, 2026-08-31_t097D |
+| São Jose | false_isolated | shore_mixed_pixel |  | São Jose | 2026-08-19_t097D |
 | São João do Mulato | underconfident | narrow_channel |  | Caru | 2026-08-31_t097D |
 | Nova Esperança | underconfident | sentinel1_mud | reference | Nova Esperança | 2026-10-11_t161A |
 
@@ -195,10 +195,10 @@ Verdicts per zone type (the probable cause of each case):
 | Zone | Cases | NISAR right | Sentinel-1 right | Undecidable | Pending |
 |---|---|---|---|---|---|
 | unexplained | 201 | 0 | 0 | 0 | 201 |
-| narrow_channel | 97 | 91 | 0 | 0 | 6 |
+| narrow_channel | 93 | 91 | 0 | 0 | 2 |
 | threshold | 75 | 0 | 0 | 0 | 75 |
+| shore_mixed_pixel | 28 | 18 | 0 | 0 | 10 |
 | smooth_ground | 25 | 0 | 0 | 0 | 25 |
-| shore_mixed_pixel | 24 | 18 | 0 | 0 | 6 |
 | wind_roughness | 13 | 13 | 0 | 0 | 0 |
 
 Which radar the published status follows in those cases: nisar 421, sentinel1 14.
@@ -990,7 +990,7 @@ Open both links of a pass: the Sentinel-1 image (10 m, VV/VH) and the Sentinel-2
 #### 58. Near Novo Amparo: Sentinel-1 links it, NISAR does not
 
 - Where: 2.2 km from Novo Amparo (-64.80633, -2.90334)
-- Zone: `narrow_channel`: reference channel narrower than 60 m
+- Zone: `shore_mixed_pixel`: within one pixel of the shore: a 20 m pixel holds both water and land
 - Communities: Novo Amparo
 - Passes (4 cases): 2026-07-07_t161A, 2026-08-24_t161A, 2026-10-11_t161A, 2026-10-23_t161A
   - 2026-07-07_t161A: [Sentinel-2](https://browser.dataspace.copernicus.eu/?zoom=15&lat=-2.90321&lng=-64.80619&themeId=DEFAULT-THEME&datasetId=S2_L2A_CDAS&fromTime=2026-07-06T00%3A00%3A00.000Z&toTime=2026-07-06T23%3A59%3A59.999Z&layerId=1_TRUE_COLOR) · [map](https://www.openstreetmap.org/?mlat=-2.90321&mlon=-64.80619#map=15/-2.90321/-64.80619) · [Sentinel-1](https://browser.dataspace.copernicus.eu/?zoom=15&lat=-2.90321&lng=-64.80619&themeId=DEFAULT-THEME&datasetId=S1_CDAS_IW_VVVH&fromTime=2026-07-09T00%3A00%3A00.000Z&toTime=2026-07-09T23%3A59%3A59.999Z)
@@ -1000,7 +1000,7 @@ Open both links of a pass: the Sentinel-1 image (10 m, VV/VH) and the Sentinel-2
 - Verdict to add to `tools/benchmark/exam/crosscheck_reviews.json`:
 
 ```json
-{"passes": ["2026-07-07_t161A", "2026-08-24_t161A", "2026-10-11_t161A", "2026-10-23_t161A"], "community_ids": ["osm3924267794"], "verdict": "nisar | sentinel1 | undecidable", "cause": "narrow_channel", "reviewer": "", "date": "", "note": ""}
+{"passes": ["2026-07-07_t161A", "2026-08-24_t161A", "2026-10-11_t161A", "2026-10-23_t161A"], "community_ids": ["osm3924267794"], "verdict": "nisar | sentinel1 | undecidable", "cause": "shore_mixed_pixel", "reviewer": "", "date": "", "note": ""}
 ```
 
 Places already checked:

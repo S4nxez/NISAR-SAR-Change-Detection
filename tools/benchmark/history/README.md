@@ -4,7 +4,7 @@ One row per run of `river-benchmark run` (see docs/river-monitor-benchmark.md). 
 
 | Result | Date | Exam | Commit | Synthetic correct | Synthetic dangerous | Water IoU vs reference | Narrow recall | False water at shore | Status agreement | False routes | False isolated | Gauge rho | Field checks | Undecided | To review | Confirmed false routes | NISAR-S1 agreement | NISAR-S1 places |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| [develop-baseline](20261122T134603Z_develop-baseline.md) | 2026-11-22 | 4 | `74a6b23` | 0.800 | 5 | 0.929 | 0.743 | 0.074 | 0.957 | 1 | 14 | -0.731 | 1.000 | 47 | 2 | 0 | 0.985 | 72 |
+| [develop-baseline](20261122T194647Z_develop-baseline.md) | 2026-11-22 | 4 | `c15b69a` | 0.800 | 5 | 0.929 | 0.388 | 0.074 | 0.957 | 1 | 14 | -0.731 | 1.000 | 47 | 2 | 0 | 0.985 | 72 |
 
 Columns:
 
