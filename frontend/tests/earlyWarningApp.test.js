@@ -150,7 +150,7 @@ test("the forecast opens on its priorities, its own views in the URL", async () 
   assert.equal($(document, "#section-priorities").hidden, false);
   assert.equal(document.body.dataset.section, "priorities");
   assert.equal(window.location.hash, "#d=2026-09-09&t=forecast");
-  assert.match($(document, "#priorities").textContent, /Uarini/);
+  assert.match($(document, "#priorities").textContent, /attention first/);
 
   $(document, "#subtab-method").click();
   assert.equal($(document, "#section-method").hidden, false);
@@ -172,7 +172,9 @@ test("the priorities pick a group and a community, and lead to its forecast and 
   const { document } = await startApp(REPORT);
   $(document, "#tab-forecast").click();
 
-  // 20 % within 30 days is only possible: one community expected in 14 days, none cut off
+  // It opens on the 7 days, which nobody is expected in: one community is in 14 days, none cut off
+  assert.equal($(document, '[data-tier="week"]').getAttribute("aria-pressed"), "true");
+  assert.equal(document.querySelectorAll(".pr-row").length, 0);
   $(document, '[data-tier="fortnight"]').click();
   assert.equal($(document, '[data-tier="fortnight"]').getAttribute("aria-pressed"), "true");
   assert.equal(document.querySelectorAll(".pr-row").length, 1);
@@ -200,7 +202,8 @@ test("the radar of the pass before the forecast says who is already cut off", as
   await waitFor(() => $(document, '[data-tier="cut"]')?.textContent.includes("9 Sep"));
 
   assert.match($(document, '[data-tier="cut"]').textContent, /Already cut off\s*1/);
-  assert.match($(document, '.pr-row[data-priority="soon"]').textContent, /Cut off/);
+  $(document, '[data-tier="cut"]').click();
+  assert.match($(document, '.pr-row[data-priority="soon"]').textContent, /Until ~/);
 });
 
 test("picking a community in the forecast tab draws its thresholds", async () => {

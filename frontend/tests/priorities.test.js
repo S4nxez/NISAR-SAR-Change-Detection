@@ -2,8 +2,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { community, installDom } from "./helpers/browser.js";
-import { chanceText, placeFrom, prioritiesOf, sectorsOf, tierOf } from "../src/priorities.js";
-import { contextOf, headlineOf, renderPriorities } from "../src/components/prioritiesPanel.js";
+import { chanceText, placeFrom, prioritiesOf, sectorsOf, tierOf, untilOf } from "../src/priorities.js";
+import { contextOf, headlineOf, layoutOf, renderPriorities } from "../src/components/prioritiesPanel.js";
 import { frameOf, priorityMap, projection, spread } from "../src/components/priorityMap.js";
 
 const chances = (cut, risk = cut) =>
@@ -69,21 +69,80 @@ test("a community goes to the first tier it meets; what the radar saw comes befo
   assert.equal(tierOf({ community_id: "x" }), null);
 });
 
-test("the priorities are ranked by urgency, then by the date they are expected", () => {
+test("each tier is sorted and numbered on its own, the likeliest to be cut off first", () => {
   const result = priorities();
 
-  assert.deepEqual(ids(result.focus), ["gone", "now", "week", "month"]);
+  assert.deepEqual(ids(result.tiers.cut), ["gone"]);
+  assert.deepEqual(ids(result.tiers.week), ["now", "week"]);
   assert.deepEqual(
-    result.focus.map((item) => item.rank),
-    [1, 2, 3, 4],
+    result.tiers.week.map((item) => item.rank),
+    [1, 2],
   );
+  assert.deepEqual(ids(result.tiers.month), ["month"]);
   assert.deepEqual(ids(result.tiers.narrowing), ["narrow"]);
-  assert.equal(result.tiers.narrowing[0].rank, undefined, "a narrow route is listed, not ranked");
   assert.equal(result.possible, 2, "narrow and maybe: 20 to 50 % within 30 days");
 });
 
+test("at the same chance the other horizons decide, then the highest cut-off level, then the name", () => {
+  const report = {
+    ...REPORT,
+    communities: [
+      warned("low", [0.9, 0.9, 0.9], undefined, null, 900),
+      warned("high", [0.9, 0.9, 0.9], undefined, null, 1100),
+      warned("twin", [0.9, 0.9, 0.9], undefined, null, 900),
+      warned("later", [0.9, 1, 1], undefined, null, 800),
+      warned("top", [0.95, 0.5, 0.5], undefined, null, 700),
+    ],
+  };
+  assert.deepEqual(ids(prioritiesOf(report).tiers.week), ["top", "later", "high", "low", "twin"]);
+});
+
+test("a narrowing one is sorted at its worst horizon", () => {
+  const report = {
+    ...REPORT,
+    communities: [warned("b", [0, 0, 0], [0.6, 0.5, 0.2]), warned("a", [0, 0, 0], [0.9, 0.1, 0])],
+  };
+  assert.deepEqual(ids(prioritiesOf(report).tiers.narrowing), ["a", "b"]);
+});
+
+const RISING = {
+  ...REPORT,
+  level_forecast: [
+    { date: "2026-12-30", p50_cm: 1400 },
+    { date: "2026-09-08", p50_cm: 900 },
+    { date: "2026-10-01", p50_cm: 1000 },
+    { date: "2026-11-01", p50_cm: 1200 },
+  ],
+};
+
+test("until when: the first day the river is forecast above the cut-off level", () => {
+  assert.deepEqual(untilOf(RISING, 950), { untilDate: "2026-10-01", untilDays: 30, untilBeyond: false });
+  assert.equal(untilOf(RISING, 1000).untilDate, "2026-11-01", "at the level it is still cut off");
+  assert.deepEqual(untilOf(RISING, 1500), { untilDate: null, untilDays: null, untilBeyond: true });
+  assert.deepEqual(untilOf(RISING, null), { untilDate: null, untilDays: null, untilBeyond: false });
+  assert.equal(untilOf({ issued_at: "2026-09-01" }, 900).untilBeyond, false);
+});
+
+test("the ones already cut off: the longest to stay so first, the unknown last", () => {
+  const cut = [
+    ["soon", 950],
+    ["unknown", null],
+    ["never", 1500],
+    ["late", 1100],
+    ["ever", 1600],
+  ];
+  const result = prioritiesOf(
+    { ...RISING, communities: cut.map(([id, level]) => ({ ...warned(id, [1, 1, 1]), isolated_below_cm: level })) },
+    { radar: { day: "2026-08-31", communities: cut.map(([id]) => place(id, -3, -64.7, "isolated")) } },
+  );
+  assert.deepEqual(ids(result.tiers.cut), ["ever", "never", "late", "soon", "unknown"]);
+  assert.equal(result.forecastEnd, "2026-12-30");
+});
+
 test("each one says when, how far the river is from its cut-off, and what the radar saw", () => {
-  const [gone, now, week] = priorities().focus;
+  const { tiers } = priorities();
+  const [gone] = tiers.cut;
+  const [now, week] = tiers.week;
 
   assert.equal(gone.radarStatus, "isolated");
   assert.equal(now.inDays, 1);
@@ -105,8 +164,8 @@ test("without the radar or the places nothing is already cut off, and ids stand 
   const result = prioritiesOf(REPORT);
   assert.deepEqual(ids(result.tiers.cut), []);
   assert.deepEqual(ids(result.tiers.week), ["gone", "now", "week"]);
-  assert.equal(result.focus[0].name, "gone");
-  assert.equal(result.focus[0].place, null);
+  assert.equal(result.tiers.week[0].name, "gone");
+  assert.equal(result.tiers.week[0].place, null);
   assert.equal(result.stale, false);
 });
 
@@ -127,16 +186,14 @@ test("distance and direction from the hub, in a straight line", () => {
 });
 
 test("the sectors count where the priorities are, the most first", () => {
-  const sectors = sectorsOf(priorities().focus);
-  assert.deepEqual(
-    sectors.map((sector) => [sector.wind, sector.count]),
-    [
-      ["SW", 3],
-      ["N", 1],
-    ],
-  );
-  assert.ok(sectors[0].nearKm < sectors[0].farKm);
+  const at = (wind, km) => ({ place: { wind, km } });
+  const sectors = sectorsOf([at("N", 40), at("SW", 20), at("SW", 12.5), { place: null }]);
+  assert.deepEqual(sectors, [
+    { wind: "SW", count: 2, nearKm: 12.5, farKm: 20 },
+    { wind: "N", count: 1, nearKm: 40, farKm: 40 },
+  ]);
   assert.deepEqual(sectorsOf([{ place: null }]), []);
+  assert.equal(priorities().sectors.week[0].count, 2);
 });
 
 test("with a rising river the worst chance is the nearest one, and it still counts", () => {
@@ -185,24 +242,34 @@ test("the sentence counts who needs attention first, and the line under it says 
 });
 
 /** The view drawn in a page, with what its handlers were called with. */
-function drawn({ view = {}, options = {} } = {}) {
+function drawn({ view = {}, options = {}, size = null } = {}) {
   const document = installDom('<div id="p"></div>');
   const container = document.querySelector("#p");
+  // jsdom lays nothing out: the room of the rows is the test's to give
+  for (const [index, side] of ["clientWidth", "clientHeight"].entries()) {
+    Object.defineProperty(window.HTMLElement.prototype, side, { configurable: true, get: () => size?.[index] ?? 0 });
+  }
   const calls = [];
   const note = (name) => (value) => calls.push([name, value]);
   const draw = (nextView) =>
     renderPriorities(
       container,
       priorities(options),
-      { view: nextView, map: { bounds: BOUNDS, hub: HUB, others: [] }, hubName: "Tefé", thresholdM: 60 },
-      { onTier: note("tier"), onSelect: note("select"), onDetail: note("detail"), onMap: note("map") },
+      { view: nextView, map: { bounds: BOUNDS, hub: HUB, places: PLACES }, hubName: "Tefé", thresholdM: 60 },
+      {
+        onTier: note("tier"),
+        onPage: note("page"),
+        onSelect: note("select"),
+        onDetail: note("detail"),
+        onMap: note("map"),
+      },
     );
   draw(view);
   return { document, container, calls, draw };
 }
 const rows = (container) => [...container.querySelectorAll(".pr-row")].map((row) => row.dataset.priority);
 
-test("a card per tier, empty ones out of reach, and the list in order with its ranks", () => {
+test("a card per tier, empty ones out of reach, and the group within 7 days first", () => {
   const { container, calls } = drawn();
 
   const cards = [...container.querySelectorAll(".pr-card")];
@@ -211,36 +278,117 @@ test("a card per tier, empty ones out of reach, and the list in order with its r
     ["1", "2", "0", "1", "1"],
   );
   assert.equal(cards[2].disabled, true);
+  assert.equal(cards[1].getAttribute("aria-pressed"), "true");
   assert.match(cards[0].textContent, /No water route on the radar, 31 Aug/);
   assert.match(cards[1].textContent, /By 8 Sep · river ~1221 cm/);
   assert.match(cards[4].textContent, /Only routes under 60 m within 30 days/);
-  assert.deepEqual(rows(container), ["gone", "now", "week", "month"]);
+  assert.deepEqual(rows(container), ["now", "week"]);
+  assert.match(container.querySelector(".pr-list-title").textContent, /Within 7 days most likely to be cut off first/);
   assert.match(container.textContent, /2 more have a 20–50 % chance/);
+  assert.match(container.querySelector(".pr-sectors").textContent, /From Tefé: 2 to the SW/);
 
-  cards[1].click();
+  cards[0].click();
   container.querySelector('.pr-row[data-priority="week"]').click();
   assert.deepEqual(calls, [
-    ["tier", "week"],
+    ["tier", "cut"],
     ["select", "week"],
   ]);
+});
+
+test("only the group on screen is listed and numbered on the map; the rest are faint dots", () => {
+  const { container } = drawn({ view: { tier: "narrowing" } });
+  assert.deepEqual(rows(container), ["narrow"]);
+  assert.match(container.querySelector(".pr-row").textContent, /Narrow route/);
+  assert.equal(container.querySelectorAll(".pr-mark").length, 1);
+  assert.equal(container.querySelectorAll(".pr-dot").length, 4);
+  assert.doesNotMatch(container.textContent, /20–50 % chance/);
+});
+
+test("a group that emptied stays on screen and says so", () => {
+  const { container } = drawn({ view: { tier: "fortnight" } });
+  assert.match(container.querySelector(".pr-grid").textContent, /No community in this group/);
+  assert.equal(container.querySelector('[data-tier="fortnight"]').disabled, false);
 });
 
 test("a row says who, where, when, how likely and what the radar saw", () => {
   const { container } = drawn();
   const text = container.querySelector('.pr-row[data-priority="week"]').textContent.replace(/\s+/g, " ").trim();
-  assert.match(text, /^3 WEEKTown · 22 km SW In 7 days~ 8 Sep 60 % ?> 95 % ?> 95 % ?Connected$/);
+  assert.match(text, /^2 WEEK Town · 22 km SW In 7 days ~ 8 Sep 60 % ?> 95 % ?> 95 % ?Connected$/);
   assert.match(container.querySelector('.pr-row[data-priority="now"]').textContent, /Any day/);
-  assert.match(container.querySelector('.pr-row[data-priority="gone"] .pr-when').textContent, /^Cut off$/);
 });
 
-test("a picked tier shows alone, dims the others on the map, and a second click brings all back", () => {
-  const { container, calls } = drawn({ view: { tier: "narrowing" } });
-  assert.deepEqual(rows(container), ["narrow"]);
-  assert.match(container.querySelector(".pr-row").textContent, /Narrow route/);
-  assert.equal(container.querySelectorAll(".pr-mark.is-dimmed").length, 4);
+test("one already cut off says until when", () => {
+  const { container } = drawn({ view: { tier: "cut" } });
+  // Cut off below 1490 cm, and the river is forecast to fall: past the end of the forecast
+  assert.match(container.querySelector(".pr-when").textContent, /After 1 Oct/);
 
-  container.querySelector('[data-tier="narrowing"]').click();
-  assert.deepEqual(calls, [["tier", null]]);
+  const back = { ...RISING, communities: [REPORT.communities[3]] };
+  renderPriorities(
+    container,
+    prioritiesOf({ ...back, level_forecast: [{ date: "2026-10-11", p50_cm: 1500 }] }, { radar: RADAR }),
+    { view: { tier: "cut" }, hubName: "Tefé" },
+    {},
+  );
+  assert.match(container.querySelector(".pr-when").textContent, /Until ~ 11 Oct 40 days/);
+
+  const unknown = { ...REPORT.communities[3], isolated_below_cm: null };
+  renderPriorities(
+    container,
+    prioritiesOf({ ...REPORT, communities: [unknown] }, { radar: RADAR }),
+    { view: { tier: "cut" }, hubName: "Tefé" },
+    {},
+  );
+  assert.match(container.querySelector(".pr-when").textContent, /Unknown/);
+});
+
+test("a group is laid out to fit: one column while it reads well, then more, then pages", () => {
+  assert.deepEqual(layoutOf(9, 1000, 420), { columns: 1, rows: 9, perPage: 14, rowHeight: 46, density: 1 });
+  assert.deepEqual(layoutOf(28, 1000, 420), { columns: 2, rows: 14, perPage: 28, rowHeight: 30, density: 2 });
+  assert.equal(layoutOf(40, 1000, 420).columns, 3);
+  assert.equal(layoutOf(40, 1000, 420).density, 3);
+  assert.equal(layoutOf(50, 1000, 420).columns, 4);
+  const crowd = layoutOf(130, 1000, 420);
+  assert.deepEqual([crowd.columns, crowd.rows, crowd.perPage], [4, 14, 56]);
+  assert.equal(layoutOf(40, 500, 420).columns, 2, "a narrow box has room for two at most");
+  assert.equal(layoutOf(2, 1000, 420).rowHeight, 54);
+  assert.deepEqual(layoutOf(40, 0, 0), { columns: 1, rows: 40, perPage: Infinity, rowHeight: 44, density: 1 });
+  assert.equal(layoutOf(0, 1000, 420).rows, 1);
+});
+
+test("a crowd is shown in columns and by pages, with no scroll", () => {
+  const crowd = Array.from({ length: 70 }, (_, index) => warned(`c${index}`, [0.9, 0.9, 0.9], undefined, "2026-09-02"));
+  const document = installDom('<div id="p"></div>');
+  for (const [side, value] of [
+    ["clientWidth", 1000],
+    ["clientHeight", 444],
+  ])
+    Object.defineProperty(window.HTMLElement.prototype, side, { configurable: true, get: () => value });
+  const container = document.querySelector("#p");
+  const pages = [];
+  const draw = (page) =>
+    renderPriorities(
+      container,
+      prioritiesOf({ ...REPORT, communities: crowd }),
+      { view: { page }, hubName: "Tefé" },
+      { onPage: (number) => pages.push(number) },
+    );
+
+  draw(0);
+  assert.equal(container.querySelectorAll(".pr-column").length, 4);
+  assert.equal(rows(container).length, 56);
+  assert.ok(container.querySelector(".pr-grid").classList.contains("pr-density-3"));
+  assert.equal(container.querySelector(".pr-row .pr-chances").children.length, 1, "only the group's own horizon");
+  assert.match(container.querySelector(".pr-pager").textContent, /1–56 of 70/);
+  const [previous, next] = container.querySelectorAll("[data-page]");
+  assert.equal(previous.disabled, true);
+  next.click();
+  assert.deepEqual(pages, [1]);
+
+  draw(1);
+  assert.equal(rows(container).length, 14);
+  assert.match(container.querySelector(".pr-pager").textContent, /57–70 of 70/);
+  draw(9);
+  assert.match(container.querySelector(".pr-pager").textContent, /57–70 of 70/, "never past the last page");
 });
 
 test("the one picked says why it is there, and leads to its forecast and to the map", () => {
@@ -261,12 +409,12 @@ test("the one picked says why it is there, and leads to its forecast and to the 
 
 test("the map's marks answer the keyboard", () => {
   const { container, calls } = drawn();
-  const mark = container.querySelector('.pr-mark[data-priority="month"]');
+  const mark = container.querySelector('.pr-mark[data-priority="week"]');
   for (const key of ["Enter", " ", "a"])
     mark.dispatchEvent(new window.KeyboardEvent("keydown", { key, bubbles: true }));
   assert.deepEqual(calls, [
-    ["select", "month"],
-    ["select", "month"],
+    ["select", "week"],
+    ["select", "week"],
   ]);
 });
 
@@ -325,18 +473,28 @@ test("marks that would cover each other are spread apart; the ones alone stay", 
 });
 
 test("the map draws the water, the rest of the communities, the ties of the spread marks and the scale", () => {
-  const focus = priorities().focus;
+  const items = Object.values(priorities().tiers).flat();
   const svg = priorityMap({
     bounds: BOUNDS,
     hub: HUB,
-    items: [...focus, { ...focus[0], id: "twin", rank: 5 }],
+    items: [...items, { ...items[0], id: "twin", rank: 5 }],
     others: [{ lat: -3.2, lng: -64.6 }, { lat: null }],
     water: { url: "./w.png?a=1&b=2", bounds: BOUNDS },
   });
   assert.equal(svg.match(/class="pr-dot"/g).length, 1);
-  assert.equal(svg.match(/class="pr-mark /g).length, 5);
+  assert.equal(svg.match(/class="pr-mark /g).length, 6);
   assert.ok(svg.match(/class="pr-tie"/g).length >= 2);
   assert.match(svg, /href="\.\/w\.png\?a=1&amp;b=2"/);
   assert.match(svg, /20 km/);
-  assert.equal(priorityMap({ bounds: null, items: focus }), "");
+  assert.equal(priorityMap({ bounds: null, items }), "");
+
+  const many = (count) =>
+    priorityMap({
+      bounds: BOUNDS,
+      hub: HUB,
+      items: Array.from({ length: count }, (_, index) => ({ ...items[0], id: String(index) })),
+    });
+  assert.match(many(30), /<circle r="27"/);
+  assert.match(many(31), /<circle r="21"/);
+  assert.match(many(61), /<circle r="17"/);
 });

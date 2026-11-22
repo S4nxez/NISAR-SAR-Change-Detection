@@ -61,7 +61,8 @@ const earlyWarning = {
   loaded: false,
   window: "all",
   radar: null,
-  tier: null,
+  tier: "week",
+  page: 0,
   priorityId: null,
   section: MAIN_SECTION,
 };
@@ -223,16 +224,15 @@ function renderPrioritiesView() {
   }
   const hub = state.overview?.hub ?? null;
   const priorities = prioritiesOf(report, { communities: state.communities, hub, radar, today: today() });
-  const focus = new Set(priorities.focus.map((item) => item.id));
   renderPriorities(
     container,
     priorities,
     {
-      view: { tier: earlyWarning.tier, selectedId: earlyWarning.priorityId },
+      view: { tier: earlyWarning.tier, page: earlyWarning.page, selectedId: earlyWarning.priorityId },
       map: {
         bounds: area()?.bounds ?? null,
         hub,
-        others: state.communities.filter((community) => !focus.has(community.id)),
+        places: state.communities,
         water: radar?.water ?? null,
       },
       hubName: hubName(),
@@ -240,7 +240,11 @@ function renderPrioritiesView() {
     },
     {
       onTier: (tier) => {
-        earlyWarning.tier = tier;
+        Object.assign(earlyWarning, { tier, page: 0, priorityId: null });
+        renderPrioritiesView();
+      },
+      onPage: (page) => {
+        earlyWarning.page = page;
         renderPrioritiesView();
       },
       onSelect: (id) => {
@@ -523,6 +527,7 @@ function setUpViewTabs(wanted) {
         else startMap();
       } else {
         renderEarlyWarning();
+        renderPrioritiesView();
       }
       saveView();
     },
@@ -543,6 +548,7 @@ function setUpForecastTabs(wanted) {
       earlyWarning.section = section;
       applyView();
       renderEarlyWarning();
+      renderPrioritiesView();
       saveView();
     },
   });
@@ -621,12 +627,15 @@ function setUpSearch() {
   });
 }
 
-/** The early warning's chart is drawn to its width: redraw it when the window settles on a new size. */
+/** The early warning's chart and lists are drawn to their size: redraw them when the window settles on a new one. */
 function setUpResize() {
   let timer = null;
   globalThis.addEventListener?.("resize", () => {
     clearTimeout(timer);
-    timer = setTimeout(renderEarlyWarning, 150);
+    timer = setTimeout(() => {
+      renderEarlyWarning();
+      renderPrioritiesView();
+    }, 150);
   });
 }
 

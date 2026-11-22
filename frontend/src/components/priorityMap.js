@@ -1,10 +1,11 @@
-// Where the priorities are: an SVG map of the area, over the water the radar saw, with the rank of every community to
-// look at first (the numbers of the list beside it). Ranks that would cover each other are spread apart, each tied to
+// Where the priorities are: an SVG map of the area, over the water the radar saw, with the number every community of the
+// group on screen has in the list beside it. Ranks that would cover each other are spread apart, each tied to
 // its place by a line. Not a Leaflet map: it has one scale and one message, and prints.
 import { escapeHtml } from "../format.js";
 
 export const MAP_HEIGHT = 1000;
-const RADIUS = 27;
+// The marks' radius: smaller the more there are, so a crowd still shows where it is
+const radiusFor = (count) => (count > 60 ? 17 : count > 30 ? 21 : 27);
 const GAP = 4;
 const KM_PER_DEGREE_LAT = 110.574;
 const KM_PER_DEGREE_LNG = 111.32;
@@ -83,16 +84,17 @@ export function spread(points, distance, rounds = 200) {
 }
 
 /**
- * The map as SVG text, or "" without the area's bounds. `items` are the ranked communities, `others` the rest (faint
- * dots), `hub` the town, `water` the radar's water image (`{ url, bounds }`) and `tier` the only tier shown in full.
+ * The map as SVG text, or "" without the area's bounds. `items` are the numbered communities, `others` the rest (faint
+ * dots), `hub` the town and `water` the radar's water image (`{ url, bounds }`).
  */
-export function priorityMap({ bounds, hub, items, others = [], water = null, selectedId = null, tier = null }) {
+export function priorityMap({ bounds, hub, items, others = [], water = null, selectedId = null }) {
   if (!bounds) return "";
   const { width, unitsPerKm, at } = projection(frameOf(bounds, [...items, hub]));
   const placed = items.filter((item) => item.lat != null).map((item) => ({ item, home: at(item) }));
+  const radius = radiusFor(placed.length);
   const spots = spread(
     placed.map(({ home }) => home),
-    2 * RADIUS + GAP,
+    2 * radius + GAP,
   );
   let image = "";
   if (water) {
@@ -117,14 +119,9 @@ export function priorityMap({ bounds, hub, items, others = [], water = null, sel
     .join("");
   const marks = placed
     .map(({ item }, index) => {
-      const classes = [
-        "pr-mark",
-        `pr-tier-${item.tier}`,
-        item.id === selectedId ? "is-selected" : "",
-        tier && tier !== item.tier ? "is-dimmed" : "",
-      ].filter(Boolean);
+      const classes = ["pr-mark", `pr-tier-${item.tier}`, item.id === selectedId ? "is-selected" : ""].filter(Boolean);
       const label = `${item.rank}. ${item.name}`;
-      return `<g class="${classes.join(" ")}" data-priority="${escapeHtml(item.id)}" role="button" tabindex="0" aria-label="${escapeHtml(label)}" transform="translate(${spots[index].x.toFixed(1)} ${spots[index].y.toFixed(1)})"><title>${escapeHtml(label)}</title><circle r="${RADIUS}" /><text y="10">${item.rank}</text></g>`;
+      return `<g class="${classes.join(" ")}" data-priority="${escapeHtml(item.id)}" role="button" tabindex="0" aria-label="${escapeHtml(label)}" transform="translate(${spots[index].x.toFixed(1)} ${spots[index].y.toFixed(1)})"><title>${escapeHtml(label)}</title><circle r="${radius}" /><text y="${Math.round(radius * 0.37)}" font-size="${radius + 1}">${item.rank}</text></g>`;
     })
     .join("");
   const town = hub?.lat == null ? null : at(hub);

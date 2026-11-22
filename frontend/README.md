@@ -43,10 +43,11 @@ population, distance to water...) is simply not shown.
 
 The forecast tab has views of its own (`#t=forecast&s=<view>`):
 
-- **Priorities** (the first): where to put the focus and the resources. How many communities need attention and by when,
-  ranked by how soon, with the chance at 7, 14 and 30 days, what the radar last saw before the forecast, their distance
-  and direction from the hub, and a map of their ranks. `src/priorities.js` sorts them; a forecast older than 10 days is
-  flagged as a test on past data.
+- **Priorities** (the first): where to put the focus and the resources, without scrolling. How many communities need
+  attention and by when, then one group at a time (it opens on the next 7 days): the ones already cut off, by how long
+  the river is forecast to keep them so, and the ones expected to be, the likeliest first, with what the radar last saw,
+  their distance and direction from the hub and a map of their numbers. A group too big to fit goes in columns, then in
+  pages. `src/priorities.js` sorts them; a forecast older than 10 days is flagged as a test on past data.
 - **Community by community:** the list, the river level and each community's thresholds and chances.
 - **How it works:** the method and its limits, as published with the report.
 

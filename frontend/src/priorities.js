@@ -13,7 +13,7 @@ export const STALE_AFTER_DAYS = 10;
 
 export const HORIZONS = [7, 14, 30];
 
-/** The tiers, most urgent first. `days` is the horizon a tier is read at; `focus` ones are ranked and mapped. */
+/** The tiers, most urgent first. `days` is the horizon a tier is read at; `focus` ones are cut off, or expected to be. */
 export const TIERS = [
   { id: "cut", label: "Already cut off", days: 0, focus: true },
   { id: "week", label: "Within 7 days", days: 7, focus: true },
@@ -81,14 +81,56 @@ export function sectorsOf(items) {
   return [...sectors.values()].sort((a, b) => b.count - a.count || a.nearKm - b.nearKm);
 }
 
-const bySoonest = (a, b) =>
-  (a.cutoffDate ?? "9999").localeCompare(b.cutoffDate ?? "9999") ||
-  b.chances.reduce((sum, item) => sum + (item.isolated ?? 0), 0) -
-    a.chances.reduce((sum, item) => sum + (item.isolated ?? 0), 0) ||
-  a.name.localeCompare(b.name);
+const chanceAt = (item, days, field) => item.chances.find((value) => value.days === days)?.[field] ?? 0;
+const byName = (a, b) => a.name.localeCompare(b.name);
+
+/** Cut off already: the one expected to stay so the longest first. Without a cut-off level, nobody knows: last. */
+function byLongest(a, b) {
+  const known = (item) => Number(item.untilBeyond || item.untilDate != null);
+  return (
+    known(b) - known(a) ||
+    Number(b.untilBeyond) - Number(a.untilBeyond) ||
+    (b.untilDate ?? "").localeCompare(a.untilDate ?? "") ||
+    (b.cutOffCm ?? 0) - (a.cutOffCm ?? 0) ||
+    byName(a, b)
+  );
+}
+
+/** Expected: the likeliest at the tier's own horizon first, then at the others, then the highest cut-off level. */
+const byLikeliest = (days, field) => (a, b) => {
+  for (const horizon of [days, ...HORIZONS.filter((other) => other !== days)]) {
+    const difference = chanceAt(b, horizon, field) - chanceAt(a, horizon, field);
+    if (difference) return difference;
+  }
+  return (b.cutOffCm ?? 0) - (a.cutOffCm ?? 0) || byName(a, b);
+};
+
+/** Left with a narrow route: the likeliest at its worst horizon first. */
+const worstAtRisk = (item) => Math.max(...HORIZONS.map((days) => chanceAt(item, days, "atRisk")));
+const byNarrowest = (a, b) => worstAtRisk(b) - worstAtRisk(a) || byLikeliest(30, "atRisk")(a, b);
+
+const ORDERS = {
+  cut: byLongest,
+  week: byLikeliest(7, "isolated"),
+  fortnight: byLikeliest(14, "isolated"),
+  month: byLikeliest(30, "isolated"),
+  narrowing: byNarrowest,
+};
 
 /**
- * The priorities of `report`. `communities` are the main view's (their names and places), `hub` the town routes lead to
+ * Until when a river below `cutOffCm` is forecast to stay so: the first day its median path is above it (`untilDate`,
+ * `untilDays` from `issuedAt`), or `untilBeyond` when it isn't within the forecast. Nothing without a level.
+ */
+export function untilOf(report, cutOffCm) {
+  const path = [...(report.level_forecast ?? [])].sort((a, b) => a.date.localeCompare(b.date));
+  if (cutOffCm == null || !path.length) return { untilDate: null, untilDays: null, untilBeyond: false };
+  const back = path.find((item) => item.p50_cm != null && item.p50_cm > cutOffCm);
+  if (!back) return { untilDate: null, untilDays: null, untilBeyond: true };
+  return { untilDate: back.date, untilDays: daysBetween(report.issued_at, back.date), untilBeyond: false };
+}
+
+/**
+ * The priorities of `report`: every tier sorted and numbered on its own. `communities` are the main view's (their names and places), `hub` the town routes lead to
  * and `radar` the last pass up to the forecast (`{ day, communities }`), or null. `today` tells whether it is stale.
  */
 export function prioritiesOf(report, { communities = [], hub = null, radar = null, today = null } = {}) {
@@ -126,21 +168,16 @@ export function prioritiesOf(report, { communities = [], hub = null, radar = nul
       cutoffDate: community.expected_cutoff_date ?? null,
       inDays: community.expected_cutoff_date ? daysBetween(issuedAt, community.expected_cutoff_date) : null,
       cutOffCm,
+      ...untilOf(report, cutOffCm),
       marginCm: levelCm != null && cutOffCm != null ? Math.round(levelCm - cutOffCm) : null,
       radarStatus,
       radarRoute: onRadar ? foundRoute(onRadar.latest) : null,
     });
   }
 
-  let rank = 0;
-  const focus = [];
   for (const tier of TIERS) {
-    tiers[tier.id].sort(bySoonest);
-    if (!tier.focus) continue;
-    for (const item of tiers[tier.id]) {
-      item.rank = ++rank;
-      focus.push(item);
-    }
+    tiers[tier.id].sort(ORDERS[tier.id]);
+    tiers[tier.id].forEach((item, index) => (item.rank = index + 1));
   }
   const age = today ? daysBetween(issuedAt, today) : 0;
   return {
@@ -153,9 +190,13 @@ export function prioritiesOf(report, { communities = [], hub = null, radar = nul
       const date = addDays(issuedAt, days);
       return { days, date, levelCm: (report.level_forecast ?? []).find((item) => item.date === date)?.p50_cm ?? null };
     }),
+    forecastEnd:
+      (report.level_forecast ?? [])
+        .map((item) => item.date)
+        .sort()
+        .at(-1) ?? null,
     tiers,
-    focus,
     possible,
-    sectors: sectorsOf(focus),
+    sectors: Object.fromEntries(TIERS.map((tier) => [tier.id, sectorsOf(tiers[tier.id])])),
   };
 }
