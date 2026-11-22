@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { installDom } from "./helpers/browser.js";
 import {
   communityOutlook,
+  evidenceText,
   cutoffIn,
   cutoffWindow,
   daysBetween,
@@ -10,6 +11,7 @@ import {
   isolationChance,
   levelOn,
   marginText,
+  rangeText,
   renderCommunityCard,
   renderEarlyWarningPanel,
   renderLimits,
@@ -162,6 +164,25 @@ test("without a threshold or a reading the outlook has no margin", () => {
   assert.equal(communityOutlook({ ...REPORT, observed_level: [] }, soonCommunity()).marginCm, null);
 });
 
+test("rangeText gives a threshold's likely range, open below when it may never be reached", () => {
+  assert.equal(rangeText([820, 880]), "likely 820–880 cm");
+  assert.equal(rangeText([null, 880]), "likely up to 880 cm");
+  assert.equal(rangeText([860.2, 859.8]), "likely 860 cm");
+  assert.equal(rangeText([null, null]), null);
+  assert.equal(rangeText(null), null);
+});
+
+test("evidenceText says what the thresholds rest on", () => {
+  assert.equal(
+    evidenceText({ nisar: 3, sentinel1: 12 }),
+    "From the river twin and 3 NISAR passes and 12 Sentinel-1 scenes",
+  );
+  assert.equal(evidenceText({ nisar: 1, sentinel1: 0 }), "From the river twin and 1 NISAR pass");
+  assert.equal(evidenceText({ nisar: 0, sentinel1: 1 }), "From the river twin and 1 Sentinel-1 scene");
+  assert.equal(evidenceText({ nisar: 0, sentinel1: 0 }), "From the river twin alone: no radar observation of it yet");
+  assert.equal(evidenceText(null), null);
+});
+
 test("marginText says how far above or below the cut-off the river was", () => {
   assert.equal(marginText(40), "40 cm above the cut-off");
   assert.equal(marginText(-15), "15 cm below the cut-off");
@@ -176,8 +197,12 @@ test("the community card names it, dates its cut-off, gives its levels and draws
 
   assert.equal(container.querySelector(".ew-card-name").textContent, "Uarini");
   assert.match(container.querySelector(".ew-card-cutoff").textContent, /Cut off expected around 8 Sep 2026/);
-  assert.match(container.querySelector(".ew-card-levels").textContent, /At risk below\s*900 cm/);
-  assert.match(container.querySelector(".ew-card-levels").textContent, /Cut off below\s*860 cm/);
+  assert.match(container.querySelector(".ew-card-levels").textContent, /At risk below\s*900 cm\s*likely 870–930 cm/);
+  assert.match(container.querySelector(".ew-card-levels").textContent, /Cut off below\s*860 cm\s*likely up to 880 cm/);
+  assert.equal(
+    container.querySelector(".ew-card-evidence").textContent,
+    "From the river twin and 3 NISAR passes and 12 Sentinel-1 scenes",
+  );
   assert.match(container.querySelector(".ew-card-levels").textContent, /900 cm\s*40 cm above the cut-off/);
   const bars = [...container.querySelectorAll(".ew-chance-bar")];
   assert.equal(bars.length, 3);

@@ -173,8 +173,9 @@ export function levelOn(report, day) {
 }
 
 /**
- * What the card says about a community: its expected cut-off, its thresholds, the level on the forecast day and how
- * far above the cut-off that was (negative: already below it), and its chances at every horizon (null when unknown).
+ * What the card says about a community: its expected cut-off, its thresholds and their likely ranges, the radar
+ * observations they rest on, the level on the forecast day and how far above the cut-off that was (negative: already
+ * below it), and its chances at every horizon (null when unknown).
  */
 export function communityOutlook(report, community) {
   const reading = levelOn(report, report?.issued_at);
@@ -183,6 +184,9 @@ export function communityOutlook(report, community) {
     cutoffDate: community?.expected_cutoff_date ?? null,
     atRiskCm: community?.at_risk_below_cm ?? null,
     cutOffCm,
+    atRiskRange: community?.at_risk_below_range_cm ?? null,
+    cutOffRange: community?.isolated_below_range_cm ?? null,
+    observations: community?.observations ?? null,
     levelCm: reading?.level_cm ?? null,
     levelDate: reading?.date ?? null,
     marginCm: reading && cutOffCm != null ? Math.round(reading.level_cm - cutOffCm) : null,
@@ -196,6 +200,35 @@ export function communityOutlook(report, community) {
 const centimetres = (cm) => (cm == null ? "—" : `${Math.round(cm)} cm`);
 const percent = (p) => (p == null ? "—" : `${Math.round(p * 100)} %`);
 const barWidth = (p) => `${Math.round(Math.max(0, Math.min(1, p ?? 0)) * 100)}%`;
+
+/**
+ * The likely range of a threshold (its 10-90 % range): "likely 820–880 cm", or "likely up to 880 cm" when the low end
+ * is "never" (below every level of the record); null without a range, or when it is never reached at all.
+ */
+export function rangeText(range) {
+  const [low, high] = Array.isArray(range) ? range : [null, null];
+  if (high == null) return null;
+  if (low == null) return `likely up to ${Math.round(high)} cm`;
+  if (Math.round(low) === Math.round(high)) return `likely ${Math.round(high)} cm`;
+  return `likely ${Math.round(low)}–${Math.round(high)} cm`;
+}
+
+const counted = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+/**
+ * What the thresholds rest on: "From 3 NISAR passes and 12 Sentinel-1 scenes"; the river twin alone when no radar
+ * observation judged the community; null for a report without the counts.
+ */
+export function evidenceText(observations) {
+  if (!observations) return null;
+  const nisar = observations.nisar ?? 0;
+  const sentinel1 = observations.sentinel1 ?? 0;
+  if (!nisar && !sentinel1) return "From the river twin alone: no radar observation of it yet";
+  const parts = [];
+  if (nisar) parts.push(counted(nisar, "NISAR pass", "NISAR passes"));
+  if (sentinel1) parts.push(counted(sentinel1, "Sentinel-1 scene", "Sentinel-1 scenes"));
+  return `From the river twin and ${parts.join(" and ")}`;
+}
 
 /** "40 cm above the cut-off", "15 cm below the cut-off", "at the cut-off"; null without both levels. */
 export function marginText(marginCm) {
@@ -216,6 +249,11 @@ export function renderCommunityCard(container, report, community, { name = null 
     ? `Cut off expected around <b>${formatDay(outlook.cutoffDate)}</b>${days ? ` <span class="ew-when">${days}</span>` : ""}`
     : "No cut-off expected on the forecast's median path";
   const margin = marginText(outlook.marginCm);
+  const likely = (range) => {
+    const text = rangeText(range);
+    return text ? `<small>${text}</small>` : "";
+  };
+  const evidence = evidenceText(outlook.observations);
   const chances = outlook.chances
     .map(
       ({ horizon, atRisk, isolated }) => `<li class="ew-chance">
@@ -234,11 +272,12 @@ export function renderCommunityCard(container, report, community, { name = null 
       <h3 class="ew-card-name">${escapeHtml(name ?? community.community_id)}</h3>
       <p class="ew-card-cutoff">${cutoff}</p>
       <dl class="ew-card-levels">
-        <div><dt class="telemetry">At risk below</dt><dd>${centimetres(outlook.atRiskCm)}</dd></div>
-        <div><dt class="telemetry">Cut off below</dt><dd>${centimetres(outlook.cutOffCm)}</dd></div>
+        <div><dt class="telemetry">At risk below</dt><dd>${centimetres(outlook.atRiskCm)}${likely(outlook.atRiskRange)}</dd></div>
+        <div><dt class="telemetry">Cut off below</dt><dd>${centimetres(outlook.cutOffCm)}${likely(outlook.cutOffRange)}</dd></div>
         <div><dt class="telemetry">Level on ${outlook.levelDate ? formatShortDay(outlook.levelDate) : "forecast day"}</dt>
           <dd>${centimetres(outlook.levelCm)}${margin ? `<small>${margin}</small>` : ""}</dd></div>
       </dl>
+      ${evidence ? `<p class="ew-card-evidence">${escapeHtml(evidence)}</p>` : ""}
       </div>
       <div class="ew-card-chances">
         <p class="telemetry">Chance of being cut off within</p>

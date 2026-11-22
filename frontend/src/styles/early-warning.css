@@ -405,6 +405,13 @@
   color: var(--dust);
 }
 
+/* What the levels rest on: the river twin, and how many radar observations moved them */
+.ew-card-evidence {
+  margin: 14px 0 0;
+  font: 400 12px/1.4 var(--text);
+  color: var(--dust);
+}
+
 .ew-chance-list {
   display: grid;
   gap: 12px;
