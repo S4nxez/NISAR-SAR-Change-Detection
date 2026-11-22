@@ -83,6 +83,13 @@ test("each tier is sorted and numbered on its own, the likeliest to be cut off f
   assert.equal(result.possible, 2, "narrow and maybe: 20 to 50 % within 30 days");
 });
 
+test("all of them: those of the tiers first, in order, then the rest by name", () => {
+  const result = priorities();
+  assert.deepEqual(ids(result.all), ["gone", "now", "week", "month", "narrow", "maybe", "safe"]);
+  assert.equal(result.all.at(-1).tier, null);
+  assert.equal(result.all[0].atRiskCm, 1540);
+});
+
 test("at the same chance the other horizons decide, then the highest cut-off level, then the name", () => {
   const report = {
     ...REPORT,
@@ -150,6 +157,14 @@ test("each one says when, how far the river is from its cut-off, and what the ra
   assert.equal(week.marginCm, 97);
   assert.equal(week.name, "WEEK");
   assert.equal(week.place.wind, "SW");
+});
+
+test("a pass that didn't cover a community doesn't say it lost its route", () => {
+  const radar = { day: "2026-08-31", communities: [place("week", -3.5, -64.85, "no_data"), place("now", -3.5, -64.8)] };
+  const [now, week] = priorities({ radar }).tiers.week.filter((item) => item.id !== "gone");
+  assert.equal(week.radarRoute, null);
+  assert.equal(now.radarRoute, true);
+  assert.match(contextOf(priorities({ radar })), /a route to 1 of the 1 expected/);
 });
 
 test("the horizons carry their day and the river expected on it", () => {

@@ -35,6 +35,7 @@
     <link rel="stylesheet" href="./src/styles/details.css" />
     <link rel="stylesheet" href="./src/styles/early-warning.css" />
     <link rel="stylesheet" href="./src/styles/priorities.css" />
+    <link rel="stylesheet" href="./src/styles/community-forecast.css" />
     <!-- Last, so the breakpoints override the rules above, and the map tab's one-screen layout overrides both -->
     <link rel="stylesheet" href="./src/styles/responsive.css" />
     <link rel="stylesheet" href="./src/styles/one-screen.css" />
@@ -324,18 +325,6 @@
             >
               Community by community
             </button>
-            <button
-              id="subtab-method"
-              class="subtab"
-              type="button"
-              role="tab"
-              data-tab="method"
-              aria-controls="section-method"
-              aria-selected="false"
-              tabindex="-1"
-            >
-              How it works
-            </button>
           </div>
         </div>
         <div id="early-warning">
@@ -344,51 +333,39 @@
           </section>
           <section
             id="section-communities"
-            class="forecast-section early-warning"
+            class="forecast-section"
             role="tabpanel"
             aria-labelledby="subtab-communities"
             hidden
           >
-            <div class="log-head">
-              <div>
-                <h2 id="early-warning-title" class="section-title">
-                  Early warning <span id="early-warning-tag" class="ew-tag telemetry">Experimental</span>
-                </h2>
-                <p id="early-warning-hindcast" class="section-copy" hidden>
-                  Had this run during the 2026 dry season, how many days ahead would it have said which communities were
-                  going to lose their water route? Each forecast below used only the data of its day.
-                </p>
-              </div>
-            </div>
-            <!-- The list takes the height of the chart column and scrolls inside it: no gap beside either -->
-            <div class="ew-columns">
-              <div class="ew-list-column">
-                <div id="early-warning-content" class="ew-content" aria-live="polite">
-                  <p class="ew-empty">Loading the early warning…</p>
+            <div class="cf">
+              <div class="cf-top">
+                <div class="cf-search">
+                  <input
+                    id="community-search"
+                    class="roster-search"
+                    type="search"
+                    role="combobox"
+                    aria-label="Find a community"
+                    aria-autocomplete="list"
+                    aria-expanded="false"
+                    aria-controls="community-options"
+                    autocomplete="off"
+                    placeholder="Find any community"
+                  />
+                  <ul id="community-options" class="cf-options" role="listbox" aria-label="Communities" hidden></ul>
                 </div>
+                <p id="forecast-issued" class="telemetry" hidden></p>
               </div>
-              <div id="early-warning-figure" class="ew-figure" hidden>
-                <p class="telemetry ew-figure-title">River level at <span data-gauge-name>the river gauge</span></p>
-                <div id="level-forecast-chart" class="ew-chart-wrap"></div>
-                <div id="early-warning-community" class="ew-community" aria-live="polite"></div>
-              </div>
+              <div id="community-forecast" class="cf-detail"><p class="ew-empty">Loading the early warning…</p></div>
             </div>
-          </section>
-          <section
-            id="section-method"
-            class="forecast-section early-warning"
-            role="tabpanel"
-            aria-labelledby="subtab-method"
-            hidden
-          >
-            <div id="early-warning-limits" class="ew-notes" aria-label="Before you trust it" role="region" hidden></div>
           </section>
         </div>
       </div>
     </main>
 
     <footer class="footer telemetry">
-      <button id="method-open" class="footer-link" type="button" aria-haspopup="dialog">How the radar decides</button>
+      <button id="method-open" class="footer-link" type="button" aria-haspopup="dialog">How it works</button>
       <span class="footer-sources"
         >Radar: NISAR L2 GCOV (NASA/ISRO), ASF DAAC · Places: © OpenStreetMap contributors · River level:
         <span data-gauge-source>the river gauge</span></span
@@ -400,9 +377,10 @@
     <dialog id="method" class="method" aria-labelledby="method-title">
       <div class="method-body">
         <form class="method-head" method="dialog">
-          <h2 id="method-title" class="section-title">How the radar decides</h2>
+          <h2 id="method-title" class="section-title">How it works</h2>
           <button class="method-close" aria-label="Close">×</button>
         </form>
+        <h3 class="method-part">How the radar decides</h3>
         <div class="method-columns">
           <p>
             Calm water reflects the radar pulse away from the satellite and shows up dark. On every pass we map that
@@ -421,6 +399,10 @@
             Water under floating plants or flooded forest shows on its own layer: the radar sees the water beneath, but
             such stretches can be closed to boats, so they are never counted as a route.
           </p>
+        </div>
+        <div hidden>
+          <h3 class="method-part">How the forecast is made (experimental)</h3>
+          <div id="forecast-notes" class="method-notes"></div>
         </div>
         <p class="method-sources telemetry">
           Radar: NISAR L2 GCOV (NASA/ISRO), ASF DAAC · Places: © OpenStreetMap contributors · River level:

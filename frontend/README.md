@@ -39,7 +39,8 @@ population, distance to water...) is simply not shown.
   and how that moved since the pass before, how many changed, and the river level).
 - **Community card:** picking a community, on the map or in the list, opens its dossier on the map next to it: its
   status, its route and its history. Closing the card leaves nothing picked.
-- **How the radar decides:** the method and the sources, in a dialog opened from the footer of the forecast tab.
+- **How it works:** how the radar decides, how the forecast is made and its limits, and the sources, in a dialog opened
+  from the footer of the forecast tab.
 
 The forecast tab has views of its own (`#t=forecast&s=<view>`):
 
@@ -48,8 +49,8 @@ The forecast tab has views of its own (`#t=forecast&s=<view>`):
   the river is forecast to keep them so, and the ones expected to be, the likeliest first, with what the radar last saw,
   their distance and direction from the hub and a map of their numbers. A group too big to fit goes in columns, then in
   pages. `src/priorities.js` sorts them; a forecast older than 10 days is flagged as a test on past data.
-- **Community by community:** the list, the river level and each community's thresholds and chances.
-- **How it works:** the method and its limits, as published with the report.
+- **Community by community:** a search for any monitored community and its forecast in detail: what is expected of it in
+  a sentence, the river against its levels with every radar pass on it, its chances and what the radar saw.
 
 The map tab fits the window, without page scroll (`src/styles/one-screen.css`): the masthead shrinks with the window's
 height and docks into the tab bar when it is short, and on a phone the layers fold over the map and the list is a

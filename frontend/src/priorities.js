@@ -130,8 +130,9 @@ export function untilOf(report, cutOffCm) {
 }
 
 /**
- * The priorities of `report`: every tier sorted and numbered on its own. `communities` are the main view's (their names and places), `hub` the town routes lead to
- * and `radar` the last pass up to the forecast (`{ day, communities }`), or null. `today` tells whether it is stale.
+ * The priorities of `report`: every tier sorted and numbered on its own, and `all` its monitored communities, those of
+ * the tiers first. `communities` are the main view's (their names and places), `hub` the town routes lead to and `radar`
+ * the last pass up to the forecast (`{ day, communities }`), or null. `today` tells whether it is stale.
  */
 export function prioritiesOf(report, { communities = [], hub = null, radar = null, today = null } = {}) {
   const issuedAt = report.issued_at;
@@ -139,6 +140,7 @@ export function prioritiesOf(report, { communities = [], hub = null, radar = nul
   const seen = new Map((radar?.communities ?? []).map((community) => [community.id, community]));
   const levelCm = levelOn(report, issuedAt);
   const tiers = Object.fromEntries(TIERS.map((tier) => [tier.id, []]));
+  const rest = [];
   let possible = 0;
 
   for (const community of report.communities ?? []) {
@@ -149,10 +151,9 @@ export function prioritiesOf(report, { communities = [], hub = null, radar = nul
     const tier = tierOf(community, radarStatus);
     const ranked = TIERS.some((item) => item.focus && item.id === tier);
     if (!ranked && worst(community, "p_isolated") >= POSSIBLE) possible += 1;
-    if (!tier) continue;
     const place = known.get(id) ?? null;
     const cutOffCm = community.isolated_below_cm ?? null;
-    tiers[tier].push({
+    (tier ? tiers[tier] : rest).push({
       id,
       tier,
       name: place?.name ?? id,
@@ -168,10 +169,12 @@ export function prioritiesOf(report, { communities = [], hub = null, radar = nul
       cutoffDate: community.expected_cutoff_date ?? null,
       inDays: community.expected_cutoff_date ? daysBetween(issuedAt, community.expected_cutoff_date) : null,
       cutOffCm,
+      atRiskCm: community.at_risk_below_cm ?? null,
       ...untilOf(report, cutOffCm),
       marginCm: levelCm != null && cutOffCm != null ? Math.round(levelCm - cutOffCm) : null,
       radarStatus,
-      radarRoute: onRadar ? foundRoute(onRadar.latest) : null,
+      // Unknown, not lost, where the pass didn't see it
+      radarRoute: onRadar && radarStatus !== "no_data" ? foundRoute(onRadar.latest) : null,
     });
   }
 
@@ -196,6 +199,7 @@ export function prioritiesOf(report, { communities = [], hub = null, radar = nul
         .sort()
         .at(-1) ?? null,
     tiers,
+    all: [...Object.values(tiers).flat(), ...rest.sort(byName)],
     possible,
     sectors: Object.fromEntries(TIERS.map((tier) => [tier.id, sectorsOf(tiers[tier.id])])),
   };

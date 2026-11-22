@@ -28,7 +28,7 @@ function exclusionText(reason) {
 }
 
 /** The latest pass up to `day` on which the community still had a route, or null. */
-function lastLinked(assessments, day) {
+export function lastLinked(assessments, day) {
   return [...assessments].reverse().find((item) => item.acquiredOn <= day && foundRoute(item)) ?? null;
 }
 

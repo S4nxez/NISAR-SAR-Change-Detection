@@ -35,19 +35,16 @@ const PAGE = `
     <div id="forecast-tabs" role="tablist">
       <button id="subtab-priorities" role="tab" data-tab="priorities" aria-controls="section-priorities">Priorities</button>
       <button id="subtab-communities" role="tab" data-tab="communities" aria-controls="section-communities">Each</button>
-      <button id="subtab-method" role="tab" data-tab="method" aria-controls="section-method">How it works</button>
     </div>
-    <section id="section-priorities"><div id="priorities"></div></section>
-    <section id="section-method" hidden></section>
-    <section id="early-warning"><div id="section-communities" hidden></div>
-      <span id="early-warning-tag"></span><p id="early-warning-hindcast" hidden></p>
-      <div id="early-warning-content"><p>Loading</p></div>
-      <div id="early-warning-figure" hidden>
-        <div id="level-forecast-chart"></div><div id="early-warning-community"></div>
-      </div>
-      <div id="early-warning-limits"></div>
-    </section>
+    <div id="early-warning">
+      <section id="section-priorities"><div id="priorities"></div></section>
+      <section id="section-communities" hidden>
+        <input id="community-search" /><ul id="community-options" hidden></ul><p id="forecast-issued" hidden></p>
+        <div id="community-forecast"><p>Loading</p></div>
+      </section>
+    </div>
   </div>
+  <div id="part" hidden><div id="forecast-notes"></div></div>
   <span id="record-updated" hidden></span>`;
 
 const API = "./api/v1/aois/tefe";
@@ -91,7 +88,7 @@ async function startApp(earlyWarning, { hash = "" } = {}) {
   await import(`../src/app.js?ew=${++copies}`);
   await waitFor(() => document.querySelector("#community-list").children.length > 0);
   if (!hash.includes("t=forecast")) await waitFor(() => map.invalidated);
-  await waitFor(() => !/Loading/.test(document.querySelector("#early-warning-content").textContent));
+  await waitFor(() => document.querySelector("#priorities").children.length > 0);
   return { document, map };
 }
 
@@ -106,17 +103,18 @@ test("the page opens on the map tab, the forecast tab hidden and out of the URL"
   assert.doesNotMatch(window.location.hash, /t=/);
 });
 
-test("on 404 the forecast tab says no early warning is published, without a chart", async () => {
+test("on 404 both views of the forecast say no early warning is published", async () => {
   const { document } = await startApp(undefined);
-
   $(document, "#tab-forecast").click();
 
-  assert.match($(document, "#early-warning-content").textContent, /No early warning has been published/);
-  assert.equal($(document, "#early-warning-figure").hidden, true);
-  assert.equal($(document, "#level-forecast-chart").innerHTML, "");
+  assert.match($(document, "#priorities").textContent, /No early warning has been published/);
+  $(document, "#subtab-communities").click();
+  assert.match($(document, "#community-forecast").textContent, /No early warning has been published/);
+  assert.equal($(document, "#forecast-issued").hidden, true);
+  assert.equal($(document, "#part").hidden, true);
 });
 
-test("the forecast tab shows the early warning and its chart, and the main view says exactly the same", async () => {
+test("the forecast tab shows each community's forecast, and the main view says exactly the same", async () => {
   const without = await startApp(undefined);
   const key = $(without.document, "#map-key").textContent;
   const headline = $(without.document, "#headline").textContent;
@@ -128,20 +126,20 @@ test("the forecast tab shows the early warning and its chart, and the main view 
   assert.equal($(document, "#panel-forecast").hidden, false);
   assert.equal($(document, "#panel-map").hidden, true);
   assert.match(window.location.hash, /t=forecast/);
-  assert.match($(document, "#early-warning-content").textContent, /Uarini/);
-  assert.equal($(document, "#early-warning-figure").hidden, false);
-  assert.ok($(document, "#level-forecast-chart svg"), "the chart is drawn without a click on a community");
-  assert.equal(document.querySelectorAll("#early-warning-limits li").length, 2);
+  assert.equal($(document, ".cf-name").textContent, "Uarini", "the first of the priorities until one is picked");
+  assert.equal($(document, "#community-search").value, "Uarini");
+  assert.ok($(document, ".cf-chart svg"));
+  assert.equal($(document, "#forecast-issued").textContent, "Experimental · forecast of 1 Sep 2026");
+  assert.equal(document.querySelectorAll("#forecast-notes li").length, 2);
   assert.equal($(document, "#map-key").textContent, key);
   assert.equal(document.body.dataset.view, "forecast");
   assert.equal($(document, "#headline").textContent, headline);
 });
 
-test("the chart waits for its tab: a hidden tab has no width to draw it to", async () => {
+test("the chart waits for its view: a hidden one has no size to draw it to", async () => {
   const { document } = await startApp(REPORT);
-
-  assert.match($(document, "#early-warning-content").textContent, /Uarini/, "the list is ready");
-  assert.equal($(document, "#level-forecast-chart").innerHTML, "");
+  $(document, "#tab-forecast").click();
+  assert.equal($(document, ".cf-chart"), null);
 });
 
 test("the forecast opens on its priorities, its own views in the URL", async () => {
@@ -153,20 +151,23 @@ test("the forecast opens on its priorities, its own views in the URL", async () 
   assert.equal(window.location.hash, "#d=2026-09-09&t=forecast");
   assert.match($(document, "#priorities").textContent, /attention first/);
 
-  $(document, "#subtab-method").click();
-  assert.equal($(document, "#section-method").hidden, false);
+  $(document, "#subtab-communities").click();
+  assert.equal($(document, "#section-communities").hidden, false);
   assert.equal($(document, "#section-priorities").hidden, true);
-  assert.equal(window.location.hash, "#d=2026-09-09&t=forecast&s=method");
+  assert.equal(window.location.hash, "#d=2026-09-09&t=forecast&s=communities");
 
   $(document, "#tab-map").click();
   assert.equal(document.body.dataset.section, undefined);
   assert.equal(window.location.hash, "#d=2026-09-09");
 });
 
-test("a link opens the forecast on one of its views", async () => {
-  const { document } = await startApp(REPORT, { hash: "#t=forecast&s=method" });
-  assert.equal($(document, "#section-method").hidden, false);
-  assert.equal(document.body.dataset.section, "method");
+test("a link opens the forecast on one of its views; one to a view it no longer has opens the first", async () => {
+  const { document } = await startApp(REPORT, { hash: "#t=forecast&s=communities" });
+  assert.equal($(document, "#section-communities").hidden, false);
+  assert.equal(document.body.dataset.section, "communities");
+
+  const old = await startApp(REPORT, { hash: "#t=forecast&s=method" });
+  assert.equal(old.document.body.dataset.section, "priorities");
 });
 
 test("the priorities pick a group and a community, and lead to its forecast and to the map", async () => {
@@ -185,24 +186,12 @@ test("the priorities pick a group and a community, and lead to its forecast and 
 
   $(document, '[data-detail="soon"]').click();
   assert.equal($(document, "#section-communities").hidden, false);
-  assert.equal($(document, "#early-warning-community .ew-card-name").textContent, "Uarini");
+  assert.equal($(document, ".cf-name").textContent, "Uarini");
 
   $(document, "#subtab-priorities").click();
   $(document, '[data-on-map="soon"]').click();
   assert.equal($(document, "#panel-map").hidden, false);
   assert.match(window.location.hash, /c=soon/);
-});
-
-test("a forecast without a hindcast is not introduced as one", async () => {
-  const past = await startApp(REPORT);
-  assert.equal($(past.document, "#early-warning-tag").textContent, "Hindcast · experimental");
-  assert.equal($(past.document, "#early-warning-hindcast").hidden, false);
-  assert.match($(past.document, ".ew-headline").textContent, /Median warning/);
-
-  const { document } = await startApp({ ...REPORT, hindcast: undefined });
-  assert.equal($(document, "#early-warning-tag").textContent, "Experimental");
-  assert.equal($(document, "#early-warning-hindcast").hidden, true);
-  assert.equal($(document, ".ew-headline"), null);
 });
 
 test("without a report the priorities say so", async () => {
@@ -219,50 +208,37 @@ test("the radar of the pass before the forecast says who is already cut off", as
   assert.match($(document, '.pr-row[data-priority="soon"]').textContent, /Until ~/);
 });
 
-test("picking a community in the forecast tab draws its thresholds", async () => {
+test("the search finds any community, and its forecast and what the radar saw of it show", async () => {
   const { document } = await startApp(REPORT);
   $(document, "#tab-forecast").click();
   $(document, "#subtab-communities").click();
 
-  document.querySelector('[data-community="late"]').click();
+  const input = $(document, "#community-search");
+  input.value = "nogu";
+  input.dispatchEvent(new window.Event("input"));
+  assert.match($(document, "#community-options").textContent, /Nogueira/);
+  input.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter" }));
 
-  assert.equal(document.querySelector('[data-community="late"]').getAttribute("aria-pressed"), "true");
-  assert.equal(document.querySelectorAll("#level-forecast-chart .ew-threshold").length, 1);
-  assert.equal($(document, "#early-warning-community .ew-card-name").textContent, "Nogueira");
+  assert.equal($(document, ".cf-name").textContent, "Nogueira");
+  assert.equal(document.querySelectorAll(".cf-chart .ew-threshold").length, 1);
+  await waitFor(() => /Last linked/.test($(document, ".cf-list").textContent));
+  assert.equal(input.value, "Nogueira");
+  $(document, "[data-on-map]").click();
+  assert.equal($(document, "#panel-map").hidden, false);
+  assert.match(window.location.hash, /c=late/);
 });
 
-test("a window filter narrows the list, and the chart and card move to its first community", async () => {
+test("picking a community on the map is the one the forecast shows next", async () => {
   const { document } = await startApp(REPORT);
+  document.querySelectorAll("#community-list button")[1].click();
   $(document, "#tab-forecast").click();
   $(document, "#subtab-communities").click();
-  assert.equal($(document, "#early-warning-community .ew-card-name").textContent, "Uarini");
-
-  $(document, '[data-window="later"]').click();
-
-  assert.deepEqual(
-    [...document.querySelectorAll(".ew-row")].map((row) => row.dataset.community),
-    ["late"],
-  );
-  assert.equal($(document, '[data-window="later"]').getAttribute("aria-pressed"), "true");
-  assert.equal($(document, "#early-warning-community .ew-card-name").textContent, "Nogueira");
-
-  $(document, '[data-window="all"]').click();
-  assert.equal(document.querySelectorAll(".ew-row").length, 3);
-  assert.equal($(document, "#early-warning-community .ew-card-name").textContent, "Nogueira", "the pick is kept");
-});
-
-test("the card under the chart follows the community picked, named as on the map", async () => {
-  const { document } = await startApp(REPORT);
-  $(document, "#tab-forecast").click();
-  $(document, "#subtab-communities").click();
-
-  assert.equal($(document, "#early-warning-community .ew-card-name").textContent, "Uarini");
-  assert.match($(document, "#early-warning-community").textContent, /Cut off expected around/);
+  assert.equal($(document, ".cf-name").textContent, "Nogueira");
 });
 
 test("a link to the forecast tab opens on it; the map is laid out only once its tab shows", async () => {
   const { document, map } = await startApp(REPORT, { hash: "#t=forecast&s=communities" });
-  await waitFor(() => $(document, "#level-forecast-chart svg"));
+  await waitFor(() => $(document, ".cf-chart svg"));
 
   assert.equal($(document, "#panel-forecast").hidden, false);
   assert.equal(map.mapContainer, null, "no map drawn in a hidden tab");

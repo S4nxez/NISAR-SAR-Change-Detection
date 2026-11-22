@@ -5,20 +5,21 @@ import { neighbourPass, passForDay, renderClock, selectablePasses } from "./comp
 import { filterCommunities, renderCommunityList, renderListFilters } from "./components/communityList.js";
 import { setUpDialog } from "./components/dialog.js";
 import { renderDossier } from "./components/dossier.js";
-import { renderCommunityCard, renderEarlyWarningPanel, renderLimits } from "./components/earlyWarningPanel.js";
+import { renderCommunityForecast } from "./components/communityForecast.js";
+import { setUpCommunitySearch } from "./components/communitySearch.js";
+import { renderNotes } from "./components/forecastNotes.js";
 import { renderHeadline } from "./components/headline.js";
 import { renderLayerControls } from "./components/layerControls.js";
-import { renderLevelForecastChart } from "./components/levelForecastChart.js";
 import { renderMapKey } from "./components/mapKey.js";
 import { renderPriorities } from "./components/prioritiesPanel.js";
 import { setUpMastScroll } from "./components/mastScroll.js";
 import { setUpTabs } from "./components/tabs.js";
-import { formatShortDay, formatUtcTime } from "./format.js";
+import { formatDay, formatShortDay, formatUtcTime } from "./format.js";
 import { readHash, writeHash } from "./hashState.js";
 import { imageryChoices, layersToShow } from "./imagery.js";
 import { exportUrl, loadEarlyWarning, loadHistory, loadOverview, loadPass } from "./services/api.js";
 import { BASEMAP_CREDITS, createMap } from "./services/mapService.js";
-import { prioritiesOf } from "./priorities.js";
+import { TIERS, prioritiesOf } from "./priorities.js";
 import { bySeverity } from "./status.js";
 import { currentTheme, toggleTheme } from "./theme.js";
 
@@ -52,14 +53,14 @@ const state = {
 let mapControls;
 // Leaflet cannot lay a map out in a hidden tab: it is created the first time the map tab shows
 let mapStarted = false;
-// The early warning: the forecast tab, never read by the rest of the page. `loaded` once the API answered; `window`
-// cut-off window its list is filtered on. `radar` is the last pass up to the forecast, `tier` and `priorityId` what is
-// picked in the priorities, and `section` the view on screen.
+// The early warning: the forecast tab, never read by the rest of the page. `loaded` once the API answered; `radar` is the
+// last pass up to the forecast, `tier`, `page` and `priorityId` what is picked in the priorities, `selectedId` the
+// community seen in detail, with the `histories` loaded so far, and `section` the view on screen.
 const earlyWarning = {
   report: null,
   selectedId: null,
   loaded: false,
-  window: "all",
+  histories: new Map(),
   radar: null,
   tier: "week",
   page: 0,
@@ -68,6 +69,7 @@ const earlyWarning = {
 };
 let viewTabs = null;
 let forecastTabs = null;
+let communitySearch = null;
 let playTimer = null;
 // The content of the card on the map: one element, redrawn in place as the pass and the selection change
 let dossier = null;
@@ -189,41 +191,99 @@ function renderCard() {
   mapControls?.showCard(community.id, dossier);
 }
 
-/** The forecast tab: the early warning's list and the level chart of the community picked in it, or why there's none. */
-function renderEarlyWarning() {
+/** The early warning read as priorities, with the radar before it and the places of the map; null without a report. */
+function currentPriorities() {
+  const { report, radar } = earlyWarning;
+  if (!report) return null;
+  const hub = state.overview?.hub ?? null;
+  return prioritiesOf(report, { communities: state.communities, hub, radar, today: today() });
+}
+
+const NO_WARNING = '<p class="ew-empty">No early warning has been published for this area yet.</p>';
+
+/** The forecast's second view: one community in detail, the first of the priorities until one is picked. */
+function renderCommunityView() {
+  const container = $("#community-forecast");
+  if (!container) return;
   const { report } = earlyWarning;
-  const content = $("#early-warning-content");
-  if (!content) return;
-  const figure = $("#early-warning-figure");
-  if (figure) figure.hidden = !report;
-  if (!report) {
-    if (earlyWarning.loaded) {
-      content.innerHTML = '<p class="ew-empty">No early warning has been published for this area yet.</p>';
-    }
+  const priorities = currentPriorities();
+  if (!priorities) {
+    if (earlyWarning.loaded) container.innerHTML = NO_WARNING;
     return;
   }
-  renderEarlyWarningList(content, report);
-  // The chart is drawn to its width, which a hidden tab doesn't have: it is drawn when the tab shows
+  // The chart is drawn to its size, which a hidden tab doesn't have: it is drawn when the tab shows
   if ($("#panel-forecast")?.hidden || $("#section-communities")?.hidden) return;
-  const community = report.communities.find((item) => item.community_id === earlyWarning.selectedId) ?? null;
-  renderLevelForecastChart($("#level-forecast-chart"), report, { community });
-  const card = $("#early-warning-community");
-  if (card) renderCommunityCard(card, report, community, { name: communityName(community?.community_id) });
+  const item = priorities.all.find((one) => one.id === earlyWarning.selectedId) ?? priorities.all[0] ?? null;
+  if (item && item.id !== earlyWarning.selectedId) earlyWarning.selectedId = item.id;
+  communitySearch?.show(item?.name ?? "");
+  renderCommunityForecast(
+    container,
+    item,
+    {
+      report,
+      priorities,
+      history: earlyWarning.histories.get(item?.id) ?? null,
+      levels: passLevels(),
+      hubName: hubName(),
+      thresholdM: area()?.connectedMinWidthM ?? null,
+      classesM: classes(),
+    },
+    { onMap: showOnMap },
+  );
+  if (item && !earlyWarning.histories.has(item.id)) loadForecastHistory(item.id);
+}
+
+/** The river level on the day of every pass, the latest pass of a day winning. */
+function passLevels() {
+  const levels = new Map((earlyWarning.report?.observed_level ?? []).map((row) => [row.date, row.level_cm]));
+  for (const pass of passes()) if (pass.riverLevelCm != null) levels.set(pass.acquiredOn, pass.riverLevelCm);
+  return levels;
+}
+
+/** What the radar saw of a community on every pass, once; its view is drawn again if it is still the one on screen. */
+async function loadForecastHistory(id) {
+  earlyWarning.histories.set(id, null);
+  const history = await loadHistory(id, state.live);
+  earlyWarning.histories.set(id, history);
+  if (history && earlyWarning.selectedId === id) renderCommunityView();
+}
+
+function pickForecast(id) {
+  earlyWarning.selectedId = id;
+  renderCommunityView();
+}
+
+function showOnMap(id) {
+  viewTabs?.show(MAIN_TAB);
+  select(id);
+}
+
+/** The search of the second view: every monitored community, the priorities first. */
+function setUpForecastSearch() {
+  communitySearch = setUpCommunitySearch({
+    input: $("#community-search"),
+    list: $("#community-options"),
+    options: () =>
+      (currentPriorities()?.all ?? []).map((item) => ({
+        id: item.id,
+        name: item.name,
+        where: item.place ? `${Math.round(item.place.km)} km ${item.place.wind}` : "",
+        note: TIERS.find((tier) => tier.id === item.tier)?.label ?? "",
+        status: item.radarStatus,
+      })),
+    onPick: pickForecast,
+  });
 }
 
 /** The forecast's first view: where to look first, from the report, the radar before it and the places of the map. */
 function renderPrioritiesView() {
   const container = $("#priorities");
-  const { report, radar } = earlyWarning;
   if (!container) return;
-  if (!report) {
-    if (earlyWarning.loaded) {
-      container.innerHTML = '<p class="ew-empty">No early warning has been published for this area yet.</p>';
-    }
+  const priorities = currentPriorities();
+  if (!priorities) {
+    if (earlyWarning.loaded) container.innerHTML = NO_WARNING;
     return;
   }
-  const hub = state.overview?.hub ?? null;
-  const priorities = prioritiesOf(report, { communities: state.communities, hub, radar, today: today() });
   renderPriorities(
     container,
     priorities,
@@ -231,9 +291,9 @@ function renderPrioritiesView() {
       view: { tier: earlyWarning.tier, page: earlyWarning.page, selectedId: earlyWarning.priorityId },
       map: {
         bounds: area()?.bounds ?? null,
-        hub,
+        hub: state.overview?.hub ?? null,
         places: state.communities,
-        water: radar?.water ?? null,
+        water: earlyWarning.radar?.water ?? null,
       },
       hubName: hubName(),
       thresholdM: area()?.connectedMinWidthM ?? null,
@@ -253,13 +313,9 @@ function renderPrioritiesView() {
       },
       onDetail: (id) => {
         earlyWarning.selectedId = id;
-        earlyWarning.window = "all";
         forecastTabs?.show("communities");
       },
-      onMap: (id) => {
-        viewTabs?.show(MAIN_TAB);
-        select(id);
-      },
+      onMap: showOnMap,
     },
   );
 }
@@ -275,34 +331,10 @@ async function loadForecastRadar(report) {
   return { day: pass.acquiredOn, communities: loaded.communities, water };
 }
 
-/** A community's name from the main view, which the early warning doesn't carry. */
-function communityName(id) {
-  return state.communities.find((community) => community.id === id)?.name ?? null;
-}
-
-/**
- * The early warning's communities in the window picked, the selected one highlighted. When the selected one isn't
- * listed (none yet, or filtered out), the first one listed is picked, so the chart and the card follow the filter.
- */
-function renderEarlyWarningList(content, report) {
-  const names = Object.fromEntries(state.communities.map((community) => [community.id, community.name]));
-  const shown = renderEarlyWarningPanel(content, report, {
-    names,
-    selectedId: earlyWarning.selectedId,
-    windowId: earlyWarning.window,
-    onSelect: (id) => {
-      earlyWarning.selectedId = id;
-      renderEarlyWarning();
-    },
-    onWindow: (window) => {
-      earlyWarning.window = window;
-      renderEarlyWarning();
-    },
-  });
-  if (shown.length && !shown.some((item) => item.community_id === earlyWarning.selectedId)) {
-    earlyWarning.selectedId = shown[0].community_id;
-    renderEarlyWarningList(content, report);
-  }
+/** Whichever view of the forecast is on screen. */
+function renderForecast() {
+  renderPrioritiesView();
+  renderCommunityView();
 }
 
 /** Fills the forecast tab with the API's early warning, or says there is none; nothing else depends on it. */
@@ -311,17 +343,16 @@ async function setUpEarlyWarning() {
   const report = await loadEarlyWarning();
   earlyWarning.report = report;
   earlyWarning.loaded = true;
-  if (report) renderLimits($("#early-warning-limits"), report);
-  // A forecast that brings no hindcast is not introduced as one
-  const tag = $("#early-warning-tag");
-  if (tag) tag.textContent = report?.hindcast ? "Hindcast · experimental" : "Experimental";
-  const copy = $("#early-warning-hindcast");
-  if (copy) copy.hidden = !report?.hindcast;
-  renderEarlyWarning();
-  renderPrioritiesView();
+  renderNotes($("#forecast-notes"), report);
+  const issued = $("#forecast-issued");
+  if (issued) {
+    issued.hidden = !report;
+    if (report) issued.textContent = `Experimental · forecast of ${formatDay(report.issued_at)}`;
+  }
+  renderForecast();
   if (!report) return;
   earlyWarning.radar = await loadForecastRadar(report);
-  renderPrioritiesView();
+  renderForecast();
 }
 
 function applyImagery() {
@@ -402,7 +433,6 @@ async function select(id, { fly = true } = {}) {
   renderList();
   if (earlyWarning.report?.communities.some((item) => item.community_id === id && item.class === "monitored")) {
     earlyWarning.selectedId = id;
-    renderEarlyWarning();
   }
   mapControls?.selectCommunity(id, { fly });
   renderCard();
@@ -531,8 +561,7 @@ function setUpViewTabs(wanted) {
         if (mapStarted) mapControls?.refreshSize();
         else startMap();
       } else {
-        renderEarlyWarning();
-        renderPrioritiesView();
+        renderForecast();
       }
       saveView();
     },
@@ -545,15 +574,14 @@ function setUpViewTabs(wanted) {
   document.fonts?.ready.then(tabs.refresh);
 }
 
-/** The forecast's own views, one at a time: the priorities, each community and how it works. */
+/** The forecast's own views, one at a time: the priorities and each community. */
 function setUpForecastTabs(wanted) {
   forecastTabs = setUpTabs($("#forecast-tabs"), {
     initial: wanted,
     onChange: (section) => {
       earlyWarning.section = section;
       applyView();
-      renderEarlyWarning();
-      renderPrioritiesView();
+      renderForecast();
       saveView();
     },
   });
@@ -637,10 +665,7 @@ function setUpResize() {
   let timer = null;
   globalThis.addEventListener?.("resize", () => {
     clearTimeout(timer);
-    timer = setTimeout(() => {
-      renderEarlyWarning();
-      renderPrioritiesView();
-    }, 150);
+    timer = setTimeout(renderForecast, 150);
   });
 }
 
@@ -654,6 +679,7 @@ async function init() {
   // The layers start folded, so the map shows first; a soft periodic nudge on their toggle (CSS) invites a click
   setUpPanelToggle($("#layers-toggle"), false);
   setUpListDrawer();
+  setUpForecastSearch();
   setUpDialog($("#method-open"), $("#method"));
   setUpSearch();
   setUpResize();

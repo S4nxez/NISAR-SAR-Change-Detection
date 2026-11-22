@@ -59,6 +59,10 @@
   --tier: var(--dust);
 }
 
+.pr-tier-none {
+  --tier: var(--connected);
+}
+
 .priorities {
   display: flex;
   flex-direction: column;
@@ -530,7 +534,7 @@
 
 /* On a wide enough window the report fits it, like the map tab, and nothing scrolls */
 @media (min-width: 901px) and (min-height: 640px) {
-  [data-section="priorities"] {
+  [data-section] {
     display: flex;
     flex-direction: column;
     height: 100vh;
@@ -538,37 +542,37 @@
     overflow: hidden;
   }
 
-  [data-section="priorities"] > main {
+  [data-section] > main {
     flex: 1;
     min-height: 0;
   }
 
-  [data-section="priorities"] #panel-forecast {
+  [data-section] #panel-forecast {
     display: flex;
     flex-direction: column;
     height: 100%;
   }
 
-  [data-section="priorities"] #early-warning {
+  [data-section] #early-warning {
     flex: 1;
     min-height: 0;
   }
 
-  [data-section="priorities"] #section-priorities,
-  [data-section="priorities"] .priorities {
+  [data-section] :is(.forecast-section, .priorities, .cf) {
     height: 100%;
   }
 
-  [data-section="priorities"] .pr-body {
+  [data-section] :is(.pr-body, .cf-detail, .cf-body) {
     flex: 1;
+    min-height: 0;
   }
 
-  [data-section="priorities"] .footer {
+  [data-section] .footer {
     flex-wrap: nowrap;
     padding: 6px 28px;
   }
 
-  [data-section="priorities"] .footer-sources {
+  [data-section] .footer-sources {
     display: none;
   }
 }
