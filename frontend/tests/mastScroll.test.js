@@ -99,20 +99,18 @@ test("without a masthead to scroll past, the bar is docked from the start", () =
   assert.equal(mastFrame(0, { ...LAYOUT, barTop: 0 }).progress, 1);
 });
 
-test("a stop at the top or past the masthead stays where it is", () => {
+test("at the top or past the masthead the page stays where it is", () => {
   assert.equal(snapTarget(0, 250), null);
   assert.equal(snapTarget(250, 250), null);
   assert.equal(snapTarget(900, 250, -1), null);
   assert.equal(snapTarget(100, 0), null, "no masthead, nothing to snap");
 });
 
-test("a stop half way is pulled on in the direction of travel, or back when it barely started", () => {
-  // Going down: past a quarter of the way it docks, short of it it falls back to the top
-  assert.equal(snapTarget(70, 250, 1), 250);
-  assert.equal(snapTarget(40, 250, 1), 0);
-  // Going up: past a quarter of the way back it returns to the top, short of it it stays docked
-  assert.equal(snapTarget(180, 250, -1), 0);
-  assert.equal(snapTarget(220, 250, -1), 250);
+test("anywhere half way the page goes on to the end it is heading for", () => {
+  assert.equal(snapTarget(1, 250, 1), 250, "the first pixel down docks");
+  assert.equal(snapTarget(200, 250, 1), 250);
+  assert.equal(snapTarget(249, 250, -1), 0, "the first pixel up from docked goes back to the top");
+  assert.equal(snapTarget(30, 250, -1), 0);
 });
 
 /** Gives an element the layout box a browser would (jsdom lays nothing out). */
@@ -219,46 +217,68 @@ test("the brand takes the page back to the top", () => {
   assert.deepEqual(scrolledTo, [{ top: 0, behavior: "smooth" }]);
 });
 
-test("a scroll that stops half way glides on into the bar, and back to the top on the way up", () => {
-  const { document, win, scrollTo, stop, scrolledTo } = laidOutPage();
-  setUpMastScroll({ doc: document, win });
-
-  scrollTo(40);
-  scrollTo(120);
-  stop();
-  assert.deepEqual(scrolledTo, [{ top: 250, behavior: "smooth" }]);
-
-  scrollTo(250);
-  stop();
-  assert.equal(scrolledTo.length, 1, "docked, nothing more to do");
-
-  scrollTo(160);
-  stop();
-  assert.deepEqual(scrolledTo.at(-1), { top: 0, behavior: "smooth" });
-});
-
-test("only the stop counts: a scroll still under way is not pulled", () => {
+test("the first scroll down glides straight into the bar, and the first one up back to the top", () => {
   const { document, win, scrollTo, scrolledTo } = laidOutPage();
   setUpMastScroll({ doc: document, win });
 
-  scrollTo(40);
+  scrollTo(10);
+  assert.deepEqual(scrolledTo, [{ top: 250, behavior: "smooth" }], "at once, no waiting for the scroll to stop");
+
   scrollTo(120);
+  scrollTo(250);
+  assert.equal(scrolledTo.length, 1, "the glide's own scrolling doesn't restart it");
 
-  assert.deepEqual(scrolledTo, []);
+  scrollTo(600);
+  scrollTo(240);
+  assert.deepEqual(scrolledTo.at(-1), { top: 0, behavior: "smooth" });
+  assert.equal(scrolledTo.length, 2);
 });
 
-test("where the browser reports the end of a scroll, the snap waits for it", () => {
-  const { document, win, scrollTo, stop, scrolledTo, listeners } = laidOutPage({ scrollEnd: true });
+test("turning back half way reverses the glide", () => {
+  const { document, win, scrollTo, scrolledTo } = laidOutPage();
   setUpMastScroll({ doc: document, win });
-  assert.equal(typeof listeners.scrollend, "function");
 
-  scrollTo(30);
-  stop();
+  scrollTo(80);
+  scrollTo(60);
 
-  assert.deepEqual(scrolledTo, [{ top: 0, behavior: "smooth" }], "barely started: back to the top");
+  assert.deepEqual(scrolledTo, [
+    { top: 250, behavior: "smooth" },
+    { top: 0, behavior: "smooth" },
+  ]);
 });
 
-test("with reduced motion a stop half way stays put", () => {
+test("a glide cut short is picked up again when the scroll ends", () => {
+  for (const scrollEnd of [false, true]) {
+    const { document, win, scrollTo, stop, scrolledTo } = laidOutPage({ scrollEnd });
+    setUpMastScroll({ doc: document, win });
+
+    scrollTo(80);
+    stop();
+
+    assert.deepEqual(
+      scrolledTo,
+      [
+        { top: 250, behavior: "smooth" },
+        { top: 250, behavior: "smooth" },
+      ],
+      scrollEnd ? "on scrollend" : "after a quiet spell",
+    );
+  }
+});
+
+test("the brand's way back to the top isn't restarted on the way through the masthead", () => {
+  const { document, $, win, scrollTo, scrolledTo } = laidOutPage();
+  setUpMastScroll({ doc: document, win });
+  win.scrollY = 900;
+
+  $(".tabs-brand").click();
+  scrollTo(800);
+  scrollTo(150);
+
+  assert.deepEqual(scrolledTo, [{ top: 0, behavior: "smooth" }]);
+});
+
+test("with reduced motion a scroll half way stays put", () => {
   const { document, win, scrollTo, stop, scrolledTo } = laidOutPage({ reduced: true });
   setUpMastScroll({ doc: document, win });
 
