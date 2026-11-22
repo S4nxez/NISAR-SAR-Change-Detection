@@ -57,6 +57,32 @@ test("the dossier gives the status, the route and when it was last linked to the
   assert.match(container.querySelector(".history-dates").textContent, /11 Oct 2026.*30 Oct 2026/);
 });
 
+test("a pass that lost the route doesn't count as linked, even while the loss waits to be confirmed", () => {
+  const container = installDom('<div id="d"></div>').querySelector("#d");
+  const lastLinked = () =>
+    [...container.querySelectorAll(".dossier-facts div")].find((fact) => /Last linked/.test(fact.textContent))
+      .lastElementChild.textContent;
+  const assessments = [
+    assessment("2026-10-11", "at_risk", 0, "narrow_route"),
+    assessment("2026-10-23", "at_risk", null, "no_route_unconfirmed"),
+    assessment("2026-10-30", "isolated", null, "no_route_confirmed"),
+  ];
+  const on = (day, status, reason) =>
+    renderDossier(container, {
+      community: community({ latest: { acquiredOn: day, status, reason, routeWidthM: null } }),
+      history: { monitored: true, assessments },
+      hubName: "Tefé",
+      classesM: CLASSES,
+    });
+
+  on("2026-10-30", "isolated", "no_route_confirmed");
+  assert.equal(lastLinked(), "11 Oct 2026");
+  on("2026-10-23", "at_risk", "no_route_unconfirmed");
+  assert.equal(lastLinked(), "11 Oct 2026");
+  on("2026-10-11", "at_risk", "narrow_route");
+  assert.equal(lastLinked(), "on this pass");
+});
+
 test("a route lost on one pass only is flagged as waiting for the next", () => {
   const container = installDom('<div id="d"></div>').querySelector("#d");
   const lost = community({ latest: { status: "at_risk", reason: "no_route_unconfirmed", routeWidthM: null } });

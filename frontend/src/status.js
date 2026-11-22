@@ -30,6 +30,12 @@ export function isUnconfirmedLoss(community) {
   return community.latest?.reason === "no_route_unconfirmed";
 }
 
+/** Whether an assessment found a route to the hub. A loss still to confirm counts as at risk, but found none. */
+export function foundRoute(assessment) {
+  if (assessment?.status === "connected") return true;
+  return assessment?.status === "at_risk" && assessment.reason !== "no_route_unconfirmed";
+}
+
 /**
  * The most serious first (isolated, at risk, connected, no data), then the narrowest route, then by name. A missing
  * width sorts before every width: within a status it means no route at all.

@@ -1,7 +1,7 @@
 // The dossier of the selected community on the pass on screen, with its route on every evaluated pass: the content of
 // the card that opens on the map next to it.
 import { escapeHtml, formatDay, widthClassLabel } from "../format.js";
-import { KIND_LABELS, STATUSES, isUnconfirmedLoss, statusOf } from "../status.js";
+import { KIND_LABELS, STATUSES, foundRoute, isUnconfirmedLoss, statusOf } from "../status.js";
 import { glyph } from "./glyph.js";
 
 /**
@@ -29,11 +29,7 @@ function exclusionText(reason) {
 
 /** The latest pass up to `day` on which the community still had a route, or null. */
 function lastLinked(assessments, day) {
-  return (
-    [...assessments]
-      .reverse()
-      .find((item) => item.acquiredOn <= day && (item.status === "connected" || item.status === "at_risk")) ?? null
-  );
+  return [...assessments].reverse().find((item) => item.acquiredOn <= day && foundRoute(item)) ?? null;
 }
 
 function historyBars(history, passId, classesM) {
@@ -72,7 +68,7 @@ export function renderDossier(container, { community, history, passId, hubName, 
   const linked = day && history ? lastLinked(history.assessments ?? [], day) : null;
   const linkedText = !history
     ? null
-    : status === "connected" || status === "at_risk"
+    : foundRoute(latest)
       ? "on this pass"
       : linked
         ? formatDay(linked.acquiredOn)
