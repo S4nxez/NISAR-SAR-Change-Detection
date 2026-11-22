@@ -24,6 +24,7 @@ from worker.domain.area import (
     Speckle,
     Target,
 )
+from worker.domain.observed_thresholds import SENSORS
 from worker.domain.rasters import XY
 
 M_PER_DEG_LON_EQUATOR = 111_320.0
@@ -131,9 +132,10 @@ def read_gauge(path: Path) -> tuple[dict[date, float], dict]:
 
 
 def read_passes(path: Path | None, grid: AreaGrid) -> tuple[dict[str, str], list[ObservedPass]]:
-    """The whole-record classes and the evaluated passes:
-    {"classes": {id: class}, "passes": [{"pass_id", "date", "statuses": {id: status}, "water": "x.npy" | null}]}.
-    A water file holds the pass's water classes on the area grid (uint8: 1-2 open water, 255 no data)."""
+    """The whole-record classes and the observations, NISAR passes and Sentinel-1 scenes:
+    {"classes": {id: class}, "passes": [{"pass_id", "date", "sensor": "nisar" | "sentinel1" (default nisar),
+    "statuses": {id: status}, "water": "x.npy" | null}]}. A water file holds the pass's water classes on the area grid
+    (uint8: 1-2 open water, 255 no data)."""
     if path is None:
         return {}, []
     document = json.loads(path.read_text(encoding="utf-8"))
@@ -146,5 +148,9 @@ def read_passes(path: Path | None, grid: AreaGrid) -> tuple[dict[str, str], list
             if codes.shape != (grid.height, grid.width):
                 raise ValueError(f"water of {p['pass_id']} is {codes.shape}, not the area grid")
             water, valid = np.isin(codes, (1, 2)), codes != 255
-        passes.append(ObservedPass(p["pass_id"], date.fromisoformat(p["date"]), dict(p["statuses"]), water, valid))
+        sensor = p.get("sensor") or "nisar"
+        if sensor not in SENSORS:
+            raise ValueError(f"{p['pass_id']}: unknown sensor {sensor!r}; known: {', '.join(SENSORS)}")
+        day = date.fromisoformat(p["date"])
+        passes.append(ObservedPass(p["pass_id"], day, dict(p["statuses"]), water, valid, sensor))
     return dict(document.get("classes", {})), passes

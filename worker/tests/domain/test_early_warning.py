@@ -5,12 +5,14 @@ import pytest
 from worker.domain.early_warning import (
     LevelQuantiles,
     Threshold,
+    chance_below,
     expected_cutoff,
     hindcast,
     probability_below,
     synthetic_status,
     warnings_for,
 )
+from worker.domain.observed_thresholds import LevelBelief
 
 DAY = date(2026, 9, 1)
 Q = LevelQuantiles(DAY, 800.0, 900.0, 1000.0)
@@ -51,7 +53,7 @@ def test_warnings_give_both_probabilities_at_each_horizon():
     t = Threshold("a", "monitored", at_risk_below_cm=950.0, isolated_below_cm=850.0)
     f = forecast([1000.0] * 6 + [900.0] * 30)
 
-    warnings = warnings_for(t, f, DAY, (7, 14, 60))
+    warnings = warnings_for(t.at_risk_below_cm, t.isolated_below_cm, f, DAY, (7, 14, 60))
 
     assert [w.horizon_days for w in warnings] == [7, 14, 60]
     assert (warnings[0].p_at_risk, warnings[0].p_isolated) == (0.7, 0.3)
@@ -59,9 +61,28 @@ def test_warnings_give_both_probabilities_at_each_horizon():
 
 
 def test_a_community_without_a_threshold_has_no_probability():
-    warnings = warnings_for(Threshold("a", "monitored"), forecast([900.0] * 10), DAY, (7,))
+    warnings = warnings_for(None, None, forecast([900.0] * 10), DAY, (7,))
 
     assert (warnings[0].p_at_risk, warnings[0].p_isolated) == (None, None)
+
+
+def test_an_uncertain_threshold_weighs_each_candidate_level():
+    # Half the belief on 850 cm (p = 0.3 against the quantiles), half on "never" (p = 0)
+    half = LevelBelief((850.0,), 0.5, (0.5,))
+
+    assert chance_below(half, Q) == pytest.approx(0.15)
+    assert chance_below(None, Q) == 0.0
+    assert chance_below(850.0, Q) == pytest.approx(0.3)
+
+
+def test_a_community_cut_off_is_also_at_risk():
+    # A belief that puts the at-risk level lower than a sure cut-off level never makes p(at risk) the smaller one
+    low_risk = LevelBelief((800.0, 900.0), 0.0, (1.0, 0.0))
+    f = forecast([900.0] * 10)
+
+    warnings = warnings_for(low_risk, 900.0, f, DAY, (7,))
+
+    assert warnings[0].p_at_risk == warnings[0].p_isolated == 0.5
 
 
 def test_the_expected_cutoff_is_the_first_day_the_median_falls_below():

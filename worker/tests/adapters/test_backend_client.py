@@ -178,3 +178,39 @@ def test_never_calls_anything_but_the_worker_api():
     with pytest.raises(InvalidJob):
         client(transport)._send("GET", "/api/v1/areas")
     assert transport.requests == []
+
+
+# --- The early warning's observations -------------------------------------------------------------------------------
+
+
+def test_reads_the_observations_of_an_area_as_the_early_warnings_file():
+    answer = {
+        "areaId": "tefe",
+        "classes": {"a": "monitored", "b": "inland"},
+        "observations": [
+            {"id": "2026-10-23_t161A", "sensor": "nisar", "date": "2026-10-23", "statuses": {"a": "isolated"}},
+            {"id": "s1-2023-10-12", "sensor": "sentinel1", "date": "2023-10-12", "statuses": {"a": "at_risk"}},
+        ],
+    }
+    transport = FakeTransport({f"GET {API}/areas/tefe/observations": ok(answer)})
+
+    document = client(transport).observations("tefe")
+
+    assert document == {
+        "area_id": "tefe",
+        "classes": {"a": "monitored", "b": "inland"},
+        "passes": [
+            {"pass_id": "2026-10-23_t161A", "date": "2026-10-23", "sensor": "nisar", "statuses": {"a": "isolated"},
+             "water": None},
+            {"pass_id": "s1-2023-10-12", "date": "2023-10-12", "sensor": "sentinel1", "statuses": {"a": "at_risk"},
+             "water": None},
+        ],
+    }  # fmt: skip
+    assert transport.requests[0].headers["X-Worker-Token"] == "s3cret"
+
+
+def test_a_malformed_observations_answer_is_the_backends_fault():
+    transport = FakeTransport({f"GET {API}/areas/tefe/observations": ok({"areaId": "tefe"})})
+
+    with pytest.raises(BackendUnavailable):
+        client(transport).observations("tefe")

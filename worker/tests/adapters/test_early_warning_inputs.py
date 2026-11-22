@@ -57,6 +57,7 @@ def test_reads_the_passes_and_their_water_masks(tmp_path):
         "passes": [
             {"pass_id": "p", "date": "2026-09-10", "statuses": {"a": "isolated"}, "water": "w.npz"},
             {"pass_id": "q", "date": "2026-09-22", "statuses": {"a": "connected"}, "water": None},
+            {"pass_id": "s1", "date": "2023-10-12", "sensor": "sentinel1", "statuses": {"a": "isolated"}},
         ],
     }
     (tmp_path / "passes.json").write_text(json.dumps(document))
@@ -67,6 +68,7 @@ def test_reads_the_passes_and_their_water_masks(tmp_path):
     assert passes[0].water[0, :4].tolist() == [True, True, False, False]
     assert passes[0].valid[0, :4].tolist() == [True, True, False, True]
     assert passes[1].water is None and passes[1].day == date(2026, 9, 22)
+    assert [p.sensor for p in passes] == ["nisar", "nisar", "sentinel1"]
     assert read_passes(None, area.grid) == ({}, [])
 
 
@@ -79,3 +81,33 @@ def test_the_cli_runs_the_early_warning_instead_of_the_worker(monkeypatch):
     cli.main()
 
     assert calls == [["--out", "x"]]
+
+
+def test_an_observation_of_an_unknown_sensor_is_refused(tmp_path):
+    area = read_area(AREAS / "tefe.json")
+    document = {"passes": [{"pass_id": "x", "date": "2026-09-10", "sensor": "landsat", "statuses": {}}]}
+    (tmp_path / "passes.json").write_text(json.dumps(document))
+
+    with pytest.raises(ValueError, match="landsat"):
+        read_passes(tmp_path / "passes.json", area.grid)
+
+
+def test_the_cli_writes_the_observations_the_backend_holds(tmp_path):
+    class Backend:
+        def observations(self, area_id):
+            return {"area_id": area_id, "classes": {}, "passes": []}
+
+    out = cli.observations(["--area", "tefe", "--out", str(tmp_path / "obs" / "tefe.json")], backend=Backend())
+
+    assert json.loads(out.read_text(encoding="utf-8")) == {"area_id": "tefe", "classes": {}, "passes": []}
+
+
+def test_the_cli_runs_the_observations_export_instead_of_the_worker(monkeypatch):
+    calls = []
+    monkeypatch.setattr(cli, "observations", lambda argv: calls.append(argv) or Path("out.json"))
+    monkeypatch.setattr(cli, "build_worker", lambda settings: pytest.fail("the worker must not start"))
+    monkeypatch.setattr(cli.sys, "argv", ["worker", "observations", "--area", "tefe", "--out", "x"])
+
+    cli.main()
+
+    assert calls == [["--area", "tefe", "--out", "x"]]
