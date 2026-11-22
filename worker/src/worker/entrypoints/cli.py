@@ -4,7 +4,7 @@ import logging
 import os
 import signal
 import sys
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 from worker.adapters.backend.client import BackendClient
@@ -56,9 +56,11 @@ EARLY_WARNING_SUMMARY = (
     "Each pixel is dry when the gauge is below the level it was dry at in 1984-2021 (JRC water occurrence against "
     "the gauge record); the routes of the method run on that water at every level, giving each community the level "
     "below which it is at risk or cut off. Those levels are the prior: every NISAR pass and Sentinel-1 scene that "
-    "judged the community at a known gauge level updates them, leaving a most likely level and a range. An "
-    "anomaly-persistence forecast of the gauge, with the spread of its past errors, turns those levels into "
-    "probabilities and an expected cut-off date."
+    "judged the community at a known gauge level updates them, leaving a most likely level and a range. The gauge "
+    "forecast carries today's departure from the usual level forward, changed by how fast it is falling and by the "
+    "fall already on its way at the gauges upstream; its spread comes from its own past errors in the same season "
+    "and in years like this one, widened where they were too sure. It turns those levels into probabilities and an "
+    "expected cut-off date."
 )
 
 
@@ -66,6 +68,7 @@ def early_warning(argv: list[str]) -> Path:
     """`python -m worker early-warning ...`: builds aois/<id>/early_warning.json offline (docs/early-warning.md)."""
     from worker.adapters.files.early_warning_inputs import read_area, read_gauge, read_occurrence, read_passes
     from worker.adapters.forecast.anomaly_persistence import AnomalyPersistence
+    from worker.adapters.forecast.recession_forecast import RecessionAwareForecaster
     from worker.adapters.imaging.river_twin import RiverTwin
     from worker.application.use_cases.build_early_warning import BuildEarlyWarning, EarlyWarningRequest
 
@@ -89,6 +92,13 @@ def early_warning(argv: list[str]) -> Path:
     ap.add_argument(
         "--prior-sd-cm", type=float, help="spread of the prior around the twin's levels (default: learnt from the data)"
     )
+    ap.add_argument("--upstream", default="", help="gauge histories of upstream stations, comma separated")
+    ap.add_argument(
+        "--level-hindcast",
+        default="1990-01-01,",
+        help="first,last issue of the long hindcast of the level forecast (empty last: 30 days before the last gauge "
+        "day; 'none': no hindcast)",
+    )
     a = ap.parse_args(argv)
 
     area = read_area(a.area_file)
@@ -98,7 +108,8 @@ def early_warning(argv: list[str]) -> Path:
     occurrence = read_occurrence(a.occurrence, area.grid)
     classes, passes = read_passes(a.observations, area.grid)
     river = RiverTwin(area, occurrence, record)
-    forecaster = AnomalyPersistence(levels)
+    forecast_days = 120
+    forecaster = RecessionAwareForecaster(levels, _upstream(a.upstream), max_horizon_days=forecast_days)
     datum = "; ".join(c.get("note", "") for c in gauge.get("datum_changes", [])) or "levels as published"
     request = EarlyWarningRequest(
         aoi_id=area.id,
@@ -112,10 +123,68 @@ def early_warning(argv: list[str]) -> Path:
         occurrence=occurrence,
         method_summary=f"{EARLY_WARNING_SUMMARY} {a.summary_note}".strip(),
         prior_sd_cm=a.prior_sd_cm,
+        forecast_days=forecast_days,
+        level_hindcast=_window(a.level_hindcast, levels),
     )
-    document = BuildEarlyWarning(river, forecaster).execute(request)
+    baselines = {AnomalyPersistence.name: AnomalyPersistence(levels)}
+    document = BuildEarlyWarning(river, forecaster, baselines=baselines).execute(request)
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(document, indent=1, ensure_ascii=False), encoding="utf-8")
+    return a.out
+
+
+def _upstream(paths: str) -> dict[str, dict[date, float]]:
+    """The daily levels of each upstream gauge history file (scripts/fetch_gauge_history.py), by station code."""
+    from worker.adapters.files.early_warning_inputs import read_gauge
+
+    out = {}
+    for path in (p.strip() for p in paths.split(",") if p.strip()):
+        levels, meta = read_gauge(Path(path))
+        out[str(meta.get("station_code") or Path(path).stem)] = levels
+    return out
+
+
+def _window(text: str, levels: dict[date, float]) -> tuple[date, date] | None:
+    """`first,last` issue dates of the long hindcast; an empty last is 30 days before the last gauge day."""
+    if not text or text.strip().lower() == "none":
+        return None
+    first, _, last = text.partition(",")
+    end = date.fromisoformat(last) if last.strip() else max(levels) - timedelta(days=30)
+    return date.fromisoformat(first.strip()), end
+
+
+def level_hindcast(argv: list[str]) -> Path:
+    """`python -m worker level-hindcast ...`: the long hindcast of the level forecast alone (no river twin, a minute
+    or two), the recession-aware forecast against anomaly persistence (docs/early-warning.md)."""
+    from worker.adapters.files.early_warning_inputs import read_gauge
+    from worker.adapters.forecast.anomaly_persistence import AnomalyPersistence
+    from worker.adapters.forecast.recession_forecast import RecessionAwareForecaster
+    from worker.application.use_cases.assess_level_forecasts import AssessLevelForecasts, LevelHindcastRequest
+
+    ap = argparse.ArgumentParser(prog="worker level-hindcast", description=level_hindcast.__doc__)
+    ap.add_argument("--gauge", required=True, type=Path, help="gauge history (scripts/fetch_gauge_history.py)")
+    ap.add_argument("--upstream", default="", help="gauge histories of upstream stations, comma separated")
+    ap.add_argument("--levels", required=True, help="levels (cm) a fall below which is an event, comma separated")
+    ap.add_argument("--window", default="1990-01-01,", help="first,last issue (empty last: 30 days before the end)")
+    ap.add_argument("--every-days", type=int, default=5, help="days between issues")
+    ap.add_argument("--out", required=True, type=Path, help="the hindcast JSON to write")
+    a = ap.parse_args(argv)
+
+    levels, _ = read_gauge(a.gauge)
+    first, last = _window(a.window, levels)
+    upstream = _upstream(a.upstream)
+    models = {
+        RecessionAwareForecaster.name: RecessionAwareForecaster(levels, upstream, max_horizon_days=30),
+        AnomalyPersistence.name: AnomalyPersistence(levels),
+    }
+    if upstream:
+        models["recession_aware_without_upstream"] = RecessionAwareForecaster(levels, max_horizon_days=30)
+    request = LevelHindcastRequest(
+        first, last, tuple(float(x) for x in a.levels.split(",") if x.strip()), every_days=a.every_days
+    )
+    document = AssessLevelForecasts(models, levels).execute(request)
+    a.out.parent.mkdir(parents=True, exist_ok=True)
+    a.out.write_text(json.dumps(document, indent=1), encoding="utf-8")
     return a.out
 
 
@@ -142,6 +211,9 @@ def main() -> None:
         return
     if sys.argv[1:2] == ["observations"]:
         logging.getLogger(__name__).info("observations written to %s", observations(sys.argv[2:]))
+        return
+    if sys.argv[1:2] == ["level-hindcast"]:
+        logging.getLogger(__name__).info("level hindcast written to %s", level_hindcast(sys.argv[2:]))
         return
     worker = build_worker(Settings.from_env(os.environ))
 

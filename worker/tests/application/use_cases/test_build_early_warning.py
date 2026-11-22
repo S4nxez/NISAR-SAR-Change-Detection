@@ -67,16 +67,16 @@ def request(**changes) -> EarlyWarningRequest:
     return EarlyWarningRequest(**fields)
 
 
-def build(req=None):
-    river, forecaster = FakeRiver(), FakeForecaster()
+def build(req=None, forecaster=None, baselines=None):
+    river, forecaster = FakeRiver(), forecaster or FakeForecaster()
     clock = lambda: datetime(2026, 11, 15, 12, tzinfo=UTC)  # noqa: E731
-    return BuildEarlyWarning(river, forecaster, clock).execute(req or request()), river, forecaster
+    return BuildEarlyWarning(river, forecaster, clock, baselines).execute(req or request()), river, forecaster
 
 
 def test_the_document_has_the_shape_of_the_contract():
     doc, _, _ = build()
 
-    assert doc["schema_version"] == "1.1.0" and doc["experimental"] is True
+    assert doc["schema_version"] == "1.2.0" and doc["experimental"] is True
     assert doc["aoi_id"] == "tefe" and doc["issued_at"] == "2026-09-01"
     assert doc["generated_at"] == "2026-11-15T12:00:00Z"
     assert doc["gauge"] == {"station_code": "12900001", "datum_note": "current datum"}
@@ -213,3 +213,53 @@ def test_the_levels_are_checked_on_observations_they_were_not_fitted_on():
     assert set(held["agreement_by_sensor"]) == {"nisar", "sentinel1"}
     assert doc["validation"]["status_confusion"]["agreement_by_sensor"]["sentinel1"] == 1.0
     assert [p["sensor"] for p in doc["validation"]["passes"]] == ["nisar", "nisar", "sentinel1"]
+
+
+class TailedForecaster(FakeForecaster):
+    """Gives the 5 and 95 % quantiles too, and says which upstream gauges it reads."""
+
+    name = "tailed"
+    upstream_stations = ("12351000",)
+
+    def uses_upstream(self, issued):
+        return False
+
+    def forecast(self, issued, horizon_days):
+        return [
+            LevelQuantiles(q.day, q.p10_cm, q.p50_cm, q.p90_cm, p05_cm=q.p10_cm - 20, p95_cm=q.p90_cm + 20)
+            for q in super().forecast(issued, horizon_days)
+        ]
+
+
+def test_the_level_forecast_gives_its_tails_and_names_its_model():
+    doc, _, _ = build(forecaster=TailedForecaster())
+
+    first = doc["level_forecast"][0]
+    assert first["p05_cm"] == first["p10_cm"] - 20 and first["p95_cm"] == first["p90_cm"] + 20
+    assert doc["method"]["level_forecast"] == {
+        "model": "tailed",
+        "upstream_stations": ["12351000"],
+        "upstream_on_issue": False,
+    }
+    plain, _, _ = build()
+    assert "p05_cm" not in plain["level_forecast"][0]
+    assert plain["method"]["level_forecast"] == {"model": "FakeForecaster"}
+
+
+def test_without_a_window_there_is_no_long_hindcast():
+    doc, _, _ = build()
+
+    assert doc["level_hindcast"] is None
+
+
+def test_the_long_hindcast_scores_the_forecast_and_its_baselines_on_the_communities_cutoff_levels():
+    window = request(level_hindcast=(date(2026, 7, 5), date(2026, 8, 20)), level_hindcast_every_days=5)
+
+    doc, _, _ = build(window, forecaster=TailedForecaster(), baselines={"persistence": FakeForecaster()})
+
+    hindcast = doc["level_hindcast"]
+    cutoffs = sorted(c["isolated_below_cm"] for c in doc["communities"] if c["isolated_below_cm"] is not None)
+    assert hindcast["levels_cm"] == cutoffs
+    assert set(hindcast["models"]) == {"tailed", "persistence"}
+    assert hindcast["issues"] == {"first": "2026-07-05", "last": "2026-08-20", "every_days": 5, "count": 10}
+    assert hindcast["models"]["tailed"]["issues"] == 10

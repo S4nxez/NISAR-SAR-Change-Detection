@@ -95,6 +95,9 @@ class RiverModel(Protocol):
 
 
 class LevelForecaster(Protocol):
+    """A forecast of the gauge level; `name` tells it apart in the long hindcast."""
+
+    name: str
     levels: dict[date, float]
 
     def level_on(self, issued: date, max_back_days: int = 3) -> tuple[date, float]: ...

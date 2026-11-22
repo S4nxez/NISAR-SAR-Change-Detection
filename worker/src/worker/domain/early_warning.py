@@ -17,16 +17,26 @@ ThresholdLevel = LevelBelief | float | None
 
 @dataclass(frozen=True)
 class LevelQuantiles:
-    """The forecast of the gauge level on one day: its 10, 50 and 90 % quantiles (cm, current datum)."""
+    """The forecast of the gauge level on one day: its 10, 50 and 90 % quantiles (cm, current datum), and the 5 and
+    95 % ones when the forecaster gives them (the tails a sensitive warning reads)."""
 
     day: date
     p10_cm: float
     p50_cm: float
     p90_cm: float
+    p05_cm: float | None = None
+    p95_cm: float | None = None
 
     def __post_init__(self) -> None:
-        if not self.p10_cm <= self.p50_cm <= self.p90_cm:
-            raise ValueError(f"quantiles must be ordered: {self.p10_cm}, {self.p50_cm}, {self.p90_cm}")
+        values = [level for level, _ in self.points()]
+        if values != sorted(values):
+            raise ValueError(f"quantiles must be ordered: {values}")
+
+    def points(self) -> list[tuple[float, float]]:
+        """(level, probability) of every quantile given, lowest first."""
+        out = [] if self.p05_cm is None else [(self.p05_cm, 0.05)]
+        out += [(self.p10_cm, 0.1), (self.p50_cm, 0.5), (self.p90_cm, 0.9)]
+        return out if self.p95_cm is None else [*out, (self.p95_cm, 0.95)]
 
 
 @dataclass(frozen=True)
@@ -53,19 +63,19 @@ class Warning:
 
 
 def probability_below(threshold_cm: float, q: LevelQuantiles) -> float:
-    """P(level < threshold) read off the 10/50/90 % quantiles: linear between them, extended beyond with the slope of
-    the outer segment, clamped to [0, 1]. Equal quantiles make a step at that level."""
-    points = [(q.p10_cm, 0.1), (q.p50_cm, 0.5), (q.p90_cm, 0.9)]
-    if q.p10_cm == q.p90_cm:
+    """P(level < threshold) read off the quantiles (5/10/50/90/95 %, or 10/50/90 %): linear between them, extended
+    beyond with the slope of the outer segment, clamped to [0, 1]. Equal quantiles make a step at that level."""
+    points = q.points()
+    low, high = points[0][0], points[-1][0]
+    if low == high:
         return 1.0 if threshold_cm > q.p50_cm else 0.0
-    if threshold_cm <= q.p10_cm:
+    if threshold_cm <= low:
         (x0, y0), (x1, y1) = _segment(points, first=True)
-    elif threshold_cm >= q.p90_cm:
+    elif threshold_cm >= high:
         (x0, y0), (x1, y1) = _segment(points, first=False)
-    elif threshold_cm <= q.p50_cm:
-        (x0, y0), (x1, y1) = points[0], points[1]
     else:
-        (x0, y0), (x1, y1) = points[1], points[2]
+        i = next(k for k in range(len(points) - 1) if threshold_cm <= points[k + 1][0])
+        (x0, y0), (x1, y1) = points[i], points[i + 1]
     if x1 == x0:
         p = y1 if threshold_cm >= x1 else y0
     else:
@@ -74,11 +84,11 @@ def probability_below(threshold_cm: float, q: LevelQuantiles) -> float:
 
 
 def _segment(points, first):
-    """The outer segment with a slope (skipping a degenerate one)."""
-    a, b, c = points
+    """The outer segment with a slope (skipping degenerate ones): from the lowest point to the next higher one, or from
+    the last lower one to the highest point."""
     if first:
-        return (a, b) if b[0] > a[0] else (a, c)
-    return (b, c) if c[0] > b[0] else (a, c)
+        return points[0], next(p for p in points[1:] if p[0] > points[0][0])
+    return next(p for p in reversed(points[:-1]) if p[0] < points[-1][0]), points[-1]
 
 
 def chance_below(threshold: ThresholdLevel, q: LevelQuantiles) -> float:

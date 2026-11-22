@@ -111,3 +111,30 @@ def test_the_cli_runs_the_observations_export_instead_of_the_worker(monkeypatch)
     cli.main()
 
     assert calls == [["--area", "tefe", "--out", "x"]]
+
+
+def test_the_cli_runs_the_level_hindcast_instead_of_the_worker(monkeypatch):
+    calls = []
+    monkeypatch.setattr(cli, "level_hindcast", lambda argv: calls.append(argv) or Path("out.json"))
+    monkeypatch.setattr(cli, "build_worker", lambda settings: pytest.fail("the worker must not start"))
+    monkeypatch.setattr(cli.sys, "argv", ["worker", "level-hindcast", "--out", "x"])
+
+    cli.main()
+
+    assert calls == [["--out", "x"]]
+
+
+def test_the_hindcast_window_runs_to_a_month_before_the_last_gauge_day():
+    levels = {date(2026, 11, 14): 822.5, date(1990, 1, 1): 1000.0}
+
+    assert cli._window("1990-01-01,", levels) == (date(1990, 1, 1), date(2026, 10, 15))
+    assert cli._window("2000-01-01,2020-12-31", levels) == (date(2000, 1, 1), date(2020, 12, 31))
+    assert cli._window("none", levels) is None
+
+
+def test_upstream_gauges_are_read_by_station_code(tmp_path):
+    (tmp_path / "up.json").write_text(json.dumps({"station_code": "12351000", "days": [["2026-01-01", 1500.0]]}))
+
+    upstream = cli._upstream(f"{tmp_path / 'up.json'}, ")
+
+    assert upstream == {"12351000": {date(2026, 1, 1): 1500.0}}

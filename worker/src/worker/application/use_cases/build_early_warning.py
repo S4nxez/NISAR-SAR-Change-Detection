@@ -13,6 +13,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from worker.application.ports import LevelForecaster, RiverModel
+from worker.application.use_cases.assess_level_forecasts import AssessLevelForecasts, LevelHindcastRequest
 from worker.domain.early_warning import (
     Threshold,
     expected_cutoff,
@@ -34,7 +35,7 @@ from worker.domain.observed_thresholds import (
     observed_thresholds,
 )
 
-SCHEMA_VERSION = "1.1.0"
+SCHEMA_VERSION = "1.2.0"
 STEP_CM = 10.0
 STATUSES = ("connected", "at_risk", "isolated")
 # The sensor whose passes are the main record: the hindcast is scored against what it saw
@@ -83,6 +84,9 @@ class EarlyWarningRequest:
     error_rates: dict[str, float] = field(default_factory=lambda: dict(DEFAULT_ERROR_RATES))
     # Spread of the prior around the twin's levels; None learns it from the observations
     prior_sd_cm: float | None = None
+    # (first, last) issue of the long hindcast of the level forecast, on the communities' cut-off levels; None: none
+    level_hindcast: tuple[date, date] | None = None
+    level_hindcast_every_days: int = 5
 
 
 @dataclass(frozen=True)
@@ -95,10 +99,18 @@ class _Beliefs:
 
 
 class BuildEarlyWarning:
-    def __init__(self, river: RiverModel, forecaster: LevelForecaster, clock=lambda: datetime.now(UTC)):
+    def __init__(
+        self,
+        river: RiverModel,
+        forecaster: LevelForecaster,
+        clock=lambda: datetime.now(UTC),
+        baselines: dict[str, LevelForecaster] | None = None,
+    ):
+        """`baselines` are the forecasts the long hindcast compares `forecaster` with."""
         self._river = river
         self._forecaster = forecaster
         self._clock = clock
+        self._baselines = dict(baselines or {})
 
     def execute(self, request: EarlyWarningRequest) -> dict[str, Any]:
         monitored = {cid for cid, c in request.classes.items() if c == "monitored"}
@@ -120,6 +132,7 @@ class BuildEarlyWarning:
         beliefs = self._beliefs(twin, observed, candidates, request, before=request.issued_at)
 
         forecast = self._forecaster.forecast(request.issued_at, request.forecast_days)
+        cutoffs = sorted({c for b in beliefs.by_id.values() if (c := medians(b.at_risk, b.isolated)[1]) is not None})
         communities = sorted(
             (self._community(t, beliefs.by_id.get(t.community_id), forecast, request) for t in thresholds),
             key=lambda c: (c["expected_cutoff_date"] is None, c["expected_cutoff_date"] or "", c["community_id"]),
@@ -143,18 +156,38 @@ class BuildEarlyWarning:
                     "levels_cm": [candidates[0], candidates[-1]],
                     "observations": beliefs.observations,
                 },
+                "level_forecast": self._forecast_method(request.issued_at),
             },
             "gauge": {"station_code": request.station_code, "datum_note": request.datum_note},
             "issued_at": request.issued_at.isoformat(),
-            "level_forecast": [
-                {"date": q.day.isoformat(), "p10_cm": q.p10_cm, "p50_cm": q.p50_cm, "p90_cm": q.p90_cm}
-                for q in forecast
-            ],
+            "level_forecast": [_quantiles(q) for q in forecast],
             "observed_level": self._observed_level(request.issued_at, request.forecast_days),
             "communities": communities,
             "hindcast": self._hindcast(request, twin, observed, candidates, monitored),
             "validation": self._validation(request, by_id, twin, observed, candidates, beliefs.prior_sd_cm),
+            "level_hindcast": self._level_hindcast(request, cutoffs),
         }
+
+    def _forecast_method(self, issued: date) -> dict[str, Any]:
+        """Which level forecast this is and, when it reads upstream gauges, whether it could on the issue date."""
+        out: dict[str, Any] = {"model": getattr(self._forecaster, "name", type(self._forecaster).__name__)}
+        stations = getattr(self._forecaster, "upstream_stations", None)
+        if stations is not None:
+            out["upstream_stations"] = list(stations)
+            out["upstream_on_issue"] = bool(stations) and self._forecaster.uses_upstream(issued)
+        return out
+
+    def _level_hindcast(self, request: EarlyWarningRequest, cutoffs: list[float]) -> dict[str, Any] | None:
+        """The long hindcast of the level forecast, against the baselines, on the communities' cut-off levels."""
+        if request.level_hindcast is None or not cutoffs:
+            return None
+        first, last = request.level_hindcast
+        name = getattr(self._forecaster, "name", "forecast")
+        models = {name: self._forecaster, **self._baselines}
+        hindcast_request = LevelHindcastRequest(
+            first, last, tuple(cutoffs), every_days=request.level_hindcast_every_days
+        )
+        return AssessLevelForecasts(models, self._forecaster.levels).execute(hindcast_request)
 
     # --- Observations and the beliefs they leave -------------------------------------------------------------------
 
@@ -372,6 +405,16 @@ class _Confusion:
             "agreement": round(agree / total, 4) if total else None,
             "agreement_by_sensor": {s: round(a / n, 4) if n else None for s, (a, n) in self.by_sensor.items()},
         }
+
+
+def _quantiles(q) -> dict[str, Any]:
+    """A day of the level forecast; the 5 and 95 % quantiles when the forecaster gives them."""
+    out = {"date": q.day.isoformat(), "p10_cm": q.p10_cm, "p50_cm": q.p50_cm, "p90_cm": q.p90_cm}
+    if q.p05_cm is not None:
+        out["p05_cm"] = q.p05_cm
+    if q.p95_cm is not None:
+        out["p95_cm"] = q.p95_cm
+    return out
 
 
 def _uncertain(belief: LevelBelief) -> LevelBelief | None:
