@@ -27,6 +27,31 @@ export function headlineOf(priorities, hubName) {
   };
 }
 
+// A river that moves less than this in 30 days is steady
+const STEADY_CM = 10;
+
+/** What to read the rest with: where the river is and is heading, and how many of those expected the radar saw linked. */
+export function contextOf(priorities) {
+  const { levelCm, issuedAt, horizons, focus, radarDay } = priorities;
+  const ahead = horizons.at(-1);
+  const parts = [];
+  if (levelCm != null && ahead.levelCm != null) {
+    const change = ahead.levelCm - levelCm;
+    const trend = Math.abs(change) < STEADY_CM ? "holding at" : change > 0 ? "rising to" : "falling to";
+    parts.push(
+      `The river was at ${Math.round(levelCm)} cm on ${formatShortDay(issuedAt)}, ${trend} ~${Math.round(ahead.levelCm)} cm by ${formatShortDay(ahead.date)}.`,
+    );
+  }
+  const expected = focus.filter((item) => item.tier !== "cut" && item.radarRoute != null);
+  if (expected.length && radarDay) {
+    const linked = expected.filter((item) => item.radarRoute).length;
+    parts.push(
+      `On ${formatShortDay(radarDay)} the radar still saw a route to ${linked} of the ${expected.length} expected to lose it.`,
+    );
+  }
+  return parts.join(" ");
+}
+
 /** What a tier's card says under its count. */
 function tierNote(tier, priorities, thresholdM) {
   if (tier.id === "cut") {
@@ -36,7 +61,7 @@ function tierNote(tier, priorities, thresholdM) {
   }
   const horizon = priorities.horizons.find((item) => item.days === tier.days);
   if (tier.id === "narrowing") {
-    return `Only routes ${thresholdM ? `under ${thresholdM} m` : "too narrow"} by ${formatShortDay(horizon.date)}`;
+    return `Only routes ${thresholdM ? `under ${thresholdM} m` : "too narrow"} within 30 days`;
   }
   const level = horizon.levelCm == null ? "" : ` · river ~${Math.round(horizon.levelCm)} cm`;
   return `By ${formatShortDay(horizon.date)}${level}`;
@@ -158,6 +183,7 @@ export function renderPriorities(container, priorities, { view = {}, map = {}, h
   const focusedTag = focused ? active.tagName : null;
 
   const sentence = headlineOf(priorities, hubName);
+  const context = contextOf(priorities);
   const picked = Object.values(priorities.tiers)
     .flat()
     .find((item) => item.id === selectedId);
@@ -166,12 +192,13 @@ export function renderPriorities(container, priorities, { view = {}, map = {}, h
     : "";
   const possible =
     priorities.possible && !tier
-      ? `<p class="pr-possible">${priorities.possible} more ${plural(priorities.possible, "has", "have")} a 20–50 % chance of being cut off within 30 days: keep an eye on the next forecasts.</p>`
+      ? `<p class="pr-possible">${priorities.possible} more ${plural(priorities.possible, "has", "have")} a 20–50 % chance of being cut off in the next 30 days: keep an eye on the next forecasts.</p>`
       : "";
   container.innerHTML = `${stale}
     <header class="pr-head">
       <h2 class="headline-title"><span class="headline-count ${sentence.count ? "headline-count-alert" : "headline-count-clear"}">${sentence.count}</span> ${sentence.text}</h2>
       <p class="pr-sub">${escapeHtml(sentence.sub)}</p>
+      ${context ? `<p class="pr-context">${escapeHtml(context)}</p>` : ""}
     </header>
     <div class="pr-cards" role="group" aria-label="Show one group">${tierCards(priorities, tier, thresholdM)}</div>
     <div class="pr-body">

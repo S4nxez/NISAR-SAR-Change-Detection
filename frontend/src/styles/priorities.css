@@ -93,6 +93,13 @@
   font-size: 16px;
 }
 
+.pr-context {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--star);
+  font-size: 14.5px;
+}
+
 /* A card per tier: its count first, then when, and the river that goes with it. A click shows only that tier. */
 .pr-cards {
   display: grid;

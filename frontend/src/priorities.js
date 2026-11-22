@@ -2,7 +2,7 @@
 // is put in the first tier it meets: already cut off (the radar saw it so on the last pass before the forecast), then
 // likely to be within 7, 8 to 14 or 15 to 30 days, then likely to be left with a narrow route only. Plain data, no DOM.
 import { addDays, daysBetween } from "./format.js";
-import { statusOf } from "./status.js";
+import { foundRoute, statusOf } from "./status.js";
 
 /** From this chance on a community is expected to be cut off (or at risk) within a horizon. */
 export const LIKELY = 0.5;
@@ -29,13 +29,16 @@ const radians = (degrees) => (degrees * Math.PI) / 180;
 const chance = (community, days, field) =>
   (community.warnings ?? []).find((warning) => warning.horizon_days === days)?.[field] ?? null;
 
+/** The highest of a community's chances over the horizons: a rising river makes the first one the worst. */
+const worst = (community, field) => Math.max(...HORIZONS.map((days) => chance(community, days, field) ?? 0));
+
 /** The tier of a community, or null when nothing is expected of it within 30 days. */
 export function tierOf(community, radarStatus = null) {
   if (radarStatus === "isolated") return "cut";
   for (const tier of TIERS) {
     if (tier.days > 0 && tier.focus && (chance(community, tier.days, "p_isolated") ?? 0) >= LIKELY) return tier.id;
   }
-  return (chance(community, 30, "p_at_risk") ?? 0) >= LIKELY ? "narrowing" : null;
+  return worst(community, "p_at_risk") >= LIKELY ? "narrowing" : null;
 }
 
 /** Straight-line distance (km) and compass direction of `place` from `hub`; null without both. */
@@ -91,7 +94,7 @@ const bySoonest = (a, b) =>
 export function prioritiesOf(report, { communities = [], hub = null, radar = null, today = null } = {}) {
   const issuedAt = report.issued_at;
   const known = new Map(communities.map((community) => [community.id, community]));
-  const seen = new Map((radar?.communities ?? []).map((community) => [community.id, statusOf(community)]));
+  const seen = new Map((radar?.communities ?? []).map((community) => [community.id, community]));
   const levelCm = levelOn(report, issuedAt);
   const tiers = Object.fromEntries(TIERS.map((tier) => [tier.id, []]));
   let possible = 0;
@@ -99,10 +102,11 @@ export function prioritiesOf(report, { communities = [], hub = null, radar = nul
   for (const community of report.communities ?? []) {
     if (community.class !== "monitored") continue;
     const id = community.community_id;
-    const radarStatus = seen.get(id) ?? null;
+    const onRadar = seen.get(id) ?? null;
+    const radarStatus = onRadar ? statusOf(onRadar) : null;
     const tier = tierOf(community, radarStatus);
-    const p30 = chance(community, 30, "p_isolated") ?? 0;
-    if ((tier === null || tier === "narrowing") && p30 >= POSSIBLE) possible += 1;
+    const ranked = TIERS.some((item) => item.focus && item.id === tier);
+    if (!ranked && worst(community, "p_isolated") >= POSSIBLE) possible += 1;
     if (!tier) continue;
     const place = known.get(id) ?? null;
     const cutOffCm = community.isolated_below_cm ?? null;
@@ -124,6 +128,7 @@ export function prioritiesOf(report, { communities = [], hub = null, radar = nul
       cutOffCm,
       marginCm: levelCm != null && cutOffCm != null ? Math.round(levelCm - cutOffCm) : null,
       radarStatus,
+      radarRoute: onRadar ? foundRoute(onRadar.latest) : null,
     });
   }
 

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { community, installDom } from "./helpers/browser.js";
 import { chanceText, placeFrom, prioritiesOf, sectorsOf, tierOf } from "../src/priorities.js";
-import { headlineOf, renderPriorities } from "../src/components/prioritiesPanel.js";
+import { contextOf, headlineOf, renderPriorities } from "../src/components/prioritiesPanel.js";
 import { frameOf, priorityMap, projection, spread } from "../src/components/priorityMap.js";
 
 const chances = (cut, risk = cut) =>
@@ -139,6 +139,28 @@ test("the sectors count where the priorities are, the most first", () => {
   assert.deepEqual(sectorsOf([{ place: null }]), []);
 });
 
+test("with a rising river the worst chance is the nearest one, and it still counts", () => {
+  assert.equal(tierOf(warned("x", [0, 0, 0], [0.7, 0.2, 0])), "narrowing");
+  const rising = { ...REPORT, communities: [warned("x", [0.4, 0.1, 0], [0.4, 0.1, 0])] };
+  assert.equal(prioritiesOf(rising).possible, 1);
+});
+
+test("the context tells where the river heads and what the radar saw of those expected", () => {
+  assert.equal(
+    contextOf(priorities()),
+    "The river was at 1327 cm on 1 Sep, falling to ~970 cm by 1 Oct. On 31 Aug the radar still saw a route to 3 of the 3 expected to lose it.",
+  );
+  const lost = PLACES.map((item) =>
+    item.id === "now" ? { ...item, latest: { status: "at_risk", reason: "no_route_unconfirmed" } } : item,
+  );
+  assert.match(contextOf(priorities({ radar: { day: "2026-08-31", communities: lost } })), /a route to 2 of the 3/);
+
+  const to = (cm) => contextOf(prioritiesOf({ ...REPORT, level_forecast: [{ date: "2026-10-01", p50_cm: cm }] }));
+  assert.equal(to(1500), "The river was at 1327 cm on 1 Sep, rising to ~1500 cm by 1 Oct.");
+  assert.match(to(1330), /holding at ~1330 cm/);
+  assert.equal(contextOf(prioritiesOf({ ...REPORT, observed_level: [] })), "");
+});
+
 test("a chance is never told as certain", () => {
   assert.equal(chanceText(1), "> 95 %");
   assert.equal(chanceText(0), "< 5 %");
@@ -191,7 +213,7 @@ test("a card per tier, empty ones out of reach, and the list in order with its r
   assert.equal(cards[2].disabled, true);
   assert.match(cards[0].textContent, /No water route on the radar, 31 Aug/);
   assert.match(cards[1].textContent, /By 8 Sep · river ~1221 cm/);
-  assert.match(cards[4].textContent, /Only routes under 60 m by 1 Oct/);
+  assert.match(cards[4].textContent, /Only routes under 60 m within 30 days/);
   assert.deepEqual(rows(container), ["gone", "now", "week", "month"]);
   assert.match(container.textContent, /2 more have a 20–50 % chance/);
 
