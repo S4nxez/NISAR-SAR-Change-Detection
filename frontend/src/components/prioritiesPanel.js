@@ -3,7 +3,7 @@
 // sure the forecast is, what the radar last saw, and where they are.
 import { escapeHtml, formatDay, formatShortDay } from "../format.js";
 import { TIERS, chanceText } from "../priorities.js";
-import { KIND_LABELS, STATUSES } from "../status.js";
+import { KIND_LABELS, MARKS } from "../status.js";
 import { glyph } from "./glyph.js";
 import { priorityMap } from "./priorityMap.js";
 
@@ -145,11 +145,11 @@ const soleHorizon = (item) => (item.tier === "cut" ? 30 : (TIERS.find((tier) => 
 function row(item, { selectedId, priorities, density }) {
   const where = item.place ? `${Math.round(item.place.km)} km ${item.place.wind}` : "";
   const kind = density === FULL ? (KIND_LABELS[item.kind] ?? "Community") : "";
-  const status = item.radarStatus && STATUSES[item.radarStatus] ? item.radarStatus : null;
+  const mark = item.radarMark;
   const radar =
-    status && priorities.radarDay
-      ? `<span class="pr-radar" title="${STATUSES[status].label} on the radar, ${formatDay(priorities.radarDay)}">${glyph(status, 10)}${
-          density === FULL ? STATUSES[status].label : `<span class="visually-hidden">${STATUSES[status].label}</span>`
+    mark && priorities.radarDay
+      ? `<span class="pr-radar" title="${MARKS[mark].label} on the radar, ${formatDay(priorities.radarDay)}">${glyph(mark, 10)}${
+          density === FULL ? MARKS[mark].label : `<span class="visually-hidden">${MARKS[mark].label}</span>`
         }</span>`
       : '<span class="pr-radar"></span>';
   const when = whenOf(item, priorities);

@@ -79,6 +79,11 @@ test("a pass that lost the route doesn't count as linked, even while the loss wa
   assert.equal(lastLinked(), "11 Oct 2026");
   on("2026-10-23", "at_risk", "no_route_unconfirmed");
   assert.equal(lastLinked(), "11 Oct 2026");
+  assert.equal(container.querySelector(".dossier-status").textContent, "No route on 23 Oct 2026, to confirm");
+  assert.deepEqual(
+    [...container.querySelectorAll(".history-bar")].map((bar) => bar.classList[1]),
+    ["history-at_risk", "history-lost", "history-isolated"],
+  );
   on("2026-10-11", "at_risk", "narrow_route");
   assert.equal(lastLinked(), "on this pass");
 });
@@ -90,6 +95,7 @@ test("a route lost on one pass only is flagged as waiting for the next", () => {
   renderDossier(container, { community: lost, history: null, hubName: "Tefé", classesM: CLASSES });
 
   assert.match(container.textContent, /It counts as isolated if the next pass agrees\./);
+  assert.ok(container.querySelector(".dossier-status .glyph-lost"));
   assert.match(container.textContent, /Narrowest point of the route\s*no route/);
 });
 

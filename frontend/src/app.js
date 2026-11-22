@@ -267,7 +267,7 @@ function setUpForecastSearch() {
         name: item.name,
         where: item.place ? `${Math.round(item.place.km)} km ${item.place.wind}` : "",
         note: TIERS.find((tier) => tier.id === item.tier)?.label ?? "",
-        status: item.radarStatus,
+        mark: item.radarMark,
       })),
     onPick: pickForecast,
   });

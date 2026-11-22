@@ -56,8 +56,8 @@ drawer. A window under 560 px tall scrolls instead.
 
 ## The map
 
-On it: the communities as status glyphs (a shape per status, never colour alone) that shrink as you zoom out, the
-hub as a white diamond, the watched area's circle, the layers panel (folded at first). The layers panel picks the basemap (map or satellite photo), the radar image and its opacity, and the
+On it: the communities as status glyphs (a shape per status, never colour alone; a route lost on this pass only, which
+counts as at risk until the next one confirms it, is a red square, white inside) that shrink as you zoom out, the hub as a white diamond, the watched area's circle, the layers panel (folded at first). The layers panel picks the basemap (map or satellite photo), the radar image and its opacity, and the
 analysis overlays the pass serves (water, change...), named and defaulted from `/meta`.
 
 - **Radar:** one image at a time, Off, NISAR or Sentinel-1, to compare by switching between them. NISAR is the
@@ -72,14 +72,14 @@ analysis overlays the pass serves (water, change...), named and defaulted from `
 
 - `index.html`: page shell.
 - `src/app.js`: entry point; loads the overview, keeps the selection, wires the components.
-- `src/status.js`: what each status means (labels, shapes, colours, severity order).
+- `src/status.js`: what each status and mark means (labels, shapes, colours, severity order).
 - `src/format.js`: dates, width classes, levels and changes for display.
 - `src/hashState.js`: the day and community kept in the URL hash.
 - `src/theme.js`: the light/dark switch.
 - `src/imagery.js`: which images the map draws (radar sources, overlays, the user's choices).
 - `src/services/api.js`: the backend calls and the demo fallback. `src/services/mapService.js`: Leaflet map.
 - `src/components/`: the headline, the mission clock, the community list, the layers panel, the map
-  key, the dossier, the early warning, the dialog, and the status glyphs they share.
+  key, the dossier, the early warning, and the status glyphs they share.
 - `tests/`: `node:test` + jsdom, with Leaflet and `fetch` faked.
 
 ## Run

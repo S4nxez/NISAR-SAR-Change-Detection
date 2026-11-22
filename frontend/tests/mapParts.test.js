@@ -11,6 +11,7 @@ test("each status is drawn as its own shape, coloured by the theme", () => {
   assert.match(glyph("at_risk"), /<polygon/);
   assert.match(glyph("isolated", 14, "glyph-outlined"), /glyph-square glyph-outlined.*width="14"/);
   assert.match(glyph("no_data"), /glyph-ring/);
+  assert.match(glyph("lost"), /glyph-lost glyph-frame.*glyph-hole/);
   // An unknown status draws as no data rather than failing
   assert.match(glyph("flooded"), /glyph-no_data/);
   assert.match(glyph("connected"), /aria-hidden="true"/);
@@ -51,6 +52,19 @@ test("the map key shows every status's glyph with its count on the pass and its 
   // Nothing to compare: no tooltip
   assert.equal(container.querySelectorAll(".key-change")[4].title, "");
   assert.doesNotMatch(container.textContent, /On this pass/);
+});
+
+test("the routes lost on this pass only count as at risk, and the key says how many they are", () => {
+  const container = installDom('<div id="k"></div>').querySelector("#k");
+  const lost = community({ id: "e", latest: { status: "at_risk", reason: "no_route_unconfirmed", routeWidthM: null } });
+
+  renderMapKey(container, { pass, previous, communities: [...communities, lost] });
+
+  const atRisk = container.querySelectorAll(".key-item")[1];
+  assert.equal(atRisk.querySelector(".key-value").textContent, "2");
+  assert.equal(atRisk.querySelector(".key-lost").textContent, "1 lost, to confirm");
+  assert.ok(atRisk.querySelector(".key-lost .glyph-lost"));
+  assert.equal(container.querySelectorAll(".key-lost").length, 1);
 });
 
 test("the statuses of the key add up to the communities watched", () => {

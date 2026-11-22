@@ -175,6 +175,12 @@
   background: var(--isolated);
 }
 
+/* Hollow, as its glyph */
+.history-lost {
+  border: 2px solid var(--isolated);
+  background: none;
+}
+
 .history-bar.is-current {
   outline: 2px solid var(--selected);
   outline-offset: 1px;

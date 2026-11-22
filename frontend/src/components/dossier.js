@@ -1,7 +1,7 @@
 // The dossier of the selected community on the pass on screen, with its route on every evaluated pass: the content of
 // the card that opens on the map next to it.
 import { escapeHtml, formatDay, widthClassLabel } from "../format.js";
-import { KIND_LABELS, STATUSES, foundRoute, isUnconfirmedLoss, statusOf } from "../status.js";
+import { KIND_LABELS, MARKS, foundRoute, isUnconfirmedLoss, markOf, markOfAssessment, statusOf } from "../status.js";
 import { glyph } from "./glyph.js";
 
 /**
@@ -37,8 +37,9 @@ function historyBars(history, passId, classesM) {
   if (assessments.length === 0) return "";
   const bars = assessments
     .map((item) => {
-      const label = `${formatDay(item.acquiredOn)}: ${STATUSES[item.status]?.label ?? item.status}, ${widthClassLabel(item.routeWidthM, item.status, classesM, item.reason)}`;
-      return `<li class="history-bar history-${item.status}${item.passId === passId ? " is-current" : ""}" style="--h:${barHeight(item, classesM)}%" title="${escapeHtml(label)}"><span class="visually-hidden">${escapeHtml(label)}</span></li>`;
+      const mark = markOfAssessment(item);
+      const label = `${formatDay(item.acquiredOn)}: ${MARKS[mark].label}, ${widthClassLabel(item.routeWidthM, item.status, classesM, item.reason)}`;
+      return `<li class="history-bar history-${mark}${item.passId === passId ? " is-current" : ""}" style="--h:${barHeight(item, classesM)}%" title="${escapeHtml(label)}"><span class="visually-hidden">${escapeHtml(label)}</span></li>`;
     })
     .join("");
   return `<div class="history">
@@ -61,8 +62,13 @@ export function renderDossier(container, { community, history, passId, hubName, 
     return;
   }
   const day = latest?.acquiredOn;
-  const statusLine = day ? `${STATUSES[status].label} on ${formatDay(day)}` : "Not assessed by any pass yet";
-  const unconfirmed = isUnconfirmedLoss(community)
+  const lost = isUnconfirmedLoss(community);
+  const statusLine = !day
+    ? "Not assessed by any pass yet"
+    : lost
+      ? `No route on ${formatDay(day)}, to confirm`
+      : `${MARKS[status].label} on ${formatDay(day)}`;
+  const unconfirmed = lost
     ? `<p class="dossier-warning">No water route on this pass. It counts as isolated if the next pass agrees.</p>`
     : "";
   const linked = day && history ? lastLinked(history.assessments ?? [], day) : null;
@@ -84,7 +90,7 @@ export function renderDossier(container, { community, history, passId, hubName, 
     .join("");
 
   container.innerHTML = `${name}
-    <p class="dossier-status">${glyph(status, 11)}<span>${escapeHtml(statusLine)}</span></p>
+    <p class="dossier-status">${glyph(markOf(community), 11)}<span>${escapeHtml(statusLine)}</span></p>
     ${unconfirmed}
     <dl class="dossier-facts">${facts}</dl>
     ${historyBars(history, passId, classesM)}`;

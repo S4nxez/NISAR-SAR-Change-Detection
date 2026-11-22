@@ -163,6 +163,10 @@ test("a community's tooltip names it, its status and its route's narrowest point
     tooltipFor(community({ name: "<i>x</i>", latest: { routeWidthM: null } })),
     "<b>&lt;i&gt;x&lt;/i&gt;</b> · At risk",
   );
+  assert.equal(
+    tooltipFor(community({ name: "x", latest: { reason: "no_route_unconfirmed", routeWidthM: null } })),
+    "<b>x</b> · Lost, to confirm",
+  );
 });
 
 test("clicking a community marker reports it", () => {

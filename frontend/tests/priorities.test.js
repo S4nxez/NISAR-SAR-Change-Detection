@@ -225,7 +225,9 @@ test("the context tells where the river heads and what the radar saw of those ex
   const lost = PLACES.map((item) =>
     item.id === "now" ? { ...item, latest: { status: "at_risk", reason: "no_route_unconfirmed" } } : item,
   );
-  assert.match(contextOf(priorities({ radar: { day: "2026-08-31", communities: lost } })), /a route to 2 of the 3/);
+  const withLost = priorities({ radar: { day: "2026-08-31", communities: lost } });
+  assert.match(contextOf(withLost), /a route to 2 of the 3/);
+  assert.equal(withLost.all.find((item) => item.id === "now").radarMark, "lost");
 
   const to = (cm) => contextOf(prioritiesOf({ ...REPORT, level_forecast: [{ date: "2026-10-01", p50_cm: cm }] }));
   assert.equal(to(1500), "The river was at 1327 cm on 1 Sep, rising to ~1500 cm by 1 Oct.");

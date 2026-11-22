@@ -367,6 +367,7 @@
   gap: 6px;
   color: var(--dust);
   font-size: 12.5px;
+  line-height: 1.15;
 }
 
 .pr-list-foot {

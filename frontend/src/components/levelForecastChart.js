@@ -4,6 +4,7 @@
 // below the lower one (cut off) shaded, so where the forecast enters each reads at a glance. The geometry
 // (`forecastScene`) is plain numbers, kept apart from the markup so it can be checked on its own.
 import { daysBetween, escapeHtml, formatMonthTick } from "../format.js";
+import { MARKS } from "../status.js";
 import { glyph } from "./glyph.js";
 
 export const CHART_HEIGHT = 230;
@@ -16,7 +17,7 @@ const pathOf = (points) =>
 /**
  * Everything the chart draws, in pixels, for a chart `width` px wide: the `observed` and `median` lines, the `band`
  * between p10 and p90, the selected community's `thresholds` and the `zones` they bound (`atRisk` between them,
- * `cutOff` below the lower one, each `{ top, bottom }` or null), the `radar` passes (`{ date, cm, status, label }`) within
+ * `cutOff` below the lower one, each `{ top, bottom }` or null), the `radar` passes (`{ date, cm, mark, label }`) within
  * its days, the `issued` day, month `ticks` and the level `scale`. `height` px tall.
  */
 export function forecastScene(report, community, width, { height = CHART_HEIGHT, radar = [] } = {}) {
@@ -88,23 +89,27 @@ export function thresholdZones(community, y, base) {
   };
 }
 
+/** What the marks of the radar passes on the chart mean: only those on it, least serious first. */
+const radarLegend = (radar) =>
+  Object.keys(MARKS)
+    .filter((mark) => radar.some((pass) => pass.mark === mark))
+    .sort((a, b) => MARKS[b].severity - MARKS[a].severity)
+    .map((mark, index) => `<li>${glyph(mark, 10)}${index ? "" : "Radar: "}${MARKS[mark].label}</li>`)
+    .join("");
+
 const legend = (radar) => `<ul class="log-legend telemetry">
   <li><i class="ew-swatch ew-swatch-observed"></i>River level (cm)</li>
   <li><i class="ew-swatch ew-swatch-median"></i>Forecast median</li>
   <li><i class="ew-swatch ew-swatch-band"></i>10-90 % range</li>
   <li><i class="ew-swatch ew-swatch-at-risk"></i>Narrow route below</li>
   <li><i class="ew-swatch ew-swatch-cut-off"></i>Cut off below</li>
-  ${
-    radar
-      ? `<li>${glyph("connected", 10)}Radar: connected</li><li>${glyph("at_risk", 10)}At risk</li><li>${glyph("isolated", 10)}Isolated</li>`
-      : ""
-  }
+  ${radarLegend(radar)}
 </ul>`;
 
 // What the legend under it takes of the box the chart has (px), on one line or, in a narrow chart, on two
 const LEGEND_HEIGHT = 34;
 const LEGEND_LINE = 26;
-const LEGEND_WIDTH = 1000;
+const LEGEND_WIDTH = 1400;
 const RADAR_SIZE = 12;
 
 /**
@@ -161,7 +166,7 @@ export function renderLevelForecastChart(container, report, { community = null, 
   const passes = scene.radar
     .map(
       (pass) =>
-        `<g class="ew-pass" transform="translate(${(pass.x - RADAR_SIZE / 2).toFixed(1)} ${(pass.y - RADAR_SIZE / 2).toFixed(1)})"><title>${escapeHtml(pass.label)}</title>${glyph(pass.status, RADAR_SIZE, "glyph-outlined")}</g>`,
+        `<g class="ew-pass" transform="translate(${(pass.x - RADAR_SIZE / 2).toFixed(1)} ${(pass.y - RADAR_SIZE / 2).toFixed(1)})"><title>${escapeHtml(pass.label)}</title>${glyph(pass.mark, RADAR_SIZE, "glyph-outlined")}</g>`,
     )
     .join("");
   container.innerHTML = `<svg class="log-svg ew-chart" viewBox="0 0 ${width} ${height}" width="100%" height="${height}" role="img" aria-label="River level: observed, forecast, the community's thresholds and the radar passes">
@@ -170,6 +175,6 @@ export function renderLevelForecastChart(container, report, { community = null, 
       ${scene.observed ? `<path class="ew-observed" d="${scene.observed}"/>` : ""}
       ${scene.median ? `<path class="ew-median" d="${scene.median}"/>` : ""}
       ${thresholds}${issued}${passes}
-    </svg>${legend(scene.radar.length > 0)}`;
+    </svg>${legend(scene.radar)}`;
   return scene;
 }

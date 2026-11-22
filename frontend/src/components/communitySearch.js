@@ -21,7 +21,7 @@ export function matching(options, query, most = MAX_OPTIONS) {
 }
 
 /**
- * Wires the field `input` to the list box `list`. `options()` gives every option (`{ id, name, where, note, status }`)
+ * Wires the field `input` to the list box `list`. `options()` gives every option (`{ id, name, where, note, mark }`)
  * in the order they matter; `onPick(id)` hears of a pick. Returns `{ show(name) }`, which writes the name on screen.
  */
 export function setUpCommunitySearch({ input, list, options, onPick }) {
@@ -55,7 +55,7 @@ export function setUpCommunitySearch({ input, list, options, onPick }) {
           .map(
             (option, index) =>
               `<li id="${optionId(index)}" class="cf-option" role="option" aria-selected="false" data-index="${index}">
-                ${option.status ? glyph(option.status, 11) : "<i></i>"}
+                ${option.mark ? glyph(option.mark, 11) : "<i></i>"}
                 <span class="cf-option-name"><b>${escapeHtml(option.name)}</b> <small>${escapeHtml(option.where ?? "")}</small></span>
                 <small class="cf-option-note">${escapeHtml(option.note ?? "")}</small>
               </li>`,

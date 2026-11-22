@@ -2,7 +2,7 @@
 // is put in the first tier it meets: already cut off (the radar saw it so on the last pass before the forecast), then
 // likely to be within 7, 8 to 14 or 15 to 30 days, then likely to be left with a narrow route only. Plain data, no DOM.
 import { addDays, daysBetween } from "./format.js";
-import { foundRoute, statusOf } from "./status.js";
+import { foundRoute, markOf, statusOf } from "./status.js";
 
 /** From this chance on a community is expected to be cut off (or at risk) within a horizon. */
 export const LIKELY = 0.5;
@@ -173,6 +173,7 @@ export function prioritiesOf(report, { communities = [], hub = null, radar = nul
       ...untilOf(report, cutOffCm),
       marginCm: levelCm != null && cutOffCm != null ? Math.round(levelCm - cutOffCm) : null,
       radarStatus,
+      radarMark: onRadar ? markOf(onRadar) : null,
       // Unknown, not lost, where the pass didn't see it
       radarRoute: onRadar && radarStatus !== "no_data" ? foundRoute(onRadar.latest) : null,
     });

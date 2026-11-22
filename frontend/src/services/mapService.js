@@ -1,6 +1,6 @@
 import { glyph } from "../components/glyph.js";
 import { escapeHtml, widthClassLabel } from "../format.js";
-import { STATUSES, statusOf } from "../status.js";
+import { MARKS, markOf, statusOf } from "../status.js";
 
 const FALLBACK_ZOOM = 9;
 const COMMUNITY_ZOOM = 12;
@@ -79,17 +79,17 @@ export function markerSize(zoom) {
 const prefersLessMotion = () => globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
 
 /** A community's marker icon: its status glyph with a thin white outline, ringed when selected. */
-function iconFor(status, size, selected) {
+function iconFor(mark, size, selected) {
   return L.divIcon({
     className: `glyph-marker${selected ? " is-selected" : ""}`,
-    html: glyph(status, size, "glyph-outlined"),
+    html: glyph(mark, size, "glyph-outlined"),
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
   });
 }
 
-/** Markers stack by severity: isolated above at risk above connected; the selected one above all. */
-const zIndexFor = (status, selected) => (selected ? 10_000 : (4 - STATUSES[status].severity) * 1_000);
+/** Markers stack by severity: isolated above lost above at risk above connected; the selected one above all. */
+const zIndexFor = (mark, selected) => (selected ? 10_000 : (4 - MARKS[mark].severity) * 1_000);
 
 /** What a community's tooltip says: its name and status, and its route's narrowest point when it has one. */
 export function tooltipFor(community, classesM = []) {
@@ -99,7 +99,7 @@ export function tooltipFor(community, classesM = []) {
     width == null
       ? ""
       : `<br>Narrowest point ${escapeHtml(widthClassLabel(width, status, classesM, community.latest?.reason))}`;
-  return `<b>${escapeHtml(community.name)}</b> · ${STATUSES[status].label}${route}`;
+  return `<b>${escapeHtml(community.name)}</b> · ${MARKS[markOf(community)].label}${route}`;
 }
 
 /**
@@ -195,7 +195,7 @@ export async function createMap({
 /** After a zoom: glyphs to the new size, and images crisp once one image pixel covers a screen pixel or more. */
 function onZoom() {
   const size = markerSize(map.getZoom());
-  for (const [id, entry] of markers) entry.marker.setIcon(iconFor(entry.status, size, id === selectedId));
+  for (const [id, entry] of markers) entry.marker.setIcon(iconFor(entry.mark, size, id === selectedId));
   updateSharpness();
 }
 
@@ -269,12 +269,12 @@ function setCommunities(communities, onSelect) {
   markers.clear();
   const size = markerSize(map.getZoom());
   communities.forEach((community) => {
-    const status = statusOf(community);
+    const mark = markOf(community);
     const selected = community.id === selectedId;
     const marker = L.marker([community.lat, community.lng], {
-      icon: iconFor(status, size, selected),
-      zIndexOffset: zIndexFor(status, selected),
-      title: `${community.name} · ${STATUSES[status].label}`,
+      icon: iconFor(mark, size, selected),
+      zIndexOffset: zIndexFor(mark, selected),
+      title: `${community.name} · ${MARKS[mark].label}`,
       riseOnHover: true,
     }).bindTooltip(tooltipFor(community, widthClassesM), {
       direction: "top",
@@ -282,7 +282,7 @@ function setCommunities(communities, onSelect) {
       className: "map-tip",
     });
     marker.on("click", () => onSelect(community.id));
-    markers.set(community.id, { marker, status });
+    markers.set(community.id, { marker, mark });
   });
   drawMarkers();
 }
@@ -309,8 +309,8 @@ function selectCommunity(id, { fly = true } = {}) {
   for (const changed of [selectedId, id]) {
     const entry = changed && markers.get(changed);
     if (!entry) continue;
-    entry.marker.setIcon(iconFor(entry.status, size, changed === id));
-    entry.marker.setZIndexOffset(zIndexFor(entry.status, changed === id));
+    entry.marker.setIcon(iconFor(entry.mark, size, changed === id));
+    entry.marker.setZIndexOffset(zIndexFor(entry.mark, changed === id));
   }
   selectedId = id;
   flying = false;

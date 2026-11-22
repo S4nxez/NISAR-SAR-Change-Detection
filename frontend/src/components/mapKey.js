@@ -2,7 +2,7 @@
 // the markers draw them, with how many communities are in it and how that moved since the pass before (its tooltip says
 // which); then how many communities changed status and the river level.
 import { escapeHtml, formatChange, formatLevel, formatShortDay } from "../format.js";
-import { STATUSES, STATUS_ORDER, countByStatus } from "../status.js";
+import { LOST_MARK, MARKS, STATUS_ORDER, countByStatus, isUnconfirmedLoss } from "../status.js";
 import { glyph } from "./glyph.js";
 
 // The name of each status in a pass's counts
@@ -30,9 +30,14 @@ function item(label, value, change = "", since = "") {
 export function renderMapKey(container, { pass = null, previous = null, communities = [], gaugeName = null } = {}) {
   const counts = countByStatus(communities);
   const since = previous ? `Since the pass of ${formatShortDay(previous.acquiredOn)}` : "";
+  // Counted as at risk until the next pass confirms them, as the API does, but drawn with a mark of their own
+  const lost = communities.filter(isUnconfirmedLoss).length;
+  const lostNote = lost
+    ? `<small class="key-lost" title="No route on this pass: they count as at risk until the next pass confirms it">${glyph(LOST_MARK, 10)}${lost} ${MARKS[LOST_MARK].label.toLowerCase()}</small>`
+    : "";
   const items = STATUS_ORDER.map((status) =>
     item(
-      `${glyph(status, 11)}<span>${STATUSES[status].label}</span>`,
+      `${glyph(status, 11)}<span>${MARKS[status].label}</span>${status === "at_risk" ? lostNote : ""}`,
       pass ? counts[status] : "",
       pass ? changeOf(counts[status], previous?.counts?.[COUNT_KEYS[status]]) : "",
       since,

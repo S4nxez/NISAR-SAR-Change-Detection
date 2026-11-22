@@ -102,9 +102,9 @@ test("the chart shades the selected community's zones under everything else, and
 });
 
 const RADAR = [
-  { date: "2026-08-31", cm: 900, status: "connected", label: "31 Aug 2026: Connected, river at 900 cm" },
-  { date: "2026-09-02", cm: 885, status: "isolated", label: "<b>2 Sep</b>" },
-  { date: "2026-07-01", cm: 1500, status: "connected", label: "before the chart" },
+  { date: "2026-08-31", cm: 900, mark: "connected", label: "31 Aug 2026: Connected, river at 900 cm" },
+  { date: "2026-09-02", cm: 885, mark: "isolated", label: "<b>2 Sep</b>" },
+  { date: "2026-07-01", cm: 1500, mark: "connected", label: "before the chart" },
 ];
 
 test("the radar passes sit on the river, on their day; those outside the chart's days are left out", () => {
@@ -127,11 +127,21 @@ test("each radar pass is drawn as its status's shape, named, with the shapes in 
   assert.equal(passes[0].querySelector("title").textContent, "31 Aug 2026: Connected, river at 900 cm");
   assert.ok(passes[1].querySelector(".glyph-isolated"));
   assert.equal(passes[1].querySelector("title").textContent, "<b>2 Sep</b>", "escaped");
-  assert.match(chart.querySelector(".log-legend").textContent, /Radar: connected/);
+  assert.match(chart.querySelector(".log-legend").textContent, /Radar: Connected\s*Isolated/);
 
   renderLevelForecastChart(chart, REPORT);
   assert.equal(chart.querySelectorAll(".ew-pass").length, 0);
   assert.doesNotMatch(chart.querySelector(".log-legend").textContent, /Radar/);
+});
+
+test("a loss still to confirm is a hollow square, and the legend gives only the marks on the chart", () => {
+  const chart = installDom('<div id="c"></div>').querySelector("#c");
+  const lost = { date: "2026-09-02", cm: 885, mark: "lost", label: "2 Sep 2026: Lost, to confirm, river at 885 cm" };
+  renderLevelForecastChart(chart, REPORT, { community: soonCommunity(), radar: [lost] });
+  assert.ok(chart.querySelector(".ew-pass .glyph-lost.glyph-frame .glyph-hole"));
+  const legend = chart.querySelector(".log-legend");
+  assert.match(legend.textContent, /Radar: Lost, to confirm/);
+  assert.equal(legend.querySelectorAll(".glyph").length, 1);
 });
 
 test("the chart takes the height it is given, never less than its own", () => {
@@ -142,7 +152,7 @@ test("the chart takes the height it is given, never less than its own", () => {
   Object.defineProperty(chart, "clientHeight", { configurable: true, get: () => 500 });
   renderLevelForecastChart(chart, REPORT);
   assert.equal(chart.querySelector("svg").getAttribute("height"), "440", "a narrow one has its legend on two lines");
-  Object.defineProperty(chart, "clientWidth", { configurable: true, get: () => 1200 });
+  Object.defineProperty(chart, "clientWidth", { configurable: true, get: () => 1500 });
   renderLevelForecastChart(chart, REPORT);
   assert.equal(chart.querySelector("svg").getAttribute("height"), "466");
 });

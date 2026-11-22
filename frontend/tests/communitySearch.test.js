@@ -5,7 +5,7 @@ import { installDom } from "./helpers/browser.js";
 import { matching, setUpCommunitySearch } from "../src/components/communitySearch.js";
 
 const OPTIONS = [
-  { id: "a", name: "Nova Esperança", where: "13 km SW", note: "Already cut off", status: "isolated" },
+  { id: "a", name: "Nova Esperança", where: "13 km SW", note: "Already cut off", mark: "isolated" },
   { id: "b", name: "Alvarães", where: "", note: "" },
   { id: "c", name: "Nova Jerusalem", where: "8 km N", note: "" },
   { id: "d", name: "Vila Nova", where: "3 km E", note: "" },

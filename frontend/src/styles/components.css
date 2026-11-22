@@ -122,8 +122,15 @@ main {
   fill: var(--at-risk);
 }
 
-.glyph-isolated {
+.glyph-isolated,
+.glyph-lost {
   fill: var(--isolated);
+}
+
+/* The inside of a loss still to confirm: white, to show on the radar image even zoomed out */
+.glyph-hole {
+  fill: #ffffff;
+  stroke: none;
 }
 
 .glyph-ring {
@@ -464,6 +471,12 @@ main {
 
 .key-item dt small {
   font-size: 11px;
+}
+
+.key-item dt .key-lost {
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .key-item dd {

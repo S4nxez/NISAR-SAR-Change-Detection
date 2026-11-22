@@ -2,7 +2,7 @@
 // every radar pass on it, how likely each thing is and what the radar saw. Why it is (or isn't) among the priorities.
 import { escapeHtml, formatDay, formatShortDay, widthClassLabel } from "../format.js";
 import { TIERS, chanceText } from "../priorities.js";
-import { KIND_LABELS, STATUSES, foundRoute } from "../status.js";
+import { KIND_LABELS, MARKS, markOfAssessment } from "../status.js";
 import { lastLinked } from "./dossier.js";
 import { glyph } from "./glyph.js";
 import { renderLevelForecastChart } from "./levelForecastChart.js";
@@ -65,13 +65,12 @@ export function radarPoints(history, levels) {
   return (history?.assessments ?? [])
     .filter((item) => levels.has(item.acquiredOn))
     .map((item) => {
-      const lost = item.status === "at_risk" && !foundRoute(item);
-      const seen = lost ? "No route, to confirm" : (STATUSES[item.status]?.label ?? item.status);
+      const mark = markOfAssessment(item);
       return {
         date: item.acquiredOn,
         cm: levels.get(item.acquiredOn),
-        status: item.status,
-        label: `${formatDay(item.acquiredOn)}: ${seen}, river at ${Math.round(levels.get(item.acquiredOn))} cm`,
+        mark,
+        label: `${formatDay(item.acquiredOn)}: ${MARKS[mark].label}, river at ${Math.round(levels.get(item.acquiredOn))} cm`,
       };
     });
 }
@@ -100,7 +99,6 @@ function facts(item, { history, priorities, hubName, thresholdM, classesM }) {
         : `${Math.abs(item.marginCm)} cm ${item.marginCm > 0 ? "above" : "below"} its cut-off level`;
   const latest = (history?.assessments ?? []).filter((entry) => entry.status !== "no_data").at(-1) ?? null;
   const linked = history && latest ? lastLinked(history.assessments, latest.acquiredOn) : null;
-  const status = item.radarStatus && STATUSES[item.radarStatus] ? item.radarStatus : null;
   const below = item.marginCm != null && item.marginCm <= 0;
   return [
     fact("Cut off below", centimetres(item.cutOffCm)),
@@ -119,10 +117,10 @@ function facts(item, { history, priorities, hubName, thresholdM, classesM }) {
             item.inDays <= 1 ? "any day" : `in ${days(item.inDays)}`,
           )
         : fact("Cut off expected", "No"),
-    status && radarDay
+    item.radarMark && radarDay
       ? fact(
           `Radar of ${formatShortDay(radarDay)}`,
-          `<span class="cf-status">${glyph(status, 11)}${STATUSES[status].label}</span>`,
+          `<span class="cf-status">${glyph(item.radarMark, 11)}${MARKS[item.radarMark].label}</span>`,
         )
       : "",
     latest

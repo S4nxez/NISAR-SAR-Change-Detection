@@ -83,9 +83,9 @@ test("the radar passes with a level, in words; a loss to confirm says so", () =>
     ["2026-09-12", 860],
   ]);
   assert.deepEqual(
-    radarPoints(history, levels).map((point) => [point.date, point.cm, point.status, point.label]),
+    radarPoints(history, levels).map((point) => [point.date, point.cm, point.mark, point.label]),
     [
-      ["2026-08-31", 900.4, "at_risk", "31 Aug 2026: No route, to confirm, river at 900 cm"],
+      ["2026-08-31", 900.4, "lost", "31 Aug 2026: Lost, to confirm, river at 900 cm"],
       ["2026-09-12", 860, "isolated", "12 Sep 2026: Isolated, river at 860 cm"],
     ],
   );
