@@ -35,7 +35,7 @@ population, distance to water...) is simply not shown.
   live in the URL hash (`#d=2026-10-23&c=<id>`), so a link opens the same view.
 - **Scene:** the day's sentence above the map, and the community list beside it (search, filters, download). The
   filters narrow the map too.
-- **On this pass:** the band under the map: its key, with the pass in figures (how many communities are in each status
+- **Key:** the band under the map: its key, with the pass in figures (how many communities are in each status
   and how that moved since the pass before, how many changed, and the river level).
 - **Community card:** picking a community, on the map or in the list, opens its dossier on the map next to it: its
   status, its route and its history. Closing the card leaves nothing picked.
@@ -70,7 +70,7 @@ analysis overlays the pass serves (water, change...), named and defaulted from `
 - `src/imagery.js`: which images the map draws (radar sources, overlays, the user's choices).
 - `src/services/api.js`: the backend calls and the demo fallback. `src/services/mapService.js`: Leaflet map.
 - `src/components/`: the headline, the mission clock, the community list, the layers panel, the map
-  key ("On this pass"), the dossier, the early warning, the dialog, and the status glyphs they share.
+  key, the dossier, the early warning, the dialog, and the status glyphs they share.
 - `tests/`: `node:test` + jsdom, with Leaflet and `fetch` faked.
 
 ## Run

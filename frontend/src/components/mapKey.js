@@ -1,6 +1,6 @@
-// The band under the map: the map key, which is also "On this pass". The shape and colour of every status, as the
-// markers draw them, with how many communities are in it on the pass on screen and how that moved since the pass
-// before; then how many communities changed status, the river level and the hub.
+// The band under the map: the map key, with the figures of the pass on screen. The shape and colour of every status, as
+// the markers draw them, with how many communities are in it and how that moved since the pass before (its tooltip says
+// which); then how many communities changed status, the river level and the hub.
 import { escapeHtml, formatChange, formatLevel, formatShortDay } from "../format.js";
 import { STATUSES, STATUS_ORDER, countByStatus } from "../status.js";
 import { glyph } from "./glyph.js";
@@ -13,11 +13,12 @@ function changeOf(now, before, unit = "") {
   return now == null || before == null ? "" : formatChange(now - before, unit);
 }
 
-function item(label, value, change = "") {
+function item(label, value, change = "", since = "") {
+  const title = change && since ? ` title="${since}"` : "";
   return `<div class="key-item">
     <dt>${label}</dt>
     <dd class="key-value">${value}</dd>
-    <dd class="key-change">${change}</dd>
+    <dd class="key-change"${title}>${change}</dd>
   </div>`;
 }
 
@@ -31,11 +32,13 @@ export function renderMapKey(
   { hubName = null, pass = null, previous = null, communities = [], gaugeName = null } = {},
 ) {
   const counts = countByStatus(communities);
+  const since = previous ? `Since the pass of ${formatShortDay(previous.acquiredOn)}` : "";
   const items = STATUS_ORDER.map((status) =>
     item(
       `${glyph(status, 11)}<span>${STATUSES[status].label}</span>`,
       pass ? counts[status] : "",
       pass ? changeOf(counts[status], previous?.counts?.[COUNT_KEYS[status]]) : "",
+      since,
     ),
   );
   if (pass?.counts?.changed != null) {
@@ -48,12 +51,11 @@ export function renderMapKey(
         `<span>River level${gauge}</span>`,
         formatLevel(pass.riverLevelCm),
         changeOf(pass.riverLevelCm, previous?.riverLevelCm, "cm"),
+        since,
       ),
     );
   }
-  const since = previous ? `Changes since ${formatShortDay(previous.acquiredOn)}` : "First pass on record";
-  container.innerHTML = `<p class="key-lead"><b>On this pass</b>${pass ? ` <span>${since}</span>` : ""}</p>
-    <dl class="key-list">${items.join("")}</dl>
+  container.innerHTML = `<dl class="key-list">${items.join("")}</dl>
     <p class="key-hub-row"><i class="key-hub" aria-hidden="true"></i><span>${
       hubName ? `${escapeHtml(hubName)}, the hub` : "Hub"
     }</span></p>`;

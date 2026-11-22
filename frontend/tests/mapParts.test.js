@@ -47,7 +47,10 @@ test("the map key shows every status's glyph with its count on the pass and its 
   ]);
   assert.equal(container.querySelectorAll("svg.glyph").length, 4);
   assert.equal(plain(container.querySelector(".key-hub-row")), "Tefé, the hub");
-  assert.equal(plain(container.querySelector(".key-lead")), "On this pass Changes since 11 Oct");
+  assert.equal(container.querySelector(".key-change").title, "Since the pass of 11 Oct");
+  // Nothing to compare: no tooltip
+  assert.equal(container.querySelectorAll(".key-change")[4].title, "");
+  assert.doesNotMatch(container.textContent, /On this pass/);
 });
 
 test("the statuses of the key add up to the communities watched", () => {
@@ -75,7 +78,7 @@ test("the first pass has nothing to compare with, and a pass without a level lea
   });
 
   assert.deepEqual(keyRows(container), ["Isolated 1", "At risk 1", "Connected 1", "No data 1"]);
-  assert.equal(plain(container.querySelector(".key-lead")), "On this pass First pass on record");
+  assert.ok([...container.querySelectorAll(".key-change")].every((change) => !change.textContent && !change.title));
 });
 
 test("without a pass it is just the key, and the names in it are safe to show", () => {
@@ -85,7 +88,6 @@ test("without a pass it is just the key, and the names in it are safe to show", 
 
   assert.deepEqual(keyRows(container), ["Isolated", "At risk", "Connected", "No data"]);
   assert.equal(plain(container.querySelector(".key-hub-row")), "<i>Tefé</i>, the hub");
-  assert.equal(plain(container.querySelector(".key-lead")), "On this pass");
 
   renderMapKey(container);
   assert.equal(plain(container.querySelector(".key-hub-row")), "Hub");

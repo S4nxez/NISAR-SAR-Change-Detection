@@ -132,7 +132,8 @@ test("shows the live monitor: the day's sentence, the communities most in need f
   assert.deepEqual(names(document), ["Nogueira", "Uarini", "Caiambé", "Alvarães"]);
   assert.equal(document.querySelector("#list-count").textContent, "4 of 4");
   assert.match(document.querySelector("#map-key").textContent, /Isolated\s*2\s*\+2\s*At risk/);
-  assert.match(document.querySelector("#map-key").textContent, /Changes since 28 Aug.*River level at Tefé-Missões/s);
+  assert.match(document.querySelector("#map-key").textContent, /River level at Tefé-Missões/);
+  assert.equal(document.querySelector(".key-change").title, "Since the pass of 28 Aug");
   assert.match(document.querySelector("#record-updated").textContent, /Record updated 2026-11-15 04:54 UTC/);
 });
 
@@ -235,13 +236,13 @@ test("the clock steps to another pass: its statuses, figures and images, keeping
   document.querySelectorAll("#community-list button")[0].click();
 
   document.querySelector('.clock-step[data-step="-1"]').click();
-  await waitFor(() => /First pass on record/.test(document.querySelector("#map-key").textContent));
+  await waitFor(() => document.querySelector(".key-change").title === "");
 
   assert.ok(requests.includes(`${API}/passes/nisar-2026-08-28/communities`));
   assert.equal(document.querySelector(".headline-count").textContent, "0");
   assert.equal(document.querySelector(".dossier-name").textContent, "Nogueira");
   assert.match(document.querySelector(".dossier-status").textContent, /At risk on 28 Aug 2026/);
-  assert.match(document.querySelector("#map-key").textContent, /First pass on record/);
+  assert.equal(document.querySelector(".key-change").textContent, "", "the first pass has nothing to compare with");
   // Drawn most in need first: the widest connected route comes last
   assert.equal(map.markers.at(-1).tooltip, "<b>Alvarães</b> · Connected<br>Narrowest point 200–400 m");
   // That pass only serves its radar: the water overlay goes, the radar is the new pass's
@@ -281,11 +282,11 @@ test("play record runs from the first pass to the last, one every 1.3 s, then st
   t.mock.timers.enable({ apis: ["setInterval"] });
 
   document.querySelector(".clock-play").click();
-  await waitFor(() => /First pass on record/.test(document.querySelector("#map-key").textContent));
+  await waitFor(() => document.querySelector(".key-change").title === "");
   assert.equal(document.querySelector(".clock-play").getAttribute("aria-label"), "Pause");
 
   t.mock.timers.tick(1300);
-  await waitFor(() => /Changes since 28 Aug/.test(document.querySelector("#map-key").textContent));
+  await waitFor(() => document.querySelector(".key-change").title === "Since the pass of 28 Aug");
   assert.equal(document.querySelector(".clock-play").getAttribute("aria-label"), "Play record");
 });
 
@@ -403,7 +404,7 @@ test("falls back to the demo data when the API is unreachable, and its passes st
   assert.ok(requests.every((url) => !url.includes("/communities/")));
 
   document.querySelector('.clock-step[data-step="-1"]').click();
-  await waitFor(() => /Changes since 16 Aug/.test(document.querySelector("#map-key").textContent));
+  await waitFor(() => document.querySelector(".key-change").title === "Since the pass of 16 Aug");
 });
 
 test("tells the user when the map cannot load", async (t) => {
