@@ -312,6 +312,11 @@ async function setUpEarlyWarning() {
   earlyWarning.report = report;
   earlyWarning.loaded = true;
   if (report) renderLimits($("#early-warning-limits"), report);
+  // A forecast that brings no hindcast is not introduced as one
+  const tag = $("#early-warning-tag");
+  if (tag) tag.textContent = report?.hindcast ? "Hindcast · experimental" : "Experimental";
+  const copy = $("#early-warning-hindcast");
+  if (copy) copy.hidden = !report?.hindcast;
   renderEarlyWarning();
   renderPrioritiesView();
   if (!report) return;

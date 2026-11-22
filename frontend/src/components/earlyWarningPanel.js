@@ -150,7 +150,7 @@ export function renderEarlyWarningPanel(
     .join("");
   const empty = communities.length ? "No community in this window." : "No monitored community.";
   container.innerHTML = `
-    <p class="ew-headline">${escapeHtml(headline(report?.hindcast))}</p>
+    ${report?.hindcast ? `<p class="ew-headline">${escapeHtml(headline(report.hindcast))}</p>` : ""}
     <p class="ew-issued telemetry">Forecast of ${formatDay(report?.issued_at)} · when each community is expected to
       lose its route</p>
     ${spreadBar(counts)}

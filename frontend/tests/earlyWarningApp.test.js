@@ -40,6 +40,7 @@ const PAGE = `
     <section id="section-priorities"><div id="priorities"></div></section>
     <section id="section-method" hidden></section>
     <section id="early-warning"><div id="section-communities" hidden></div>
+      <span id="early-warning-tag"></span><p id="early-warning-hindcast" hidden></p>
       <div id="early-warning-content"><p>Loading</p></div>
       <div id="early-warning-figure" hidden>
         <div id="level-forecast-chart"></div><div id="early-warning-community"></div>
@@ -190,6 +191,18 @@ test("the priorities pick a group and a community, and lead to its forecast and 
   $(document, '[data-on-map="soon"]').click();
   assert.equal($(document, "#panel-map").hidden, false);
   assert.match(window.location.hash, /c=soon/);
+});
+
+test("a forecast without a hindcast is not introduced as one", async () => {
+  const past = await startApp(REPORT);
+  assert.equal($(past.document, "#early-warning-tag").textContent, "Hindcast · experimental");
+  assert.equal($(past.document, "#early-warning-hindcast").hidden, false);
+  assert.match($(past.document, ".ew-headline").textContent, /Median warning/);
+
+  const { document } = await startApp({ ...REPORT, hindcast: undefined });
+  assert.equal($(document, "#early-warning-tag").textContent, "Experimental");
+  assert.equal($(document, "#early-warning-hindcast").hidden, true);
+  assert.equal($(document, ".ew-headline"), null);
 });
 
 test("without a report the priorities say so", async () => {
