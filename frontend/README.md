@@ -40,7 +40,8 @@ population, distance to water...) is simply not shown.
 - **Community card:** picking a community, on the map or in the list, opens its dossier on the map next to it: its
   status, its route and its history. Closing the card leaves nothing picked.
 
-The forecast tab has views of its own (`#t=forecast&s=<view>`):
+The forecast tab has views of its own (`#t=forecast&s=<view>`). Only losing the route counts in them: a narrow one is a
+route like any other.
 
 - **Priorities** (the first): where to put the focus and the resources, without scrolling. How many communities need
   attention and by when, then one group at a time (it opens on the next 7 days): the ones already cut off, by how long
@@ -48,8 +49,7 @@ The forecast tab has views of its own (`#t=forecast&s=<view>`):
   their distance and direction from the hub and a map of their numbers. A group too big to fit goes in columns, then in
   pages. `src/priorities.js` sorts them; a forecast older than 10 days is flagged as a test on past data.
 - **Community by community:** a search for any monitored community and its forecast in detail: what is expected of it in
-  a sentence, the river against its cut-off level with every radar pass on it, its chances and what the radar saw. Only
-  losing the route counts there: a narrow one is a route like any other.
+  a sentence, the river against its cut-off level with every radar pass on it, its chances and what the radar saw.
 
 The map tab fits the window, without page scroll (`src/styles/one-screen.css`): the masthead shrinks with the window's
 height and docks into the tab bar when it is short, and on a phone the layers fold over the map and the list is a

@@ -10,13 +10,10 @@ import { renderLevelForecastChart } from "./levelForecastChart.js";
 
 const days = (count) => `${count} ${count === 1 ? "day" : "days"}`;
 
-/** The group of a community among those cut off or expected to be; null for the rest, narrow routes included. */
-export const cutOffTier = (item) => TIERS.find((tier) => tier.id === item.tier && tier.focus) ?? null;
-
 /** What the tier of a community is called in its title. */
 export function verdictOf(item) {
   if (item.tier === "cut") return "Cut off";
-  const tier = cutOffTier(item);
+  const tier = TIERS.find(({ id }) => id === item.tier);
   return tier ? `Cut off expected: ${tier.label.toLowerCase()}` : "No cut-off expected";
 }
 
@@ -103,7 +100,7 @@ function facts(item, { history, priorities, hubName }) {
   const latest = (history?.assessments ?? []).filter((entry) => entry.status !== "no_data").at(-1) ?? null;
   const linked = history && latest ? lastLinked(history.assessments, latest.acquiredOn) : null;
   const below = item.marginCm != null && item.marginCm <= 0;
-  const radarMark = routeMark(item.radarMark);
+  const { radarMark } = item;
   return [
     fact("Cut off below", centimetres(item.cutOffCm)),
     fact(`River on ${formatShortDay(issuedAt)}`, centimetres(levelCm), margin),
@@ -144,7 +141,7 @@ export function renderCommunityForecast(container, item, context, { onMap = () =
   const kind = KIND_LABELS[item.kind] ?? "Community";
   const where = item.place ? `${kind} · ${Math.round(item.place.km)} km ${item.place.wind} of ${hubName}` : kind;
   container.innerHTML = `
-    <header class="cf-head pr-tier-${cutOffTier(item)?.id ?? "none"}">
+    <header class="cf-head pr-tier-${item.tier ?? "none"}">
       <p class="cf-title"><b class="cf-name">${escapeHtml(item.name)}</b> <span class="cf-where">${escapeHtml(where)}</span> <span class="cf-verdict">${verdictOf(item)}</span> <button type="button" class="pill cf-on-map" data-on-map="${escapeHtml(item.id)}">See it on the map</button></p>
       <p class="cf-outlook">${escapeHtml(outlookText(item, priorities))}</p>
     </header>

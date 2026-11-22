@@ -2,13 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { assessment, community, installDom } from "./helpers/browser.js";
-import {
-  cutOffTier,
-  outlookText,
-  radarPoints,
-  renderCommunityForecast,
-  verdictOf,
-} from "../src/components/communityForecast.js";
+import { outlookText, radarPoints, renderCommunityForecast, verdictOf } from "../src/components/communityForecast.js";
 import { prioritiesOf } from "../src/priorities.js";
 import { REPORT } from "./helpers/earlyWarning.js";
 
@@ -72,9 +66,6 @@ test("one still linked: how far it is from being cut off, when, and what the rad
 test("its title calls each tier by its name", () => {
   assert.equal(verdictOf({ tier: "cut" }), "Cut off");
   assert.equal(verdictOf({ tier: "week" }), "Cut off expected: within 7 days");
-  assert.equal(verdictOf({ tier: "narrowing" }), "No cut-off expected", "a narrow route is a route");
-  assert.equal(cutOffTier({ tier: "narrowing" }), null);
-  assert.equal(cutOffTier({ tier: "week" }).label, "Within 7 days");
   assert.equal(verdictOf({ tier: null }), "No cut-off expected");
 });
 

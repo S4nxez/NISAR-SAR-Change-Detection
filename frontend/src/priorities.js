@@ -1,10 +1,11 @@
 // Where to look first: the early warning (CONTRACTS.md, early_warning.json) read as priorities. Every monitored community
 // is put in the first tier it meets: already cut off (the radar saw it so on the last pass before the forecast), then
-// likely to be within 7, 8 to 14 or 15 to 30 days, then likely to be left with a narrow route only. Plain data, no DOM.
+// likely to be within 7, 8 to 14 or 15 to 30 days. Only losing the route counts: a narrow one is a route. Plain data, no
+// DOM.
 import { addDays, daysBetween } from "./format.js";
-import { foundRoute, markOf, statusOf } from "./status.js";
+import { foundRoute, markOf, routeMark, statusOf } from "./status.js";
 
-/** From this chance on a community is expected to be cut off (or at risk) within a horizon. */
+/** From this chance on a community is expected to be cut off within a horizon. */
 export const LIKELY = 0.5;
 /** Below LIKELY and from this chance on it is possible: counted, not listed. */
 export const POSSIBLE = 0.2;
@@ -13,32 +14,31 @@ export const STALE_AFTER_DAYS = 10;
 
 export const HORIZONS = [7, 14, 30];
 
-/** The tiers, most urgent first. `days` is the horizon a tier is read at; `focus` ones are cut off, or expected to be. */
+/** The tiers, most urgent first. `days` is the horizon a tier is read at. */
 export const TIERS = [
-  { id: "cut", label: "Already cut off", days: 0, focus: true },
-  { id: "week", label: "Within 7 days", days: 7, focus: true },
-  { id: "fortnight", label: "8 to 14 days", days: 14, focus: true },
-  { id: "month", label: "15 to 30 days", days: 30, focus: true },
-  { id: "narrowing", label: "Route narrowing", days: 30, focus: false },
+  { id: "cut", label: "Already cut off", days: 0 },
+  { id: "week", label: "Within 7 days", days: 7 },
+  { id: "fortnight", label: "8 to 14 days", days: 14 },
+  { id: "month", label: "15 to 30 days", days: 30 },
 ];
 
 const EARTH_RADIUS_KM = 6371;
 const WINDS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
 const radians = (degrees) => (degrees * Math.PI) / 180;
 
-const chance = (community, days, field) =>
-  (community.warnings ?? []).find((warning) => warning.horizon_days === days)?.[field] ?? null;
+const chance = (community, days) =>
+  (community.warnings ?? []).find((warning) => warning.horizon_days === days)?.p_isolated ?? null;
 
 /** The highest of a community's chances over the horizons: a rising river makes the first one the worst. */
-const worst = (community, field) => Math.max(...HORIZONS.map((days) => chance(community, days, field) ?? 0));
+const worst = (community) => Math.max(...HORIZONS.map((days) => chance(community, days) ?? 0));
 
 /** The tier of a community, or null when nothing is expected of it within 30 days. */
 export function tierOf(community, radarStatus = null) {
   if (radarStatus === "isolated") return "cut";
   for (const tier of TIERS) {
-    if (tier.days > 0 && tier.focus && (chance(community, tier.days, "p_isolated") ?? 0) >= LIKELY) return tier.id;
+    if (tier.days > 0 && (chance(community, tier.days) ?? 0) >= LIKELY) return tier.id;
   }
-  return worst(community, "p_at_risk") >= LIKELY ? "narrowing" : null;
+  return null;
 }
 
 /** Straight-line distance (km) and compass direction of `place` from `hub`; null without both. */
@@ -81,7 +81,7 @@ export function sectorsOf(items) {
   return [...sectors.values()].sort((a, b) => b.count - a.count || a.nearKm - b.nearKm);
 }
 
-const chanceAt = (item, days, field) => item.chances.find((value) => value.days === days)?.[field] ?? 0;
+const chanceAt = (item, days) => item.chances.find((value) => value.days === days)?.isolated ?? 0;
 const byName = (a, b) => a.name.localeCompare(b.name);
 
 /** Cut off already: the one expected to stay so the longest first. Without a cut-off level, nobody knows: last. */
@@ -97,24 +97,19 @@ function byLongest(a, b) {
 }
 
 /** Expected: the likeliest at the tier's own horizon first, then at the others, then the highest cut-off level. */
-const byLikeliest = (days, field) => (a, b) => {
+const byLikeliest = (days) => (a, b) => {
   for (const horizon of [days, ...HORIZONS.filter((other) => other !== days)]) {
-    const difference = chanceAt(b, horizon, field) - chanceAt(a, horizon, field);
+    const difference = chanceAt(b, horizon) - chanceAt(a, horizon);
     if (difference) return difference;
   }
   return (b.cutOffCm ?? 0) - (a.cutOffCm ?? 0) || byName(a, b);
 };
 
-/** Left with a narrow route: the likeliest at its worst horizon first. */
-const worstAtRisk = (item) => Math.max(...HORIZONS.map((days) => chanceAt(item, days, "atRisk")));
-const byNarrowest = (a, b) => worstAtRisk(b) - worstAtRisk(a) || byLikeliest(30, "atRisk")(a, b);
-
 const ORDERS = {
   cut: byLongest,
-  week: byLikeliest(7, "isolated"),
-  fortnight: byLikeliest(14, "isolated"),
-  month: byLikeliest(30, "isolated"),
-  narrowing: byNarrowest,
+  week: byLikeliest(7),
+  fortnight: byLikeliest(14),
+  month: byLikeliest(30),
 };
 
 /**
@@ -149,8 +144,7 @@ export function prioritiesOf(report, { communities = [], hub = null, radar = nul
     const onRadar = seen.get(id) ?? null;
     const radarStatus = onRadar ? statusOf(onRadar) : null;
     const tier = tierOf(community, radarStatus);
-    const ranked = TIERS.some((item) => item.focus && item.id === tier);
-    if (!ranked && worst(community, "p_isolated") >= POSSIBLE) possible += 1;
+    if (!tier && worst(community) >= POSSIBLE) possible += 1;
     const place = known.get(id) ?? null;
     const cutOffCm = community.isolated_below_cm ?? null;
     (tier ? tiers[tier] : rest).push({
@@ -161,18 +155,14 @@ export function prioritiesOf(report, { communities = [], hub = null, radar = nul
       lat: place?.lat ?? null,
       lng: place?.lng ?? null,
       place: placeFrom(hub, place),
-      chances: HORIZONS.map((days) => ({
-        days,
-        isolated: chance(community, days, "p_isolated"),
-        atRisk: chance(community, days, "p_at_risk"),
-      })),
+      chances: HORIZONS.map((days) => ({ days, isolated: chance(community, days) })),
       cutoffDate: community.expected_cutoff_date ?? null,
       inDays: community.expected_cutoff_date ? daysBetween(issuedAt, community.expected_cutoff_date) : null,
       cutOffCm,
       ...untilOf(report, cutOffCm),
       marginCm: levelCm != null && cutOffCm != null ? Math.round(levelCm - cutOffCm) : null,
       radarStatus,
-      radarMark: onRadar ? markOf(onRadar) : null,
+      radarMark: onRadar ? routeMark(markOf(onRadar)) : null,
       // Unknown, not lost, where the pass didn't see it
       radarRoute: onRadar && radarStatus !== "no_data" ? foundRoute(onRadar.latest) : null,
     });

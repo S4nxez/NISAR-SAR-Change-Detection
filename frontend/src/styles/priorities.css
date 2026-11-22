@@ -55,10 +55,6 @@
   --tier: var(--when-month);
 }
 
-.pr-tier-narrowing {
-  --tier: var(--dust);
-}
-
 .pr-tier-none {
   --tier: var(--connected);
 }
@@ -107,7 +103,7 @@
 /* A card per tier: its count first, then when, and the river that goes with it. A click shows that tier. */
 .pr-cards {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -336,10 +332,6 @@
   font-size: 13px;
 }
 
-.pr-tier-narrowing .pr-when {
-  color: var(--star);
-}
-
 .pr-chances {
   display: grid;
   grid-auto-columns: 1fr;
@@ -355,10 +347,6 @@
   background: color-mix(in srgb, var(--isolated) calc(var(--p) * 62%), var(--deck-2));
   font: 600 11px/1.3 var(--mono);
   white-space: nowrap;
-}
-
-.pr-tier-narrowing .pr-chance {
-  background: color-mix(in srgb, var(--at-risk) calc(var(--p) * 55%), var(--deck-2));
 }
 
 .pr-radar {

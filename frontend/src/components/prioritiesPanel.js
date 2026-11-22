@@ -54,28 +54,25 @@ export function contextOf(priorities) {
 }
 
 /** What a tier's card says under its count. */
-function tierNote(tier, priorities, thresholdM) {
+function tierNote(tier, priorities) {
   if (tier.id === "cut") {
     return priorities.radarDay
       ? `No water route on the radar, ${formatShortDay(priorities.radarDay)}`
       : "No radar pass before the forecast";
   }
   const horizon = priorities.horizons.find((item) => item.days === tier.days);
-  if (tier.id === "narrowing") {
-    return `Only routes ${thresholdM ? `under ${thresholdM} m` : "too narrow"} within 30 days`;
-  }
   const level = horizon.levelCm == null ? "" : ` · river ~${Math.round(horizon.levelCm)} cm`;
   return `By ${formatShortDay(horizon.date)}${level}`;
 }
 
-function tierCards(priorities, active, thresholdM) {
+function tierCards(priorities, active) {
   return TIERS.map((tier) => {
     const count = priorities.tiers[tier.id].length;
     const out = count === 0 && tier.id !== active;
     return `<button type="button" class="pr-card pr-tier-${tier.id}" data-tier="${tier.id}" aria-pressed="${tier.id === active}"${out ? " disabled" : ""}>
       <span class="pr-card-label">${tier.label}</span>
       <span class="pr-card-count">${count}</span>
-      <span class="pr-card-note">${escapeHtml(tierNote(tier, priorities, thresholdM))}</span>
+      <span class="pr-card-note">${escapeHtml(tierNote(tier, priorities))}</span>
     </button>`;
   }).join("");
 }
@@ -122,25 +119,23 @@ function whenOf(item, priorities) {
     if (item.untilBeyond) return { main: `After ${formatShortDay(priorities.forecastEnd)}`, small: "or later" };
     return { main: "Unknown", small: "" };
   }
-  if (item.tier === "narrowing") return { main: "Narrow route", small: "" };
   const small = item.cutoffDate ? `~ ${formatShortDay(item.cutoffDate)}` : "";
   if (item.inDays == null) return { main: "Expected", small };
   return { main: item.inDays <= 1 ? "Any day" : `In ${item.inDays} days`, small };
 }
 
 function chanceCells(item, days = null) {
-  const field = item.tier === "narrowing" ? "atRisk" : "isolated";
   return item.chances
     .filter((value) => days == null || value.days === days)
     .map(
-      (value) =>
-        `<span class="pr-chance" style="--p: ${(value[field] ?? 0).toFixed(2)}">${chanceText(value[field])}</span>`,
+      ({ isolated }) =>
+        `<span class="pr-chance" style="--p: ${(isolated ?? 0).toFixed(2)}">${chanceText(isolated)}</span>`,
     )
     .join("");
 }
 
-/** The one chance a narrow column has room for: at the group's own horizon; a group already cut off, at the last. */
-const soleHorizon = (item) => (item.tier === "cut" ? 30 : (TIERS.find((tier) => tier.id === item.tier)?.days ?? 30));
+/** The one chance a narrow column has room for: at the group's own horizon. */
+const soleHorizon = (item) => TIERS.find((tier) => tier.id === item.tier).days;
 
 function row(item, { selectedId, priorities, density }) {
   const where = item.place ? `${Math.round(item.place.km)} km ${item.place.wind}` : "";
@@ -157,12 +152,7 @@ function row(item, { selectedId, priorities, density }) {
     density <= HALF || item.tier === "cut"
       ? `<span class="pr-when">${when.main}${when.small && density === FULL ? ` <small>${when.small}</small>` : ""}</span>`
       : "";
-  const chances =
-    density <= HALF
-      ? chanceCells(item)
-      : item.tier === "cut"
-        ? ""
-        : chanceCells(item, item.tier === "narrowing" ? null : soleHorizon(item)).split("</span>")[0] + "</span>";
+  const chances = density <= HALF ? chanceCells(item) : item.tier === "cut" ? "" : chanceCells(item, soleHorizon(item));
   return `<li><button type="button" class="pr-row${item.id === selectedId ? " is-selected" : ""}" data-priority="${escapeHtml(item.id)}" aria-pressed="${item.id === selectedId}">
     <span class="pr-rank">${item.rank}</span>
     <span class="pr-name"><b title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</b> <small>${[kind, where].filter(Boolean).join(" · ")}</small></span>
@@ -184,7 +174,6 @@ function head(tier, density, radarDay) {
 /** How a group is sorted, in words. */
 function orderOf(tier) {
   if (tier === "cut") return "longest to stay without a route first, as the river is forecast";
-  if (tier === "narrowing") return "most likely to be left with a narrow route first";
   return "most likely to be cut off first";
 }
 
@@ -237,7 +226,7 @@ function sectorsLine(sectors, hubName) {
  * community picked (`selectedId`); `map` what the map needs besides (`bounds`, `hub`, `places`, `water`). Handlers:
  * `onTier(id)`, `onPage(number)`, `onSelect(id)`, `onDetail(id)` and `onMap(id)`. The focus stays where it was.
  */
-export function renderPriorities(container, priorities, { view = {}, map = {}, hubName, thresholdM = null }, handlers) {
+export function renderPriorities(container, priorities, { view = {}, map = {}, hubName }, handlers) {
   const { tier = "week", selectedId = null } = view;
   const active = container.ownerDocument.activeElement;
   const focused = container.contains(active)
@@ -256,17 +245,16 @@ export function renderPriorities(container, priorities, { view = {}, map = {}, h
     ? `<p class="pr-stale" role="note"><b>A test on past data, not today's situation.</b> This forecast was issued on ${formatDay(priorities.issuedAt)}, ${priorities.age} days ago, with only the data of that day.</p>`
     : "";
   const label = TIERS.find((item) => item.id === tier).label;
-  const possible =
-    priorities.possible && tier !== "narrowing"
-      ? `${priorities.possible} more ${plural(priorities.possible, "has", "have")} a 20–50 % chance of being cut off in the next 30 days.`
-      : "";
+  const possible = priorities.possible
+    ? `${priorities.possible} more ${plural(priorities.possible, "has", "have")} a 20–50 % chance of being cut off in the next 30 days.`
+    : "";
   container.innerHTML = `${stale}
     <header class="pr-head">
       <h2 class="headline-title"><span class="headline-count ${sentence.count ? "headline-count-alert" : "headline-count-clear"}">${sentence.count}</span> ${sentence.text}</h2>
       <p class="pr-sub">${escapeHtml(sentence.sub)}</p>
       ${context ? `<p class="pr-context">${escapeHtml(context)}</p>` : ""}
     </header>
-    <div class="pr-cards" role="group" aria-label="Groups">${tierCards(priorities, tier, thresholdM)}</div>
+    <div class="pr-cards" role="group" aria-label="Groups">${tierCards(priorities, tier)}</div>
     <div class="pr-body">
       <section class="pr-list pr-tier-${tier}" aria-label="${label}">
         <h3 class="pr-list-title">${label} <small>${orderOf(tier)}${priorities.radarDay ? ` · the shapes are the radar's of ${formatShortDay(priorities.radarDay)}` : ""}</small></h3>

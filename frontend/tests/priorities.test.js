@@ -62,7 +62,7 @@ test("a community goes to the first tier it meets; what the radar saw comes befo
   const report = Object.fromEntries(REPORT.communities.map((item) => [item.community_id, item]));
   assert.equal(tierOf(report.week), "week");
   assert.equal(tierOf(report.month), "month");
-  assert.equal(tierOf(report.narrow), "narrowing");
+  assert.equal(tierOf(report.narrow), null, "a narrow route is a route");
   assert.equal(tierOf(report.maybe), null);
   assert.equal(tierOf(report.safe, "isolated"), "cut");
   assert.equal(tierOf(warned("x", [0, 0.5, 1])), "fortnight");
@@ -79,13 +79,12 @@ test("each tier is sorted and numbered on its own, the likeliest to be cut off f
     [1, 2],
   );
   assert.deepEqual(ids(result.tiers.month), ["month"]);
-  assert.deepEqual(ids(result.tiers.narrowing), ["narrow"]);
   assert.equal(result.possible, 2, "narrow and maybe: 20 to 50 % within 30 days");
 });
 
 test("all of them: those of the tiers first, in order, then the rest by name", () => {
   const result = priorities();
-  assert.deepEqual(ids(result.all), ["gone", "now", "week", "month", "narrow", "maybe", "safe"]);
+  assert.deepEqual(ids(result.all), ["gone", "now", "week", "month", "maybe", "narrow", "safe"]);
   assert.equal(result.all.at(-1).tier, null);
 });
 
@@ -101,14 +100,6 @@ test("at the same chance the other horizons decide, then the highest cut-off lev
     ],
   };
   assert.deepEqual(ids(prioritiesOf(report).tiers.week), ["top", "later", "high", "low", "twin"]);
-});
-
-test("a narrowing one is sorted at its worst horizon", () => {
-  const report = {
-    ...REPORT,
-    communities: [warned("b", [0, 0, 0], [0.6, 0.5, 0.2]), warned("a", [0, 0, 0], [0.9, 0.1, 0])],
-  };
-  assert.deepEqual(ids(prioritiesOf(report).tiers.narrowing), ["a", "b"]);
 });
 
 const RISING = {
@@ -156,6 +147,13 @@ test("each one says when, how far the river is from its cut-off, and what the ra
   assert.equal(week.marginCm, 97);
   assert.equal(week.name, "WEEK");
   assert.equal(week.place.wind, "SW");
+});
+
+test("a narrow route is a route: the radar saw it linked", () => {
+  const narrow = community({ id: "week", latest: { status: "at_risk", reason: "narrow_route", routeWidthM: 40 } });
+  const item = priorities({ radar: { day: "2026-08-31", communities: [narrow] } }).all.find(({ id }) => id === "week");
+  assert.equal(item.radarMark, "connected");
+  assert.equal(item.radarRoute, true);
 });
 
 test("a pass that didn't cover a community doesn't say it lost its route", () => {
@@ -211,7 +209,6 @@ test("the sectors count where the priorities are, the most first", () => {
 });
 
 test("with a rising river the worst chance is the nearest one, and it still counts", () => {
-  assert.equal(tierOf(warned("x", [0, 0, 0], [0.7, 0.2, 0])), "narrowing");
   const rising = { ...REPORT, communities: [warned("x", [0.4, 0.1, 0], [0.4, 0.1, 0])] };
   assert.equal(prioritiesOf(rising).possible, 1);
 });
@@ -226,7 +223,9 @@ test("the context tells where the river heads and what the radar saw of those ex
   );
   const withLost = priorities({ radar: { day: "2026-08-31", communities: lost } });
   assert.match(contextOf(withLost), /a route to 2 of the 3/);
-  assert.equal(withLost.all.find((item) => item.id === "now").radarMark, "lost");
+  const markOn = (id) => withLost.all.find((item) => item.id === id).radarMark;
+  assert.equal(markOn("now"), "lost");
+  assert.equal(markOn("gone"), "isolated");
 
   const to = (cm) => contextOf(prioritiesOf({ ...REPORT, level_forecast: [{ date: "2026-10-01", p50_cm: cm }] }));
   assert.equal(to(1500), "The river was at 1327 cm on 1 Sep, rising to ~1500 cm by 1 Oct.");
@@ -271,7 +270,7 @@ function drawn({ view = {}, options = {}, size = null } = {}) {
     renderPriorities(
       container,
       priorities(options),
-      { view: nextView, map: { bounds: BOUNDS, hub: HUB, places: PLACES }, hubName: "Tefé", thresholdM: 60 },
+      { view: nextView, map: { bounds: BOUNDS, hub: HUB, places: PLACES }, hubName: "Tefé" },
       {
         onTier: note("tier"),
         onPage: note("page"),
@@ -291,13 +290,13 @@ test("a card per tier, empty ones out of reach, and the group within 7 days firs
   const cards = [...container.querySelectorAll(".pr-card")];
   assert.deepEqual(
     cards.map((card) => card.querySelector(".pr-card-count").textContent),
-    ["1", "2", "0", "1", "1"],
+    ["1", "2", "0", "1"],
   );
   assert.equal(cards[2].disabled, true);
   assert.equal(cards[1].getAttribute("aria-pressed"), "true");
   assert.match(cards[0].textContent, /No water route on the radar, 31 Aug/);
   assert.match(cards[1].textContent, /By 8 Sep · river ~1221 cm/);
-  assert.match(cards[4].textContent, /Only routes under 60 m within 30 days/);
+  assert.doesNotMatch(container.textContent, /narrow route|at risk/i);
   assert.deepEqual(rows(container), ["now", "week"]);
   assert.match(container.querySelector(".pr-list-title").textContent, /Within 7 days most likely to be cut off first/);
   assert.match(container.textContent, /2 more have a 20–50 % chance/);
@@ -312,12 +311,10 @@ test("a card per tier, empty ones out of reach, and the group within 7 days firs
 });
 
 test("only the group on screen is listed and numbered on the map; the rest are faint dots", () => {
-  const { container } = drawn({ view: { tier: "narrowing" } });
-  assert.deepEqual(rows(container), ["narrow"]);
-  assert.match(container.querySelector(".pr-row").textContent, /Narrow route/);
+  const { container } = drawn({ view: { tier: "month" } });
+  assert.deepEqual(rows(container), ["month"]);
   assert.equal(container.querySelectorAll(".pr-mark").length, 1);
   assert.equal(container.querySelectorAll(".pr-dot").length, 4);
-  assert.doesNotMatch(container.textContent, /20–50 % chance/);
 });
 
 test("a group that emptied stays on screen and says so", () => {
@@ -498,7 +495,7 @@ test("the map draws the water, the rest of the communities, the ties of the spre
     water: { url: "./w.png?a=1&b=2", bounds: BOUNDS },
   });
   assert.equal(svg.match(/class="pr-dot"/g).length, 1);
-  assert.equal(svg.match(/class="pr-mark /g).length, 6);
+  assert.equal(svg.match(/class="pr-mark /g).length, 5);
   assert.ok(svg.match(/class="pr-tie"/g).length >= 2);
   assert.match(svg, /href="\.\/w\.png\?a=1&amp;b=2"/);
   assert.match(svg, /20 km/);
