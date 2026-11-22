@@ -24,7 +24,7 @@ from worker.domain.rasters import WaterClass
 
 from river_benchmark import area as areas
 from river_benchmark import causes, consensus, crosscheck, report, reviews, synthetic
-from river_benchmark.inputs import Inputs
+from river_benchmark.inputs import Inputs, NoGranule
 from river_benchmark.rasters import full_resolution, water_layers
 from river_benchmark.references import opera, optical, static_layers
 from river_benchmark.scoring import (
@@ -520,10 +520,15 @@ def run_real(
     ctx = Context(area, exam, cache_dir, gauge_series, statics, review_list, crosscheck_list, token)
     section = ReferenceSection(ctx)
     inputs = inputs or Inputs(cache_dir, token)
-    records = []
+    records, skipped = [], []
     for i, p in enumerate(passes, 1):
         log.info("pass %d/%d: %s", i, len(passes), p["id"])
-        job, rasters = inputs.assess_pass(area, p, gauge_series)
+        try:
+            job, rasters = inputs.assess_pass(area, p, gauge_series)
+        except NoGranule as e:
+            log.warning("%s, skipped", e)
+            skipped.append({"pass": p["id"], "reason": "no HH granule reaches the area"})
+            continue
         a = analyzer.assess(job, rasters)
         records.append(pass_record(p, a))
         save_images(a, os.path.join(cache_dir, "runs", area.id, label, p["id"]))
@@ -531,6 +536,7 @@ def run_real(
     access_m = area.spec.method.access_radius_m
     return {
         "passes": records,
+        "skipped_passes": skipped,
         "reference": section.result(),
         "gauge": gauge_section(records, gauge_series, access_m),
         "field": field_section(records, area.spec.communities, truth, ctx.known_as),

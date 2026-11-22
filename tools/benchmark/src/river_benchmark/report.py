@@ -349,6 +349,13 @@ def markdown(result: dict) -> str:
         ),
         "",
     ]  # fmt: skip
+    if result.get("skipped_passes"):
+        lines += [
+            "## Passes not judged",
+            "",
+            table(["Pass", "Reason"], [(p["pass"], p["reason"]) for p in result["skipped_passes"]]),
+            "",
+        ]
     if result.get("reference"):
         lines += reference_markdown(result["reference"])
         if result["reference"].get("crosscheck"):

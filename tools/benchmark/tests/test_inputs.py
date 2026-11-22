@@ -6,7 +6,7 @@ from worker.domain.rasters import DType, Unit
 
 from river_benchmark import area as areas
 from river_benchmark import rasters
-from river_benchmark.inputs import Inputs
+from river_benchmark.inputs import Inputs, NoGranule
 from river_benchmark.sources import sentinel1
 
 PASS = {
@@ -50,10 +50,18 @@ def test_an_exam_pass_becomes_the_job_the_backend_stages(tmp_path):
     assert date.date.isoformat() == "2026-10-10" and len(date.tiles) == 1
 
 
-def test_a_pass_with_no_granule_on_the_area_stops_the_exam(tmp_path):
+def test_a_pass_with_no_granule_on_the_area_cannot_be_staged(tmp_path):
     area = areas.from_file(area_file(), None)
     inputs = Inputs(str(tmp_path), None, window=lambda *a: None)
-    with pytest.raises(SystemExit):
+    with pytest.raises(NoGranule):
+        inputs.assess_pass(area, PASS, None)
+
+
+def test_a_granule_without_hh_is_left_out_like_one_off_the_area(tmp_path):
+    area = areas.from_file(area_file(), None)
+    vv_only = {"epsg": 32720, "x0": 1.0, "y0": 2.0, "dx": 20.0, "dy": -20.0, "bands": {}}
+    inputs = Inputs(str(tmp_path), None, window=lambda *a: vv_only)
+    with pytest.raises(NoGranule):
         inputs.assess_pass(area, PASS, None)
 
 

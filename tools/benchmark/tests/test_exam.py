@@ -7,6 +7,7 @@ from factories import assessment, channel, channel_area
 from worker.domain.passes import RouteStatus
 
 from river_benchmark import exam
+from river_benchmark.inputs import NoGranule
 
 EXAM = {
     "version": 99,
@@ -115,6 +116,21 @@ def test_run_records_the_synthetic_exam_in_the_history(tmp_path):
     assert result["exam_version"] == 99 and result["scorecard"]["optical_iou"] is None
     assert "# Benchmark: unit" in open(md_path, encoding="utf-8").read()
     assert "[unit](20261122T120000Z_unit.md)" in (history / "README.md").read_text(encoding="utf-8")
+
+
+def test_a_pass_the_backend_could_not_stage_is_skipped_and_the_exam_goes_on():
+    class NoHH:
+        def assess_pass(self, area, p, gauge_series):
+            raise NoGranule(f"{p['id']}: no HH granule reaches the area")
+
+    def no_statics(*a):
+        raise OSError("offline")
+
+    passes = [{**PASS, "granules": []}, {**PASS, "id": "2026-10-12_t169D", "date": "2026-10-12", "granules": []}]
+    real = exam.run_real(channel_area(), EXAM, "unused", "unit", {"checks": []}, [], [], None, analyzer=None,
+                         inputs=NoHH(), statics_loader=no_statics, passes=passes, gauge_series=None)  # fmt: skip
+    assert real["passes"] == []
+    assert [s["pass"] for s in real["skipped_passes"]] == [PASS["id"], "2026-10-12_t169D"]
 
 
 def test_git_state_outside_git():

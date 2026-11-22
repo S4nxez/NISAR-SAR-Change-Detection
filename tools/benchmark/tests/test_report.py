@@ -47,5 +47,15 @@ def test_the_crosscheck_lists_the_places_to_check():
     assert "No pass had a Sentinel-1 scene." in report.crosscheck_markdown(no_scenes)
 
 
+def test_the_report_lists_the_passes_not_judged():
+    result = {
+        "label": "unit", "exam_version": 4, "area": "box", "created_utc": "2026-11-22T12:00:00Z", "commit": "abc",
+        "scorecard": {}, "synthetic": {"seeds": [1], "looks": 9, "lanes": {}, "surfaces": {}, "surfaces_db": {}},
+        "skipped_passes": [{"pass": "2026-06-25_t169D", "reason": "no HH granule reaches the area"}],
+    }  # fmt: skip
+    text = report.markdown(result)
+    assert "## Passes not judged" in text and "| 2026-06-25_t169D | no HH granule reaches the area |" in text
+
+
 def test_table_formats_missing_values_and_floats():
     assert report.table(["a", "b"], [(None, 0.12345)]) == "| a | b |\n|---|---|\n| – | 0.123 |"

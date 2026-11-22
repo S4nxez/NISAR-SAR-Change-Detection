@@ -14,6 +14,11 @@ from river_benchmark.sources import gauge as gauges
 from river_benchmark.sources import nisar, sentinel1
 
 
+class NoGranule(LookupError):
+    """No granule of the pass has an HH window over the area (e.g. a VV-only DV acquisition): the backend would not
+    stage the pass, so the exam skips it."""
+
+
 class Inputs:
     """Where an exam pass's inputs come from: the cache folder and, for what it still misses, the Earthdata token
     (NISAR windows) and Planetary Computer (Sentinel-1, no account). Functions are injectable for the tests."""
@@ -24,13 +29,13 @@ class Inputs:
         self._s1_tiles = s1_tiles or sentinel1.pass_tiles
 
     def assess_pass(self, area: Area, p: dict, gauge_series: dict | None) -> tuple[AssessPassInputs, MemoryRasters]:
-        """The job inputs of a frozen pass (nisar.frozen_passes); SystemExit when no granule reaches the area."""
+        """The job inputs of a frozen pass (nisar.frozen_passes); NoGranule when no HH window reaches the area."""
         rasters = MemoryRasters()
         day = dt.date.fromisoformat(p["date"])
         granules = []
         for g in p["granules"]:
             window = self._window(area.id, area.grid.bbox, g, self.cache_dir, self.token)
-            if window is None:
+            if window is None or "HHHH" not in window["bands"]:
                 continue
             crs, origin, step = f"EPSG:{window['epsg']}", XY(window["x0"], window["y0"]), XY(window["dx"], window["dy"])
             refs = {}
@@ -42,7 +47,7 @@ class Inputs:
                     )
             granules.append(Granule(g["name"], int(g.get("frame", 0)), refs["hh"], refs.get("hv")))
         if not granules:
-            raise SystemExit(f"{p['id']}: no granule reaches the area")
+            raise NoGranule(f"{p['id']}: no HH granule reaches the area")
         method = area.spec.method
         gauge_days = (method.sentinel1.max_days if method.sentinel1 else 0) + 1
         inputs = AssessPassInputs(
