@@ -165,7 +165,6 @@ function renderCard() {
   renderDossier(dossier, {
     community,
     history: state.history?.id === state.selectedId ? state.history : null,
-    passes: passes(),
     passId: state.passId,
     hubName: hubName(),
     classesM: classes(),

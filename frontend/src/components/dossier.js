@@ -4,8 +4,6 @@ import { escapeHtml, formatDay, widthClassLabel } from "../format.js";
 import { KIND_LABELS, STATUSES, isUnconfirmedLoss, statusOf } from "../status.js";
 import { glyph } from "./glyph.js";
 
-const SKEW = { ascending: -10, descending: 10 };
-
 /**
  * A bar's height (%) for an assessment: from 16 % for the narrowest width class to 100 % for the widest, and 10 % when
  * the pass found no route or didn't see the community.
@@ -38,15 +36,13 @@ function lastLinked(assessments, day) {
   );
 }
 
-function historyBars(history, passes, passId, classesM) {
+function historyBars(history, passId, classesM) {
   const assessments = history?.assessments ?? [];
   if (assessments.length === 0) return "";
-  const direction = new Map(passes.map((pass) => [pass.id, pass.orbitDirection]));
   const bars = assessments
     .map((item) => {
-      const skew = SKEW[direction.get(item.passId)] ?? 0;
       const label = `${formatDay(item.acquiredOn)}: ${STATUSES[item.status]?.label ?? item.status}, ${widthClassLabel(item.routeWidthM, item.status, classesM, item.reason)}`;
-      return `<li class="history-bar history-${item.status}${item.passId === passId ? " is-current" : ""}" style="--h:${barHeight(item, classesM)}%;--skew:${skew}deg" title="${escapeHtml(label)}"><span class="visually-hidden">${escapeHtml(label)}</span></li>`;
+      return `<li class="history-bar history-${item.status}${item.passId === passId ? " is-current" : ""}" style="--h:${barHeight(item, classesM)}%" title="${escapeHtml(label)}"><span class="visually-hidden">${escapeHtml(label)}</span></li>`;
     })
     .join("");
   return `<div class="history">
@@ -60,7 +56,7 @@ function historyBars(history, passes, passId, classesM) {
  * Renders the dossier. `community` is the selected one as the pass on screen saw it and `history` its card (null while
  * loading or when it failed).
  */
-export function renderDossier(container, { community, history, passes = [], passId, hubName, classesM = [] }) {
+export function renderDossier(container, { community, history, passId, hubName, classesM = [] }) {
   const status = statusOf(community);
   const latest = community.latest;
   const name = `<h3 class="dossier-name">${escapeHtml(community.name)}</h3>`;
@@ -95,5 +91,5 @@ export function renderDossier(container, { community, history, passes = [], pass
     <p class="dossier-status">${glyph(status, 11)}<span>${escapeHtml(statusLine)}</span></p>
     ${unconfirmed}
     <dl class="dossier-facts">${facts}</dl>
-    ${historyBars(history, passes, passId, classesM)}`;
+    ${historyBars(history, passId, classesM)}`;
 }

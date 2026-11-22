@@ -23,15 +23,10 @@ test("the dossier gives the status, the route and when it was last linked to the
       assessment("2026-10-30", "isolated", null, "no_route_confirmed"),
     ],
   };
-  const passes = [
-    { id: "nisar-2026-10-11", orbitDirection: "ascending" },
-    { id: "nisar-2026-10-30", orbitDirection: "descending" },
-  ];
 
   renderDossier(container, {
     community: isolated,
     history,
-    passes,
     passId: "nisar-2026-10-30",
     hubName: "Tefé",
     classesM: CLASSES,
@@ -54,8 +49,11 @@ test("the dossier gives the status, the route and when it was last linked to the
   const bars = [...container.querySelectorAll(".history-bar")];
   assert.equal(bars.length, 3);
   assert.ok(bars[2].classList.contains("is-current"));
-  assert.match(bars[0].getAttribute("style"), /--skew:-10deg/);
-  assert.match(bars[2].getAttribute("style"), /--skew:10deg/);
+  // Upright bars: only their height changes
+  assert.deepEqual(
+    bars.map((bar) => bar.getAttribute("style")),
+    ["--h:66%", "--h:16%", "--h:10%"],
+  );
   assert.match(container.querySelector(".history-dates").textContent, /11 Oct 2026.*30 Oct 2026/);
 });
 
