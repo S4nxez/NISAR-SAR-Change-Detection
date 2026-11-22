@@ -8,7 +8,8 @@ info:
 
     The worker pulls jobs, downloads the rasters they reference, uploads the rasters of its result and posts the
     result or the failure. It calls nothing else, stores nothing and parses no file format: rasters are raw
-    little-endian arrays described by `RasterMeta`.
+    little-endian arrays described by `RasterMeta`. One read sits outside the job loop: the early warning's offline
+    CLI reads an area's observations (`GET /internal/worker/areas/{areaId}/observations`).
 
     Served on the backend's internal address only (`BACKEND_URL`, never behind the public proxy). Every request
     carries the shared secret in `X-Worker-Token`.
@@ -31,7 +32,7 @@ paths:
           in: query
           required: true
           description: Job types the worker runs, comma separated.
-          schema: { type: string, example: "assess_pass,reevaluate_pass,detect_change,classify_communities" }
+          schema: { type: string, example: "assess_pass,assess_scene,reevaluate_pass,detect_change,classify_communities" }
         - name: contract
           in: query
           required: true
@@ -45,6 +46,29 @@ paths:
               schema: { $ref: "#/components/schemas/Job" }
         "204": { description: "Nothing to do" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /internal/worker/areas/{areaId}/observations:
+    get:
+      operationId: areaObservations
+      summary: The whole-record classes and every judged status of an area's communities
+      description: |
+        For the experimental early warning, which the worker's CLI builds offline (`python -m worker observations`,
+        docs/early-warning.md): every evaluated NISAR pass and every judged Sentinel-1 scene of the archive
+        (`assess_scene`), oldest first, with the statuses of the communities it judged (never `no_data`). The job
+        loop never calls it.
+      parameters:
+        - name: areaId
+          in: path
+          required: true
+          schema: { type: string, pattern: "^[A-Za-z0-9_-]{1,50}$" }
+      responses:
+        "200":
+          description: The area's observations
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AreaObservations" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { description: "No such area" }
 
   /internal/worker/jobs/{jobId}/heartbeat:
     post:
@@ -174,7 +198,8 @@ components:
 
     JobType:
       type: string
-      enum: [assess_pass, reevaluate_pass, detect_change, classify_communities, train_drought_model, forecast_drought]
+      enum: [assess_pass, assess_scene, reevaluate_pass, detect_change, classify_communities, train_drought_model,
+             forecast_drought]
 
     Job:
       type: object
@@ -192,6 +217,7 @@ components:
           description: Everything the job needs; its shape depends on `type`.
           oneOf:
             - $ref: "#/components/schemas/AssessPassInputs"
+            - $ref: "#/components/schemas/AssessSceneInputs"
             - $ref: "#/components/schemas/ReevaluatePassInputs"
             - $ref: "#/components/schemas/DetectChangeInputs"
             - $ref: "#/components/schemas/ClassifyCommunitiesInputs"
@@ -200,6 +226,8 @@ components:
       allOf:
         - if: { properties: { type: { const: assess_pass } } }
           then: { properties: { inputs: { $ref: "#/components/schemas/AssessPassInputs" } } }
+        - if: { properties: { type: { const: assess_scene } } }
+          then: { properties: { inputs: { $ref: "#/components/schemas/AssessSceneInputs" } } }
         - if: { properties: { type: { const: reevaluate_pass } } }
           then: { properties: { inputs: { $ref: "#/components/schemas/ReevaluatePassInputs" } } }
         - if: { properties: { type: { const: detect_change } } }
@@ -215,6 +243,7 @@ components:
       description: The result of a job; its shape depends on the job's type.
       oneOf:
         - $ref: "#/components/schemas/PassAssessment"
+        - $ref: "#/components/schemas/SceneAssessment"
         - $ref: "#/components/schemas/ChangeResult"
         - $ref: "#/components/schemas/Classification"
         - $ref: "#/components/schemas/TrainedDroughtModel"
@@ -480,6 +509,16 @@ components:
           type: array
           items: { $ref: "#/components/schemas/Sentinel1Date" }
 
+    AssessSceneInputs:
+      type: object
+      description: |
+        One date of the area's Sentinel-1 archive, judged on its own for the early warning's thresholds: its VV tiles
+        (the `Sentinel1Date` of a pass, any date). Needs `area.method.sentinel1`.
+      required: [area, scene]
+      properties:
+        area: { $ref: "#/components/schemas/AreaSpec" }
+        scene: { $ref: "#/components/schemas/Sentinel1Date" }
+
     ReevaluatePassInputs:
       type: object
       required: [area, pass, water, sentinel1, gauge, occurrence]
@@ -588,6 +627,49 @@ components:
             sentinel1: { $ref: "#/components/schemas/RasterMeta" }
             sentinel1_vv: { $ref: "#/components/schemas/RasterMeta" }
           additionalProperties: false
+
+    SceneAssessment:
+      type: object
+      description: |
+        Result of `assess_scene`: the route of every community and of the main river to the hub on one Sentinel-1
+        date, judged wherever the scene has data (a community without coverage around it, or whose route could run
+        through the part the scene missed, is `no_data`). Observations for the early warning, never part of the main
+        record. No raster.
+      required: [areaId, date, coverage, waterKm2, hubLink, communities]
+      properties:
+        areaId: { type: string }
+        date: { type: string, format: date }
+        coverage: { type: number, minimum: 0, maximum: 1, description: "Share of the area the scene saw" }
+        waterKm2: { type: number }
+        hubLink: { oneOf: [{ type: "null" }, { $ref: "#/components/schemas/RouteResult" }], description: "Null when the scene saw nothing of the area" }
+        communities: { type: array, items: { $ref: "#/components/schemas/CommunityRoute" }, description: "One per community of the area" }
+        stats:
+          type: object
+          description: Informative only.
+          properties:
+            seconds: { type: number }
+
+    AreaObservations:
+      type: object
+      required: [areaId, classes, observations]
+      properties:
+        areaId: { type: string }
+        classes:
+          type: object
+          description: Whole-record classes (empty before the first classify_communities)
+          additionalProperties: { type: string, enum: [monitored, unresolved, inland, no_data] }
+        observations:
+          type: array
+          items:
+            type: object
+            required: [id, sensor, date, statuses]
+            properties:
+              id: { type: string, description: "The pass id, or sentinel1-<date> for a scene" }
+              sensor: { type: string, enum: [nisar, sentinel1] }
+              date: { type: string, format: date }
+              statuses:
+                type: object
+                additionalProperties: { type: string, enum: [connected, at_risk, isolated] }
 
     ChangeResult:
       type: object
