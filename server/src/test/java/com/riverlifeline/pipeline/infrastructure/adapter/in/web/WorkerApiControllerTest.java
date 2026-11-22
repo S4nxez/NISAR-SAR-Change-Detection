@@ -22,13 +22,22 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.riverlifeline.pipeline.application.exception.InvalidResultException;
 import com.riverlifeline.pipeline.application.exception.NotLeasedException;
 import com.riverlifeline.pipeline.application.exception.RasterTooLargeException;
+import com.riverlifeline.pipeline.application.port.in.EarlyWarningObservations;
+import com.riverlifeline.pipeline.application.port.in.EarlyWarningObservations.AreaObservations;
+import com.riverlifeline.pipeline.application.port.in.EarlyWarningObservations.Observation;
 import com.riverlifeline.pipeline.application.port.in.WorkerJobs;
+import com.riverlifeline.pipeline.domain.model.area.AreaId;
 import com.riverlifeline.pipeline.domain.model.job.JobType;
 import com.riverlifeline.pipeline.domain.model.job.LeaseId;
 import com.riverlifeline.pipeline.domain.model.job.LeasedJob;
+import com.riverlifeline.pipeline.domain.model.result.CommunityClass;
+import com.riverlifeline.pipeline.domain.model.result.RouteStatus;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.zip.GZIPInputStream;
@@ -43,11 +52,12 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 class WorkerApiControllerTest {
     private static final String TOKEN = "s3cret";
     private final WorkerJobs jobs = mock(WorkerJobs.class);
+    private final EarlyWarningObservations observations = mock(EarlyWarningObservations.class);
     private MockMvc mvc;
 
     @BeforeEach
     void setUp() {
-        mvc = MockMvcBuilders.standaloneSetup(new WorkerApiController(jobs))
+        mvc = MockMvcBuilders.standaloneSetup(new WorkerApiController(jobs, observations))
                 .setControllerAdvice(new WorkerApiExceptionHandler())
                 .addFilter(new WorkerTokenFilter(TOKEN), "/internal/worker/*")
                 .build();
@@ -69,7 +79,7 @@ class WorkerApiControllerTest {
         mvc.perform(get("/internal/worker/jobs/next?types=assess_pass&contract=1")
                         .header("X-Worker-Token", "nope"))
                 .andExpect(status().isUnauthorized());
-        MockMvc closed = MockMvcBuilders.standaloneSetup(new WorkerApiController(jobs))
+        MockMvc closed = MockMvcBuilders.standaloneSetup(new WorkerApiController(jobs, observations))
                 .addFilter(new WorkerTokenFilter(""), "/internal/worker/*")
                 .build();
         closed.perform(get("/internal/worker/jobs/next?types=assess_pass&contract=1")
@@ -234,5 +244,37 @@ class WorkerApiControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"reason\": \"x\"}"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void theObservationsOfAnAreaAreServedForTheEarlyWarning() throws Exception {
+        when(observations.of("tefe"))
+                .thenReturn(Optional.of(new AreaObservations(
+                        new AreaId("tefe"),
+                        Map.of("b", CommunityClass.INLAND, "a", CommunityClass.MONITORED),
+                        List.of(
+                                new Observation(
+                                        "sentinel1-2024-10-09",
+                                        Observation.SENTINEL1,
+                                        LocalDate.parse("2024-10-09"),
+                                        Map.of("a", RouteStatus.ISOLATED)),
+                                new Observation(
+                                        "2026-10-23_t161A",
+                                        Observation.NISAR,
+                                        LocalDate.parse("2026-10-23"),
+                                        Map.of("a", RouteStatus.AT_RISK, "b", RouteStatus.CONNECTED))))));
+
+        mvc.perform(get("/internal/worker/areas/tefe/observations").header("X-Worker-Token", TOKEN))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.areaId").value("tefe"))
+                .andExpect(jsonPath("$.classes.a").value("monitored"))
+                .andExpect(jsonPath("$.observations[0].sensor").value("sentinel1"))
+                .andExpect(jsonPath("$.observations[0].date").value("2024-10-09"))
+                .andExpect(jsonPath("$.observations[0].statuses.a").value("isolated"))
+                .andExpect(jsonPath("$.observations[1].id").value("2026-10-23_t161A"))
+                .andExpect(jsonPath("$.observations[1].statuses.a").value("at_risk"));
+        mvc.perform(get("/internal/worker/areas/nowhere/observations").header("X-Worker-Token", TOKEN))
+                .andExpect(status().isNotFound());
+        mvc.perform(get("/internal/worker/areas/tefe/observations")).andExpect(status().isUnauthorized());
     }
 }

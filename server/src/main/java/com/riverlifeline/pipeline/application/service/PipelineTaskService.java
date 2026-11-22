@@ -44,6 +44,7 @@ public final class PipelineTaskService implements PipelineTasks {
     private final ResultRepository results;
     private final JobFactory factory;
     private final StagingService staging;
+    private final SceneArchiveService archive;
     private final Housekeeping housekeeping;
     private final Clock clock;
 
@@ -57,6 +58,7 @@ public final class PipelineTaskService implements PipelineTasks {
             ResultRepository results,
             JobFactory factory,
             StagingService staging,
+            SceneArchiveService archive,
             Housekeeping housekeeping,
             Clock clock) {
         this.areas = Objects.requireNonNull(areas, "areas");
@@ -68,6 +70,7 @@ public final class PipelineTaskService implements PipelineTasks {
         this.results = Objects.requireNonNull(results, "results");
         this.factory = Objects.requireNonNull(factory, "factory");
         this.staging = Objects.requireNonNull(staging, "staging");
+        this.archive = Objects.requireNonNull(archive, "archive");
         this.housekeeping = Objects.requireNonNull(housekeeping, "housekeeping");
         this.clock = Objects.requireNonNull(clock, "clock");
     }
@@ -117,6 +120,16 @@ public final class PipelineTaskService implements PipelineTasks {
     @Override
     public void stageAssessments() {
         staging.stageAssessments();
+    }
+
+    @Override
+    public void discoverScenes() {
+        archive.discover();
+    }
+
+    @Override
+    public void stageScenes() {
+        archive.stage();
     }
 
     @Override

@@ -1,6 +1,7 @@
 package com.riverlifeline.pipeline.infrastructure.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.riverlifeline.pipeline.application.port.in.EarlyWarningObservations;
 import com.riverlifeline.pipeline.application.port.in.PipelineTasks;
 import com.riverlifeline.pipeline.application.port.in.WorkerJobs;
 import com.riverlifeline.pipeline.application.port.out.AreaCatalog;
@@ -16,16 +17,19 @@ import com.riverlifeline.pipeline.application.port.out.PassSearch;
 import com.riverlifeline.pipeline.application.port.out.RasterRepository;
 import com.riverlifeline.pipeline.application.port.out.RasterStore;
 import com.riverlifeline.pipeline.application.port.out.ResultRepository;
+import com.riverlifeline.pipeline.application.port.out.SceneRepository;
 import com.riverlifeline.pipeline.application.port.out.Sentinel1Scenes;
 import com.riverlifeline.pipeline.application.port.out.Transactions;
 import com.riverlifeline.pipeline.application.port.out.WeatherSource;
 import com.riverlifeline.pipeline.application.service.FollowUps;
 import com.riverlifeline.pipeline.application.service.Housekeeping;
 import com.riverlifeline.pipeline.application.service.JobFactory;
+import com.riverlifeline.pipeline.application.service.ObservationService;
 import com.riverlifeline.pipeline.application.service.OccurrenceService;
 import com.riverlifeline.pipeline.application.service.PipelineSettings;
 import com.riverlifeline.pipeline.application.service.PipelineTaskService;
 import com.riverlifeline.pipeline.application.service.RasterWriting;
+import com.riverlifeline.pipeline.application.service.SceneArchiveService;
 import com.riverlifeline.pipeline.application.service.StagingService;
 import com.riverlifeline.pipeline.application.service.WorkerJobService;
 import com.riverlifeline.pipeline.domain.model.raster.RasterRole;
@@ -44,6 +48,7 @@ import com.riverlifeline.pipeline.infrastructure.adapter.out.jdbc.JdbcJobReposit
 import com.riverlifeline.pipeline.infrastructure.adapter.out.jdbc.JdbcPassRepository;
 import com.riverlifeline.pipeline.infrastructure.adapter.out.jdbc.JdbcRasterRepository;
 import com.riverlifeline.pipeline.infrastructure.adapter.out.jdbc.JdbcResultRepository;
+import com.riverlifeline.pipeline.infrastructure.adapter.out.jdbc.JdbcSceneRepository;
 import com.riverlifeline.pipeline.infrastructure.adapter.out.jdbc.SpringTransactions;
 import com.riverlifeline.pipeline.infrastructure.adapter.out.json.JacksonJobInputsEncoder;
 import com.riverlifeline.pipeline.infrastructure.adapter.out.json.JacksonJobResultDecoder;
@@ -57,6 +62,7 @@ import java.net.http.HttpClient;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.LocalDate;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
@@ -130,6 +136,11 @@ public class PipelineConfiguration {
     @Bean
     JdbcPassRepository passRepository(NamedParameterJdbcTemplate jdbc) {
         return new JdbcPassRepository(jdbc, contract);
+    }
+
+    @Bean
+    JdbcSceneRepository sceneRepository(NamedParameterJdbcTemplate jdbc) {
+        return new JdbcSceneRepository(jdbc, contract);
     }
 
     @Bean
@@ -219,11 +230,12 @@ public class PipelineConfiguration {
     Housekeeping housekeeping(
             JobRepository jobs,
             PassRepository passes,
+            SceneRepository scenes,
             RasterRepository rasters,
             RasterStore store,
             PipelineSettings settings,
             Clock clock) {
-        return new Housekeeping(jobs, passes, rasters, store, settings, clock);
+        return new Housekeeping(jobs, passes, scenes, rasters, store, settings, clock);
     }
 
     @Bean
@@ -233,6 +245,7 @@ public class PipelineConfiguration {
             RasterStore store,
             AreaCatalog areas,
             PassRepository passes,
+            SceneRepository scenes,
             ResultRepository results,
             JobResultDecoder decoder,
             FollowUps followUps,
@@ -246,6 +259,7 @@ public class PipelineConfiguration {
                 store,
                 areas,
                 passes,
+                scenes,
                 results,
                 decoder,
                 followUps,
@@ -282,6 +296,39 @@ public class PipelineConfiguration {
     }
 
     @Bean
+    SceneArchiveService sceneArchiveService(
+            AreaCatalog areas,
+            SceneRepository scenes,
+            JobRepository jobs,
+            Sentinel1Scenes sentinel1,
+            JobFactory factory,
+            RasterStore store,
+            RasterRepository rasters,
+            PipelineSettings settings,
+            PipelineProperties p,
+            Clock clock) {
+        String from = p.sceneArchive().from();
+        return new SceneArchiveService(
+                areas,
+                scenes,
+                jobs,
+                sentinel1,
+                factory,
+                new RasterWriting(store, rasters, clock, RasterRole.INPUT),
+                settings,
+                new SceneArchiveService.Settings(
+                        from == null || from.isBlank() ? null : LocalDate.parse(from.strip()),
+                        p.sceneArchive().stagedJobs()),
+                clock);
+    }
+
+    @Bean
+    EarlyWarningObservations earlyWarningObservations(
+            AreaCatalog areas, PassRepository passes, SceneRepository scenes, ResultRepository results) {
+        return new ObservationService(areas, passes, scenes, results);
+    }
+
+    @Bean
     PipelineTasks pipelineTasks(
             AreaCatalog areas,
             PassSearch search,
@@ -292,10 +339,22 @@ public class PipelineConfiguration {
             ResultRepository results,
             JobFactory factory,
             StagingService staging,
+            SceneArchiveService archive,
             Housekeeping housekeeping,
             Clock clock) {
         return new PipelineTaskService(
-                areas, search, passes, gaugeSource, gauges, weather, results, factory, staging, housekeeping, clock);
+                areas,
+                search,
+                passes,
+                gaugeSource,
+                gauges,
+                weather,
+                results,
+                factory,
+                staging,
+                archive,
+                housekeeping,
+                clock);
     }
 
     @Bean

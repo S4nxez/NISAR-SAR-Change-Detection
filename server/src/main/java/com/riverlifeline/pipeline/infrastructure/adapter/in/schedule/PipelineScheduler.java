@@ -43,6 +43,20 @@ public class PipelineScheduler {
     }
 
     @Scheduled(
+            initialDelayString = "${river.pipeline.schedule.scene-search-delay:PT15M}",
+            fixedDelayString = "${river.pipeline.schedule.scene-search:P1D}")
+    public void searchScenes() {
+        run("Sentinel-1 archive search", tasks::discoverScenes);
+    }
+
+    @Scheduled(
+            initialDelayString = "${river.pipeline.schedule.scene-staging-delay:PT20M}",
+            fixedDelayString = "${river.pipeline.schedule.scene-staging:PT5M}")
+    public void stageScenes() {
+        run("Sentinel-1 archive staging", tasks::stageScenes);
+    }
+
+    @Scheduled(
             initialDelayString = "${river.pipeline.schedule.forecast-delay:PT10M}",
             fixedDelayString = "${river.pipeline.schedule.forecast:P1D}")
     public void queueForecasts() {
