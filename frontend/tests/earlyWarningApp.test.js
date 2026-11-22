@@ -30,7 +30,6 @@ const PAGE = `
     <div id="layer-controls"></div><p id="image-plate" hidden></p><div id="map-key"></div>
     <span id="list-count"></span><input id="list-search" /><div id="list-filters"></div><div id="community-list"></div>
     <div id="list-download" hidden><a data-format="csv"></a><a data-format="geojson"></a></div>
-    <div id="ledger"></div><div id="dossier"></div>
   </div>
   <div id="panel-forecast" role="tabpanel" hidden>
     <section id="early-warning">
@@ -109,7 +108,7 @@ test("on 404 the forecast tab says no early warning is published, without a char
 
 test("the forecast tab shows the early warning and its chart, and the main view says exactly the same", async () => {
   const without = await startApp(undefined);
-  const ledger = $(without.document, "#ledger").textContent;
+  const key = $(without.document, "#map-key").textContent;
   const headline = $(without.document, "#headline").textContent;
 
   const { document } = await startApp(REPORT);
@@ -122,7 +121,8 @@ test("the forecast tab shows the early warning and its chart, and the main view 
   assert.equal($(document, "#early-warning-figure").hidden, false);
   assert.ok($(document, "#level-forecast-chart svg"), "the chart is drawn without a click on a community");
   assert.equal(document.querySelectorAll("#early-warning-limits li").length, 2);
-  assert.equal($(document, "#ledger").textContent, ledger);
+  assert.equal($(document, "#map-key").textContent, key);
+  assert.equal(document.body.dataset.view, "forecast");
   assert.equal($(document, "#headline").textContent, headline);
 });
 

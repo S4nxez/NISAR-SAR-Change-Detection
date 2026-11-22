@@ -13,6 +13,7 @@ import {
 const leaflet = installLeaflet({ zoom: 9 });
 const selected = [];
 const imageErrors = [];
+let closedCards = 0;
 const area = {
   id: "tefe",
   name: "Tefé",
@@ -50,6 +51,7 @@ const controls = await createMap({
   onSelect: (id) => selected.push(id),
   theme: "light",
   onImageError: (id) => imageErrors.push(id),
+  onCardClose: () => (closedCards += 1),
 });
 const communityMarkers = [...leaflet.markers];
 const hubMarker = leaflet.hub;
@@ -161,11 +163,10 @@ test("clicking a community marker reports it", () => {
   assert.deepEqual(selected, ["alvaraes"]);
 });
 
-test("selectCommunity rings it, raises it, flies to it at zoom 12 or more and opens its tooltip", () => {
+test("selectCommunity rings it, raises it and flies to it at zoom 12 or more", () => {
   controls.selectCommunity("uarini");
 
   assert.deepEqual(leaflet.flights.at(-1), { latLng: [-2.99, -65.113], zoom: 12 });
-  assert.equal(communityMarkers[1].tooltipOpen, true);
   assert.match(communityMarkers[1].options.icon.className, /is-selected/);
   assert.ok(communityMarkers[1].options.zIndexOffset > communityMarkers[0].options.zIndexOffset);
 
@@ -184,6 +185,111 @@ test("selectCommunity ignores unknown ids, the hub included", () => {
   controls.selectCommunity("atlantis");
 
   assert.equal(leaflet.flights.length, flights);
+});
+
+test("showCard opens the community's card next to it, clear of the panels, and redraws it in place", () => {
+  const content = { remove() {} };
+  controls.showCard("alvaraes", content);
+
+  const { popup } = leaflet;
+  assert.equal(popup.open, true);
+  assert.deepEqual(popup.latLng, [-3.221, -64.804]);
+  assert.equal(popup.content, content);
+  assert.equal(popup.options.className, "dossier-popup");
+  // Below the clock and the layers, left of the key, and never taller than the map
+  assert.ok(popup.options.autoPanPaddingTopLeft[1] >= 60);
+  assert.ok(popup.options.autoPanPaddingBottomRight[0] >= 262);
+  assert.ok(popup.options.maxHeight < leaflet.size.y);
+
+  const other = { remove() {} };
+  controls.showCard("uarini", other);
+  assert.deepEqual(popup.latLng, [-2.99, -65.113]);
+  assert.equal(popup.content, other);
+  assert.equal(closedCards, 0);
+});
+
+test("on a phone the card is as wide as the map allows, and keeps clear of its edges only", () => {
+  const wide = leaflet.size;
+  leaflet.size = { x: 340, y: 250 };
+  leaflet.mapHandlers.resize();
+
+  const { options } = leaflet.popup;
+  assert.equal(options.maxWidth, 260);
+  assert.equal(options.autoPanPaddingTopLeft[1], options.autoPanPaddingTopLeft[0]);
+  assert.ok(options.autoPanPaddingBottomRight[0] < 30);
+  assert.ok(options.maxHeight >= 140);
+
+  // In a hidden tab the map has no size: the card stays as it is
+  leaflet.size = { x: 0, y: 0 };
+  leaflet.mapHandlers.resize();
+  assert.equal(options.maxWidth, 260);
+  leaflet.size = wide;
+  leaflet.mapHandlers.resize();
+  assert.equal(options.maxWidth, 320);
+});
+
+test("closing the card on the map is reported, once the click that closed it is over", async () => {
+  controls.showCard("uarini", { remove() {} });
+  leaflet.popup.close();
+  assert.equal(closedCards, 0);
+  await Promise.resolve();
+  assert.equal(closedCards, 1);
+
+  // Hiding it from the page is not the user closing it
+  controls.showCard("uarini", { remove() {} });
+  controls.hideCard();
+  await Promise.resolve();
+  assert.equal(leaflet.popup.open, false);
+  assert.equal(closedCards, 1);
+});
+
+test("a click on another marker closes the open card and opens its own, without reporting a close", async () => {
+  controls.showCard("uarini", { remove() {} });
+  // As Leaflet does it: the click closes the popup, then reaches the marker, and the page shows its card
+  leaflet.popup.close();
+  controls.showCard("nogueira", { remove() {} });
+  await Promise.resolve();
+
+  assert.equal(closedCards, 1);
+  assert.equal(leaflet.popup.open, true);
+  assert.deepEqual(leaflet.popup.latLng, [-3.295, -64.86]);
+  controls.hideCard();
+});
+
+test("the card waits for the map to arrive, unless the user picks on the map meanwhile", () => {
+  leaflet.holdFlights = true;
+  controls.selectCommunity("uarini");
+  controls.showCard("uarini", { remove() {} });
+  assert.equal(leaflet.popup.open, false);
+  leaflet.land();
+  assert.equal(leaflet.popup.open, true);
+  controls.hideCard();
+
+  controls.selectCommunity("uarini");
+  controls.selectCommunity("nogueira", { fly: false });
+  controls.showCard("nogueira", { remove() {} });
+  assert.equal(leaflet.popup.open, true);
+  assert.deepEqual(leaflet.popup.latLng, [-3.295, -64.86]);
+  leaflet.holdFlights = false;
+  leaflet.land();
+  controls.hideCard();
+});
+
+test("a card whose community is filtered out closes and is reported; an unknown community has none", () => {
+  const before = closedCards;
+  controls.showCard("uarini", { remove() {} });
+  controls.setVisibleIds(["uarini", "nogueira"]);
+  assert.equal(leaflet.popup.open, true);
+
+  controls.setVisibleIds(["nogueira"]);
+  assert.equal(leaflet.popup.open, false);
+  assert.equal(closedCards, before + 1);
+
+  controls.showCard("uarini", { remove() {} });
+  assert.equal(leaflet.popup.open, false, "still filtered out");
+  controls.setVisibleIds(null);
+  controls.showCard("atlantis", { remove() {} });
+  assert.equal(leaflet.popup.open, false);
 });
 
 test("setVisibleIds shows only those communities, and all of them back with null", () => {

@@ -22,10 +22,13 @@ const PAGE = `
   <div id="headline"></div>
   <div id="map"></div>
   <button id="layers-toggle" aria-controls="layer-controls" aria-expanded="true">Layers</button>
-  <div id="layer-controls"></div><p id="image-plate" hidden></p><div id="map-key"></div>
+  <div id="layer-controls"></div><p id="image-plate" hidden></p>
+  <button id="key-toggle" aria-controls="map-key" aria-expanded="true">On this pass</button><div id="map-key"></div>
+  <div class="scene"><button id="roster-toggle" aria-expanded="false">List</button></div>
+  <button id="method-open">How the radar decides</button><dialog id="method"></dialog>
   <span id="list-count"></span><input id="list-search" /><div id="list-filters"></div><div id="community-list"></div>
   <div id="list-download" hidden><a data-format="csv"></a><a data-format="geojson"></a></div>
-    <div id="ledger"></div><div id="dossier"></div><span id="record-updated" hidden></span>`;
+  <span id="record-updated" hidden></span>`;
 
 const API = "./api/v1/aois/tefe";
 const OVERVIEW = apiOverview([
@@ -130,7 +133,8 @@ test("shows the live monitor: the day's sentence, the communities most in need f
   assert.match(document.querySelector("#headline").textContent, /communities have lost the water route to Tefé\./);
   assert.deepEqual(names(document), ["Nogueira", "Uarini", "Caiambé", "Alvarães"]);
   assert.equal(document.querySelector("#list-count").textContent, "4 of 4");
-  assert.match(document.querySelector("#ledger").textContent, /Isolated\s*2\s*\/ 4\s*\+2 since 28 Aug/);
+  assert.match(document.querySelector("#map-key").textContent, /Isolated\s*2\s*\+2\s*At risk/);
+  assert.match(document.querySelector("#map-key").textContent, /Changes since 28 Aug.*River gauge: Tefé-Missões/);
   assert.match(document.querySelector("#image-plate").textContent, /NISAR · L-band HH · Track 97 ↓ descending/);
   assert.match(document.querySelector("#record-updated").textContent, /Record updated 2026-11-15 04:54 UTC/);
 });
@@ -155,19 +159,94 @@ test("the day's download points at the backend's export of the pass on screen", 
   );
 });
 
-test("nothing is picked at first; picking a community shows its dossier and history and keeps it in the URL", async () => {
+test("nothing is picked at first; picking a community opens its card on the map and keeps it in the URL", async () => {
   const { document, map, requests } = await startLive();
-  assert.match(document.querySelector("#dossier").textContent, /Pick a community/);
+  assert.equal(map.popup.open, false);
+  assert.equal(document.querySelector(".dossier"), null);
 
   document.querySelectorAll("#community-list button")[3].click();
 
-  assert.equal(document.querySelector(".dossier-name").textContent, "Alvarães");
+  assert.equal(document.querySelector("#map .dossier-name").textContent, "Alvarães");
   assert.match(document.querySelector(".dossier-status").textContent, /Connected on 9 Sep 2026/);
   await waitFor(() => document.querySelectorAll(".history-bar").length === 2);
   assert.ok(requests.includes(`${API}/communities/alvaraes`));
   assert.equal(window.location.hash, "#d=2026-09-09&c=alvaraes");
   assert.equal(document.querySelector("#community-list .is-selected strong").textContent, "Alvarães");
   assert.ok(map.markers.some((marker) => /is-selected/.test(marker.options.icon.className)));
+});
+
+test("a click on the map's marker opens its card, and closing the card leaves nothing picked", async () => {
+  const { document, map } = await startLive();
+  const uarini = map.markers.findLast((marker) => /Uarini/.test(marker.tooltip));
+  uarini.handlers.click();
+  assert.equal(document.querySelector("#map .dossier-name").textContent, "Uarini");
+  assert.equal(map.flights.length, 0);
+  await waitFor(() => document.querySelectorAll(".history-bar").length === 2);
+
+  map.popup.close();
+  await waitFor(() => window.location.hash === "#d=2026-09-09");
+  assert.equal(document.querySelector(".dossier"), null);
+  assert.equal(document.querySelector("#community-list .is-selected"), null);
+  assert.doesNotMatch(uarini.options.icon.className, /is-selected/);
+});
+
+test("filtering the picked community out closes its card", async () => {
+  const { document, map } = await startLive();
+  document.querySelectorAll("#community-list button")[3].click();
+  assert.equal(map.popup.open, true);
+
+  document.querySelector('[data-filter="isolated"]').click();
+
+  assert.equal(map.popup.open, false);
+  assert.equal(window.location.hash, "#d=2026-09-09");
+});
+
+test("the tab on screen is on the body, for the map's one-screen layout", async () => {
+  const { document } = await startApp(liveApi);
+  assert.equal(document.body.dataset.view, "map");
+});
+
+test("the key starts open on a wide page and folded on a narrow one", async () => {
+  const wide = await startApp(liveApi);
+  assert.equal(wide.document.querySelector("#map-key").hidden, false);
+
+  globalThis.matchMedia = (query) => ({ matches: query.includes("max-width: 900px") });
+  try {
+    const { document } = await startApp(liveApi);
+    assert.equal(document.querySelector("#map-key").hidden, true);
+    document.querySelector("#key-toggle").click();
+    assert.equal(document.querySelector("#map-key").hidden, false);
+  } finally {
+    delete globalThis.matchMedia;
+  }
+});
+
+test("on a phone the list is a drawer: it opens and folds, and picking a community folds it", async () => {
+  const { document } = await startLive();
+  const toggle = document.querySelector("#roster-toggle");
+  const scene = document.querySelector(".scene");
+  assert.equal(scene.classList.contains("is-list-open"), false);
+
+  toggle.click();
+  assert.equal(scene.classList.contains("is-list-open"), true);
+  assert.equal(toggle.getAttribute("aria-expanded"), "true");
+  toggle.click();
+  assert.equal(scene.classList.contains("is-list-open"), false);
+
+  toggle.click();
+  document.querySelectorAll("#community-list button")[0].click();
+  assert.equal(scene.classList.contains("is-list-open"), false);
+  assert.equal(toggle.getAttribute("aria-expanded"), "false");
+});
+
+test("how the radar decides opens in a dialog", async () => {
+  const { document } = await startApp(liveApi);
+  let opened = 0;
+  document.querySelector("#method").showModal = () => (opened += 1);
+
+  document.querySelector("#method-open").click();
+
+  assert.equal(opened, 1);
 });
 
 test("the clock steps to another pass: its statuses, figures and images, keeping the selection", async () => {
@@ -181,7 +260,7 @@ test("the clock steps to another pass: its statuses, figures and images, keeping
   assert.equal(document.querySelector(".headline-count").textContent, "0");
   assert.equal(document.querySelector(".dossier-name").textContent, "Nogueira");
   assert.match(document.querySelector(".dossier-status").textContent, /At risk on 28 Aug 2026/);
-  assert.match(document.querySelector("#ledger").textContent, /first pass on record/);
+  assert.match(document.querySelector("#map-key").textContent, /First pass on record/);
   // Drawn most in need first: the widest connected route comes last
   assert.equal(map.markers.at(-1).tooltip, "<b>Alvarães</b> · Connected<br>Narrowest point 200–400 m");
   // That pass only serves its radar: the water overlay goes, the radar is the new pass's

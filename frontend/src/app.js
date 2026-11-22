@@ -3,12 +3,12 @@
 // Two tabs: the map of the pass on screen (the main view) and the forecast (the experimental early warning).
 import { neighbourPass, passForDay, renderClock, selectablePasses } from "./components/clock.js";
 import { filterCommunities, renderCommunityList, renderListFilters } from "./components/communityList.js";
+import { setUpDialog } from "./components/dialog.js";
 import { renderDossier } from "./components/dossier.js";
 import { renderCommunityCard, renderEarlyWarningPanel, renderLimits } from "./components/earlyWarningPanel.js";
 import { renderHeadline } from "./components/headline.js";
 import { renderPlate } from "./components/imagePlate.js";
 import { renderLayerControls } from "./components/layerControls.js";
-import { renderLedger } from "./components/ledger.js";
 import { renderLevelForecastChart } from "./components/levelForecastChart.js";
 import { renderMapKey } from "./components/mapKey.js";
 import { setUpMastScroll } from "./components/mastScroll.js";
@@ -24,6 +24,8 @@ import { currentTheme, toggleTheme } from "./theme.js";
 const PLAY_STEP_MS = 1300;
 // The tab a page opens on, left out of the URL so a link to the main view stays as it was
 const MAIN_TAB = "map";
+// Below this width (responsive.css) the page is one column: the panels over the map start folded
+const NARROW = "(max-width: 900px)";
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -54,6 +56,9 @@ let mapStarted = false;
 // is the cut-off window its list is filtered on.
 const earlyWarning = { report: null, selectedId: null, loaded: false, window: "all" };
 let playTimer = null;
+// The content of the card on the map: one element, redrawn in place as the pass and the selection change
+let dossier = null;
+let mast = null;
 
 const today = () => new Date().toISOString().slice(0, 10);
 const area = () => state.overview?.area ?? null;
@@ -140,21 +145,38 @@ function renderDownload() {
   }
 }
 
-function renderDesk() {
-  renderLedger($("#ledger"), {
+/** The map key, with the figures of the pass on screen. */
+function renderKey() {
+  renderMapKey($("#map-key"), {
+    hubName: hubName(),
     pass: currentPass(),
     previous: previousPass(),
     communities: state.communities,
     gaugeName: area()?.gauge?.name ?? null,
   });
-  renderDossier($("#dossier"), {
-    community: selectedCommunity(),
+}
+
+/** The card of the selected community, on the map next to it; none without a selection. */
+function renderCard() {
+  const community = selectedCommunity();
+  if (!community) {
+    mapControls?.hideCard();
+    return;
+  }
+  if (!dossier) {
+    dossier = document.createElement("div");
+    dossier.className = "dossier";
+    dossier.setAttribute("aria-live", "polite");
+  }
+  renderDossier(dossier, {
+    community,
     history: state.history?.id === state.selectedId ? state.history : null,
     passes: passes(),
     passId: state.passId,
     hubName: hubName(),
     classesM: classes(),
   });
+  mapControls?.showCard(community.id, dossier);
 }
 
 /** The forecast tab: the early warning's list and the level chart of the community picked in it, or why there's none. */
@@ -278,29 +300,40 @@ function renderPassViews() {
   renderTimeControls();
   renderList();
   renderDownload();
-  renderDesk();
+  renderKey();
+  renderCard();
   renderControls();
 }
 
-/** Picks a community: the list, the map and the dossier follow, and its card loads for the history. */
+/** Picks a community: the list and the map follow, its card opens there and its history loads into it. */
 async function select(id, { fly = true } = {}) {
   if (!state.communities.some((community) => community.id === id)) return;
   state.selectedId = id;
+  showList(false);
   renderList();
-  renderDesk();
   if (earlyWarning.report?.communities.some((item) => item.community_id === id && item.class === "monitored")) {
     earlyWarning.selectedId = id;
     renderEarlyWarning();
   }
   mapControls?.selectCommunity(id, { fly });
+  renderCard();
   saveView();
 
   const history = await loadHistory(id, state.live);
   // The user may have picked another community while this one loaded
   if (state.selectedId === id) {
     state.history = history ? { ...history, id } : null;
-    renderDesk();
+    renderCard();
   }
+}
+
+/** Nothing picked any more: the card was closed on the map. */
+function deselect() {
+  state.selectedId = null;
+  state.history = null;
+  mapControls?.selectCommunity(null, { fly: false });
+  renderList();
+  saveView();
 }
 
 /** Shows another pass: its communities, figures and imagery, keeping the user's layer choices and selection. */
@@ -383,7 +416,6 @@ function applyArea() {
     updated.hidden = !stamp;
     if (stamp) updated.textContent = `Record updated ${stamp.slice(0, 10)} ${formatUtcTime(stamp) ?? ""}`.trim();
   }
-  renderMapKey($("#map-key"), hubName());
 }
 
 /** The light/dark switch: the page and the basemap follow it. */
@@ -406,6 +438,7 @@ function setUpViewTabs(wanted) {
     indicator: $(".tab-indicator"),
     onChange: (tab) => {
       state.tab = tab;
+      applyView();
       if (tab === MAIN_TAB) {
         if (mapStarted) mapControls?.refreshSize();
         else startMap();
@@ -416,9 +449,16 @@ function setUpViewTabs(wanted) {
     },
   });
   state.tab = tabs.current() ?? MAIN_TAB;
+  applyView();
   // The tabs change width when the window does and when the web fonts replace the fallback one
   globalThis.addEventListener?.("resize", tabs.refresh);
   document.fonts?.ready.then(tabs.refresh);
+}
+
+/** The tab on screen, for the CSS (the map's fits the window), which the masthead's layout depends on. */
+function applyView() {
+  document.body.dataset.view = state.tab;
+  mast?.measure();
 }
 
 /** Draws the map once; it then catches up with whatever the user changed while it was being laid out. */
@@ -433,6 +473,7 @@ function startMap() {
     onSelect: (id) => select(id, { fly: false }),
     theme: currentTheme(),
     onImageError: imageFailed,
+    onCardClose: deselect,
   })
     .then((controls) => {
       mapControls = controls;
@@ -440,6 +481,7 @@ function startMap() {
       controls.setBasemap(state.basemap);
       renderList();
       if (state.selectedId) controls.selectCommunity(state.selectedId, { fly: false });
+      renderCard();
       applyImagery();
     })
     .catch((error) => {
@@ -458,6 +500,20 @@ function setUpPanelToggle(button, open) {
   };
   show(open);
   button.addEventListener("click", () => show(button.getAttribute("aria-expanded") !== "true"));
+}
+
+/** On a phone the community list is a drawer over the map; on a wider page it is always there (one-screen.css). */
+function showList(open) {
+  const toggle = $("#roster-toggle");
+  if (!toggle) return;
+  toggle.setAttribute("aria-expanded", String(open));
+  toggle.closest(".scene")?.classList.toggle("is-list-open", open);
+}
+
+function setUpListDrawer() {
+  const toggle = $("#roster-toggle");
+  showList(false);
+  toggle?.addEventListener("click", () => showList(toggle.getAttribute("aria-expanded") !== "true"));
 }
 
 function setUpSearch() {
@@ -481,10 +537,13 @@ async function init() {
   // A shared link opens the same view: its tab, its day, then its community
   const asked = readHash();
   setUpViewTabs(asked.tab);
-  setUpMastScroll();
+  mast = setUpMastScroll();
   setUpThemeToggle();
   // The layers start folded, so the map shows first; a soft periodic nudge on their toggle (CSS) invites a click
   setUpPanelToggle($("#layers-toggle"), false);
+  setUpPanelToggle($("#key-toggle"), !globalThis.matchMedia?.(NARROW).matches);
+  setUpListDrawer();
+  setUpDialog($("#method-open"), $("#method"));
   setUpSearch();
   setUpResize();
 

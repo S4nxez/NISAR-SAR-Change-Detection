@@ -1,4 +1,5 @@
-// "Community": the dossier of the selected community on the pass on screen, with its route on every evaluated pass.
+// The dossier of the selected community on the pass on screen, with its route on every evaluated pass: the content of
+// the card that opens on the map next to it.
 import { escapeHtml, formatDay, widthClassLabel } from "../format.js";
 import { KIND_LABELS, STATUSES, isUnconfirmedLoss, statusOf } from "../status.js";
 import { glyph } from "./glyph.js";
@@ -56,15 +57,10 @@ function historyBars(history, passes, passId, classesM) {
 }
 
 /**
- * Renders the dossier. `community` is the selected one as the pass on screen saw it (null: nothing picked yet) and
- * `history` its card (null while loading or when it failed).
+ * Renders the dossier. `community` is the selected one as the pass on screen saw it and `history` its card (null while
+ * loading or when it failed).
  */
 export function renderDossier(container, { community, history, passes = [], passId, hubName, classesM = [] }) {
-  if (!community) {
-    container.innerHTML = `<h3 class="dossier-name">Pick a community</h3>
-      <p class="dossier-copy">Select a community on the map or in the list to see its water route on every pass.</p>`;
-    return;
-  }
   const status = statusOf(community);
   const latest = community.latest;
   const name = `<h3 class="dossier-name">${escapeHtml(community.name)}</h3>`;

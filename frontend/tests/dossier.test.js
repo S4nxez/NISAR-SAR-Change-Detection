@@ -1,60 +1,10 @@
-// The desk under the pass log: "On this pass" (ledger.js) and the community dossier (dossier.js).
+// The dossier: what the card of the selected community says (dossier.js).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { assessment, community, installDom } from "./helpers/browser.js";
-import { renderLedger } from "../src/components/ledger.js";
 import { barHeight, renderDossier } from "../src/components/dossier.js";
 
 const CLASSES = [40, 60, 100, 200, 400];
-const communities = [
-  community({ id: "a", latest: { status: "isolated", routeWidthM: null } }),
-  community({ id: "b", latest: { status: "at_risk", routeWidthM: 40 } }),
-  community({ id: "c", latest: { status: "connected", routeWidthM: 100 } }),
-];
-const pass = { id: "p2", acquiredOn: "2026-10-23", riverLevelCm: 797, counts: { changed: 2 } };
-const previous = {
-  id: "p1",
-  acquiredOn: "2026-10-11",
-  riverLevelCm: 929,
-  counts: { isolated: 0, atRisk: 1, connected: 2 },
-};
-
-test("the ledger counts each status against the communities watched, with its change since the last pass", () => {
-  const container = installDom('<div id="l"></div>').querySelector("#l");
-
-  renderLedger(container, { pass, previous, communities, gaugeName: "Tefé-Missões" });
-
-  const rows = [...container.querySelectorAll(".ledger-row")].map((row) => row.textContent.replace(/\s+/g, " ").trim());
-  assert.deepEqual(rows, [
-    "Isolated 1 / 3 +1 since 11 Oct",
-    "At risk 1 / 3 no change",
-    "Connected 1 / 3 −1 since 11 Oct",
-    "Changed status 2 communities whose status moved since the last pass",
-    "River at Tefé-Missões 797 cm −132 cm since 11 Oct",
-  ]);
-});
-
-test("the first pass has nothing to compare with, and a pass without a level leaves the river out", () => {
-  const container = installDom('<div id="l"></div>').querySelector("#l");
-
-  renderLedger(container, {
-    pass: { ...pass, riverLevelCm: null, counts: null },
-    previous: null,
-    communities,
-    gaugeName: null,
-  });
-
-  assert.match(container.textContent, /first pass on record/);
-  assert.doesNotMatch(container.textContent, /River at/);
-});
-
-test("the dossier asks for a pick before one is made", () => {
-  const container = installDom('<div id="d"></div>').querySelector("#d");
-
-  renderDossier(container, { community: null });
-
-  assert.match(container.textContent, /Pick a community/);
-});
 
 test("the dossier gives the status, the route and when it was last linked to the hub", () => {
   const container = installDom('<div id="d"></div>').querySelector("#d");

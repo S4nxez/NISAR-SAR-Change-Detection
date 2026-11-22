@@ -34,12 +34,13 @@
     <link rel="stylesheet" href="./src/styles/components.css" />
     <link rel="stylesheet" href="./src/styles/details.css" />
     <link rel="stylesheet" href="./src/styles/early-warning.css" />
-    <!-- Last, so the breakpoints override the rules above -->
+    <!-- Last, so the breakpoints override the rules above, and the map tab's one-screen layout overrides both -->
     <link rel="stylesheet" href="./src/styles/responsive.css" />
+    <link rel="stylesheet" href="./src/styles/one-screen.css" />
     <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script type="module" src="./src/app.js"></script>
   </head>
-  <body>
+  <body data-view="map">
     <a class="skip-link" href="#community-list">Skip to the community list</a>
 
     <header class="mast">
@@ -247,7 +248,7 @@
               <div class="map-panel layers-panel">
                 <button
                   id="layers-toggle"
-                  class="layers-toggle"
+                  class="panel-toggle"
                   type="button"
                   aria-expanded="true"
                   aria-controls="layer-controls"
@@ -258,11 +259,28 @@
               </div>
 
               <p id="image-plate" class="image-plate" hidden></p>
-              <div id="map-key" class="map-panel map-key" role="group" aria-label="Map key"></div>
+              <!-- The map key, with the figures of the pass -->
+              <div class="map-panel map-key">
+                <button id="key-toggle" class="panel-toggle" type="button" aria-expanded="true" aria-controls="map-key">
+                  On this pass
+                </button>
+                <div id="map-key" class="key-body" role="group" aria-label="Map key and figures of the pass"></div>
+              </div>
             </div>
           </div>
 
-          <aside class="roster" aria-labelledby="roster-title">
+          <!-- On a phone, opens the community list over the map -->
+          <button
+            id="roster-toggle"
+            class="panel-toggle roster-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="roster"
+          >
+            List of communities
+          </button>
+
+          <aside id="roster" class="roster" aria-labelledby="roster-title">
             <div class="roster-head">
               <h2 id="roster-title" class="section-title">Communities</h2>
               <span id="list-count" class="telemetry"></span>
@@ -282,40 +300,6 @@
               <a class="pill" data-format="geojson" download>GeoJSON</a>
             </div>
           </aside>
-        </section>
-
-        <section class="desk">
-          <div class="desk-ledger">
-            <h2 class="section-title">On this pass</h2>
-            <div id="ledger"></div>
-          </div>
-          <div class="desk-dossier">
-            <h2 class="section-title">Community</h2>
-            <div id="dossier" aria-live="polite"></div>
-          </div>
-        </section>
-
-        <section class="method" aria-labelledby="method-title">
-          <h2 id="method-title" class="section-title">How the radar decides</h2>
-          <div class="method-columns">
-            <p>
-              Calm water reflects the radar pulse away from the satellite and shows up dark. On every pass we map that
-              water, look for a continuous water path from each community's landing to
-              <span data-hub-name>the hub town</span>, and measure the narrowest point of that path.
-            </p>
-            <p>
-              A community counts as isolated only when two passes in a row show no water route. Places that never show a
-              route the radar can resolve, and places away from any water, are left out of the counts.
-            </p>
-            <p>
-              The radar sees water, not depth. A channel can still be there and be too shallow for boats, which is why
-              narrow routes are flagged as at risk. Check against river gauges and local reports before acting.
-            </p>
-            <p>
-              Water under floating plants or flooded forest shows on its own layer: the radar sees the water beneath,
-              but such stretches can be closed to boats, so they are never counted as a route.
-            </p>
-          </div>
         </section>
       </div>
 
@@ -351,12 +335,45 @@
     </main>
 
     <footer class="footer telemetry">
-      <span
+      <button id="method-open" class="footer-link" type="button" aria-haspopup="dialog">How the radar decides</button>
+      <span class="footer-sources"
         >Radar: NISAR L2 GCOV (NASA/ISRO), ASF DAAC · Places: © OpenStreetMap contributors · River level:
         <span data-gauge-source>the river gauge</span></span
       >
       <span id="record-updated" hidden></span>
       <span>Prototype for NASA Space Apps 2026 · not an official alert system</span>
     </footer>
+
+    <dialog id="method" class="method" aria-labelledby="method-title">
+      <div class="method-body">
+        <form class="method-head" method="dialog">
+          <h2 id="method-title" class="section-title">How the radar decides</h2>
+          <button class="method-close" aria-label="Close">×</button>
+        </form>
+        <div class="method-columns">
+          <p>
+            Calm water reflects the radar pulse away from the satellite and shows up dark. On every pass we map that
+            water, look for a continuous water path from each community's landing to
+            <span data-hub-name>the hub town</span>, and measure the narrowest point of that path.
+          </p>
+          <p>
+            A community counts as isolated only when two passes in a row show no water route. Places that never show a
+            route the radar can resolve, and places away from any water, are left out of the counts.
+          </p>
+          <p>
+            The radar sees water, not depth. A channel can still be there and be too shallow for boats, which is why
+            narrow routes are flagged as at risk. Check against river gauges and local reports before acting.
+          </p>
+          <p>
+            Water under floating plants or flooded forest shows on its own layer: the radar sees the water beneath, but
+            such stretches can be closed to boats, so they are never counted as a route.
+          </p>
+        </div>
+        <p class="method-sources telemetry">
+          Radar: NISAR L2 GCOV (NASA/ISRO), ASF DAAC · Places: © OpenStreetMap contributors · River level:
+          <span data-gauge-source>the river gauge</span>
+        </p>
+      </div>
+    </dialog>
   </body>
 </html>

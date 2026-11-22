@@ -5,6 +5,16 @@ import { STATUSES, statusOf } from "../status.js";
 const FALLBACK_ZOOM = 9;
 const COMMUNITY_ZOOM = 12;
 const HUB_SIZE = 16;
+// The card of the selected community (px): its width, and the room it keeps clear of the panels over the map. The map
+// moves to make that room: the clock and the layers at the top, and the key on the right. A map without the width for
+// the card and the key hides the key while the card is open, and a phone's every panel (one-screen.css).
+const CARD_WIDTH = 320;
+const CARD_CLEARANCE = { top: 66, side: 14, bottom: 14, key: 290 };
+const CARD_WIDE_MAP = 670;
+const CARD_PHONE_MAP = 500;
+// What the card's frame and tip take of its height
+const CARD_FRAME = 60;
+const CARD_MIN_HEIGHT = 140;
 // Metres per pixel of a 256 px tile at zoom 0 on the equator
 const EQUATOR_METRES_PER_PIXEL = 156_543.03;
 
@@ -42,6 +52,11 @@ let visibleIds = null;
 let selectedId = null;
 let widthClassesM = [];
 let onImageError = () => {};
+// The card: the community it is for and its content (null: closed), drawn in Leaflet's `popup`
+let card = null;
+let popup;
+let flying = false;
+let onCardClose = () => {};
 const markers = new Map();
 const images = new Map();
 
@@ -88,7 +103,8 @@ export function tooltipFor(community, classesM = []) {
 
 /**
  * Draws the area, its hub and every community, by status. Returns the controls the page drives it with.
- * `onImageError(layerId)` hears of every image the API fails to serve.
+ * `onImageError(layerId)` hears of every image the API fails to serve, and `onCardClose()` of the community card
+ * being closed on the map (its button, Escape, a click elsewhere, or its community filtered out).
  */
 export async function createMap({
   area,
@@ -97,10 +113,14 @@ export async function createMap({
   onSelect,
   theme: initialTheme = "dark",
   onImageError: report,
+  onCardClose: reportClose,
 }) {
   // A new map starts from nothing: no tiles, images or markers of a previous one
   theme = initialTheme;
   onImageError = report ?? (() => {});
+  onCardClose = reportClose ?? (() => {});
+  card = null;
+  flying = false;
   baseTiles = null;
   basemap = "map";
   cartoRefused = false;
@@ -147,8 +167,12 @@ export async function createMap({
       })
       .addTo(hubLayer);
   }
+  popup = L.popup({ className: "dossier-popup", offset: [0, -4] });
+  popup.on("remove", cardRemoved);
   setCommunities(communities, onSelect);
   map.on("zoomend", onZoom);
+  // A window that changed size (or a tab that shows again) may leave the open card under a panel
+  map.on("resize", openCard);
 
   await new Promise((resolve) => setTimeout(resolve, 80));
   map.invalidateSize();
@@ -160,6 +184,8 @@ export async function createMap({
     setBasemap,
     setCommunities: (next) => setCommunities(next, onSelect),
     setVisibleIds,
+    showCard,
+    hideCard,
     showImagery,
     // After its container was hidden (another tab) or resized while hidden: Leaflet measures it again
     refreshSize: () => map.invalidateSize(),
@@ -265,16 +291,19 @@ function setCommunities(communities, onSelect) {
 function setVisibleIds(ids) {
   visibleIds = ids ? new Set(ids) : null;
   drawMarkers();
+  if (card && !isVisible(card.id)) dismissCard();
 }
+
+const isVisible = (id) => !visibleIds || visibleIds.has(id);
 
 function drawMarkers() {
   markerLayer.clearLayers();
   for (const [id, { marker }] of markers) {
-    if (!visibleIds || visibleIds.has(id)) marker.addTo(markerLayer);
+    if (isVisible(id)) marker.addTo(markerLayer);
   }
 }
 
-/** Rings the community `id` (null: none) and, with `fly`, flies to it. */
+/** Rings the community `id` (null: none) and, with `fly`, flies to it; its card waits for the map to arrive. */
 function selectCommunity(id, { fly = true } = {}) {
   const size = markerSize(map.getZoom());
   for (const changed of [selectedId, id]) {
@@ -284,12 +313,75 @@ function selectCommunity(id, { fly = true } = {}) {
     entry.marker.setZIndexOffset(zIndexFor(entry.status, changed === id));
   }
   selectedId = id;
+  flying = false;
   const entry = id && markers.get(id);
   if (!entry || !fly) return;
   const zoom = Math.max(map.getZoom(), COMMUNITY_ZOOM);
+  flying = true;
+  map.once("moveend", () => {
+    flying = false;
+    openCard();
+  });
   if (prefersLessMotion()) map.setView(entry.marker.getLatLng(), zoom);
   else map.flyTo(entry.marker.getLatLng(), zoom, { duration: 0.6 });
-  if (!visibleIds || visibleIds.has(id)) entry.marker.openTooltip();
+}
+
+/**
+ * Opens the card of community `id` next to it, with `content` (an element), or redraws it there. The map moves as
+ * little as it takes to show the card whole and clear of the panels.
+ */
+function showCard(id, content) {
+  if (!markers.has(id) || !isVisible(id)) {
+    hideCard();
+    return;
+  }
+  card = { id, content };
+  if (!flying) openCard();
+}
+
+/** Closes the card, if any, without reporting it. */
+function hideCard() {
+  card = null;
+  popup.close();
+}
+
+/** Closes the card and reports it: its community was filtered out. */
+function dismissCard() {
+  hideCard();
+  onCardClose();
+}
+
+/**
+ * Leaflet took the popup off: reported once the click is over, and only if it didn't open another card. A click on a
+ * marker closes the open card before it reaches the marker, and redrawing the markers in between would lose it.
+ */
+function cardRemoved() {
+  if (!card) return;
+  card = null;
+  queueMicrotask(() => {
+    if (!card) onCardClose();
+  });
+}
+
+function openCard() {
+  const entry = card && markers.get(card.id);
+  if (!entry) return;
+  const { x: width, y: height } = map.getSize();
+  // A map in a hidden tab has no room for it: it opens when the tab shows
+  if (!width || !height) return;
+  const { top, side, bottom, key } = CARD_CLEARANCE;
+  const above = width < CARD_PHONE_MAP ? side : top;
+  // One width whatever the community: the card doesn't jump while its history loads
+  const cardWidth = Math.min(CARD_WIDTH, width - 80);
+  Object.assign(popup.options, {
+    minWidth: cardWidth,
+    maxWidth: cardWidth,
+    maxHeight: Math.max(CARD_MIN_HEIGHT, height - above - bottom - CARD_FRAME),
+    autoPanPaddingTopLeft: [side, above],
+    autoPanPaddingBottomRight: [width >= CARD_WIDE_MAP ? key : side, bottom],
+  });
+  popup.setLatLng(entry.marker.getLatLng()).setContent(card.content);
+  if (!popup.isOpen()) popup.openOn(map);
 }
 
 /** Metres covered by one pixel of an image across its bounds (`[[south, west], [north, east]]`), or 0 if unknown. */

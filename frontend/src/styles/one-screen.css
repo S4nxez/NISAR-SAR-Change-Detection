@@ -1,0 +1,190 @@
+/* The map tab fits the window: the masthead, the bar, the scene and a one-line footer, with no page scroll. Only the
+   community list (and, when they don't fit, the panels and the card over the map) scroll, inside themselves. A window
+   too short for it (a phone on its side, a very large zoom) scrolls as any page would. The forecast tab is not
+   affected. `data-view` is the tab on screen, set by src/app.js. */
+
+/* On wide pages the masthead is as tall as the window allows, the same on both tabs so the bar doesn't jump */
+@media (min-width: 901px) {
+  .mast-title {
+    padding: clamp(16px, 2.6vh, 40px) 16px clamp(8px, 1.5vh, 18px);
+  }
+  .wordmark {
+    margin: clamp(2px, 0.6vh, 8px) 0 clamp(4px, 0.8vh, 10px);
+    font-size: clamp(34px, min(7vh, 9vw), 96px);
+  }
+  .canopy {
+    height: clamp(80px, 15vh, 150px);
+  }
+
+  /* The sentence on one line where it fits, the line on the ones at risk after it */
+  [data-view="map"] .headline {
+    grid-template-columns: minmax(0, max-content) minmax(260px, 1fr);
+    align-items: baseline;
+  }
+}
+
+/* Below this the map has no width for the card and the key side by side */
+@media (max-width: 1000px) {
+  .map-stage:has(.dossier-popup) .map-key {
+    visibility: hidden;
+  }
+  /* Nor the tab bar for the whole brand beside the tabs */
+  .tabs-brand-leaves {
+    display: none;
+  }
+}
+
+/* Smaller type, so the footer keeps to its line and the plate to two, clear of the zoom */
+@media (max-width: 1100px) {
+  [data-view="map"] .footer {
+    font-size: 9px;
+    letter-spacing: 0.03em;
+  }
+  .image-plate {
+    font-size: 9px;
+    letter-spacing: 0.02em;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1100px) {
+  .image-plate {
+    max-width: calc(100% - 304px);
+  }
+}
+
+@media (min-height: 560px) {
+  [data-view="map"] {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  [data-view="map"] > main {
+    flex: 1;
+    min-height: 0;
+  }
+
+  #panel-map,
+  #panel-map .scene {
+    height: 100%;
+  }
+
+  [data-view="map"] .headline {
+    padding-block: 12px;
+  }
+
+  /* One line: the sources are in the "How the radar decides" dialog, and in the forecast tab's footer */
+  [data-view="map"] .footer {
+    flex-wrap: nowrap;
+    align-items: center;
+    padding: 6px 28px;
+  }
+
+  [data-view="map"] .footer-sources {
+    display: none;
+  }
+}
+
+/* Where height is short, the map tab gives the masthead's to the map: the name is in the tab bar, as on scrolling. Its
+   height goes rather than the element, so the page keeps its heading. */
+@media (min-height: 560px) and (max-height: 719px), (min-height: 560px) and (max-width: 900px) {
+  [data-view="map"] .mast {
+    height: 0;
+    overflow: hidden;
+    border: 0;
+  }
+}
+
+/* On a phone the map takes what the headline and the bars leave. The layers and the key float over it, folded, and the
+   community list is a drawer that opens over it. */
+@media (min-height: 560px) and (max-width: 900px) {
+  #panel-map .scene {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .scene-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .headline {
+    gap: 4px;
+  }
+  .map-stage {
+    flex: 1;
+    min-height: 0;
+  }
+  #map {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+  .layers-panel,
+  .map-key {
+    position: absolute;
+    border-width: 1px;
+    border-radius: 6px;
+    background: var(--panel);
+  }
+  .image-plate {
+    padding: 5px 12px;
+  }
+  .map-stage:has(.dossier-popup) :is(.layers-panel, .leaflet-control-zoom) {
+    visibility: hidden;
+  }
+  .layers-panel {
+    /* Under the clock's row */
+    top: 58px;
+    right: 10px;
+    width: min(280px, calc(100% - 20px));
+    max-height: calc(100% - 68px);
+  }
+  .layer-controls {
+    grid-template-columns: 1fr;
+  }
+  .map-key {
+    right: 10px;
+    /* Above the image plate's two lines and the map's attribution */
+    bottom: 74px;
+    width: min(270px, calc(100% - 20px));
+    max-height: calc(100% - 132px);
+  }
+  .map-key:has(.panel-toggle[aria-expanded="false"]) {
+    width: auto;
+  }
+  .roster-toggle {
+    display: flex;
+    border-top: 1px solid var(--rule);
+    background: var(--deck-2);
+  }
+  .roster {
+    display: none;
+  }
+  .is-list-open .roster {
+    position: absolute;
+    z-index: 1050;
+    inset: 0 0 41px;
+    display: flex;
+    border-top: 0;
+  }
+  .roster-list {
+    max-height: none;
+  }
+  [data-view="map"] .footer {
+    flex-direction: row;
+    gap: 12px;
+    padding: 6px 16px;
+    text-align: right;
+  }
+  [data-view="map"] #record-updated {
+    display: none;
+  }
+  .footer-link {
+    flex: none;
+    text-align: left;
+  }
+}

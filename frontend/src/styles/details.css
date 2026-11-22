@@ -98,121 +98,66 @@
   gap: 8px;
 }
 
-/* The desk: the pass in figures beside the selected community's dossier */
+/* The dossier: the content of the card of the selected community, on the map. The rules name it so they win over
+   Leaflet's own for what is inside a popup. */
 
-.desk {
-  display: grid;
-  grid-template-columns: 380px minmax(0, 1fr);
-  border-bottom: 1px solid var(--rule);
+.dossier .dossier-name {
+  margin: 0 20px 4px 0;
+  font: 700 18px/1.25 var(--text);
 }
 
-.desk-ledger,
-.desk-dossier {
-  padding: 26px 30px;
-}
-
-.desk-ledger {
-  border-right: 1px solid var(--rule);
-}
-
-.ledger {
-  margin: 14px 0 0;
-}
-
-.ledger-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  gap: 2px 16px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--rule-soft);
-}
-
-.ledger-row dt {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.ledger-row dd {
-  margin: 0;
-}
-
-.ledger-value {
-  font: 600 20px var(--mono);
-  text-align: right;
-}
-
-.ledger-value small {
-  color: var(--dust);
-  font-size: 12px;
-  font-weight: 400;
-}
-
-.ledger-note {
-  grid-column: 1 / -1;
-  color: var(--dust);
-  font-size: 13px;
-}
-
-.ledger-note b {
-  color: var(--star);
-  font-family: var(--mono);
-  font-weight: 600;
-}
-
-.dossier-name {
-  margin: 14px 0 6px;
-  font: 700 26px/1.2 var(--text);
-}
-
-.dossier-copy {
-  max-width: 60ch;
+.dossier .dossier-copy {
   margin: 0;
   color: var(--dust);
 }
 
-.dossier-status {
+.dossier .dossier-status {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   margin: 0;
   font-weight: 700;
 }
 
-.dossier-warning {
-  max-width: 60ch;
-  margin: 12px 0 0;
-  padding-left: 12px;
+.dossier .dossier-warning {
+  margin: 10px 0 0;
+  padding-left: 10px;
   border-left: 2px solid var(--at-risk);
   color: var(--at-risk);
 }
 
 .dossier-facts {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 16px 28px;
-  margin: 20px 0 0;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+  margin: 14px 0 0;
+}
+
+.dossier-facts .telemetry {
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
 }
 
 .dossier-facts dd {
-  margin: 4px 0 0;
-  font: 600 14px var(--mono);
+  margin: 2px 0 0;
+  font: 600 12.5px var(--mono);
 }
 
 .history {
-  margin-top: 24px;
+  margin-top: 14px;
 }
 
-.history > .telemetry {
-  margin: 0 0 10px;
+.dossier .history > .telemetry {
+  margin: 0 0 8px;
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
 }
 
 .history-bars {
   display: flex;
   align-items: flex-end;
-  gap: 7px;
-  height: 110px;
+  gap: 6px;
+  height: 56px;
   margin: 0;
   padding: 0 4px;
   list-style: none;
@@ -244,29 +189,71 @@
   outline-offset: 1px;
 }
 
-.history-dates {
+.dossier .history > .history-dates {
   display: flex;
   justify-content: space-between;
-  margin: 8px 0 0;
+  margin: 6px 0 0;
 }
 
-/* How the radar decides */
+/* How the radar decides, a dialog opened from the footer */
 
 .method {
-  padding: 30px;
-  border-bottom: 1px solid var(--rule);
+  width: min(820px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--deck);
+  color: var(--star);
+}
+
+.method::backdrop {
+  background: rgb(5 9 18 / 0.6);
+}
+
+.method-body {
+  padding: 22px 26px 24px;
+}
+
+.method-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.method-close {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: none;
+  color: var(--dust);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.method-close:hover {
+  color: var(--star);
 }
 
 .method-columns {
-  columns: 3;
-  column-gap: 40px;
+  columns: 2;
+  column-gap: 36px;
   margin-top: 16px;
   color: var(--dust);
 }
 
 .method-columns p {
-  margin: 0 0 16px;
+  margin: 0 0 14px;
   break-inside: avoid;
+}
+
+.method-sources {
+  margin: 8px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  font-size: 9.5px;
 }
 
 /* Footer */
@@ -282,4 +269,21 @@
 
 .footer [hidden] {
   display: none;
+}
+
+.footer-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gauge);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.footer-link:hover {
+  color: var(--star);
 }

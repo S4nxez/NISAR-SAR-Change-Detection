@@ -1,7 +1,7 @@
 // The small pieces around the map: status glyphs, the image plate, the map key, and the view kept in the URL hash.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { installDom } from "./helpers/browser.js";
+import { community, installDom } from "./helpers/browser.js";
 import { glyph } from "../src/components/glyph.js";
 import { plateText, renderPlate } from "../src/components/imagePlate.js";
 import { renderMapKey } from "../src/components/mapKey.js";
@@ -59,16 +59,80 @@ test("the plate hides when the pass has no image card", () => {
   assert.equal(container.hidden, true);
 });
 
-test("the map key shows every status's glyph and names the hub", () => {
+const communities = [
+  community({ id: "a", latest: { status: "isolated", routeWidthM: null } }),
+  community({ id: "b", latest: { status: "at_risk", routeWidthM: 40 } }),
+  community({ id: "c", latest: { status: "connected", routeWidthM: 100 } }),
+  community({ id: "d", latest: null }),
+];
+const pass = { id: "p2", acquiredOn: "2026-10-23", riverLevelCm: 797, counts: { changed: 2 } };
+const previous = {
+  id: "p1",
+  acquiredOn: "2026-10-11",
+  riverLevelCm: 929,
+  counts: { isolated: 0, atRisk: 1, connected: 3, noData: 0 },
+};
+const plain = (element) => element.textContent.replace(/\s+/g, " ").trim();
+const keyRows = (container) => [...container.querySelectorAll(".key-row")].map(plain);
+
+test("the map key shows every status's glyph with its count on the pass and its change since the one before", () => {
   const container = installDom('<div id="k"></div>').querySelector("#k");
 
-  renderMapKey(container, "Tefé");
+  renderMapKey(container, { hubName: "Tefé", pass, previous, communities, gaugeName: "Tefé-Missões" });
 
-  assert.deepEqual(
-    [...container.querySelectorAll("li")].map((item) => item.textContent),
-    ["Isolated", "At risk", "Connected", "No data", "Tefé, the hub"],
-  );
+  assert.deepEqual(keyRows(container), [
+    "Isolated 1 +1",
+    "At risk 1 no change",
+    "Connected 1 −2",
+    "No data 1 +1",
+    "Changed status 2",
+    "River level 797 cm −132 cm",
+  ]);
   assert.equal(container.querySelectorAll("svg.glyph").length, 4);
+  assert.equal(plain(container.querySelector(".key-hub-row")), "Tefé, the hub");
+  assert.match(container.querySelector(".key-note").textContent, /Changes since 11 Oct.*River gauge: Tefé-Missões/);
+});
+
+test("the statuses of the key add up to the communities watched", () => {
+  const container = installDom('<div id="k"></div>').querySelector("#k");
+
+  renderMapKey(container, { hubName: "Tefé", pass, previous, communities });
+
+  const values = [...container.querySelector(".key-list").querySelectorAll(".key-value")].map((value) =>
+    Number(value.textContent),
+  );
+  assert.equal(
+    values.reduce((sum, value) => sum + value, 0),
+    communities.length,
+  );
+});
+
+test("the first pass has nothing to compare with, and a pass without a level leaves the river out of the key", () => {
+  const container = installDom('<div id="k"></div>').querySelector("#k");
+
+  renderMapKey(container, {
+    hubName: "Tefé",
+    pass: { ...pass, riverLevelCm: null, counts: null },
+    previous: null,
+    communities,
+    gaugeName: "Tefé-Missões",
+  });
+
+  assert.deepEqual(keyRows(container), ["Isolated 1", "At risk 1", "Connected 1", "No data 1"]);
+  assert.equal(plain(container.querySelector(".key-note")), "First pass on record");
+});
+
+test("without a pass it is just the key, and the names in it are safe to show", () => {
+  const container = installDom('<div id="k"></div>').querySelector("#k");
+
+  renderMapKey(container, { hubName: "<i>Tefé</i>" });
+
+  assert.deepEqual(keyRows(container), ["Isolated", "At risk", "Connected", "No data"]);
+  assert.equal(plain(container.querySelector(".key-hub-row")), "<i>Tefé</i>, the hub");
+  assert.equal(container.querySelector(".key-note"), null);
+
+  renderMapKey(container);
+  assert.equal(plain(container.querySelector(".key-hub-row")), "Hub");
 });
 
 test("the view travels in the hash: day, community and tab", () => {

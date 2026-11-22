@@ -35,9 +35,15 @@ population, distance to water...) is simply not shown.
   live in the URL hash (`#d=2026-10-23&c=<id>`), so a link opens the same view.
 - **Scene:** the day's sentence above the map, and the community list beside it (search, filters, download). The
   filters narrow the map too.
-- **Pass log:** one strip per pass, leaning the way the satellite flew, split by status, over the river level, with
-  NISAR's next expected passes (its last pass on each track plus 12-day cycles).
-- **Desk:** the pass in figures, with their change since the pass before, and the selected community's dossier.
+- **On this pass:** the map key, with the pass in figures: how many communities are in each status and how that moved
+  since the pass before, how many changed, and the river level.
+- **Community card:** picking a community, on the map or in the list, opens its dossier on the map next to it: its
+  status, its route and its history. Closing the card leaves nothing picked.
+- **How the radar decides:** the method and the sources, in a dialog opened from the footer.
+
+The map tab fits the window, without page scroll (`src/styles/one-screen.css`): the masthead shrinks with the window's
+height and docks into the tab bar when it is short, and on a phone the key and the layers fold over the map and the
+list is a drawer. A window under 560 px tall scrolls instead.
 
 ## The map
 
@@ -65,7 +71,7 @@ analysis overlays the pass serves (water, change...), named and defaulted from `
 - `src/imagery.js`: which images the map draws (radar sources, overlays, the user's choices).
 - `src/services/api.js`: the backend calls and the demo fallback. `src/services/mapService.js`: Leaflet map.
 - `src/components/`: the headline, the mission clock, the community list, the layers panel, the image plate, the map
-  key, the pass log, the ledger ("On this pass"), the dossier, and the status glyphs they share.
+  key ("On this pass"), the dossier, the early warning, the dialog, and the status glyphs they share.
 - `tests/`: `node:test` + jsdom, with Leaflet and `fetch` faked.
 
 ## Run

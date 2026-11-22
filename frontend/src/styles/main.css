@@ -275,9 +275,11 @@ a {
   align-items: center;
   gap: 8px;
   margin: 0;
+  white-space: nowrap;
 }
 
 .live-dot {
+  flex: none;
   width: 7px;
   height: 7px;
   border-radius: 50%;
