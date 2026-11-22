@@ -27,6 +27,14 @@ def test_width_strata_split_channels_by_width():
     assert not strata["narrow_lt60m"][27, 20]
 
 
+def test_the_banks_of_a_wide_channel_are_not_narrow_water():
+    water = np.zeros((40, 40), bool)
+    water[20:35, :] = True  # 300 m
+    strata = scoring.width_strata(water, 20.0)
+    assert not strata["narrow_lt60m"].any()
+    assert strata["wide_ge200m"][20, 20] and strata["wide_ge200m"][34, 20]  # the shore pixels too
+
+
 def test_water_scores_split_false_water_at_the_shore_and_far():
     ref = np.zeros((30, 30), bool)
     ref[:, :10] = True

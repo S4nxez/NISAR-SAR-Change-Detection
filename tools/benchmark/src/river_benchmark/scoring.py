@@ -8,7 +8,7 @@ import math
 
 import numpy as np
 from scipy import ndimage, stats
-from worker.adapters.imaging.water import width_mask
+from worker.adapters.imaging.water import disk, width_mask
 from worker.domain.passes import RouteResult, RouteStatus
 
 CONNECTED, AT_RISK, ISOLATED, NO_DATA = (s.value for s in RouteStatus)
@@ -51,9 +51,16 @@ def width_strata(ref_water: np.ndarray, px_m: float) -> dict[str, np.ndarray]:
     """Reference water split by channel width: narrow (< 60 m), medium (60-200 m) and wide (>= 200 m), with the width
     rule the worker uses for its own channels."""
     inside_m = ndimage.distance_transform_edt(ref_water) * px_m
-    w60 = width_mask(ref_water, inside_m, 60.0, px_m)
-    w200 = width_mask(ref_water, inside_m, 200.0, px_m)
+    w60 = channels_wider_than(ref_water, inside_m, 60.0, px_m)
+    w200 = channels_wider_than(ref_water, inside_m, 200.0, px_m)
     return {"narrow_lt60m": ref_water & ~w60, "medium_60_200m": w60 & ~w200, "wide_ge200m": w200}
+
+
+def channels_wider_than(water: np.ndarray, inside_m: np.ndarray, width_m: float, px_m: float) -> np.ndarray:
+    """Every water pixel of the channels at least width_m wide, banks included: the worker's width_mask keeps only
+    their centre line, which is grown back here to the channel (a pixel within half the width of it)."""
+    core = width_mask(water, inside_m, width_m, px_m)
+    return water & ndimage.binary_dilation(core, structure=disk(width_m / 2.0 / px_m + 1))
 
 
 def water_scores(pred: np.ndarray, ref: np.ndarray, common: np.ndarray, px_m: float) -> dict:
