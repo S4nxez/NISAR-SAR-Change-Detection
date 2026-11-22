@@ -2,7 +2,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { installDom } from "./helpers/browser.js";
-import { easeInOut, easeOut, mastFrame, offsetWithin, setUpMastScroll } from "../src/components/mastScroll.js";
+import {
+  easeInOut,
+  easeOut,
+  mastFrame,
+  offsetWithin,
+  setUpMastScroll,
+  snapTarget,
+} from "../src/components/mastScroll.js";
 
 // A masthead 250 px tall: kicker at 64, wordmark 920 x 100 at (260, 90), subtitle at 205; the brand slot is a
 // 160 x 16 box at (1240, 16) in the tab bar
@@ -92,6 +99,22 @@ test("without a masthead to scroll past, the bar is docked from the start", () =
   assert.equal(mastFrame(0, { ...LAYOUT, barTop: 0 }).progress, 1);
 });
 
+test("a stop at the top or past the masthead stays where it is", () => {
+  assert.equal(snapTarget(0, 250), null);
+  assert.equal(snapTarget(250, 250), null);
+  assert.equal(snapTarget(900, 250, -1), null);
+  assert.equal(snapTarget(100, 0), null, "no masthead, nothing to snap");
+});
+
+test("a stop half way is pulled on in the direction of travel, or back when it barely started", () => {
+  // Going down: past a quarter of the way it docks, short of it it falls back to the top
+  assert.equal(snapTarget(70, 250, 1), 250);
+  assert.equal(snapTarget(40, 250, 1), 0);
+  // Going up: past a quarter of the way back it returns to the top, short of it it stays docked
+  assert.equal(snapTarget(180, 250, -1), 0);
+  assert.equal(snapTarget(220, 250, -1), 250);
+});
+
 /** Gives an element the layout box a browser would (jsdom lays nothing out). */
 function box(element, { left = 0, top = 0, width = 0, height = 0, parent = null }) {
   const define = (name, value) => Object.defineProperty(element, name, { configurable: true, get: () => value });
@@ -122,7 +145,7 @@ const PAGE = `
   <div class="tabs"><button class="tabs-brand"><span class="tabs-brand-name">River Lifeline</span></button></div>`;
 
 /** The page laid out as LAYOUT says, with a window whose scroll the test sets. */
-function laidOutPage() {
+function laidOutPage({ scrollEnd = false, reduced = false } = {}) {
   const document = installDom(PAGE);
   const $ = (selector) => document.querySelector(selector);
   box($(".mast"), { height: 250 });
@@ -134,18 +157,28 @@ function laidOutPage() {
   box($(".tabs-brand-name"), { left: 1240, top: 16, width: 160, height: 16, parent: $(".tabs") });
   const listeners = {};
   const scrolledTo = [];
+  // Timers run only when the test says the scroll has gone quiet
+  let pending = null;
   const win = {
     scrollY: 0,
     addEventListener: (type, listener) => (listeners[type] = listener),
     requestAnimationFrame: (callback) => callback(),
-    matchMedia: () => ({ matches: false }),
+    matchMedia: () => ({ matches: reduced }),
     scrollTo: (options) => scrolledTo.push(options),
+    setTimeout: (callback) => (pending = callback),
+    clearTimeout: () => (pending = null),
   };
+  if (scrollEnd) win.onscrollend = null;
   const scrollTo = (y) => {
     win.scrollY = y;
     listeners.scroll();
   };
-  return { document, $, win, scrollTo, scrolledTo };
+  const stop = () => {
+    if (scrollEnd) listeners.scrollend();
+    else pending?.();
+    pending = null;
+  };
+  return { document, $, win, scrollTo, stop, scrolledTo, listeners };
 }
 
 test("setUpMastScroll does nothing on a page without the masthead or the brand", () => {
@@ -184,4 +217,53 @@ test("the brand takes the page back to the top", () => {
   $(".tabs-brand").click();
 
   assert.deepEqual(scrolledTo, [{ top: 0, behavior: "smooth" }]);
+});
+
+test("a scroll that stops half way glides on into the bar, and back to the top on the way up", () => {
+  const { document, win, scrollTo, stop, scrolledTo } = laidOutPage();
+  setUpMastScroll({ doc: document, win });
+
+  scrollTo(40);
+  scrollTo(120);
+  stop();
+  assert.deepEqual(scrolledTo, [{ top: 250, behavior: "smooth" }]);
+
+  scrollTo(250);
+  stop();
+  assert.equal(scrolledTo.length, 1, "docked, nothing more to do");
+
+  scrollTo(160);
+  stop();
+  assert.deepEqual(scrolledTo.at(-1), { top: 0, behavior: "smooth" });
+});
+
+test("only the stop counts: a scroll still under way is not pulled", () => {
+  const { document, win, scrollTo, scrolledTo } = laidOutPage();
+  setUpMastScroll({ doc: document, win });
+
+  scrollTo(40);
+  scrollTo(120);
+
+  assert.deepEqual(scrolledTo, []);
+});
+
+test("where the browser reports the end of a scroll, the snap waits for it", () => {
+  const { document, win, scrollTo, stop, scrolledTo, listeners } = laidOutPage({ scrollEnd: true });
+  setUpMastScroll({ doc: document, win });
+  assert.equal(typeof listeners.scrollend, "function");
+
+  scrollTo(30);
+  stop();
+
+  assert.deepEqual(scrolledTo, [{ top: 0, behavior: "smooth" }], "barely started: back to the top");
+});
+
+test("with reduced motion a stop half way stays put", () => {
+  const { document, win, scrollTo, stop, scrolledTo } = laidOutPage({ reduced: true });
+  setUpMastScroll({ doc: document, win });
+
+  scrollTo(120);
+  stop();
+
+  assert.deepEqual(scrolledTo, []);
 });

@@ -2,7 +2,7 @@
 // wordmark; the wordmark shrinks and travels to the brand slot on the right of the tab bar, where the small brand
 // (a few canopy leaves and the name) takes over; the line under the title holds its place while the tab bar slides
 // over it. `mastFrame` is the geometry, plain numbers so it can be checked on its own; `setUpMastScroll` measures the
-// page and applies a frame on every scroll.
+// page, applies a frame on every scroll and, when a scroll stops half way, pulls the page to the top or docks the bar.
 
 const clamp01 = (value) => Math.min(1, Math.max(0, value));
 const lerp = (from, to, t) => from + (to - from) * t;
@@ -67,6 +67,24 @@ export function mastFrame(scroll, layout, { reduced = false } = {}) {
   };
 }
 
+// Share of the way past which a stop carries on to the end it was heading for; short of it, it falls back
+const SNAP_PULL = 0.25;
+// Quiet time that counts as the end of a scroll where the browser has no `scrollend` event
+const SNAP_IDLE_MS = 150;
+
+/**
+ * Where the page should glide to when a scroll stops at `scroll` (px), so the masthead never rests half way into the
+ * tab bar: null when it is already at the top or docked (`scroll` 0 or past `barTop`), otherwise 0 or `barTop`. The
+ * pull is magnetic: past a quarter of the way in the `direction` of travel (+1 down, -1 up) it carries on to that end;
+ * short of that it falls back.
+ */
+export function snapTarget(scroll, barTop, direction = 1) {
+  if (!(barTop > 0) || scroll <= 0 || scroll >= barTop) return null;
+  const progress = scroll / barTop;
+  if (direction < 0) return progress <= 1 - SNAP_PULL ? 0 : barTop;
+  return progress >= SNAP_PULL ? barTop : 0;
+}
+
 /** An element's offset from `ancestor` (or the page), from the layout boxes: transforms don't change it. */
 export function offsetWithin(element, ancestor = null) {
   let left = 0;
@@ -95,6 +113,9 @@ export function setUpMastScroll({ doc = globalThis.document, win = globalThis.wi
 
   let layout = null;
   let queued = false;
+  let lastY = win.scrollY ?? 0;
+  let direction = 1;
+  let idle = null;
   const reduced = () => win.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
   function measure() {
@@ -127,12 +148,29 @@ export function setUpMastScroll({ doc = globalThis.document, win = globalThis.wi
     doc.documentElement.classList.toggle("mast-docked", frame.progress >= 1);
   }
 
+  // Once the scroll stops, a masthead left half way glides to the top or into the bar (with reduced motion nothing
+  // moves, so nothing is ever half way)
+  function snap() {
+    if (!layout || reduced()) return;
+    const target = snapTarget(win.scrollY ?? 0, layout.barTop, direction);
+    if (target !== null) win.scrollTo?.({ top: target, behavior: "smooth" });
+  }
+
+  const hasScrollEnd = "onscrollend" in win;
   const schedule = () => {
+    const y = win.scrollY ?? 0;
+    if (y !== lastY) direction = Math.sign(y - lastY);
+    lastY = y;
+    if (!hasScrollEnd) {
+      (win.clearTimeout ?? clearTimeout)(idle);
+      idle = (win.setTimeout ?? setTimeout)(snap, SNAP_IDLE_MS);
+    }
     if (queued) return;
     queued = true;
     (win.requestAnimationFrame ?? ((callback) => setTimeout(callback, 0)))(update);
   };
   win.addEventListener?.("scroll", schedule, { passive: true });
+  if (hasScrollEnd) win.addEventListener?.("scrollend", snap);
   win.addEventListener?.("resize", measure);
   doc.fonts?.ready?.then(measure);
   brand.addEventListener("click", () => win.scrollTo?.({ top: 0, behavior: reduced() ? "auto" : "smooth" }));
