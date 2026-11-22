@@ -1,9 +1,8 @@
-// The forecast of one community in detail, and the notes on how it is made.
+// The forecast of one community in detail.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { assessment, community, installDom } from "./helpers/browser.js";
 import { outlookText, radarPoints, renderCommunityForecast, verdictOf } from "../src/components/communityForecast.js";
-import { renderNotes } from "../src/components/forecastNotes.js";
 import { prioritiesOf } from "../src/priorities.js";
 import { REPORT } from "./helpers/earlyWarning.js";
 
@@ -185,17 +184,4 @@ test("one with no cut-off expected says so, and an empty forecast too", () => {
   assert.equal(factsOf(container)["Cut off expected"], "No");
   assert.equal(factsOf(container)["Cut off below"], "—");
   assert.match(drawn({ id: "nobody" }).container.textContent, /No community in this forecast/);
-});
-
-test("the notes give the method and the limits as published, and hide without either", () => {
-  const container = installDom('<div id="part"><div id="notes"></div></div>').querySelector("#notes");
-  renderNotes(container, REPORT);
-  assert.equal(container.parentElement.hidden, false);
-  assert.match(container.textContent, /The river twin\./);
-  assert.equal(container.querySelectorAll("li").length, 2);
-  renderNotes(container, { method: { limitations: ["<i>x</i>"] } });
-  assert.equal(container.querySelector("i"), null);
-  renderNotes(container, null);
-  assert.equal(container.parentElement.hidden, true);
-  assert.doesNotThrow(() => renderNotes(null, REPORT));
 });

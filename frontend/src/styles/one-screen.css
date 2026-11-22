@@ -3,11 +3,6 @@
    phone on its side, a very large zoom) scrolls as any page would. `data-view` is the tab on screen, set by
    src/app.js. */
 
-/* The footer belongs to the forecast tab: the map's ends with the figures of the pass */
-[data-view="map"] .footer {
-  display: none;
-}
-
 /* On wide pages the masthead is as tall as the window allows, the same on both tabs so the bar doesn't jump */
 @media (min-width: 901px) {
   .mast-title {

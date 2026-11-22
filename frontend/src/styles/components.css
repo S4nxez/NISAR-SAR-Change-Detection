@@ -555,7 +555,7 @@ main {
 
 .roster-list {
   /* Positioned, so the rows' visually hidden labels (absolute) scroll inside the list instead of stretching the
-     page below the footer */
+     page */
   position: relative;
   flex: 1;
   min-height: 0;

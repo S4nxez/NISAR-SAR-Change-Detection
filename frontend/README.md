@@ -39,8 +39,6 @@ population, distance to water...) is simply not shown.
   and how that moved since the pass before, how many changed, and the river level).
 - **Community card:** picking a community, on the map or in the list, opens its dossier on the map next to it: its
   status, its route and its history. Closing the card leaves nothing picked.
-- **How it works:** how the radar decides, how the forecast is made and its limits, and the sources, in a dialog opened
-  from the footer of the forecast tab.
 
 The forecast tab has views of its own (`#t=forecast&s=<view>`):
 

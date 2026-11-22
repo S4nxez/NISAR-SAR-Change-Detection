@@ -566,15 +566,6 @@
     flex: 1;
     min-height: 0;
   }
-
-  [data-section] .footer {
-    flex-wrap: nowrap;
-    padding: 6px 28px;
-  }
-
-  [data-section] .footer-sources {
-    display: none;
-  }
 }
 
 @media (max-width: 1250px) {

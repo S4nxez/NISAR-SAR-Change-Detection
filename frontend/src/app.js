@@ -3,18 +3,16 @@
 // Two tabs: the map of the pass on screen (the main view) and the forecast (the experimental early warning).
 import { neighbourPass, passForDay, renderClock, selectablePasses } from "./components/clock.js";
 import { filterCommunities, renderCommunityList, renderListFilters } from "./components/communityList.js";
-import { setUpDialog } from "./components/dialog.js";
 import { renderDossier } from "./components/dossier.js";
 import { renderCommunityForecast } from "./components/communityForecast.js";
 import { setUpCommunitySearch } from "./components/communitySearch.js";
-import { renderNotes } from "./components/forecastNotes.js";
 import { renderHeadline } from "./components/headline.js";
 import { renderLayerControls } from "./components/layerControls.js";
 import { renderMapKey } from "./components/mapKey.js";
 import { renderPriorities } from "./components/prioritiesPanel.js";
 import { setUpMastScroll } from "./components/mastScroll.js";
 import { setUpTabs } from "./components/tabs.js";
-import { formatDay, formatShortDay, formatUtcTime } from "./format.js";
+import { escapeHtml, formatShortDay } from "./format.js";
 import { readHash, writeHash } from "./hashState.js";
 import { imageryChoices, layersToShow } from "./imagery.js";
 import { exportUrl, loadEarlyWarning, loadHistory, loadOverview, loadPass } from "./services/api.js";
@@ -343,12 +341,6 @@ async function setUpEarlyWarning() {
   const report = await loadEarlyWarning();
   earlyWarning.report = report;
   earlyWarning.loaded = true;
-  renderNotes($("#forecast-notes"), report);
-  const issued = $("#forecast-issued");
-  if (issued) {
-    issued.hidden = !report;
-    if (report) issued.textContent = `Experimental · forecast of ${formatDay(report.issued_at)}`;
-  }
   renderForecast();
   if (!report) return;
   earlyWarning.radar = await loadForecastRadar(report);
@@ -366,7 +358,7 @@ function renderControls() {
       passes: passes(),
       passId: state.passId,
       basemap: state.basemap,
-      credits: BASEMAP_CREDITS[state.basemap],
+      credits: credits(),
       imagery: state.imagery,
       choices: state.choices,
       unavailable: state.unavailable,
@@ -512,28 +504,25 @@ function togglePlay() {
   }, PLAY_STEP_MS);
 }
 
-/** The area's names and sources wherever the page says them. */
+/** What the page says of the area and its data. */
 function applyArea() {
-  const { overview } = state;
-  const names = {
-    "[data-hub-name]": hubName(),
-    "[data-gauge-name]": area()?.gauge?.name,
-    "[data-gauge-source]": [area()?.gauge?.provider, area()?.gauge?.name].filter(Boolean).join(", "),
-  };
-  for (const [selector, text] of Object.entries(names)) {
-    if (!text) continue;
-    document.querySelectorAll(selector).forEach((element) => (element.textContent = text));
-  }
   if (area()?.name) document.title = `River Lifeline | ${area().name}`;
   // Only said when it isn't the live record, so the demo data is never taken for it
   const notice = $("#demo-notice");
   if (notice) notice.hidden = state.live;
-  const updated = $("#record-updated");
-  if (updated) {
-    const stamp = overview.recordUpdatedAt;
-    updated.hidden = !stamp;
-    if (stamp) updated.textContent = `Record updated ${stamp.slice(0, 10)} ${formatUtcTime(stamp) ?? ""}`.trim();
-  }
+}
+
+/** Whose the basemap on screen and the data are, as their licences ask to say: at the foot of the layers panel (HTML). */
+function credits() {
+  const gauge = [area()?.gauge?.provider, area()?.gauge?.name].filter(Boolean).join(", ");
+  return [
+    BASEMAP_CREDITS[state.basemap],
+    "Radar: NISAR L2 GCOV (NASA/ISRO), ASF DAAC",
+    "Places: © OpenStreetMap contributors",
+    gauge && `River level: ${escapeHtml(gauge)}`,
+  ]
+    .filter(Boolean)
+    .join("<br />");
 }
 
 /** The light/dark switch: the page and the basemap follow it. */
@@ -680,7 +669,6 @@ async function init() {
   setUpPanelToggle($("#layers-toggle"), false);
   setUpListDrawer();
   setUpForecastSearch();
-  setUpDialog($("#method-open"), $("#method"));
   setUpSearch();
   setUpResize();
 

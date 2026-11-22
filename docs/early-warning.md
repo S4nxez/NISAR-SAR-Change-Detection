@@ -4,8 +4,8 @@
 running the drought response in Tefé which communities were going to lose their water route?
 
 It is a proof of concept, kept apart from the main record: it never changes a status, a count or a colour of the main
-view, and the page shows it in its own **Forecast** tab next to the map's (`#t=forecast` links to it), whose detail
-says "Experimental". Without a published file the tab says so.
+view, and the page shows it in its own **Forecast** tab next to the map's (`#t=forecast` links to it). Without a
+published file the tab says so.
 
 ## Method
 

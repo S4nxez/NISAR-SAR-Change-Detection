@@ -17,7 +17,6 @@ import { loadEarlyWarning } from "../src/services/api.js";
 import { REPORT } from "./helpers/earlyWarning.js";
 
 const PAGE = `
-  <span data-hub-name></span><span data-gauge-name></span><span data-gauge-source></span>
   <div id="clock"></div>
   <button id="theme-toggle" type="button" role="switch" aria-checked="true"></button>
   <div role="tablist">
@@ -39,13 +38,12 @@ const PAGE = `
     <div id="early-warning">
       <section id="section-priorities"><div id="priorities"></div></section>
       <section id="section-communities" hidden>
-        <input id="community-search" /><ul id="community-options" hidden></ul><p id="forecast-issued" hidden></p>
+        <input id="community-search" /><ul id="community-options" hidden></ul>
         <div id="community-forecast"><p>Loading</p></div>
       </section>
     </div>
   </div>
-  <div id="part" hidden><div id="forecast-notes"></div></div>
-  <span id="record-updated" hidden></span>`;
+  `;
 
 const API = "./api/v1/aois/tefe";
 const OVERVIEW = apiOverview([
@@ -110,8 +108,6 @@ test("on 404 both views of the forecast say no early warning is published", asyn
   assert.match($(document, "#priorities").textContent, /No early warning has been published/);
   $(document, "#subtab-communities").click();
   assert.match($(document, "#community-forecast").textContent, /No early warning has been published/);
-  assert.equal($(document, "#forecast-issued").hidden, true);
-  assert.equal($(document, "#part").hidden, true);
 });
 
 test("the forecast tab shows each community's forecast, and the main view says exactly the same", async () => {
@@ -129,8 +125,6 @@ test("the forecast tab shows each community's forecast, and the main view says e
   assert.equal($(document, ".cf-name").textContent, "Uarini", "the first of the priorities until one is picked");
   assert.equal($(document, "#community-search").value, "Uarini");
   assert.ok($(document, ".cf-chart svg"));
-  assert.equal($(document, "#forecast-issued").textContent, "Experimental · forecast of 1 Sep 2026");
-  assert.equal(document.querySelectorAll("#forecast-notes li").length, 2);
   assert.equal($(document, "#map-key").textContent, key);
   assert.equal(document.body.dataset.view, "forecast");
   assert.equal($(document, "#headline").textContent, headline);

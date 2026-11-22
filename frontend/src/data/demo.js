@@ -137,7 +137,6 @@ export function demoOverview() {
       latest: latestKnown(assessments(track)),
     })),
     imagery: [],
-    recordUpdatedAt: null,
   };
 }
 

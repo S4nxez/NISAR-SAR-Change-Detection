@@ -15,8 +15,7 @@ import {
 } from "./helpers/browser.js";
 
 const PAGE = `
-  <h1 class="wordmark">River Lifeline</h1><span data-hub-name></span>
-  <span data-gauge-name></span><span data-gauge-source></span>
+  <h1 class="wordmark">River Lifeline</h1>
   <p id="demo-notice" hidden>Demo data</p><div id="clock"></div>
   <button id="theme-toggle" type="button" role="switch" aria-checked="true"></button>
   <div id="headline"></div>
@@ -24,10 +23,9 @@ const PAGE = `
   <button id="layers-toggle" aria-controls="layer-controls" aria-expanded="true">Layers</button>
   <div id="layer-controls"></div><div id="map-key"></div>
   <div class="scene"><button id="roster-toggle" aria-expanded="false">List</button></div>
-  <button id="method-open">How the radar decides</button><dialog id="method"></dialog>
   <span id="list-count"></span><input id="list-search" /><div id="list-filters"></div><div id="community-list"></div>
   <div id="list-download" hidden><a data-format="csv"></a><a data-format="geojson"></a></div>
-  <span id="record-updated" hidden></span>`;
+  `;
 
 const API = "./api/v1/aois/tefe";
 const OVERVIEW = apiOverview([
@@ -134,14 +132,10 @@ test("shows the live monitor: the day's sentence, the communities most in need f
   assert.match(document.querySelector("#map-key").textContent, /Isolated\s*2\s*\+2\s*At risk/);
   assert.match(document.querySelector("#map-key").textContent, /River level at Tefé-Missões/);
   assert.equal(document.querySelector(".key-change").title, "Since the pass of 28 Aug");
-  assert.match(document.querySelector("#record-updated").textContent, /Record updated 2026-11-15 04:54 UTC/);
 });
 
-test("names the hub, the gauge and the area from the API wherever the page says them", async () => {
+test("the page is named after the area", async () => {
   const { document } = await startApp(liveApi);
-
-  assert.equal(document.querySelector("[data-gauge-name]").textContent, "Tefé-Missões");
-  assert.equal(document.querySelector("[data-gauge-source]").textContent, "ANA, Tefé-Missões");
   assert.equal(document.title, "River Lifeline | Tefé");
 });
 
@@ -218,16 +212,6 @@ test("on a phone the list is a drawer: it opens and folds, and picking a communi
   document.querySelectorAll("#community-list button")[0].click();
   assert.equal(scene.classList.contains("is-list-open"), false);
   assert.equal(toggle.getAttribute("aria-expanded"), "false");
-});
-
-test("how the radar decides opens in a dialog", async () => {
-  const { document } = await startApp(liveApi);
-  let opened = 0;
-  document.querySelector("#method").showModal = () => (opened += 1);
-
-  document.querySelector("#method-open").click();
-
-  assert.equal(opened, 1);
 });
 
 test("the clock steps to another pass: its statuses, figures and images, keeping the selection", async () => {
@@ -359,9 +343,10 @@ test("the layers panel credits the basemap on screen", async () => {
   const credits = () => document.querySelector("#layer-controls .control-credits").textContent;
   assert.equal(map.options.attributionControl, false);
   assert.match(credits(), /OpenStreetMap.*CARTO/);
+  assert.match(credits(), /NISAR L2 GCOV.*Places: © OpenStreetMap contributors.*River level: ANA, Tefé-Missões/);
 
   document.querySelector('[data-basemap="satellite"]').click();
-  assert.match(credits(), /EOX/);
+  assert.match(credits(), /EOX.*Places: © OpenStreetMap contributors/);
 });
 
 test("the layers panel starts folded, so the map shows first, and unfolds and folds", async () => {

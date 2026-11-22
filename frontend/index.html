@@ -355,7 +355,6 @@
                   />
                   <ul id="community-options" class="cf-options" role="listbox" aria-label="Communities" hidden></ul>
                 </div>
-                <p id="forecast-issued" class="telemetry" hidden></p>
               </div>
               <div id="community-forecast" class="cf-detail"><p class="ew-empty">Loading the early warning…</p></div>
             </div>
@@ -363,52 +362,5 @@
         </div>
       </div>
     </main>
-
-    <footer class="footer telemetry">
-      <button id="method-open" class="footer-link" type="button" aria-haspopup="dialog">How it works</button>
-      <span class="footer-sources"
-        >Radar: NISAR L2 GCOV (NASA/ISRO), ASF DAAC · Places: © OpenStreetMap contributors · River level:
-        <span data-gauge-source>the river gauge</span></span
-      >
-      <span id="record-updated" hidden></span>
-      <span>Prototype for NASA Space Apps 2026 · not an official alert system</span>
-    </footer>
-
-    <dialog id="method" class="method" aria-labelledby="method-title">
-      <div class="method-body">
-        <form class="method-head" method="dialog">
-          <h2 id="method-title" class="section-title">How it works</h2>
-          <button class="method-close" aria-label="Close">×</button>
-        </form>
-        <h3 class="method-part">How the radar decides</h3>
-        <div class="method-columns">
-          <p>
-            Calm water reflects the radar pulse away from the satellite and shows up dark. On every pass we map that
-            water, look for a continuous water path from each community's landing to
-            <span data-hub-name>the hub town</span>, and measure the narrowest point of that path.
-          </p>
-          <p>
-            A community counts as isolated only when two passes in a row show no water route. Places that never show a
-            route the radar can resolve, and places away from any water, are left out of the counts.
-          </p>
-          <p>
-            The radar sees water, not depth. A channel can still be there and be too shallow for boats, which is why
-            narrow routes are flagged as at risk. Check against river gauges and local reports before acting.
-          </p>
-          <p>
-            Water under floating plants or flooded forest shows on its own layer: the radar sees the water beneath, but
-            such stretches can be closed to boats, so they are never counted as a route.
-          </p>
-        </div>
-        <div hidden>
-          <h3 class="method-part">How the forecast is made (experimental)</h3>
-          <div id="forecast-notes" class="method-notes"></div>
-        </div>
-        <p class="method-sources telemetry">
-          Radar: NISAR L2 GCOV (NASA/ISRO), ASF DAAC · Places: © OpenStreetMap contributors · River level:
-          <span data-gauge-source>the river gauge</span>
-        </p>
-      </div>
-    </dialog>
   </body>
 </html>

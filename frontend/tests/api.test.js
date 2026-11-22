@@ -68,7 +68,6 @@ test("the overview is built from the AOI, its summary and the latest pass's comm
   assert.equal(live, true);
   assert.deepEqual(overview.hub, { id: "tefe", name: "Tefé", kind: "hub", lat: -3.354, lng: -64.711 });
   assert.equal(overview.passId, "nisar-2026-09-09");
-  assert.equal(overview.recordUpdatedAt, "2026-11-15T04:54:27Z");
   assert.deepEqual(overview.communities, [
     {
       id: "caiambe",

@@ -181,7 +181,6 @@ function overviewOf(aoi, summary, collection, meta, passList, latestDetail) {
     layerCatalog,
     communities: communitiesOf(collection),
     imagery: imageryOf(latestDetail, layerCatalog),
-    recordUpdatedAt: summary.catalog_generated_at ?? null,
   };
 }
 
