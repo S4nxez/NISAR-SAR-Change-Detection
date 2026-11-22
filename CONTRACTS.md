@@ -16,7 +16,8 @@ served as published by `GET /api/v1/aois/{aoi}/early-warning`: from the data fol
 (`RIVER_SOURCE=files`), from `RIVER_EARLY_WARNING_DIR` in the pipeline mode; `404` when the area has none. It is a separate, experimental product:
 nothing in it changes a status, a count or a colour of the main record.
 
-`schema_version` `1.0.0`. A reader refuses another major version. Required: `schema_version`, `aoi_id` (the area's id),
+`schema_version` `1.1.0` (1.1 adds the thresholds' ranges and what they rest on, `method.thresholds` and
+`validation.threshold_confusion`; a 1.0 reader ignores them). A reader refuses another major version. Required: `schema_version`, `aoi_id` (the area's id),
 `experimental` (always `true`), `method`, `issued_at`, `communities`, `hindcast`.
 
 | Field | Meaning |
@@ -25,15 +26,19 @@ nothing in it changes a status, a count or a colour of the main record.
 | `method.summary`, `method.limitations[]` | The method in plain words, and its limits, shown with it |
 | `method.level_step_cm`, `method.levels_swept_cm` | The 10 cm grid of gauge levels swept, `[lowest, highest]` |
 | `method.occurrence_no_data_share` | Share of the area without water occurrence (treated as never water) |
+| `method.thresholds` | How the levels were reached: `prior` (`river_twin`), `prior_sd_cm` (spread of the prior around the twin's levels) and `prior_sd_learnt`, `error_rates` (`{nisar, sentinel1}`: chance an observation is read wrong), `levels_cm` (`[lowest, highest]` candidate level) and `observations` (`{nisar, sentinel1}` counted before `issued_at`) |
 | `gauge.station_code`, `gauge.datum_note` | The gauge, and how its record was put on the current datum |
 | `issued_at` | Date of the forecast: only data available on that day was used |
 | `level_forecast[]` | `{date, p10_cm, p50_cm, p90_cm}` for each day after `issued_at` (120 days) |
 | `observed_level[]` | `{date, level_cm}` around `issued_at` (120 days either side) |
 | `communities[]` | One per community of the area file, sorted by `expected_cutoff_date` (none last) |
 | `communities[].class` | Whole-record class (`monitored`, `unresolved`, `inland`, `no_data`); only `monitored` ones get thresholds and warnings |
-| `communities[].at_risk_below_cm`, `isolated_below_cm` | Gauge level at or below which the river twin sees the community at risk (route under the safe width) or cut off; null when it never is within the levels swept |
+| `communities[].at_risk_below_cm`, `isolated_below_cm` | Gauge level at or below which the community is at risk (route under the safe width) or cut off: the median of the belief the twin's level and the observations before `issued_at` leave (the at-risk one never below the cut-off one); null when it most likely never is within the gauge record |
+| `communities[].at_risk_below_range_cm`, `isolated_below_range_cm` | `[p10, p90]` of that belief; a null end stands for "never" (below every level of the record). Null for a community without levels |
+| `communities[].twin` | `{at_risk_below_cm, isolated_below_cm}` of the river twin alone (the prior); null for a community without levels |
+| `communities[].observations` | `{nisar, sentinel1}`: the passes and scenes before `issued_at` that judged the community; null for a community without levels |
 | `communities[].bottleneck` | `{location: [lon, lat], width_class_m}`: approximate point where its safe-width water ends closest to the hub, and the width level of its route, at the at-risk level; null without one |
-| `communities[].warnings[]` | `{horizon_days (7, 14, 30), p_at_risk, p_isolated}`: chance the level is below each threshold at that horizon |
+| `communities[].warnings[]` | `{horizon_days (7, 14, 30), p_at_risk, p_isolated}`: chance the level is below each threshold at that horizon, the threshold's uncertainty included (`p_at_risk` never below `p_isolated`) |
 | `communities[].expected_cutoff_date` | First day the median forecast falls below `isolated_below_cm`; null if it never does |
 | `hindcast.issues[]` | Past issue dates (each forecast used only the data of its day) |
 | `hindcast.communities[]` | `{community_id, observed_isolated_on, first_warned_on, lead_days}` for every monitored community the radar saw isolated after the first issue |
@@ -41,5 +46,6 @@ nothing in it changes a status, a count or a colour of the main record.
 | `hindcast.summary` | `{median_lead_days, warned, observed, false_alarms, passes}` |
 | `hindcast.predicted_cutoffs` | Each issue's expected cut-off date by community |
 | `validation.mask_iou` | Mean IoU of the synthetic water against the radar's, `{area, permanent_water, seasonal_ground}`; null without masks |
-| `validation.status_confusion` | `{observed_vs_synthetic: {observed: {synthetic: count}}, agreement}` over monitored communities on every evaluated pass |
-| `validation.passes[]` | `{pass_id, date, level_cm, mask_iou?}` |
+| `validation.status_confusion` | `{observed_vs_synthetic: {observed: {synthetic: count}}, agreement, agreement_by_sensor}`: every observation of a monitored community against the twin's status |
+| `validation.threshold_confusion` | `{observed_vs_predicted: {observed: {predicted: count}}, agreement, agreement_by_sensor, held_out}`: every observation against the status the thresholds give once it is left out of them |
+| `validation.passes[]` | `{pass_id, date, sensor, level_cm, mask_iou?}`, NISAR passes and Sentinel-1 scenes |
