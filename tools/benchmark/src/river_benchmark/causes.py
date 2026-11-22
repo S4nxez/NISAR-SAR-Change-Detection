@@ -169,69 +169,112 @@ def _dilate(mask: np.ndarray, structure) -> np.ndarray:
     return out
 
 
-def bridge_pixels(path, free, starts, ends, structure=EIGHT_NEIGHBOURS, max_px=250):
-    """The fewest non-free pixels a route through `path` must cross from `starts` to `ends` (0-1 breadth-first search:
-    free pixels cost nothing, the others one each). Returns that set of pixels (bool array; empty when a free route
-    exists), or None when no route exists or it needs more than max_px of them."""
-    st = np.asarray(structure, bool)
-    free = free & path
-    ends = ends & path
-    frontier = starts & path
-    if not ends.any() or not frontier.any():
-        return None
-    lab, _ = ndimage.label(free, st)
-    level = np.full(path.shape, -1, np.int32)
-    reached = np.zeros(path.shape, bool)
-    k = 0
-    while True:
-        touch = (frontier | _dilate(frontier, st)) & free & ~reached
+class BridgeSearch:
+    """The fewest non-free pixels a route through `path` must cross from `starts` (0-1 breadth-first search: free
+    pixels cost nothing, the others one each), searched once for every end: all the communities of a pass share the
+    hub, the path and the free pixels, and only their ends differ. The search goes level by level only as far as the
+    ends asked for need, and never beyond max_px."""
+
+    def __init__(self, path, free, starts, structure=EIGHT_NEIGHBOURS, max_px=250):
+        self.st = np.asarray(structure, bool)
+        self.path, self.max_px = path, max_px
+        self.free = free & path
+        self.level = np.full(path.shape, -1, np.int32)
+        self.reached = np.zeros(path.shape, bool)
+        # every connected group of pixels of one level gets its own id; for the way back, each level keeps its
+        # non-free pixels in row-major order with their group ids, those next to the level below apart (_back)
+        self._group = np.zeros(path.shape, np.int32)
+        self._groups = 0
+        self._back: dict[int, tuple] = {}
+        self._frontier = starts & path
+        self._below = None
+        self._k = 0
+        self._lab = None
+
+    def _done(self) -> bool:
+        return self._k > self.max_px or not self._frontier.any()
+
+    def _step(self) -> None:
+        """Search the next level: the frontier and every free pixel connected to it."""
+        if self._lab is None:
+            self._lab, _ = ndimage.label(self.free, self.st)
+        frontier, reached, lab = self._frontier, self.reached, self._lab
+        touch = (frontier | _dilate(frontier, self.st)) & self.free & ~reached
         ids = np.unique(lab[touch])
         ids = ids[ids > 0]
         if ids.size:
             frontier = frontier | (np.isin(lab, ids) & ~reached)
-        level[frontier] = k
+        self.level[frontier] = self._k
         reached |= frontier
-        if (reached & ends).any():
-            break
-        k += 1
-        if k > max_px:
-            return None
-        frontier = _dilate(frontier, st) & path & ~reached & ~free
-        if not frontier.any():
-            return None
-    culprits = np.zeros(path.shape, bool)
-    hit = np.flatnonzero((reached & ends).ravel())
-    cur = np.unravel_index(hit[np.argmin(level.ravel()[hit])], path.shape)
-    while level[cur] > 0:
-        k = level[cur]
-        same = level == k
+        if self._k > 0:
+            self._index_level(frontier)
+        self._below = frontier
+        self._frontier = _dilate(frontier, self.st) & self.path & ~reached & ~self.free
+        self._k += 1
+
+    def _index_level(self, same) -> None:
+        # the box has one pixel of margin around the level, so the dilation of the level below is exact on it
         box = _box(same)
-        lab_k, _ = ndimage.label(same[box], st)
-        region = np.zeros(path.shape, bool)
-        region[box] = lab_k == lab_k[cur[0] - box[0].start, cur[1] - box[1].start]
-        seeds = region & ~free
-        cand = seeds & _dilate(level == k - 1, st)
-        pick = np.flatnonzero((cand if cand.any() else seeds).ravel())[0]
-        s = np.unravel_index(pick, path.shape)
-        culprits[s] = True
-        r0, c0 = s
-        nbr = None
-        for dr in (-1, 0, 1):
-            for dc in (-1, 0, 1):
-                r, c = r0 + dr, c0 + dc
-                if (
-                    (dr or dc)
-                    and st[dr + 1, dc + 1]
-                    and 0 <= r < path.shape[0]
-                    and 0 <= c < path.shape[1]
-                    and 0 <= level[r, c] < k
-                    and (nbr is None or level[r, c] > level[nbr])
-                ):
-                    nbr = (r, c)
-        if nbr is None:  # cannot happen for a pixel reached at level k > 0; stop rather than loop
-            break
-        cur = nbr
-    return culprits
+        lab_k, n = ndimage.label(same[box], self.st)
+        inside = lab_k > 0
+        self._group[box][inside] = lab_k[inside] + self._groups
+        self._groups += n
+        seeds = same[box] & ~self.free[box]
+        near = seeds & ndimage.binary_dilation(self._below[box], self.st)
+        width = self.path.shape[1]
+
+        def flat(mask):
+            rr, cc = np.nonzero(mask)
+            return (rr + box[0].start) * width + cc + box[1].start, lab_k[rr, cc] + self._groups - n
+
+        self._back[self._k] = (flat(near), flat(seeds))
+
+    def culprits(self, ends):
+        """That set of pixels for a route to `ends` (bool array; empty when a free route exists), or None when no route
+        exists or it needs more than max_px of them."""
+        ends = ends & self.path
+        if not ends.any():
+            return None
+        while not (self.reached & ends).any() and not self._done():
+            self._step()
+        level, st, shape = self.level, self.st, self.path.shape
+        hit = np.flatnonzero((ends & self.reached).ravel())
+        if not hit.size:
+            return None
+        cur = np.unravel_index(hit[np.argmin(level.ravel()[hit])], shape)
+        culprits = np.zeros(shape, bool)
+        while level[cur] > 0:
+            k = level[cur]
+            # the first non-free pixel of cur's group of level k next to level k - 1, else its first non-free pixel
+            group = self._group[cur]
+            (near, near_group), (seeds, seeds_group) = self._back[k]
+            mine = near[near_group == group]
+            if not mine.size:
+                mine = seeds[seeds_group == group]
+            s = np.unravel_index(mine[0], shape)
+            culprits[s] = True
+            nbr = None
+            for dr in (-1, 0, 1):
+                for dc in (-1, 0, 1):
+                    r, c = s[0] + dr, s[1] + dc
+                    if (
+                        (dr or dc)
+                        and st[dr + 1, dc + 1]
+                        and 0 <= r < shape[0]
+                        and 0 <= c < shape[1]
+                        and 0 <= level[r, c] < k
+                        and (nbr is None or level[r, c] > level[nbr])
+                    ):
+                        nbr = (r, c)
+            if nbr is None:  # cannot happen for a pixel reached at level k > 0; stop rather than loop
+                break
+            cur = nbr
+        return culprits
+
+
+def bridge_pixels(path, free, starts, ends, structure=EIGHT_NEIGHBOURS, max_px=250):
+    """BridgeSearch for a single end."""
+    return BridgeSearch(path, free, starts, structure, max_px).culprits(ends)
 
 
 def disk_mask(shape, row: int, col: int, radius_px: float) -> np.ndarray:
@@ -387,7 +430,7 @@ def cases(
     method, px_m = area.spec.method, area.grid.pixel_m
     starts = disk_mask(nisar.shape, hub[0], hub[1], hub[2] / px_m)
     access_px = method.access_radius_m / px_m
-    masks = {}
+    searches = {}  # one route search per kind of case, shared by its communities
     for c, (row, col) in zip(area.spec.communities, targets, strict=True):
         a, b = pred.get(c.id), ref_status.get(c.id)
         if not a or not b or NO_STATUS in (a[0], b[0]) or inland_in_both(a, b, method.access_radius_m):
@@ -395,10 +438,10 @@ def cases(
         kind = case_kind(a[0], b[0])
         if kind is None:
             continue
-        if kind not in masks:
-            masks[kind] = case_masks(kind, nisar, ref_water, px_m, method.safe_width_m)
-        path, free, st, _ = masks[kind]
-        culprits = bridge_pixels(path, free, starts, disk_mask(nisar.shape, row, col, access_px), st, max_px)
+        if kind not in searches:
+            path, free, st, _ = case_masks(kind, nisar, ref_water, px_m, method.safe_width_m)
+            searches[kind] = BridgeSearch(path, free, starts, st, max_px)
+        culprits = searches[kind].culprits(disk_mask(nisar.shape, row, col, access_px))
         cause, counts = explain_case(kind, culprits, nisar, ref_water, cond)
         if culprits is not None and culprits.any():
             lon, lat = area.lonlat(*central_pixel(culprits))

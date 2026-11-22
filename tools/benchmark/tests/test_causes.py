@@ -62,6 +62,37 @@ def test_bridge_pixels_find_the_fewest_crossings():
     assert causes.bridge_pixels(blocked, free, starts, ends) is None
 
 
+def test_one_search_serves_every_end_as_separate_searches_would():
+    rng = np.random.default_rng(7)
+    path = rng.random((40, 60)) < 0.8
+    free = path & (rng.random((40, 60)) < 0.6)
+    starts = np.zeros_like(path)
+    starts[18:22, :3] = True
+    ends = []
+    for r, c in ((5, 55), (35, 50), (20, 30), (2, 10), (38, 2)):
+        e = np.zeros_like(path)
+        e[max(0, r - 1) : r + 2, max(0, c - 1) : c + 2] = True
+        ends.append(e)
+    for order in (ends, ends[::-1]):  # the levels searched for one end never change another's answer
+        shared = causes.BridgeSearch(path, free, starts)
+        for e in order:
+            alone = causes.bridge_pixels(path, free, starts, e)
+            got = shared.culprits(e)
+            assert (got is None and alone is None) or np.array_equal(got, alone)
+
+
+def test_a_shared_search_searches_only_as_far_as_asked_and_never_past_max_px():
+    path = np.ones((3, 30), bool)
+    free = np.zeros_like(path)  # every pixel costs one
+    starts, near, far = np.zeros_like(path), np.zeros_like(path), np.zeros_like(path)
+    starts[1, 0] = near[1, 3] = far[1, 29] = True
+    search = causes.BridgeSearch(path, free, starts, max_px=10)
+    assert search.culprits(near).sum() == 3
+    assert search.level.max() == 3
+    assert search.culprits(far) is None
+    assert search.level.max() == 10
+
+
 def test_case_kinds():
     assert causes.case_kind("connected", "isolated") == "false_route"
     assert causes.case_kind("isolated", "at_risk") == "false_isolated"
