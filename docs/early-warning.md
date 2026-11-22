@@ -33,10 +33,26 @@ published file the tab says so.
    reported as the median of its belief (the at-risk level never below the cut-off one) with its 10–90 % range and the
    number of observations of each sensor behind it. Every new pass or scene moves the belief: run the early warning
    again (`domain/observed_thresholds.py`).
-4. **Level forecast.** The gauge anomaly against the day-of-year climatology persists: the forecast for day `t + h` is
-   the climatology of that day plus the anomaly of day `t`. Its 10/50/90 % range comes from the errors of the same
-   forecast issued every 5 days over the whole record, using only data before each issue date. This is a baseline, not
-   a hydrological model: an ensemble forecast (Pappenberger et al., 2015; Chevuturi et al., 2022, 2023) would replace it.
+4. **Level forecast** (`adapters/forecast/recession_forecast.py`). A missed cut-off is worse than a false alarm, so
+   the forecast is built to see a fast fall coming and never to be too sure of itself:
+   - **Recessions.** The anomaly against the day-of-year climatology is carried forward and changed by what the record
+     says follows it: per horizon and per season (issues within ±30 days of the day of the year, years before the
+     issue's), a ridge regression of the change of the anomaly on the anomaly today, its trend over the last 10 days
+     and the trend of the anomaly at each upstream gauge of the Solimões (Fonte Boa, Santo Antônio do Içá, Tabatinga):
+     the fall on its way down the river. The ridge pulls every coefficient towards persistence where the record does
+     not support it. Without the upstream trends that day (a gap, a datum jump in the window), the fit without them is
+     used; without the local trend, persistence.
+   - **Uncertainty.** The 5/10/50/90/95 % range comes from the out-of-sample errors of this same forecast (each past
+     forecast made with the fit of its own year), issued every 5 days in the same season, and from those of the 60
+     issues of that season most like today by anomaly and trend (a dry, falling river is compared with dry, falling
+     rivers). The lower quantiles are the lower of the two, the upper ones the higher, the median the analogues'.
+   - **Calibration.** The lower tail is then widened, never narrowed, by the factor that made past forecasts of the
+     season fall below their 10 % and 5 % quantiles as often as they claimed.
+
+   Anomaly persistence (`adapters/forecast/anomaly_persistence.py`: the same climatology and anomaly, carried
+   unchanged, with the spread of its errors over every season) stays as the baseline the long hindcast compares it
+   with (Pappenberger et al., 2015). An ensemble hydrological forecast (Chevuturi et al., 2022, 2023) is the next
+   step.
 5. **Warnings.** For each monitored community and horizon (7, 14, 30 days), the chance the level falls below each
    threshold, from the forecast quantiles, each candidate level of the threshold weighed by its probability: an
    uncertain threshold spreads the chance. `expected_cutoff_date` is the first day the median falls below
@@ -54,12 +70,39 @@ published file the tab says so.
 Only communities the whole record classes as `monitored` get thresholds; `unresolved`, `inland` and `no_data` ones are
 listed with their class only.
 
+## Long hindcast of the level forecast
+
+The radar hindcast above has one season. The level forecast alone can be scored over decades
+(`application/use_cases/assess_level_forecasts.py`): issued every 5 days from 1990, each time with only what was known
+that day, against the falls of the river below the communities' cut-off levels, with no radar involved.
+
+- **Falls**: each time the river fell below a level after a month above it, was it warned of in the 30 days before
+  (the chance of being below the level on some day up to the fall at least a warning probability), and how far ahead?
+- **Events by horizon**: from each issue with the river above a level, the chance of falling below it within 7, 14
+  and 30 days against what happened: detection (POD), false alarm ratio, Brier score and a reliability table.
+- **Coverage**: how often the river ended below the 5 % and 10 % quantiles, on every issue and with the river falling.
+
+`early_warning.json` carries it (`level_hindcast`) for the published forecast and anomaly persistence. On Tefé, issues
+from 1990 to 2026, on the cut-off levels of the fixture's communities (21 levels from 720 to 1500 cm):
+
+| Forecast (1990–2026, 2509 issues, 598 falls) | Falls warned (p ≥ 0.2) | ≥ 7 days ahead | Median error 7 / 14 days | Below p10, river falling (nominal 10 %) | False alarms at 7 days (p ≥ 0.2) |
+|---|---|---|---|---|---|
+| anomaly_persistence | 66 % | 52 % | 18.4 / 34.3 cm | 22 % | 41 % |
+| recession_aware | 98 % | 91 % | 9.9 / 21.4 cm | 7 % | 40 % |
+
+Persistence is too sure of itself when the river falls: it ends below its own 10 % quantile about twice as often as it
+claims. The recession-aware forecast warns of nearly every fall at the same lead, and its band errs on the safe side.
+In the droughts of 2010 and 2023 persistence warned of no fall below 770 cm; the new forecast warned of each one at
+least 9 days ahead (29 days in 2023). The warning probability itself (which chance warns) is still a choice to make
+with these tables: 0.2 detects about 98 % of the falls.
+
 ## Data
 
 | Input | Source |
 |---|---|
 | Water occurrence | JRC Global Surface Water v1.4, occurrence 1984–2021 (Pekel et al., 2016), the area's `<id>_occurrence.png` |
 | Gauge record | ANA HidroWeb, station 12900001 (Tefé), daily levels, plus the project's own telemetry since 2025 (`fixtures/data/aois/tefe/gauge_history.json`, built by `scripts/fetch_gauge_history.py`) |
+| Upstream gauges | ANA HidroWeb, Solimões stations 12351000 (Fonte Boa), 11500000 (Santo Antônio do Içá) and 10100000 (Tabatinga), daily levels since 1980 (`fixtures/data/aois/tefe/upstream/<code>.json`, same script). Only their trends are read, so their datums do not matter; a jump of more than 1 m between close readings is a datum change and the trends across it are left out |
 | Radar truth | The evaluated NISAR passes of the main pipeline (water masks and community statuses) |
 | Sentinel-1 archive | Sentinel-1 RTC (Planetary Computer) since `SCENE_ARCHIVE_FROM`, every date judged on its own by `assess_scene` (community statuses only, no raster kept) |
 
@@ -78,9 +121,20 @@ python -m worker early-warning \
   --occurrence ../server/src/main/resources/areas/tefe_occurrence.png \
   --gauge ../fixtures/data/aois/tefe/gauge_history.json \
   --observations observations.json \
+  --upstream ../fixtures/data/aois/tefe/upstream/12351000.json,../fixtures/data/aois/tefe/upstream/11500000.json,../fixtures/data/aois/tefe/upstream/10100000.json \
   --issued-at 2026-09-01 \
   --out ../fixtures/data/aois/tefe/early_warning.json
+# The long hindcast of the level forecast alone, in a minute or two (no river twin)
+python -m worker level-hindcast \
+  --gauge ../fixtures/data/aois/tefe/gauge_history.json \
+  --upstream ../fixtures/data/aois/tefe/upstream/12351000.json,../fixtures/data/aois/tefe/upstream/11500000.json,../fixtures/data/aois/tefe/upstream/10100000.json \
+  --levels 720,870,1000,1270 --out level_hindcast.json
 ```
+
+`--upstream` lists the upstream gauge histories (`python scripts/fetch_gauge_history.py --station <code> --out
+<file>`). `--level-hindcast first,last` sets the issues of the long hindcast (default from 1990 to 30 days before the
+last gauge day; `none` leaves it out). `level-hindcast` also scores the recession-aware forecast without the upstream
+gauges, to see what they add.
 
 The observations file lists the record's `classes` and its passes and scenes: per entry its `pass_id`, `date`,
 `sensor` (`nisar`, the default, or `sentinel1`), `statuses` and optionally a `water` mask file (`.npy` or `.npz` with
@@ -116,7 +170,10 @@ The results on the real passes are in the pull request that introduced this sect
 - The range of a threshold takes every observation's error as independent of the others'. Errors that repeat (a lake
   lagging the gauge every dry season) make it narrower than it should be.
 - The river twin assumes the water at a given gauge level is the same every year; sandbanks and channels move.
-- The forecast persists today's anomaly: it cannot see a rain event coming, and its range comes from past errors.
+- The level forecast learns from the gauges' past: it cannot see a rain event coming, and a fall faster than any on
+  record is still underestimated. ANA's historical series of the upstream gauges ends a few months back (June–July 2026
+  for the fixture): a forecast issued after it goes without them, with the wider range of the fit without them. Using
+  them live needs their telemetry, which the backend does not read yet.
 - One gauge stands for the whole area; lakes and side channels can lag behind or lead the main river.
 - The hindcast covers one dry season and a few radar passes: its numbers are an illustration, not a skill score.
 

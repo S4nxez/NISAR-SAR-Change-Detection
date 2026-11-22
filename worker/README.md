@@ -93,8 +93,9 @@ ruff format . && ruff check .            # formatting and lint (the pre-commit h
 WORKER_TOKEN=dev BACKEND_URL=http://localhost:8080 python -m worker
 ```
 
-Two offline commands build the experimental early warning (`docs/early-warning.md`): `python -m worker observations`
-reads the record's observations from the backend, `python -m worker early-warning` writes `early_warning.json`.
+Offline commands build the experimental early warning (`docs/early-warning.md`): `python -m worker observations`
+reads the record's observations from the backend, `python -m worker early-warning` writes `early_warning.json`, and
+`python -m worker level-hindcast` scores the level forecast alone over decades of the gauge record.
 
 Settings: `WORKER_TOKEN` (required), `BACKEND_URL`, `POLL_INTERVAL_SECONDS` (5). Nothing is written to disk.
 

@@ -16,8 +16,9 @@ served as published by `GET /api/v1/aois/{aoi}/early-warning`: from the data fol
 (`RIVER_SOURCE=files`), from `RIVER_EARLY_WARNING_DIR` in the pipeline mode; `404` when the area has none. It is a separate, experimental product:
 nothing in it changes a status, a count or a colour of the main record.
 
-`schema_version` `1.1.0` (1.1 adds the thresholds' ranges and what they rest on, `method.thresholds` and
-`validation.threshold_confusion`; a 1.0 reader ignores them). A reader refuses another major version. Required: `schema_version`, `aoi_id` (the area's id),
+`schema_version` `1.2.0` (1.1 adds the thresholds' ranges and what they rest on, `method.thresholds` and
+`validation.threshold_confusion`; 1.2 adds the 5 and 95 % quantiles of the level forecast, `method.level_forecast` and
+`level_hindcast`; an older reader ignores them). A reader refuses another major version. Required: `schema_version`, `aoi_id` (the area's id),
 `experimental` (always `true`), `method`, `issued_at`, `communities`, `hindcast`.
 
 | Field | Meaning |
@@ -29,7 +30,8 @@ nothing in it changes a status, a count or a colour of the main record.
 | `method.thresholds` | How the levels were reached: `prior` (`river_twin`), `prior_sd_cm` (spread of the prior around the twin's levels) and `prior_sd_learnt`, `error_rates` (`{nisar, sentinel1}`: chance an observation is read wrong), `levels_cm` (`[lowest, highest]` candidate level) and `observations` (`{nisar, sentinel1}` counted before `issued_at`) |
 | `gauge.station_code`, `gauge.datum_note` | The gauge, and how its record was put on the current datum |
 | `issued_at` | Date of the forecast: only data available on that day was used |
-| `level_forecast[]` | `{date, p10_cm, p50_cm, p90_cm}` for each day after `issued_at` (120 days) |
+| `level_forecast[]` | `{date, p05_cm?, p10_cm, p50_cm, p90_cm, p95_cm?}` for each day after `issued_at` (120 days) |
+| `method.level_forecast` | `{model, upstream_stations?, upstream_on_issue?}`: the forecast (`recession_aware` or `anomaly_persistence`), the upstream gauges it reads and whether it could on `issued_at` |
 | `observed_level[]` | `{date, level_cm}` around `issued_at` (120 days either side) |
 | `communities[]` | One per community of the area file, sorted by `expected_cutoff_date` (none last) |
 | `communities[].class` | Whole-record class (`monitored`, `unresolved`, `inland`, `no_data`); only `monitored` ones get thresholds and warnings |
@@ -49,3 +51,4 @@ nothing in it changes a status, a count or a colour of the main record.
 | `validation.status_confusion` | `{observed_vs_synthetic: {observed: {synthetic: count}}, agreement, agreement_by_sensor}`: every observation of a monitored community against the twin's status |
 | `validation.threshold_confusion` | `{observed_vs_predicted: {observed: {predicted: count}}, agreement, agreement_by_sensor, held_out}`: every observation against the status the thresholds give once it is left out of them |
 | `validation.passes[]` | `{pass_id, date, sensor, level_cm, mask_iou?}`, NISAR passes and Sentinel-1 scenes |
+| `level_hindcast` | The long hindcast of the level forecast, or null: `issues {first, last, every_days, count}`, `levels_cm` (the communities' cut-off levels), `horizons_days`, `lead_days`, `probabilities` and per forecast in `models`: `issues` used, `quantile_coverage[h].{all, falling}` (`n`, `below_p05`, `below_p10`, `above_p90`, `above_p95`), `median_abs_error_cm[h]`, `events[h]` (`n`, `base_rate`, `brier`, `reliability[] {p_from, p_to, n, forecast, observed}`, `by_probability[] {p, hits, misses, false_alarms, correct_negatives, pod, far}`) and `falls` (`count`, `by_probability[] {p, warned, pod, median_lead_days, warned_7_days_ahead}`) |

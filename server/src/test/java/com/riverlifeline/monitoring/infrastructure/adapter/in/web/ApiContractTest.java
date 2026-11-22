@@ -219,7 +219,7 @@ class ApiContractTest {
         mvc.perform(get(TEFE + "/early-warning"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType("application/json"))
-                .andExpect(jsonPath("$.schema_version").value("1.1.0"))
+                .andExpect(jsonPath("$.schema_version").value("1.2.0"))
                 .andExpect(jsonPath("$.aoi_id").value("tefe"))
                 .andExpect(jsonPath("$.experimental").value(true))
                 .andExpect(jsonPath("$.hindcast.issues.length()").value(3))
