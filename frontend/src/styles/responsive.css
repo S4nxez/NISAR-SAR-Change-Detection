@@ -7,7 +7,7 @@
 }
 
 @media (max-width: 900px) {
-  /* The tab bar stacks: the status and the switch, then the tabs on their own full-width row */
+  /* The tab bar stacks: the brand and the switch, then the tabs on their own full-width row */
   .mast-title {
     padding: 52px 16px 20px;
   }
@@ -20,6 +20,10 @@
     grid-column: 1 / -1;
     grid-row: 2;
     justify-self: center;
+  }
+  .tabs-end {
+    grid-column: 2;
+    grid-row: 1;
   }
   .tab {
     padding: 0 14px;
@@ -34,12 +38,7 @@
     display: block;
   }
   .headline {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "meta"
-      "title"
-      "sub";
-    padding: 18px 16px;
+    padding: 14px 16px;
   }
   .map-stage {
     display: flex;
@@ -114,7 +113,7 @@
 }
 
 @media (max-width: 480px) {
-  /* The bar's first row holds the status, the name and the switch */
+  /* The bar's first row may hold the demo notice, the name and the switch */
   .tabs-end {
     gap: 12px;
   }

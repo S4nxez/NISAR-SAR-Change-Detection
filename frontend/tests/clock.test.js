@@ -88,6 +88,14 @@ test("the play button is an icon named Play record, for screen readers and in it
   assert.ok(play.querySelector("svg[aria-hidden='true']"));
 });
 
+test("the day picker has no caption on screen, but is still named for a screen reader", () => {
+  const container = installDom('<div id="c"></div>').querySelector("#c");
+  renderClock(container, { passes, passId: "b", day: "2026-10-11", today: "2026-11-15", playing: false }, {});
+
+  assert.doesNotMatch(container.textContent, /Situation/);
+  assert.equal(container.querySelector(".clock-day").getAttribute("aria-label"), "Situation on");
+});
+
 test("while playing, the button says Pause and is pressed", () => {
   const container = installDom('<div id="c"></div>').querySelector("#c");
   renderClock(

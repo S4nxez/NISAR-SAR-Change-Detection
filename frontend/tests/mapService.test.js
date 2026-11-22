@@ -85,8 +85,9 @@ test("draws the map in #map, framed on the area's bounds once laid out, wheel zo
   assert.equal(leaflet.invalidated, true);
 });
 
-test("keeps the zoom buttons bottom left", () => {
-  assert.deepEqual(leaflet.zoomControl, { position: "bottomleft" });
+test("has no zoom buttons: the wheel, a pinch and the keyboard zoom it", () => {
+  assert.equal(leaflet.options.zoomControl, false);
+  assert.equal(leaflet.options.scrollWheelZoom, true);
 });
 
 test("the radar images get their own pane, between the basemap and the markers", () => {

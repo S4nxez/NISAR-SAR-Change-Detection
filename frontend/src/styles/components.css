@@ -87,22 +87,6 @@ main {
   font-family: var(--text);
 }
 
-.leaflet-bar {
-  border: 1px solid var(--rule) !important;
-  border-radius: 4px !important;
-  box-shadow: none !important;
-}
-
-.leaflet-bar a {
-  background: var(--deck) !important;
-  color: var(--star) !important;
-  border-color: var(--rule) !important;
-}
-
-.leaflet-bar a:hover {
-  background: var(--deck-2) !important;
-}
-
 /* OpenStreetMap fallback (mapService.js) has no night style: darken its tiles, not the markers or the radar */
 :root[data-theme="dark"] .map-fallback .leaflet-tile-pane {
   filter: invert(1) hue-rotate(180deg) brightness(0.72) contrast(0.9) saturate(0.3);

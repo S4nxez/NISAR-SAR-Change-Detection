@@ -132,7 +132,6 @@ export async function createMap({
   images.clear();
   map = L.map("map", { zoomControl: false, attributionControl: false, scrollWheelZoom: true, zoomSnap: 0.25 });
   frame(area, hub, communities);
-  L.control.zoom({ position: "bottomleft" }).addTo(map);
   map.createPane(IMAGERY_PANE).style.zIndex = 300;
   drawBasemap();
   imageryLayer = L.layerGroup().addTo(map);

@@ -17,8 +17,8 @@ import { loadEarlyWarning } from "../src/services/api.js";
 import { REPORT } from "./helpers/earlyWarning.js";
 
 const PAGE = `
-  <span data-area-name></span><span data-hub-name></span><span data-gauge-name></span><span data-gauge-source></span>
-  <span id="data-mode"></span><div id="clock"></div>
+  <span data-hub-name></span><span data-gauge-name></span><span data-gauge-source></span>
+  <div id="clock"></div>
   <button id="theme-toggle" type="button" role="switch" aria-checked="true"></button>
   <div role="tablist">
     <button id="tab-map" role="tab" data-tab="map" aria-controls="panel-map">Map</button>

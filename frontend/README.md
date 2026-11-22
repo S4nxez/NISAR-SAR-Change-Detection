@@ -30,8 +30,8 @@ population, distance to water...) is simply not shown.
 
 ## The page
 
-- **Mast:** the name, large and centred under the canopy, then the mission clock: "Situation on ‹ day ›" (a day shows
-  the latest evaluated pass on or before it) and Play record (one pass every 1.3 s). The day and the selected community
+- **Mast:** the name, large and centred under the canopy. Over the map, the mission clock: "‹ day ›" (a day shows the
+  latest evaluated pass on or before it) and Play record (one pass every 1.3 s). The day and the selected community
   live in the URL hash (`#d=2026-10-23&c=<id>`), so a link opens the same view.
 - **Scene:** the day's sentence above the map, and the community list beside it (search, filters, download). The
   filters narrow the map too.

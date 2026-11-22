@@ -15,9 +15,9 @@ import {
 } from "./helpers/browser.js";
 
 const PAGE = `
-  <h1 class="wordmark">River Lifeline</h1><span data-area-name>Somewhere</span><span data-hub-name></span>
+  <h1 class="wordmark">River Lifeline</h1><span data-hub-name></span>
   <span data-gauge-name></span><span data-gauge-source></span>
-  <span id="data-mode"></span><div id="clock"></div>
+  <p id="demo-notice" hidden>Demo data</p><div id="clock"></div>
   <button id="theme-toggle" type="button" role="switch" aria-checked="true"></button>
   <div id="headline"></div>
   <div id="map"></div>
@@ -126,9 +126,8 @@ async function startLive(options) {
 test("shows the live monitor: the day's sentence, the communities most in need first, the pass in figures", async () => {
   const { document } = await startApp(liveApi);
 
-  assert.equal(document.querySelector("#data-mode").textContent, "Live record");
+  assert.equal(document.querySelector("#demo-notice").hidden, true);
   assert.equal(document.querySelector(".headline-count").textContent, "2");
-  assert.match(document.querySelector("#headline").textContent, /9 Sep 2026 · 4 communities watched/);
   assert.match(document.querySelector("#headline").textContent, /communities have lost the water route to Tefé\./);
   assert.deepEqual(names(document), ["Nogueira", "Uarini", "Caiambé", "Alvarães"]);
   assert.equal(document.querySelector("#list-count").textContent, "4 of 4");
@@ -137,10 +136,9 @@ test("shows the live monitor: the day's sentence, the communities most in need f
   assert.match(document.querySelector("#record-updated").textContent, /Record updated 2026-11-15 04:54 UTC/);
 });
 
-test("names the area, the hub and the gauge from the API wherever the page says them", async () => {
+test("names the hub, the gauge and the area from the API wherever the page says them", async () => {
   const { document } = await startApp(liveApi);
 
-  assert.equal(document.querySelector("[data-area-name]").textContent, "Tefé");
   assert.equal(document.querySelector("[data-gauge-name]").textContent, "Tefé-Missões");
   assert.equal(document.querySelector("[data-gauge-source]").textContent, "ANA, Tefé-Missões");
   assert.equal(document.title, "River Lifeline | Tefé");
@@ -237,7 +235,7 @@ test("the clock steps to another pass: its statuses, figures and images, keeping
   document.querySelectorAll("#community-list button")[0].click();
 
   document.querySelector('.clock-step[data-step="-1"]').click();
-  await waitFor(() => /28 Aug 2026/.test(document.querySelector("#headline").textContent));
+  await waitFor(() => /First pass on record/.test(document.querySelector("#map-key").textContent));
 
   assert.ok(requests.includes(`${API}/passes/nisar-2026-08-28/communities`));
   assert.equal(document.querySelector(".headline-count").textContent, "0");
@@ -261,7 +259,7 @@ test("the page opens on the latest complete pass and the clock offers only the c
     apiPassItem("2026-09-09", { layerIds: ["radar_hh", "water"] }),
   ];
   const { document } = await startApp((url) => (url === `${API}/passes` ? { items } : liveApi(url)));
-  await waitFor(() => /28 Aug 2026/.test(document.querySelector("#headline").textContent));
+  await waitFor(() => window.location.hash === "#d=2026-08-28");
 
   const field = document.querySelector(".clock-date");
   assert.deepEqual(
@@ -283,11 +281,11 @@ test("play record runs from the first pass to the last, one every 1.3 s, then st
   t.mock.timers.enable({ apis: ["setInterval"] });
 
   document.querySelector(".clock-play").click();
-  await waitFor(() => /28 Aug 2026/.test(document.querySelector("#headline").textContent));
+  await waitFor(() => /First pass on record/.test(document.querySelector("#map-key").textContent));
   assert.equal(document.querySelector(".clock-play").getAttribute("aria-label"), "Pause");
 
   t.mock.timers.tick(1300);
-  await waitFor(() => /9 Sep 2026/.test(document.querySelector("#headline").textContent));
+  await waitFor(() => /Changes since 28 Aug/.test(document.querySelector("#map-key").textContent));
   assert.equal(document.querySelector(".clock-play").getAttribute("aria-label"), "Play record");
 });
 
@@ -397,7 +395,7 @@ test("falls back to the demo data when the API is unreachable, and its passes st
   t.mock.method(console, "info", () => {});
   const { document, requests } = await startApp(down);
 
-  assert.equal(document.querySelector("#data-mode").textContent, "Demo data");
+  assert.equal(document.querySelector("#demo-notice").hidden, false);
   assert.equal(document.querySelector("#list-count").textContent, "4 of 4");
   assert.equal(document.querySelector("#list-download").hidden, true);
   assert.match(document.querySelector("#layer-controls").textContent, /Demo data/);
@@ -405,7 +403,7 @@ test("falls back to the demo data when the API is unreachable, and its passes st
   assert.ok(requests.every((url) => !url.includes("/communities/")));
 
   document.querySelector('.clock-step[data-step="-1"]').click();
-  await waitFor(() => /28 Aug 2026/.test(document.querySelector("#headline").textContent));
+  await waitFor(() => /Changes since 16 Aug/.test(document.querySelector("#map-key").textContent));
 });
 
 test("tells the user when the map cannot load", async (t) => {

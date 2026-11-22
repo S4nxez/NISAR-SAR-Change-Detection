@@ -2,23 +2,16 @@
 
 .headline {
   display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  grid-template-areas:
-    "meta meta"
-    "title sub";
-  align-items: end;
-  gap: 8px 32px;
-  padding: 20px 30px;
+  gap: 6px;
+  padding: 16px 30px;
   border-bottom: 1px solid var(--rule);
 }
 
 .headline-meta {
-  grid-area: meta;
   margin: 0;
 }
 
 .headline-title {
-  grid-area: title;
   margin: 0;
   font: 700 clamp(22px, 2.4vw, 34px) / 1.15 var(--text);
   text-wrap: balance;
@@ -41,7 +34,6 @@
 }
 
 .headline-sub {
-  grid-area: sub;
   max-width: 52ch;
   margin: 0;
   color: var(--dust);

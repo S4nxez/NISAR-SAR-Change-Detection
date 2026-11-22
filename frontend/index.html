@@ -160,16 +160,14 @@
         </g>
       </svg>
       <div class="mast-title">
-        <p class="mast-kicker telemetry">NASA Space Apps 2026 · <span data-area-region>Amazonas</span></p>
         <h1 class="wordmark"><span class="wordmark-text">River Lifeline</span></h1>
-        <p class="mast-sub telemetry">NISAR L-band radar · <span data-area-name>Tefé</span></p>
       </div>
     </header>
 
-    <!-- Shared by every tab: the data's status, the views and the night/day switch -->
+    <!-- Shared by every tab: the notice of the demo data (hidden with the live record), the views and the switch -->
     <div class="tabs">
-      <p class="mast-status telemetry">
-        <span class="live-dot" aria-hidden="true"></span><span id="data-mode">Loading</span>
+      <p id="demo-notice" class="mast-status telemetry" hidden>
+        <span class="demo-dot" aria-hidden="true"></span><span>Demo data</span>
       </p>
       <div class="tabs-track">
         <div class="tabs-list" role="tablist" aria-label="Views">

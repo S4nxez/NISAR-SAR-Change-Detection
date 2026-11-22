@@ -79,7 +79,6 @@ function renderHeadlineBand() {
     pass: currentPass(),
     communities: state.communities,
     hubName: hubName(),
-    thresholdM: area()?.connectedMinWidthM ?? null,
     day: state.day,
   });
 }
@@ -393,7 +392,6 @@ function togglePlay() {
 function applyArea() {
   const { overview } = state;
   const names = {
-    "[data-area-name]": area()?.name,
     "[data-hub-name]": hubName(),
     "[data-gauge-name]": area()?.gauge?.name,
     "[data-gauge-source]": [area()?.gauge?.provider, area()?.gauge?.name].filter(Boolean).join(", "),
@@ -403,8 +401,9 @@ function applyArea() {
     document.querySelectorAll(selector).forEach((element) => (element.textContent = text));
   }
   if (area()?.name) document.title = `River Lifeline | ${area().name}`;
-  const mode = $("#data-mode");
-  if (mode) mode.textContent = state.live ? "Live record" : "Demo data";
+  // Only said when it isn't the live record, so the demo data is never taken for it
+  const notice = $("#demo-notice");
+  if (notice) notice.hidden = state.live;
   const updated = $("#record-updated");
   if (updated) {
     const stamp = overview.recordUpdatedAt;

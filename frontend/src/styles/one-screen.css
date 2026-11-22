@@ -11,21 +11,18 @@
 /* On wide pages the masthead is as tall as the window allows, the same on both tabs so the bar doesn't jump */
 @media (min-width: 901px) {
   .mast-title {
-    padding: clamp(16px, 2.6vh, 40px) 16px clamp(8px, 1.5vh, 18px);
+    padding: clamp(18px, 3.4vh, 44px) 16px clamp(12px, 2.4vh, 30px);
   }
   .wordmark {
-    margin: clamp(2px, 0.6vh, 8px) 0 clamp(4px, 0.8vh, 10px);
+    margin: 0;
     font-size: clamp(34px, min(7vh, 9vw), 96px);
   }
   .canopy {
     height: clamp(80px, 15vh, 150px);
   }
 
-  /* The sentence on one line where it fits, the line on the ones at risk after it. The map starts at the window's edge;
-     the text over and under it lines up with the tab bar's. */
+  /* The map starts at the window's edge; the text over and under it keeps the tab bar's margin */
   [data-view="map"] .headline {
-    grid-template-columns: minmax(0, max-content) minmax(260px, 1fr);
-    align-items: baseline;
     padding-left: 28px;
   }
 
@@ -183,9 +180,6 @@
     flex-direction: column;
     min-height: 0;
   }
-  .headline {
-    gap: 4px;
-  }
   .map-stage {
     flex: 1;
     min-height: 0;
@@ -195,7 +189,7 @@
     height: auto;
     min-height: 0;
   }
-  .map-stage:has(.dossier-popup) :is(.layers-panel, .leaflet-control-zoom) {
+  .map-stage:has(.dossier-popup) .layers-panel {
     visibility: hidden;
   }
   .layers-panel {

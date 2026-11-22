@@ -28,7 +28,6 @@ export function installLeaflet({ zoom = 2 } = {}) {
     markers: [],
     images: [],
     panes: {},
-    zoomControl: null,
     flights: [],
     circles: [],
     hub: null,
@@ -128,12 +127,6 @@ export function installLeaflet({ zoom = 2 } = {}) {
       recorded.mapContainer = container;
       recorded.options = options;
       return map;
-    },
-    control: {
-      zoom: (options) => {
-        recorded.zoomControl = options;
-        return { addTo: () => {} };
-      },
     },
     tileLayer: (url, options) => {
       const tiles = layer({
