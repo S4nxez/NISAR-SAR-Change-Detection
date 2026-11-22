@@ -143,7 +143,6 @@ function renderDownload() {
 /** The map key, with the figures of the pass on screen. */
 function renderKey() {
   renderMapKey($("#map-key"), {
-    hubName: hubName(),
     pass: currentPass(),
     previous: previousPass(),
     communities: state.communities,

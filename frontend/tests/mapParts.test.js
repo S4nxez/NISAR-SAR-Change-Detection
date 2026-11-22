@@ -35,7 +35,7 @@ const keyRows = (container) => [...container.querySelectorAll(".key-item")].map(
 test("the map key shows every status's glyph with its count on the pass and its change since the one before", () => {
   const container = installDom('<div id="k"></div>').querySelector("#k");
 
-  renderMapKey(container, { hubName: "Tefé", pass, previous, communities, gaugeName: "Tefé-Missões" });
+  renderMapKey(container, { pass, previous, communities, gaugeName: "Tefé-Missões" });
 
   assert.deepEqual(keyRows(container), [
     "Isolated 1 +1",
@@ -46,7 +46,7 @@ test("the map key shows every status's glyph with its count on the pass and its 
     "River level at Tefé-Missões 797 cm −132 cm",
   ]);
   assert.equal(container.querySelectorAll("svg.glyph").length, 4);
-  assert.equal(plain(container.querySelector(".key-hub-row")), "Tefé, the hub");
+  assert.doesNotMatch(container.textContent, /hub/i);
   assert.equal(container.querySelector(".key-change").title, "Since the pass of 11 Oct");
   // Nothing to compare: no tooltip
   assert.equal(container.querySelectorAll(".key-change")[4].title, "");
@@ -56,7 +56,7 @@ test("the map key shows every status's glyph with its count on the pass and its 
 test("the statuses of the key add up to the communities watched", () => {
   const container = installDom('<div id="k"></div>').querySelector("#k");
 
-  renderMapKey(container, { hubName: "Tefé", pass, previous, communities });
+  renderMapKey(container, { pass, previous, communities });
 
   // The four statuses; after them come other figures
   const values = [...container.querySelectorAll(".key-value")].slice(0, 4).map((value) => Number(value.textContent));
@@ -70,7 +70,6 @@ test("the first pass has nothing to compare with, and a pass without a level lea
   const container = installDom('<div id="k"></div>').querySelector("#k");
 
   renderMapKey(container, {
-    hubName: "Tefé",
     pass: { ...pass, riverLevelCm: null, counts: null },
     previous: null,
     communities,
@@ -81,16 +80,21 @@ test("the first pass has nothing to compare with, and a pass without a level lea
   assert.ok([...container.querySelectorAll(".key-change")].every((change) => !change.textContent && !change.title));
 });
 
-test("without a pass it is just the key, and the names in it are safe to show", () => {
+test("the gauge's name is safe to show", () => {
   const container = installDom('<div id="k"></div>').querySelector("#k");
 
-  renderMapKey(container, { hubName: "<i>Tefé</i>" });
+  renderMapKey(container, { pass, previous, communities, gaugeName: "<i>Tefé</i>" });
 
-  assert.deepEqual(keyRows(container), ["Isolated", "At risk", "Connected", "No data"]);
-  assert.equal(plain(container.querySelector(".key-hub-row")), "<i>Tefé</i>, the hub");
+  assert.equal(container.querySelector("i"), null);
+  assert.match(container.textContent, /at <i>Tefé<\/i>/);
+});
+
+test("without a pass it is just the key", () => {
+  const container = installDom('<div id="k"></div>').querySelector("#k");
 
   renderMapKey(container);
-  assert.equal(plain(container.querySelector(".key-hub-row")), "Hub");
+
+  assert.deepEqual(keyRows(container), ["Isolated", "At risk", "Connected", "No data"]);
 });
 
 test("the view travels in the hash: day, community and tab", () => {

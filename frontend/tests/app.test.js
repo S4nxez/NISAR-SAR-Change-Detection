@@ -143,7 +143,6 @@ test("names the hub, the gauge and the area from the API wherever the page says 
   assert.equal(document.querySelector("[data-gauge-name]").textContent, "Tefé-Missões");
   assert.equal(document.querySelector("[data-gauge-source]").textContent, "ANA, Tefé-Missões");
   assert.equal(document.title, "River Lifeline | Tefé");
-  assert.match(document.querySelector("#map-key").textContent, /Tefé, the hub/);
 });
 
 test("the day's download points at the backend's export of the pass on screen", async () => {

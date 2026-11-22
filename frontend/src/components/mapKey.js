@@ -1,6 +1,6 @@
 // The band under the map: the map key, with the figures of the pass on screen. The shape and colour of every status, as
 // the markers draw them, with how many communities are in it and how that moved since the pass before (its tooltip says
-// which); then how many communities changed status, the river level and the hub.
+// which); then how many communities changed status and the river level.
 import { escapeHtml, formatChange, formatLevel, formatShortDay } from "../format.js";
 import { STATUSES, STATUS_ORDER, countByStatus } from "../status.js";
 import { glyph } from "./glyph.js";
@@ -24,13 +24,10 @@ function item(label, value, change = "", since = "") {
 
 /**
  * Renders the key with the figures of `pass` (its `communities` as loaded) against `previous`, the pass before it
- * (null: the first one). `hubName` names the hub's white diamond and `gaugeName` the river gauge. Without a pass it is
- * just the key; without a river level that figure is left out.
+ * (null: the first one). `gaugeName` names the river gauge. Without a pass it is just the key; without a river level
+ * that figure is left out.
  */
-export function renderMapKey(
-  container,
-  { hubName = null, pass = null, previous = null, communities = [], gaugeName = null } = {},
-) {
+export function renderMapKey(container, { pass = null, previous = null, communities = [], gaugeName = null } = {}) {
   const counts = countByStatus(communities);
   const since = previous ? `Since the pass of ${formatShortDay(previous.acquiredOn)}` : "";
   const items = STATUS_ORDER.map((status) =>
@@ -55,8 +52,5 @@ export function renderMapKey(
       ),
     );
   }
-  container.innerHTML = `<dl class="key-list">${items.join("")}</dl>
-    <p class="key-hub-row"><i class="key-hub" aria-hidden="true"></i><span>${
-      hubName ? `${escapeHtml(hubName)}, the hub` : "Hub"
-    }</span></p>`;
+  container.innerHTML = `<dl class="key-list">${items.join("")}</dl>`;
 }
