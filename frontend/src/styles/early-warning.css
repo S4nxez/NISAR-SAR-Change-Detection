@@ -480,6 +480,13 @@
   border-top: 1px solid var(--rule);
 }
 
+/* Alone in its view, nothing to be set apart from */
+.forecast-section > .ew-notes:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
 .ew-notes[hidden] {
   display: none;
 }

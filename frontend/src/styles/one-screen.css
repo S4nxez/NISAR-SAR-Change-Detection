@@ -136,9 +136,17 @@
   }
 }
 
-/* Where height is short, the map tab gives the masthead's to the map: the name is in the tab bar, as on scrolling. Its
-   height goes rather than the element, so the page keeps its heading. */
-@media (min-height: 560px) and (max-height: 719px), (min-height: 560px) and (max-width: 900px) {
+/* Where height is short, the masthead's goes to the page: the name is in the tab bar, as on scrolling, on both tabs so
+   the bar doesn't jump. Its height goes rather than the element, so the page keeps its heading. */
+@media (min-width: 901px) and (min-height: 560px) and (max-height: 719px) {
+  .mast {
+    height: 0;
+    overflow: hidden;
+    border: 0;
+  }
+}
+
+@media (min-height: 560px) and (max-width: 900px) {
   [data-view="map"] .mast {
     height: 0;
     overflow: hidden;

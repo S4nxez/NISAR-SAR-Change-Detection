@@ -34,6 +34,7 @@
     <link rel="stylesheet" href="./src/styles/components.css" />
     <link rel="stylesheet" href="./src/styles/details.css" />
     <link rel="stylesheet" href="./src/styles/early-warning.css" />
+    <link rel="stylesheet" href="./src/styles/priorities.css" />
     <!-- Last, so the breakpoints override the rules above, and the map tab's one-screen layout overrides both -->
     <link rel="stylesheet" href="./src/styles/responsive.css" />
     <link rel="stylesheet" href="./src/styles/one-screen.css" />
@@ -297,33 +298,92 @@
       </div>
 
       <div id="panel-forecast" class="tab-panel" role="tabpanel" aria-labelledby="tab-forecast" hidden>
-        <section id="early-warning" class="early-warning" aria-labelledby="early-warning-title">
-          <div class="log-head">
-            <div>
-              <h2 id="early-warning-title" class="section-title">
-                Early warning <span class="ew-tag telemetry">Hindcast · experimental</span>
-              </h2>
-              <p class="section-copy">
-                Had this run during the 2026 dry season, how many days ahead would it have said which communities were
-                going to lose their water route? Each forecast below used only the data of its day.
-              </p>
-            </div>
+        <!-- The forecast's own views, from the glance to the detail -->
+        <div class="subtabs">
+          <div id="forecast-tabs" class="subtabs-list" role="tablist" aria-label="Forecast views">
+            <button
+              id="subtab-priorities"
+              class="subtab"
+              type="button"
+              role="tab"
+              data-tab="priorities"
+              aria-controls="section-priorities"
+              aria-selected="true"
+            >
+              Priorities
+            </button>
+            <button
+              id="subtab-communities"
+              class="subtab"
+              type="button"
+              role="tab"
+              data-tab="communities"
+              aria-controls="section-communities"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              Community by community
+            </button>
+            <button
+              id="subtab-method"
+              class="subtab"
+              type="button"
+              role="tab"
+              data-tab="method"
+              aria-controls="section-method"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              How it works
+            </button>
           </div>
-          <!-- The list takes the height of the chart column and scrolls inside it: no gap beside either -->
-          <div class="ew-columns">
-            <div class="ew-list-column">
-              <div id="early-warning-content" class="ew-content" aria-live="polite">
-                <p class="ew-empty">Loading the early warning…</p>
+        </div>
+        <div id="early-warning">
+          <section id="section-priorities" class="forecast-section" role="tabpanel" aria-labelledby="subtab-priorities">
+            <div id="priorities" class="priorities"><p class="ew-empty">Loading the early warning…</p></div>
+          </section>
+          <section
+            id="section-communities"
+            class="forecast-section early-warning"
+            role="tabpanel"
+            aria-labelledby="subtab-communities"
+            hidden
+          >
+            <div class="log-head">
+              <div>
+                <h2 id="early-warning-title" class="section-title">
+                  Early warning <span class="ew-tag telemetry">Hindcast · experimental</span>
+                </h2>
+                <p class="section-copy">
+                  Had this run during the 2026 dry season, how many days ahead would it have said which communities were
+                  going to lose their water route? Each forecast below used only the data of its day.
+                </p>
               </div>
             </div>
-            <div id="early-warning-figure" class="ew-figure" hidden>
-              <p class="telemetry ew-figure-title">River level at <span data-gauge-name>the river gauge</span></p>
-              <div id="level-forecast-chart" class="ew-chart-wrap"></div>
-              <div id="early-warning-community" class="ew-community" aria-live="polite"></div>
+            <!-- The list takes the height of the chart column and scrolls inside it: no gap beside either -->
+            <div class="ew-columns">
+              <div class="ew-list-column">
+                <div id="early-warning-content" class="ew-content" aria-live="polite">
+                  <p class="ew-empty">Loading the early warning…</p>
+                </div>
+              </div>
+              <div id="early-warning-figure" class="ew-figure" hidden>
+                <p class="telemetry ew-figure-title">River level at <span data-gauge-name>the river gauge</span></p>
+                <div id="level-forecast-chart" class="ew-chart-wrap"></div>
+                <div id="early-warning-community" class="ew-community" aria-live="polite"></div>
+              </div>
             </div>
-          </div>
-          <div id="early-warning-limits" class="ew-notes" aria-label="Before you trust it" role="region" hidden></div>
-        </section>
+          </section>
+          <section
+            id="section-method"
+            class="forecast-section early-warning"
+            role="tabpanel"
+            aria-labelledby="subtab-method"
+            hidden
+          >
+            <div id="early-warning-limits" class="ew-notes" aria-label="Before you trust it" role="region" hidden></div>
+          </section>
+        </div>
       </div>
     </main>
 

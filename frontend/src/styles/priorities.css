@@ -1,0 +1,533 @@
+/* The forecast tab's own views, and the first of them: where to look first (src/components/prioritiesPanel.js). Each tier
+   takes its colour through --tier, the map's status colours: red when the route is gone or about to go, amber while it
+   is close, softening as it recedes. */
+
+/* The views, as a second, lighter row of tabs under the bar */
+.subtabs {
+  display: flex;
+  justify-content: center;
+  border-bottom: 1px solid var(--rule-soft);
+  background: color-mix(in srgb, var(--deck) 55%, var(--night));
+}
+
+.subtabs-list {
+  display: flex;
+  gap: 4px;
+}
+
+.subtab {
+  min-height: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--dust);
+  font: 600 14px var(--text);
+  cursor: pointer;
+}
+
+.subtab:hover,
+.subtab[aria-selected="true"] {
+  color: var(--star);
+}
+
+.subtab[aria-selected="true"] {
+  border-bottom-color: var(--gauge);
+}
+
+.forecast-section[hidden] {
+  display: none;
+}
+
+.pr-tier-cut {
+  --tier: var(--isolated);
+}
+
+.pr-tier-week {
+  --tier: var(--when-week);
+}
+
+.pr-tier-fortnight {
+  --tier: var(--when-fortnight);
+}
+
+.pr-tier-month {
+  --tier: var(--when-month);
+}
+
+.pr-tier-narrowing {
+  --tier: var(--dust);
+}
+
+.priorities {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 28px;
+}
+
+.pr-stale {
+  margin: 0;
+  padding: 8px 14px;
+  border: 1px solid color-mix(in srgb, var(--at-risk) 55%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--at-risk) 10%, transparent);
+  color: var(--star);
+  font-size: 14px;
+}
+
+.pr-stale b {
+  color: var(--at-risk);
+}
+
+.pr-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 22px;
+}
+
+.pr-sub {
+  margin: 0;
+  color: var(--dust);
+  font-size: 16px;
+}
+
+/* A card per tier: its count first, then when, and the river that goes with it. A click shows only that tier. */
+.pr-cards {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pr-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "count label"
+    "count note";
+  align-items: center;
+  gap: 0 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--deck);
+  box-shadow: inset 0 3px 0 var(--tier);
+  text-align: left;
+  cursor: pointer;
+}
+
+.pr-card:hover:not(:disabled) {
+  background: var(--deck-2);
+}
+
+.pr-card[aria-pressed="true"] {
+  border-color: var(--tier);
+  background: color-mix(in srgb, var(--tier) 14%, var(--deck));
+}
+
+.pr-card:disabled {
+  cursor: default;
+}
+
+.pr-card:disabled .pr-card-count {
+  color: var(--faint);
+}
+
+.pr-card-count {
+  grid-area: count;
+  min-width: 1.1em;
+  color: var(--tier);
+  font: 400 44px/1 var(--display);
+  text-align: center;
+}
+
+.pr-card-label {
+  grid-area: label;
+  align-self: end;
+  color: var(--star);
+  font: 700 15px/1.25 var(--text);
+}
+
+.pr-card-note {
+  grid-area: note;
+  align-self: start;
+  color: var(--dust);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+/* Who, beside where */
+.pr-body {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+  gap: 20px;
+  min-height: 0;
+}
+
+.pr-list {
+  min-height: 0;
+  overflow-y: auto;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--deck);
+}
+
+.pr-list ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pr-columns,
+.pr-row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 108px 186px 96px;
+  align-items: center;
+  gap: 0 12px;
+  padding: 0 14px;
+}
+
+.pr-columns {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  height: 34px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--deck);
+  font-size: 9.5px;
+}
+
+.pr-group-title {
+  position: sticky;
+  z-index: 1;
+  top: 34px;
+  margin: 0;
+  padding: 5px 14px;
+  border-bottom: 1px solid var(--rule-soft);
+  background: color-mix(in srgb, var(--tier) 16%, var(--deck));
+  color: var(--star);
+  font: 700 11px/1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pr-group-title b {
+  color: var(--tier);
+}
+
+.pr-row {
+  width: 100%;
+  min-height: 43px;
+  border: 0;
+  border-bottom: 1px solid var(--rule-soft);
+  background: transparent;
+  box-shadow: inset 3px 0 0 var(--tier);
+  color: var(--star);
+  text-align: left;
+  cursor: pointer;
+}
+
+.pr-row:hover,
+.pr-row.is-selected {
+  background: var(--deck-2);
+}
+
+.pr-row.is-selected {
+  outline: 1px solid var(--tier);
+  outline-offset: -1px;
+}
+
+.pr-rank {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--tier);
+  color: var(--night);
+  font: 700 12px/1 var(--mono);
+}
+
+.pr-rank-none {
+  background: none;
+  color: var(--faint);
+}
+
+.pr-name b,
+.pr-name small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pr-name small,
+.pr-when small {
+  color: var(--dust);
+  font-size: 12.5px;
+  font-weight: 400;
+}
+
+.pr-when {
+  color: var(--tier);
+  font-weight: 700;
+}
+
+.pr-when small {
+  display: block;
+}
+
+.pr-tier-narrowing .pr-when {
+  color: var(--star);
+}
+
+.pr-chances {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+
+/* The redder, the likelier; the number says it too */
+.pr-chance {
+  padding: 4px 0;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--isolated) calc(var(--p) * 62%), var(--deck-2));
+  font: 600 11px/1.3 var(--mono);
+  white-space: nowrap;
+}
+
+.pr-tier-narrowing .pr-chance {
+  background: color-mix(in srgb, var(--at-risk) calc(var(--p) * 55%), var(--deck-2));
+}
+
+.pr-radar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dust);
+  font-size: 12.5px;
+}
+
+.pr-possible {
+  margin: 0;
+  padding: 12px 14px;
+  color: var(--dust);
+  font-size: 13.5px;
+}
+
+.pr-where {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--deck) 60%, var(--night));
+}
+
+.pr-map-box {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.pr-map {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pr-water {
+  opacity: 0.55;
+}
+
+.pr-dot {
+  fill: var(--faint);
+  opacity: 0.7;
+}
+
+.pr-tie {
+  stroke: var(--star);
+  stroke-opacity: 0.7;
+  stroke-width: 2;
+}
+
+.pr-home {
+  fill: var(--star);
+}
+
+.pr-mark {
+  cursor: pointer;
+}
+
+.pr-mark circle {
+  fill: var(--tier);
+  stroke: var(--night);
+  stroke-width: 3;
+}
+
+.pr-mark text {
+  fill: var(--night);
+  font: 700 28px var(--mono);
+  text-anchor: middle;
+}
+
+.pr-mark:focus-visible {
+  outline: none;
+}
+
+.pr-mark.is-selected circle,
+.pr-mark:focus-visible circle {
+  stroke: var(--selected);
+  stroke-width: 6;
+}
+
+.pr-mark.is-dimmed {
+  opacity: 0.18;
+}
+
+.pr-hub rect {
+  fill: #ffffff;
+  stroke: var(--night);
+  stroke-width: 4;
+}
+
+.pr-hub text,
+.pr-scale text {
+  fill: var(--star);
+  paint-order: stroke;
+  stroke: var(--night);
+  stroke-width: 5px;
+  font: 700 24px var(--text);
+}
+
+.pr-scale line {
+  stroke: var(--star);
+  stroke-width: 4;
+}
+
+.pr-scale text {
+  font-size: 20px;
+  text-anchor: middle;
+}
+
+.pr-sectors {
+  margin: 0;
+  padding: 9px 14px;
+  border-top: 1px solid var(--rule);
+  color: var(--dust);
+  font-size: 14px;
+}
+
+.pr-sectors b {
+  color: var(--star);
+}
+
+/* Over the corner of the map with the fewest communities */
+.pr-pick {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  gap: 8px;
+  max-width: min(320px, 58%);
+  padding: 10px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--panel);
+  box-shadow: inset 3px 0 0 var(--tier);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.pr-pick b {
+  display: block;
+  font-size: 15px;
+}
+
+.pr-pick p {
+  margin: 0;
+}
+
+.pr-pick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* On a wide enough window the report fits it, like the map tab: the list scrolls inside itself */
+@media (min-width: 901px) and (min-height: 640px) {
+  [data-section="priorities"] {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  [data-section="priorities"] > main {
+    flex: 1;
+    min-height: 0;
+  }
+
+  [data-section="priorities"] #panel-forecast {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  [data-section="priorities"] #early-warning {
+    flex: 1;
+    min-height: 0;
+  }
+
+  [data-section="priorities"] #section-priorities,
+  [data-section="priorities"] .priorities {
+    height: 100%;
+  }
+
+  [data-section="priorities"] .pr-body {
+    flex: 1;
+  }
+
+  [data-section="priorities"] .footer {
+    flex-wrap: nowrap;
+    padding: 6px 28px;
+  }
+
+  [data-section="priorities"] .footer-sources {
+    display: none;
+  }
+}
+
+@media (max-width: 1250px) {
+  .pr-columns,
+  .pr-row {
+    grid-template-columns: 30px minmax(0, 1fr) 92px 160px;
+  }
+  .pr-columns > :last-child,
+  .pr-radar {
+    display: none;
+  }
+  .pr-card-note {
+    font-size: 11.5px;
+  }
+  .pr-card-count {
+    font-size: 36px;
+  }
+}
+
+@media (max-width: 900px) {
+  .priorities {
+    padding: 14px 16px;
+  }
+  .pr-cards {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+  .pr-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

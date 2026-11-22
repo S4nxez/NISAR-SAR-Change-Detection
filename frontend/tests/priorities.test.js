@@ -1,0 +1,320 @@
+// Where to look first: the early warning read as priorities (priorities.js), their view and their map.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { community, installDom } from "./helpers/browser.js";
+import { chanceText, placeFrom, prioritiesOf, sectorsOf, tierOf } from "../src/priorities.js";
+import { headlineOf, renderPriorities } from "../src/components/prioritiesPanel.js";
+import { frameOf, priorityMap, projection, spread } from "../src/components/priorityMap.js";
+
+const chances = (cut, risk = cut) =>
+  [7, 14, 30].map((days, index) => ({ horizon_days: days, p_isolated: cut[index], p_at_risk: risk[index] }));
+const warned = (id, cut, risk, date = null, level = 1000) => ({
+  community_id: id,
+  class: "monitored",
+  isolated_below_cm: level,
+  at_risk_below_cm: level + 50,
+  warnings: chances(cut, risk),
+  expected_cutoff_date: date,
+});
+const REPORT = {
+  issued_at: "2026-09-01",
+  observed_level: [
+    { date: "2026-08-31", level_cm: 1340 },
+    { date: "2026-09-01", level_cm: 1326.5 },
+    { date: "2026-09-02", level_cm: 1300 },
+  ],
+  level_forecast: [
+    { date: "2026-09-08", p50_cm: 1221 },
+    { date: "2026-09-15", p50_cm: 1119 },
+    { date: "2026-10-01", p50_cm: 970 },
+  ],
+  communities: [
+    warned("month", [0, 0.4, 0.7], [0, 0.5, 0.9], "2026-09-22", 1040),
+    warned("week", [0.6, 1, 1], [1, 1, 1], "2026-09-08", 1230),
+    warned("now", [1, 1, 1], [1, 1, 1], "2026-09-02", 1350),
+    warned("gone", [1, 1, 1], [1, 1, 1], "2026-09-02", 1490),
+    warned("narrow", [0, 0, 0.3], [0.6, 1, 1], null, 890),
+    warned("maybe", [0, 0, 0.25], [0, 0, 0.4], null, 870),
+    warned("safe", [0, 0, 0], [0, 0, 0.1], null, 500),
+    { community_id: "hill", class: "inland", warnings: [], expected_cutoff_date: null },
+  ],
+};
+const HUB = { name: "Tefé", lat: -3.354, lng: -64.711 };
+const place = (id, lat, lng, status = "connected") =>
+  community({ id, name: id.toUpperCase(), lat, lng, latest: { status } });
+const PLACES = [
+  place("month", -3.0, -64.711),
+  place("week", -3.5, -64.85),
+  place("now", -3.52, -64.87),
+  place("gone", -3.45, -64.8, "isolated"),
+  place("narrow", -3.1, -64.5),
+];
+const RADAR = { day: "2026-08-31", communities: PLACES };
+const BOUNDS = [
+  [-3.9, -65.2],
+  [-2.9, -64.3],
+];
+const priorities = (options = {}) =>
+  prioritiesOf(REPORT, { communities: PLACES, hub: HUB, radar: RADAR, today: "2026-09-02", ...options });
+const ids = (items) => items.map((item) => item.id);
+
+test("a community goes to the first tier it meets; what the radar saw comes before any chance", () => {
+  const report = Object.fromEntries(REPORT.communities.map((item) => [item.community_id, item]));
+  assert.equal(tierOf(report.week), "week");
+  assert.equal(tierOf(report.month), "month");
+  assert.equal(tierOf(report.narrow), "narrowing");
+  assert.equal(tierOf(report.maybe), null);
+  assert.equal(tierOf(report.safe, "isolated"), "cut");
+  assert.equal(tierOf(warned("x", [0, 0.5, 1])), "fortnight");
+  assert.equal(tierOf({ community_id: "x" }), null);
+});
+
+test("the priorities are ranked by urgency, then by the date they are expected", () => {
+  const result = priorities();
+
+  assert.deepEqual(ids(result.focus), ["gone", "now", "week", "month"]);
+  assert.deepEqual(
+    result.focus.map((item) => item.rank),
+    [1, 2, 3, 4],
+  );
+  assert.deepEqual(ids(result.tiers.narrowing), ["narrow"]);
+  assert.equal(result.tiers.narrowing[0].rank, undefined, "a narrow route is listed, not ranked");
+  assert.equal(result.possible, 2, "narrow and maybe: 20 to 50 % within 30 days");
+});
+
+test("each one says when, how far the river is from its cut-off, and what the radar saw", () => {
+  const [gone, now, week] = priorities().focus;
+
+  assert.equal(gone.radarStatus, "isolated");
+  assert.equal(now.inDays, 1);
+  assert.equal(now.marginCm, -23, "the level of the day, not a later one");
+  assert.equal(week.marginCm, 97);
+  assert.equal(week.name, "WEEK");
+  assert.equal(week.place.wind, "SW");
+});
+
+test("the horizons carry their day and the river expected on it", () => {
+  assert.deepEqual(priorities().horizons, [
+    { days: 7, date: "2026-09-08", levelCm: 1221 },
+    { days: 14, date: "2026-09-15", levelCm: 1119 },
+    { days: 30, date: "2026-10-01", levelCm: 970 },
+  ]);
+});
+
+test("without the radar or the places nothing is already cut off, and ids stand for names", () => {
+  const result = prioritiesOf(REPORT);
+  assert.deepEqual(ids(result.tiers.cut), []);
+  assert.deepEqual(ids(result.tiers.week), ["gone", "now", "week"]);
+  assert.equal(result.focus[0].name, "gone");
+  assert.equal(result.focus[0].place, null);
+  assert.equal(result.stale, false);
+});
+
+test("an old forecast is stale", () => {
+  assert.equal(priorities({ today: "2026-09-11" }).stale, false);
+  assert.equal(priorities({ today: "2026-09-12" }).stale, true);
+  assert.equal(priorities({ today: "2026-11-22" }).age, 82);
+});
+
+test("distance and direction from the hub, in a straight line", () => {
+  const north = placeFrom(HUB, { lat: -3.0, lng: -64.711 });
+  assert.equal(north.wind, "N");
+  assert.ok(Math.abs(north.km - 39.4) < 0.2);
+  assert.equal(placeFrom(HUB, { lat: -3.354, lng: -64.9 }).wind, "W");
+  assert.equal(placeFrom(HUB, { lat: -3.6, lng: -64.46 }).wind, "SE");
+  assert.equal(placeFrom(null, HUB), null);
+  assert.equal(placeFrom(HUB, null), null);
+});
+
+test("the sectors count where the priorities are, the most first", () => {
+  const sectors = sectorsOf(priorities().focus);
+  assert.deepEqual(
+    sectors.map((sector) => [sector.wind, sector.count]),
+    [
+      ["SW", 3],
+      ["N", 1],
+    ],
+  );
+  assert.ok(sectors[0].nearKm < sectors[0].farKm);
+  assert.deepEqual(sectorsOf([{ place: null }]), []);
+});
+
+test("a chance is never told as certain", () => {
+  assert.equal(chanceText(1), "> 95 %");
+  assert.equal(chanceText(0), "< 5 %");
+  assert.equal(chanceText(0.574), "57 %");
+  assert.equal(chanceText(null), "—");
+});
+
+test("the sentence counts who needs attention first, and the line under it says by when", () => {
+  const sentence = headlineOf(priorities(), "Tefé");
+  assert.equal(sentence.count, 3);
+  assert.equal(sentence.text, "communities need attention first.");
+  assert.equal(
+    sentence.sub,
+    "1 already cut off · 2 expected to lose the water route to Tefé by 8 Sep · 1 more by 1 Oct.",
+  );
+
+  const quiet = headlineOf(prioritiesOf({ ...REPORT, communities: [] }), "Tefé");
+  assert.equal(quiet.count, 0);
+  assert.match(quiet.sub, /No community is expected/);
+  const one = headlineOf(prioritiesOf({ ...REPORT, communities: [REPORT.communities[1]] }), "Tefé");
+  assert.equal(one.text, "community needs attention first.");
+});
+
+/** The view drawn in a page, with what its handlers were called with. */
+function drawn({ view = {}, options = {} } = {}) {
+  const document = installDom('<div id="p"></div>');
+  const container = document.querySelector("#p");
+  const calls = [];
+  const note = (name) => (value) => calls.push([name, value]);
+  const draw = (nextView) =>
+    renderPriorities(
+      container,
+      priorities(options),
+      { view: nextView, map: { bounds: BOUNDS, hub: HUB, others: [] }, hubName: "Tefé", thresholdM: 60 },
+      { onTier: note("tier"), onSelect: note("select"), onDetail: note("detail"), onMap: note("map") },
+    );
+  draw(view);
+  return { document, container, calls, draw };
+}
+const rows = (container) => [...container.querySelectorAll(".pr-row")].map((row) => row.dataset.priority);
+
+test("a card per tier, empty ones out of reach, and the list in order with its ranks", () => {
+  const { container, calls } = drawn();
+
+  const cards = [...container.querySelectorAll(".pr-card")];
+  assert.deepEqual(
+    cards.map((card) => card.querySelector(".pr-card-count").textContent),
+    ["1", "2", "0", "1", "1"],
+  );
+  assert.equal(cards[2].disabled, true);
+  assert.match(cards[0].textContent, /No water route on the radar, 31 Aug/);
+  assert.match(cards[1].textContent, /By 8 Sep · river ~1221 cm/);
+  assert.match(cards[4].textContent, /Only routes under 60 m by 1 Oct/);
+  assert.deepEqual(rows(container), ["gone", "now", "week", "month"]);
+  assert.match(container.textContent, /2 more have a 20–50 % chance/);
+
+  cards[1].click();
+  container.querySelector('.pr-row[data-priority="week"]').click();
+  assert.deepEqual(calls, [
+    ["tier", "week"],
+    ["select", "week"],
+  ]);
+});
+
+test("a row says who, where, when, how likely and what the radar saw", () => {
+  const { container } = drawn();
+  const text = container.querySelector('.pr-row[data-priority="week"]').textContent.replace(/\s+/g, " ").trim();
+  assert.match(text, /^3 WEEKTown · 22 km SW In 7 days~ 8 Sep 60 % ?> 95 % ?> 95 % ?Connected$/);
+  assert.match(container.querySelector('.pr-row[data-priority="now"]').textContent, /Any day/);
+  assert.match(container.querySelector('.pr-row[data-priority="gone"] .pr-when').textContent, /^Cut off$/);
+});
+
+test("a picked tier shows alone, dims the others on the map, and a second click brings all back", () => {
+  const { container, calls } = drawn({ view: { tier: "narrowing" } });
+  assert.deepEqual(rows(container), ["narrow"]);
+  assert.match(container.querySelector(".pr-row").textContent, /Narrow route/);
+  assert.equal(container.querySelectorAll(".pr-mark.is-dimmed").length, 4);
+
+  container.querySelector('[data-tier="narrowing"]').click();
+  assert.deepEqual(calls, [["tier", null]]);
+});
+
+test("the one picked says why it is there, and leads to its forecast and to the map", () => {
+  const { container, calls } = drawn({ view: { selectedId: "now" } });
+  assert.match(
+    container.querySelector(".pr-pick").textContent,
+    /NOW\s+Cut off below 1350 cm\. The river was already 23 cm below that on 1 Sep\./,
+  );
+  assert.ok(container.querySelector('.pr-mark[data-priority="now"]').classList.contains("is-selected"));
+
+  container.querySelector("[data-detail]").click();
+  container.querySelector("[data-on-map]").click();
+  assert.deepEqual(calls, [
+    ["detail", "now"],
+    ["map", "now"],
+  ]);
+});
+
+test("the map's marks answer the keyboard", () => {
+  const { container, calls } = drawn();
+  const mark = container.querySelector('.pr-mark[data-priority="month"]');
+  for (const key of ["Enter", " ", "a"])
+    mark.dispatchEvent(new window.KeyboardEvent("keydown", { key, bubbles: true }));
+  assert.deepEqual(calls, [
+    ["select", "month"],
+    ["select", "month"],
+  ]);
+});
+
+test("redrawing keeps the focus where it was", () => {
+  const { document, container, draw } = drawn();
+  container.querySelector('.pr-row[data-priority="week"]').focus();
+  draw({ selectedId: "week" });
+  assert.equal(document.activeElement, container.querySelector('.pr-row[data-priority="week"]'));
+});
+
+test("a stale forecast is flagged, a fresh one isn't", () => {
+  assert.equal(drawn().container.querySelector(".pr-stale"), null);
+  const { container } = drawn({ options: { today: "2026-11-22" } });
+  assert.match(container.querySelector(".pr-stale").textContent, /not today's situation.*1 Sep 2026, 82 days ago/s);
+});
+
+test("names from the data are escaped", () => {
+  const { container } = drawn({ options: { communities: [community({ id: "week", name: "<i>x</i>" })] } });
+  assert.equal(container.querySelector("i"), null);
+});
+
+test("the map places the corners of its bounds, to scale", () => {
+  const { width, at, unitsPerKm } = projection(BOUNDS);
+  assert.deepEqual(at({ lat: -2.9, lng: -65.2 }), { x: 0, y: 0 });
+  assert.deepEqual(at({ lat: -3.9, lng: -64.3 }), { x: width, y: 1000 });
+  assert.ok(Math.abs(width - 905) < 5);
+  assert.ok(Math.abs(unitsPerKm - 9.04) < 0.02);
+});
+
+test("the map frames the places with some room, within the area", () => {
+  const [[south, west], [north, east]] = frameOf(BOUNDS, [HUB, { lat: -3.89, lng: -64.711 }, { lat: null }]);
+  assert.equal(south, -3.9, "never past the area");
+  assert.ok(north > -3.354 && north < -3.2);
+  // Tall places: wider than high all the same, where the area allows it
+  assert.ok((east - west) / (north - south) > 0.9);
+  assert.ok(west >= -65.2 && east <= -64.3);
+  assert.deepEqual(frameOf(BOUNDS, [null]), BOUNDS);
+});
+
+test("marks that would cover each other are spread apart; the ones alone stay", () => {
+  const moved = spread(
+    [
+      { x: 100, y: 100 },
+      { x: 100, y: 100 },
+      { x: 110, y: 100 },
+      { x: 500, y: 500 },
+    ],
+    50,
+  );
+  for (let i = 0; i < moved.length; i += 1) {
+    for (let j = i + 1; j < moved.length; j += 1) {
+      assert.ok(Math.hypot(moved[i].x - moved[j].x, moved[i].y - moved[j].y) > 49, `${i} and ${j}`);
+    }
+  }
+  assert.deepEqual(moved[3], { x: 500, y: 500 });
+});
+
+test("the map draws the water, the rest of the communities, the ties of the spread marks and the scale", () => {
+  const focus = priorities().focus;
+  const svg = priorityMap({
+    bounds: BOUNDS,
+    hub: HUB,
+    items: [...focus, { ...focus[0], id: "twin", rank: 5 }],
+    others: [{ lat: -3.2, lng: -64.6 }, { lat: null }],
+    water: { url: "./w.png?a=1&b=2", bounds: BOUNDS },
+  });
+  assert.equal(svg.match(/class="pr-dot"/g).length, 1);
+  assert.equal(svg.match(/class="pr-mark /g).length, 5);
+  assert.ok(svg.match(/class="pr-tie"/g).length >= 2);
+  assert.match(svg, /href="\.\/w\.png\?a=1&amp;b=2"/);
+  assert.match(svg, /20 km/);
+  assert.equal(priorityMap({ bounds: null, items: focus }), "");
+});

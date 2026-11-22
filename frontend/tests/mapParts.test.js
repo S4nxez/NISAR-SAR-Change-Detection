@@ -97,12 +97,19 @@ test("without a pass it is just the key", () => {
   assert.deepEqual(keyRows(container), ["Isolated", "At risk", "Connected", "No data"]);
 });
 
-test("the view travels in the hash: day, community and tab", () => {
-  assert.deepEqual(readHash("#d=2026-10-23&c=osm123"), { day: "2026-10-23", communityId: "osm123", tab: null });
-  assert.deepEqual(readHash("#d=2026-10-23&t=forecast"), { day: "2026-10-23", communityId: null, tab: "forecast" });
-  assert.deepEqual(readHash("#d=yesterday&t="), { day: null, communityId: null, tab: null });
-  assert.deepEqual(readHash(""), { day: null, communityId: null, tab: null });
+test("the view travels in the hash: day, community, tab and the forecast's view", () => {
+  const nothing = { day: null, communityId: null, tab: null, section: null };
+  assert.deepEqual(readHash("#d=2026-10-23&c=osm123"), { ...nothing, day: "2026-10-23", communityId: "osm123" });
+  assert.deepEqual(readHash("#d=2026-10-23&t=forecast&s=method"), {
+    ...nothing,
+    day: "2026-10-23",
+    tab: "forecast",
+    section: "method",
+  });
+  assert.deepEqual(readHash("#d=yesterday&t=&s="), nothing);
+  assert.deepEqual(readHash(""), nothing);
   assert.equal(hashFor({ day: "2026-10-23", communityId: "a b" }), "#d=2026-10-23&c=a+b");
   assert.equal(hashFor({ day: "2026-10-23", tab: "forecast" }), "#d=2026-10-23&t=forecast");
-  assert.equal(hashFor({ day: null, communityId: null, tab: null }), "");
+  assert.equal(hashFor({ tab: "forecast", section: "method" }), "#t=forecast&s=method");
+  assert.equal(hashFor(nothing), "");
 });

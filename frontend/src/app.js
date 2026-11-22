@@ -10,6 +10,7 @@ import { renderHeadline } from "./components/headline.js";
 import { renderLayerControls } from "./components/layerControls.js";
 import { renderLevelForecastChart } from "./components/levelForecastChart.js";
 import { renderMapKey } from "./components/mapKey.js";
+import { renderPriorities } from "./components/prioritiesPanel.js";
 import { setUpMastScroll } from "./components/mastScroll.js";
 import { setUpTabs } from "./components/tabs.js";
 import { formatShortDay, formatUtcTime } from "./format.js";
@@ -17,12 +18,15 @@ import { readHash, writeHash } from "./hashState.js";
 import { imageryChoices, layersToShow } from "./imagery.js";
 import { exportUrl, loadEarlyWarning, loadHistory, loadOverview, loadPass } from "./services/api.js";
 import { BASEMAP_CREDITS, createMap } from "./services/mapService.js";
+import { prioritiesOf } from "./priorities.js";
 import { bySeverity } from "./status.js";
 import { currentTheme, toggleTheme } from "./theme.js";
 
 const PLAY_STEP_MS = 1300;
 // The tab a page opens on, left out of the URL so a link to the main view stays as it was
 const MAIN_TAB = "map";
+// The forecast's view it opens on, left out of the URL too
+const MAIN_SECTION = "priorities";
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -49,8 +53,20 @@ let mapControls;
 // Leaflet cannot lay a map out in a hidden tab: it is created the first time the map tab shows
 let mapStarted = false;
 // The early warning: the forecast tab, never read by the rest of the page. `loaded` once the API answered; `window`
-// is the cut-off window its list is filtered on.
-const earlyWarning = { report: null, selectedId: null, loaded: false, window: "all" };
+// cut-off window its list is filtered on. `radar` is the last pass up to the forecast, `tier` and `priorityId` what is
+// picked in the priorities, and `section` the view on screen.
+const earlyWarning = {
+  report: null,
+  selectedId: null,
+  loaded: false,
+  window: "all",
+  radar: null,
+  tier: null,
+  priorityId: null,
+  section: MAIN_SECTION,
+};
+let viewTabs = null;
+let forecastTabs = null;
 let playTimer = null;
 // The content of the card on the map: one element, redrawn in place as the pass and the selection change
 let dossier = null;
@@ -187,11 +203,72 @@ function renderEarlyWarning() {
   }
   renderEarlyWarningList(content, report);
   // The chart is drawn to its width, which a hidden tab doesn't have: it is drawn when the tab shows
-  if ($("#panel-forecast")?.hidden) return;
+  if ($("#panel-forecast")?.hidden || $("#section-communities")?.hidden) return;
   const community = report.communities.find((item) => item.community_id === earlyWarning.selectedId) ?? null;
   renderLevelForecastChart($("#level-forecast-chart"), report, { community });
   const card = $("#early-warning-community");
   if (card) renderCommunityCard(card, report, community, { name: communityName(community?.community_id) });
+}
+
+/** The forecast's first view: where to look first, from the report, the radar before it and the places of the map. */
+function renderPrioritiesView() {
+  const container = $("#priorities");
+  const { report, radar } = earlyWarning;
+  if (!container) return;
+  if (!report) {
+    if (earlyWarning.loaded) {
+      container.innerHTML = '<p class="ew-empty">No early warning has been published for this area yet.</p>';
+    }
+    return;
+  }
+  const hub = state.overview?.hub ?? null;
+  const priorities = prioritiesOf(report, { communities: state.communities, hub, radar, today: today() });
+  const focus = new Set(priorities.focus.map((item) => item.id));
+  renderPriorities(
+    container,
+    priorities,
+    {
+      view: { tier: earlyWarning.tier, selectedId: earlyWarning.priorityId },
+      map: {
+        bounds: area()?.bounds ?? null,
+        hub,
+        others: state.communities.filter((community) => !focus.has(community.id)),
+        water: radar?.water ?? null,
+      },
+      hubName: hubName(),
+      thresholdM: area()?.connectedMinWidthM ?? null,
+    },
+    {
+      onTier: (tier) => {
+        earlyWarning.tier = tier;
+        renderPrioritiesView();
+      },
+      onSelect: (id) => {
+        earlyWarning.priorityId = id === earlyWarning.priorityId ? null : id;
+        renderPrioritiesView();
+      },
+      onDetail: (id) => {
+        earlyWarning.selectedId = id;
+        earlyWarning.window = "all";
+        forecastTabs?.show("communities");
+      },
+      onMap: (id) => {
+        viewTabs?.show(MAIN_TAB);
+        select(id);
+      },
+    },
+  );
+}
+
+/** What the radar saw on the last pass up to the forecast: its statuses, and the water under the priorities' map. */
+async function loadForecastRadar(report) {
+  const pass = passes()
+    .filter((item) => item.evaluated && item.acquiredOn <= report.issued_at)
+    .at(-1);
+  const loaded = pass ? await loadPass(pass.id, state.live, state.overview.layerCatalog) : null;
+  if (!loaded) return null;
+  const water = loaded.imagery.find((layer) => layer.id === "water") ?? null;
+  return { day: pass.acquiredOn, communities: loaded.communities, water };
 }
 
 /** A community's name from the main view, which the early warning doesn't carry. */
@@ -232,6 +309,10 @@ async function setUpEarlyWarning() {
   earlyWarning.loaded = true;
   if (report) renderLimits($("#early-warning-limits"), report);
   renderEarlyWarning();
+  renderPrioritiesView();
+  if (!report) return;
+  earlyWarning.radar = await loadForecastRadar(report);
+  renderPrioritiesView();
 }
 
 function applyImagery() {
@@ -284,7 +365,13 @@ function imageFailed(layerId) {
 }
 
 function saveView() {
-  writeHash({ day: state.day, communityId: state.selectedId, tab: state.tab === MAIN_TAB ? null : state.tab });
+  const onForecast = state.tab !== MAIN_TAB;
+  writeHash({
+    day: state.day,
+    communityId: state.selectedId,
+    tab: onForecast ? state.tab : null,
+    section: onForecast && earlyWarning.section !== MAIN_SECTION ? earlyWarning.section : null,
+  });
 }
 
 /** Everything that depends on the pass on screen. */
@@ -425,7 +512,7 @@ function setUpThemeToggle() {
 
 /** The map and the forecast tabs: each one catches up when it shows, and the URL keeps the one on screen. */
 function setUpViewTabs(wanted) {
-  const tabs = setUpTabs($('[role="tablist"]'), {
+  const tabs = setUpTabs($(".tabs-list") ?? $('[role="tablist"]'), {
     initial: wanted,
     indicator: $(".tab-indicator"),
     onChange: (tab) => {
@@ -440,6 +527,7 @@ function setUpViewTabs(wanted) {
       saveView();
     },
   });
+  viewTabs = tabs;
   state.tab = tabs.current() ?? MAIN_TAB;
   applyView();
   // The tabs change width when the window does and when the web fonts replace the fallback one
@@ -447,9 +535,26 @@ function setUpViewTabs(wanted) {
   document.fonts?.ready.then(tabs.refresh);
 }
 
-/** The tab on screen, for the CSS (the map's fits the window), which the masthead's layout depends on. */
+/** The forecast's own views, one at a time: the priorities, each community and how it works. */
+function setUpForecastTabs(wanted) {
+  forecastTabs = setUpTabs($("#forecast-tabs"), {
+    initial: wanted,
+    onChange: (section) => {
+      earlyWarning.section = section;
+      applyView();
+      renderEarlyWarning();
+      saveView();
+    },
+  });
+  earlyWarning.section = forecastTabs.current() ?? MAIN_SECTION;
+  applyView();
+}
+
+/** The tab on screen and the forecast's view, for the CSS (some fit the window) and the masthead's layout. */
 function applyView() {
   document.body.dataset.view = state.tab;
+  if (state.tab === MAIN_TAB) delete document.body.dataset.section;
+  else document.body.dataset.section = earlyWarning.section;
   mast?.measure();
 }
 
@@ -529,6 +634,7 @@ async function init() {
   // A shared link opens the same view: its tab, its day, then its community
   const asked = readHash();
   setUpViewTabs(asked.tab);
+  setUpForecastTabs(asked.section);
   mast = setUpMastScroll();
   setUpThemeToggle();
   // The layers start folded, so the map shows first; a soft periodic nudge on their toggle (CSS) invites a click

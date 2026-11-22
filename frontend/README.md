@@ -41,6 +41,15 @@ population, distance to water...) is simply not shown.
   status, its route and its history. Closing the card leaves nothing picked.
 - **How the radar decides:** the method and the sources, in a dialog opened from the footer of the forecast tab.
 
+The forecast tab has views of its own (`#t=forecast&s=<view>`):
+
+- **Priorities** (the first): where to put the focus and the resources. How many communities need attention and by when,
+  ranked by how soon, with the chance at 7, 14 and 30 days, what the radar last saw before the forecast, their distance
+  and direction from the hub, and a map of their ranks. `src/priorities.js` sorts them; a forecast older than 10 days is
+  flagged as a test on past data.
+- **Community by community:** the list, the river level and each community's thresholds and chances.
+- **How it works:** the method and its limits, as published with the report.
+
 The map tab fits the window, without page scroll (`src/styles/one-screen.css`): the masthead shrinks with the window's
 height and docks into the tab bar when it is short, and on a phone the layers fold over the map and the list is a
 drawer. A window under 560 px tall scrolls instead.

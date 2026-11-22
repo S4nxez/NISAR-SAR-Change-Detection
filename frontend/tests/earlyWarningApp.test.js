@@ -32,7 +32,14 @@ const PAGE = `
     <div id="list-download" hidden><a data-format="csv"></a><a data-format="geojson"></a></div>
   </div>
   <div id="panel-forecast" role="tabpanel" hidden>
-    <section id="early-warning">
+    <div id="forecast-tabs" role="tablist">
+      <button id="subtab-priorities" role="tab" data-tab="priorities" aria-controls="section-priorities">Priorities</button>
+      <button id="subtab-communities" role="tab" data-tab="communities" aria-controls="section-communities">Each</button>
+      <button id="subtab-method" role="tab" data-tab="method" aria-controls="section-method">How it works</button>
+    </div>
+    <section id="section-priorities"><div id="priorities"></div></section>
+    <section id="section-method" hidden></section>
+    <section id="early-warning"><div id="section-communities" hidden></div>
       <div id="early-warning-content"><p>Loading</p></div>
       <div id="early-warning-figure" hidden>
         <div id="level-forecast-chart"></div><div id="early-warning-community"></div>
@@ -66,6 +73,8 @@ async function startApp(earlyWarning, { hash = "" } = {}) {
     else if (url === "./api/v1/meta") body = apiMeta();
     else if (url === `${API}/passes`) body = { items: [apiPassItem("2026-09-09")] };
     else if (url === `${API}/passes/latest`) body = apiPassDetail("2026-09-09");
+    else if (url === `${API}/passes/nisar-2026-09-09/communities`) body = OVERVIEW.collection;
+    else if (url === `${API}/passes/nisar-2026-09-09`) body = apiPassDetail("2026-09-09");
     else if (url === `${API}/river-level`) body = apiRiverLevel();
     else if (url.startsWith(`${API}/communities/`))
       body = {
@@ -113,6 +122,7 @@ test("the forecast tab shows the early warning and its chart, and the main view 
 
   const { document } = await startApp(REPORT);
   $(document, "#tab-forecast").click();
+  $(document, "#subtab-communities").click();
 
   assert.equal($(document, "#panel-forecast").hidden, false);
   assert.equal($(document, "#panel-map").hidden, true);
@@ -133,9 +143,70 @@ test("the chart waits for its tab: a hidden tab has no width to draw it to", asy
   assert.equal($(document, "#level-forecast-chart").innerHTML, "");
 });
 
+test("the forecast opens on its priorities, its own views in the URL", async () => {
+  const { document } = await startApp(REPORT);
+  $(document, "#tab-forecast").click();
+
+  assert.equal($(document, "#section-priorities").hidden, false);
+  assert.equal(document.body.dataset.section, "priorities");
+  assert.equal(window.location.hash, "#d=2026-09-09&t=forecast");
+  assert.match($(document, "#priorities").textContent, /Uarini/);
+
+  $(document, "#subtab-method").click();
+  assert.equal($(document, "#section-method").hidden, false);
+  assert.equal($(document, "#section-priorities").hidden, true);
+  assert.equal(window.location.hash, "#d=2026-09-09&t=forecast&s=method");
+
+  $(document, "#tab-map").click();
+  assert.equal(document.body.dataset.section, undefined);
+  assert.equal(window.location.hash, "#d=2026-09-09");
+});
+
+test("a link opens the forecast on one of its views", async () => {
+  const { document } = await startApp(REPORT, { hash: "#t=forecast&s=method" });
+  assert.equal($(document, "#section-method").hidden, false);
+  assert.equal(document.body.dataset.section, "method");
+});
+
+test("the priorities pick a group and a community, and lead to its forecast and to the map", async () => {
+  const { document } = await startApp(REPORT);
+  $(document, "#tab-forecast").click();
+
+  // 20 % within 30 days is only possible: one community expected in 14 days, none cut off
+  $(document, '[data-tier="fortnight"]').click();
+  assert.equal($(document, '[data-tier="fortnight"]').getAttribute("aria-pressed"), "true");
+  assert.equal(document.querySelectorAll(".pr-row").length, 1);
+
+  $(document, '.pr-row[data-priority="soon"]').click();
+  assert.match($(document, ".pr-pick").textContent, /Uarini.*Cut off below 860 cm/s);
+
+  $(document, '[data-detail="soon"]').click();
+  assert.equal($(document, "#section-communities").hidden, false);
+  assert.equal($(document, "#early-warning-community .ew-card-name").textContent, "Uarini");
+
+  $(document, "#subtab-priorities").click();
+  $(document, '[data-on-map="soon"]').click();
+  assert.equal($(document, "#panel-map").hidden, false);
+  assert.match(window.location.hash, /c=soon/);
+});
+
+test("without a report the priorities say so", async () => {
+  const { document } = await startApp(undefined);
+  assert.match($(document, "#priorities").textContent, /No early warning has been published/);
+});
+
+test("the radar of the pass before the forecast says who is already cut off", async () => {
+  const { document } = await startApp({ ...REPORT, issued_at: "2026-09-12" });
+  await waitFor(() => $(document, '[data-tier="cut"]')?.textContent.includes("9 Sep"));
+
+  assert.match($(document, '[data-tier="cut"]').textContent, /Already cut off\s*1/);
+  assert.match($(document, '.pr-row[data-priority="soon"]').textContent, /Cut off/);
+});
+
 test("picking a community in the forecast tab draws its thresholds", async () => {
   const { document } = await startApp(REPORT);
   $(document, "#tab-forecast").click();
+  $(document, "#subtab-communities").click();
 
   document.querySelector('[data-community="late"]').click();
 
@@ -147,6 +218,7 @@ test("picking a community in the forecast tab draws its thresholds", async () =>
 test("a window filter narrows the list, and the chart and card move to its first community", async () => {
   const { document } = await startApp(REPORT);
   $(document, "#tab-forecast").click();
+  $(document, "#subtab-communities").click();
   assert.equal($(document, "#early-warning-community .ew-card-name").textContent, "Uarini");
 
   $(document, '[data-window="later"]').click();
@@ -166,13 +238,14 @@ test("a window filter narrows the list, and the chart and card move to its first
 test("the card under the chart follows the community picked, named as on the map", async () => {
   const { document } = await startApp(REPORT);
   $(document, "#tab-forecast").click();
+  $(document, "#subtab-communities").click();
 
   assert.equal($(document, "#early-warning-community .ew-card-name").textContent, "Uarini");
   assert.match($(document, "#early-warning-community").textContent, /Cut off expected around/);
 });
 
 test("a link to the forecast tab opens on it; the map is laid out only once its tab shows", async () => {
-  const { document, map } = await startApp(REPORT, { hash: "#t=forecast" });
+  const { document, map } = await startApp(REPORT, { hash: "#t=forecast&s=communities" });
   await waitFor(() => $(document, "#level-forecast-chart svg"));
 
   assert.equal($(document, "#panel-forecast").hidden, false);
