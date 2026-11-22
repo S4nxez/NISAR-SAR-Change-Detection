@@ -197,9 +197,10 @@ a {
 
 /* Mast: the name, large and centred under the canopy, then the mission clock */
 
+/* Not clipped: on scrolling, the wordmark travels out of it into the tab bar (src/components/mastScroll.js). The
+   canopy is an SVG, which clips its own leaves. */
 .mast {
   position: relative;
-  overflow: hidden;
   border-bottom: 1px solid var(--rule);
 }
 
@@ -252,6 +253,21 @@ a {
   text-transform: uppercase;
   color: var(--star);
   text-wrap: balance;
+}
+
+/* The words themselves, the part that travels: above the tab bar it lands on, the kicker passing behind it */
+.wordmark-text {
+  position: relative;
+  z-index: 1200;
+  display: inline-block;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+.mast-kicker,
+.mast-sub {
+  position: relative;
+  will-change: transform, opacity;
 }
 
 .mast-status {
@@ -345,8 +361,52 @@ a {
 
 /* Night/day switch */
 
+/* Right of the tab bar: the small brand the wordmark turns into, then the night/day switch */
+.tabs-end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 22px;
+  min-width: 0;
+}
+
+/* Shown by src/components/mastScroll.js once the wordmark has landed; laid out from the start, so it can be measured */
+.tabs-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--star);
+  opacity: 0;
+  visibility: hidden;
+  cursor: pointer;
+}
+
+.tabs-brand-name {
+  font: 400 17px / 0.92 var(--display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tabs-brand-leaves .leaf-a {
+  fill: var(--connected);
+  fill-opacity: 0.85;
+}
+
+.tabs-brand-leaves .leaf-b {
+  fill: var(--connected);
+  fill-opacity: 0.5;
+}
+
+/* Once the masthead is gone the bar is all that is left of it: a shade under it sets it off from the page */
+.mast-docked .tabs {
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
+}
+
 .theme-toggle {
-  justify-self: end;
   display: inline-flex;
   align-items: center;
   gap: 10px;
