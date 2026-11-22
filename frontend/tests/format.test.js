@@ -71,6 +71,11 @@ test("without a width the label says why: no route, not verified, or not seen", 
   assert.equal(widthClassLabel(null, "no_data", CLASSES, "outside_coverage"), "—");
 });
 
+test("a community that reaches the river by land has no width of its own, whatever its status", () => {
+  assert.equal(widthClassLabel(null, "connected", CLASSES, "via_land_connected"), "by land");
+  assert.equal(widthClassLabel(null, "isolated", CLASSES, "via_land_cut"), "by land");
+});
+
 test("text from the data is escaped for HTML", () => {
   assert.equal(escapeHtml(`<b>"Tefé" & 'co'</b>`), "&lt;b&gt;&quot;Tefé&quot; &amp; &#39;co&#39;&lt;/b&gt;");
 });

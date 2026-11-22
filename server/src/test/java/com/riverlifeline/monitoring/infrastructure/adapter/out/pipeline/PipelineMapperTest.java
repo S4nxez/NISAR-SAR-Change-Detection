@@ -19,6 +19,7 @@ import com.riverlifeline.monitoring.domain.model.status.Status;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.PipelineMapper.Snapshot;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.PipelineRows.AssessmentRow;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.PipelineRows.ChangeRow;
+import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.PipelineRows.ClassRow;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.PipelineRows.CountsRow;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.PipelineRows.GaugeRow;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.PipelineRows.PassRow;
@@ -39,7 +40,14 @@ class PipelineMapperTest {
     }
 
     static Snapshot snapshot(List<PassRow> passes, List<AssessmentRow> routes, Map<String, String> classes) {
-        return PipelineMapper.snapshot(TestArea.area(), passes, routes, classes, List.of(), TestArea.JSON);
+        return PipelineMapper.snapshot(TestArea.area(), passes, routes, rows(classes), List.of(), TestArea.JSON);
+    }
+
+    /** Classes without reasons nor anchors. */
+    static Map<String, ClassRow> rows(Map<String, String> classes) {
+        Map<String, ClassRow> rows = new java.util.HashMap<>();
+        classes.forEach((id, kind) -> rows.put(id, new ClassRow(kind)));
+        return rows;
     }
 
     static CommunityAssessment status(Snapshot snapshot, String pass, String community) {
@@ -229,7 +237,7 @@ class PipelineMapperTest {
 
     @Test
     void communitiesTakeTheirWholeRecordClass() {
-        List<Community> communities = PipelineMapper.communities(TestArea.area(), CLASSES);
+        List<Community> communities = PipelineMapper.communities(TestArea.area(), rows(CLASSES));
 
         assertThat(communities)
                 .extracting(Community::monitored, Community::exclusionReason, Community::kind)
@@ -240,6 +248,88 @@ class PipelineMapperTest {
                                 false, ExclusionReason.NEVER_NAVIGABLE, CommunityKind.HAMLET),
                         org.assertj.core.groups.Tuple.tuple(false, ExclusionReason.TERRA_FIRME, CommunityKind.OTHER));
         assertThat(communities.getFirst().measurementPoint()).isEqualTo(new GeoPoint(-64.80, -3.22));
+    }
+
+    @Test
+    void communitiesTheMapsReclassifiedSayWhyTheyAreLeftOutOrWhichCommunitiesTheyDependOn() {
+        Map<String, ClassRow> classes = Map.of(
+                "a", new ClassRow("monitored"),
+                "b", new ClassRow("dependent", null, List.of("a")),
+                "c", new ClassRow("unresolved", "unseen_channel", List.of()),
+                "d", new ClassRow("road"));
+
+        List<Community> communities = PipelineMapper.communities(TestArea.area(), classes);
+
+        assertThat(communities)
+                .extracting(Community::monitored, Community::exclusionReason, Community::dependsOn)
+                .containsExactly(
+                        org.assertj.core.groups.Tuple.tuple(true, null, List.of()),
+                        org.assertj.core.groups.Tuple.tuple(true, null, List.of(CommunityId.of("a"))),
+                        org.assertj.core.groups.Tuple.tuple(false, ExclusionReason.UNSEEN_CHANNEL, List.of()),
+                        org.assertj.core.groups.Tuple.tuple(false, ExclusionReason.ROAD_SERVED, List.of()));
+    }
+
+    @Test
+    void anUnresolvedCommunityWithoutAReasonIsNeverNavigable() {
+        assertThat(PipelineMapper.exclusion(new ClassRow("unresolved", "narrow_channel", List.of())))
+                .isEqualTo(ExclusionReason.NEVER_NAVIGABLE);
+        assertThat(PipelineMapper.exclusion(new ClassRow("unresolved"))).isEqualTo(ExclusionReason.NEVER_NAVIGABLE);
+    }
+
+    @Test
+    void aDependentCommunityTakesTheStatusTheWorkerDerivedFromItsAnchorsNotItsOwnRoute() {
+        Map<String, ClassRow> classes = Map.of(
+                "a", new ClassRow("monitored"),
+                "b", new ClassRow("dependent", null, List.of("a")),
+                "c", new ClassRow("inland"),
+                "d", new ClassRow("inland"));
+        List<PassRow> passes = List.of(
+                TestArea.pass("p1", "2026-10-11", true, new CountsRow(2, 0, 0, 0, List.of(), Map.of("b", "connected"))),
+                TestArea.pass(
+                        "p2",
+                        "2026-10-23",
+                        true,
+                        new CountsRow(0, 2, 0, 0, List.of("a", "b"), Map.of("b", "isolated"))),
+                TestArea.pass("p3", "2026-11-04", true, new CountsRow(0, 0, 2, 0, List.of(), Map.of("b", "isolated"))),
+                TestArea.pass("p4", "2026-11-16", true, new CountsRow(0, 0, 0, 2, List.of(), Map.of("b", "no_data"))));
+        List<AssessmentRow> routes = List.of(
+                route("p1", "a", "connected", 100, 0),
+                route("p1", "b", "isolated", null, 3000),
+                route("p2", "a", "isolated", null, 200),
+                route("p2", "b", "isolated", null, 3000),
+                route("p3", "a", "isolated", null, 200),
+                route("p3", "b", "isolated", null, 3000),
+                route("p4", "a", "no_data", null, null),
+                route("p4", "b", "isolated", null, 3000));
+
+        Snapshot snapshot = PipelineMapper.snapshot(TestArea.area(), passes, routes, classes, List.of(), TestArea.JSON);
+
+        assertThat(List.of("p1", "p2", "p3", "p4").stream()
+                        .map(pass -> status(snapshot, pass, "b"))
+                        .toList())
+                .extracting(CommunityAssessment::status, CommunityAssessment::reason, CommunityAssessment::changed)
+                .containsExactly(
+                        org.assertj.core.groups.Tuple.tuple(Status.CONNECTED, Reason.VIA_LAND_CONNECTED, false),
+                        org.assertj.core.groups.Tuple.tuple(Status.AT_RISK, Reason.NO_ROUTE_UNCONFIRMED, true),
+                        org.assertj.core.groups.Tuple.tuple(Status.ISOLATED, Reason.VIA_LAND_CUT, true),
+                        org.assertj.core.groups.Tuple.tuple(Status.NO_DATA, Reason.VIA_LAND_NO_DATA, true));
+        assertThat(snapshot.catalog().passes().getFirst().counts().monitored()).isEqualTo(2);
+    }
+
+    @Test
+    void aDependentCommunityKeepsItsOwnRouteOnAPassClassifiedBeforeItsAnchorsWereStored() {
+        Map<String, ClassRow> classes =
+                Map.of("a", new ClassRow("monitored"), "b", new ClassRow("dependent", null, List.of("a")));
+
+        Snapshot snapshot = PipelineMapper.snapshot(
+                TestArea.area(),
+                List.of(TestArea.pass("p1", "2026-10-11", true, new CountsRow(1, 0, 1, 0, List.of()))),
+                List.of(route("p1", "a", "connected", 100, 0), route("p1", "b", "isolated", null, 3000)),
+                classes,
+                List.of(),
+                TestArea.JSON);
+
+        assertThat(status(snapshot, "p1", "b").reason()).isEqualTo(Reason.NO_ROUTE_CONFIRMED);
     }
 
     @Test

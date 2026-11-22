@@ -1,6 +1,7 @@
 {
   "area_file": "../../../server/src/main/resources/areas/tefe.json",
   "osm_snapshot": "../sources/tefe_osm_places.geojson",
+  "access_snapshot": "../sources/tefe_osm_access.geojson",
   "report": "../../../docs/communities/tefe-rebuild.md",
   "id_map": "../../../docs/communities/tefe-id-map.csv",
   "audit": {
@@ -22,6 +23,11 @@
     "village_dwellings": 50,
     "duplicate_m": 1000.0,
     "reuse_m": 300.0
+  },
+  "access": {
+    "snap_m": 300.0,
+    "max_path_km": 30.0,
+    "water_search_m": 2000.0
   },
   "decisions": []
 }

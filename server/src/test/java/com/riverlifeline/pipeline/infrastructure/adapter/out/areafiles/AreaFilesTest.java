@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.riverlifeline.pipeline.domain.model.area.Area;
 import com.riverlifeline.pipeline.domain.model.area.AreaId;
+import com.riverlifeline.pipeline.domain.model.area.LandLink;
 import com.riverlifeline.pipeline.domain.model.raster.DataType;
 import com.riverlifeline.pipeline.domain.model.raster.NoData;
 import com.riverlifeline.pipeline.domain.model.raster.RasterId;
@@ -30,6 +31,10 @@ class AreaFilesTest {
         assertThat(tefe.communities()).hasSize(209);
         assertThat(tefe.communities()).allMatch(c -> c.id().matches("geo-[0-9b-hjkmnp-z]{8}(-\\d+)?"));
         assertThat(tefe.communities()).extracting(c -> c.id()).doesNotHaveDuplicates();
+        // What OpenStreetMap's paths and waterways add (tools/area-data, docs/community-classes.md)
+        assertThat(tefe.communities())
+                .anyMatch(c -> c.landLinks().stream().anyMatch(link -> link.to().equals(LandLink.HUB)));
+        assertThat(tefe.communities()).anyMatch(c -> c.mappedWaterM() != null);
         assertThat(tefe.hub().name()).isEqualTo("Tefé");
         assertThat(tefe.gauge().code()).isEqualTo("12900001");
         assertThat(tefe.method().safeWidthM()).isEqualTo(60);
@@ -88,5 +93,34 @@ class AreaFilesTest {
         assertThat(good.method().sentinel1()).isNull();
         assertThat(good.method().gaugeDays()).isEqualTo(1);
         assertThat(files.occurrencePng(good.id())).isEmpty();
+    }
+
+    @Test
+    void aCommunityCarriesItsMappedWaterwayAndLandLinksWhenItsFileHasThem() {
+        Map<String, String> folder = Map.of(
+                "mapped.json", """
+                        {"id": "mapped", "name": "Mapped", "bbox": [10, 20, 10.1, 20.1], "step_deg": 0.01,
+                         "hub": {"name": "H", "lon": 10.05, "lat": 20.05, "radius_m": 500},
+                         "river": {"name": "R", "lon": 10.02, "lat": 20.02, "radius_m": 500},
+                         "access_radius_m": 1000, "min_coverage": 0.8, "min_coverage_shown": 0.05, "water_db": -16,
+                         "widths_m": [40], "safe_width_m": 60, "communities": "mapped_communities.geojson"}""",
+                "mapped_communities.geojson", """
+                        {"type": "FeatureCollection", "features": [
+                          {"type": "Feature", "geometry": {"type": "Point", "coordinates": [10.01, 20.01]},
+                           "properties": {"id": "geo-a", "name": "A", "place": "hamlet", "mapped_water_m": 120,
+                                          "land_links": [{"to": "hub", "km": 3.5}, {"to": "geo-b", "km": 7.25}]}},
+                          {"type": "Feature", "geometry": {"type": "Point", "coordinates": [10.02, 20.02]},
+                           "properties": {"id": "geo-b", "name": "B", "place": "hamlet"}}]}""");
+        AreaFiles files = new AreaFiles(
+                ContractJson.mapper(),
+                List.of("mapped.json"),
+                name -> folder.get(name).getBytes(StandardCharsets.UTF_8));
+
+        assertThat(files.find(new AreaId("mapped")).orElseThrow().communities())
+                .extracting(c -> c.mappedWaterM(), c -> c.landLinks())
+                .containsExactly(
+                        org.assertj.core.groups.Tuple.tuple(
+                                120.0, List.of(new LandLink("hub", 3.5), new LandLink("geo-b", 7.25))),
+                        org.assertj.core.groups.Tuple.tuple(null, List.of()));
     }
 }

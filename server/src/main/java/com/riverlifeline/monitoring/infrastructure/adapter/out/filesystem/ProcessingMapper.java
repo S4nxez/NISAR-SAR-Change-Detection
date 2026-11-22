@@ -232,7 +232,10 @@ final class ProcessingMapper {
                                 BoardingPointSource.fromCode(boarding.source()).orElse(null),
                                 boarding.osmRef(),
                                 boarding.distanceFromCenterM()),
-                properties.referenceMaxWidthClassM());
+                properties.referenceMaxWidthClassM(),
+                properties.dependsOn() == null
+                        ? List.of()
+                        : properties.dependsOn().stream().map(CommunityId::of).toList());
     }
 
     // --- statuses.json ------------------------------------------------------------------------------------------

@@ -1,6 +1,7 @@
 package com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline;
 
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.PipelineRows.AssessmentRow;
+import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.PipelineRows.ClassRow;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.PipelineRows.GaugeRow;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.PipelineRows.PassRow;
 import java.util.List;
@@ -15,7 +16,7 @@ public interface PipelineReader {
     List<AssessmentRow> assessments(String areaId);
 
     /** The whole-record class of each community of the area (empty before the first classification). */
-    Map<String, String> communityClasses(String areaId);
+    Map<String, ClassRow> communityClasses(String areaId);
 
     /** The daily levels of a gauge, oldest first. */
     List<GaugeRow> gauge(String stationCode);

@@ -16,13 +16,27 @@ export function barHeight(assessment, classesM) {
   return levels.length < 2 ? 100 : Math.round(16 + (rank / (levels.length - 1)) * 84);
 }
 
-/** Why a place isn't monitored, in the page's words when the reason is one it knows. */
-function exclusionText(reason) {
+/**
+ * Why a place isn't monitored, in the page's words when the reason is one it knows (the API's `exclusion_reason`,
+ * docs/community-classes.md).
+ */
+function exclusionText(reason, hubName) {
   const code = String(reason ?? "").toLowerCase();
-  if (code.includes("inland") || code.includes("no_water") || code.includes("not_river")) {
-    return "No water nearby on any pass: this place does not depend on the river, so it is not monitored.";
+  if (code === "road_served") {
+    return `The radar never saw water near it, and a mapped road or track links it to ${hubName ?? "the hub"}: it is supplied by road, so it is left out of the counts of places that depend on the river.`;
   }
-  if (code.includes("unresolv") || code.includes("narrow") || code.includes("resolution")) {
+  if (code === "unseen_channel") {
+    return "The radar never saw water near it, but the maps show a stream or river close by: a channel too narrow, or too covered by the forest, for the radar to see. Its status would be a guess, so it is left out of the counts.";
+  }
+  if (code === "terra_firme" || code.includes("inland") || code.includes("no_water") || code.includes("not_river")) {
+    return "The radar never saw water near it, and the maps show no waterway close by and no path to the hub or to a monitored community. Nothing ties it to the river, so it is not monitored.";
+  }
+  if (
+    code.includes("never_navigable") ||
+    code.includes("unresolv") ||
+    code.includes("narrow") ||
+    code.includes("resolution")
+  ) {
     return "No pass shows a water route to the hub that the radar can resolve at 20 m: the streams here are too narrow. Its status would be a guess, so it is left out of the counts.";
   }
   return "This place is not monitored, so it is left out of the counts.";
@@ -56,10 +70,13 @@ function historyBars(history, passes, passId, classesM) {
 }
 
 /**
- * Renders the dossier. `community` is the selected one as the pass on screen saw it (null: nothing picked yet) and
- * `history` its card (null while loading or when it failed).
+ * Renders the dossier. `community` is the selected one as the pass on screen saw it (null: nothing picked yet),
+ * `history` its card (null while loading or when it failed) and `nameOf` the name of a community by its id.
  */
-export function renderDossier(container, { community, history, passes = [], passId, hubName, classesM = [] }) {
+export function renderDossier(
+  container,
+  { community, history, passes = [], passId, hubName, classesM = [], nameOf = (id) => id },
+) {
   if (!community) {
     container.innerHTML = `<h3 class="dossier-name">Pick a community</h3>
       <p class="dossier-copy">Select a community on the map or in the list to see its water route on every pass.</p>`;
@@ -69,9 +86,13 @@ export function renderDossier(container, { community, history, passes = [], pass
   const latest = community.latest;
   const name = `<h3 class="dossier-name">${escapeHtml(community.name)}</h3>`;
   if (history && history.monitored === false) {
-    container.innerHTML = `${name}<p class="dossier-copy">${escapeHtml(exclusionText(history.exclusionReason))}</p>`;
+    container.innerHTML = `${name}<p class="dossier-copy">${escapeHtml(exclusionText(history.exclusionReason, hubName))}</p>`;
     return;
   }
+  const through = (history?.dependsOn ?? []).map(nameOf);
+  const byLand = through.length
+    ? `<p class="dossier-copy">No water near it on any pass: it reaches the river by land through ${escapeHtml(through.join(", "))}. It is cut off only when every one of them is.</p>`
+    : "";
   const day = latest?.acquiredOn;
   const statusLine = day ? `${STATUSES[status].label} on ${formatDay(day)}` : "Not assessed by any pass yet";
   const unconfirmed = isUnconfirmedLoss(community)
@@ -86,9 +107,17 @@ export function renderDossier(container, { community, history, passes = [], pass
         ? formatDay(linked.acquiredOn)
         : "not on record";
   const facts = [
-    ["Narrowest point of the route", widthClassLabel(latest?.routeWidthM ?? null, status, classesM, latest?.reason)],
+    through.length
+      ? ["Reaches the river through", through.join(", ")]
+      : [
+          "Narrowest point of the route",
+          widthClassLabel(latest?.routeWidthM ?? null, status, classesM, latest?.reason),
+        ],
     linkedText ? [`Last linked to ${hubName}`, linkedText] : null,
-    ["Measured from", community.boardingSource ?? "the place itself"],
+    [
+      "Measured from",
+      through.length ? "the routes of those communities" : (community.boardingSource ?? "the place itself"),
+    ],
     ["Type", KIND_LABELS[community.kind] ?? "Community"],
   ]
     .filter(Boolean)
@@ -98,6 +127,7 @@ export function renderDossier(container, { community, history, passes = [], pass
   container.innerHTML = `${name}
     <p class="dossier-status">${glyph(status, 11)}<span>${escapeHtml(statusLine)}</span></p>
     ${unconfirmed}
+    ${byLand}
     <dl class="dossier-facts">${facts}</dl>
     ${historyBars(history, passes, passId, classesM)}`;
 }

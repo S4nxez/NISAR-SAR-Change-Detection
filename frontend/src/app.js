@@ -153,6 +153,7 @@ function renderDesk() {
     passId: state.passId,
     hubName: hubName(),
     classesM: classes(),
+    nameOf: (id) => state.communities.find((item) => item.id === id)?.name ?? id,
   });
 }
 

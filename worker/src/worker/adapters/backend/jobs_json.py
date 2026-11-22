@@ -22,7 +22,7 @@ from worker.domain.area import (
     Target,
     VegetatedWater,
 )
-from worker.domain.connectivity import ClassifyCommunitiesInputs
+from worker.domain.connectivity import ClassifyCommunitiesInputs, CommunityAccess, LandLink
 from worker.domain.drought import (
     DroughtEvent,
     DroughtModel,
@@ -327,6 +327,15 @@ def _classify_communities(item: Json) -> ClassifyCommunitiesInputs:
             )
             for p in item["passes"]
         ),
+        access=tuple(_community_access(a) for a in item.get("communityAccess") or ()),
+    )
+
+
+def _community_access(item: Json) -> CommunityAccess:
+    return CommunityAccess(
+        community_id=str(item["communityId"]),
+        mapped_water_m=_optional(item.get("mappedWaterM"), _number),
+        land_links=tuple(LandLink(str(link["to"]), _number(link["km"])) for link in item.get("landLinks") or ()),
     )
 
 

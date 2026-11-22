@@ -275,8 +275,8 @@ function historyEntryOf(entry) {
 }
 
 /**
- * A community's card: whether it is monitored (and why not) and every evaluated assessment, oldest first. Null when it
- * can't be loaded.
+ * A community's card: whether it is monitored (and why not), the communities it reaches the river through by land (if
+ * any) and every evaluated assessment, oldest first. Null when it can't be loaded.
  */
 export async function loadHistory(communityId, live, aoiId = aoiFromUrl()) {
   if (!live) return demoHistory(communityId);
@@ -288,6 +288,7 @@ export async function loadHistory(communityId, live, aoiId = aoiFromUrl()) {
       kind: card.kind,
       monitored: card.monitored !== false,
       exclusionReason: card.exclusion_reason ?? null,
+      dependsOn: card.depends_on ?? [],
       ...(card.village_location ? latLng(card.village_location) : {}),
       assessments: (card.history ?? []).map(historyEntryOf),
     };

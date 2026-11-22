@@ -1,6 +1,7 @@
 """area-data: builds and checks an area's community list from the census, satellite imagery and OpenStreetMap.
 
-  osm AREA            refresh the OpenStreetMap snapshot of the area (sources/<id>_osm_places.geojson)
+  osm AREA            refresh the OpenStreetMap snapshots of the area (sources/<id>_osm_places.geojson, and
+                      sources/<id>_osm_access.geojson with its paths and waterways when the config names one)
   build AREA          build the area's community list, its report and its id map from the config areas/<id>.json
   build AREA --check  build in memory and fail if the committed files differ: the list is what its config gives
   check AREA          report how the list matches the census, and which communities have to travel to school
@@ -15,12 +16,12 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-from area_data import decisions, osm
+from area_data import access, decisions, osm
 from area_data.audit import AuditParams, audit
 from area_data.config import TOOL_DIR, Config, canonical_sha256, file_sha256, load, repo_path, resolve
 from area_data.model import Address, Area, Circle, Community
 from area_data.rebuild import ID_PREFIX, Rebuild, rebuild
-from area_data.report import communities_collection, rebuild_report, write_all
+from area_data.report import AccessSummary, communities_collection, rebuild_report, write_all
 from area_data.schools import locate, school_points, schooling
 from area_data.sources import Downloads, area_municipalities, cnefe_addresses, inep_schools, open_buildings
 
@@ -107,14 +108,24 @@ def write_text(path: Path, text: str) -> None:
 # --- osm ---
 
 
-def refresh_osm(cfg: Config) -> None:
+def refresh_osm(cfg: Config, only: str | None = None, query: osm.Query = osm.overpass) -> None:
+    """Refreshes the places snapshot and, when the config names one, the paths and waterways snapshot (`only` one of
+    them: "places" or "access")."""
     area_file = read_area(cfg.area_file)
-    places, landings, osm_base = osm.fetch(area_file.area.circle)
-    print(f"OpenStreetMap as of {osm_base}: {len(places)} named places, {len(landings)} landings")
-    kept = osm.assign_access(places, landings, area_file.spec["access_snap_m"])
-    collection = osm.places_collection(area_file.area.circle, area_file.area.hub_name, kept, osm_base)
-    write_text(cfg.osm_snapshot, json_text(collection))
-    print(f"Wrote {cfg.osm_snapshot}: {len(collection['features'])} places. Run `area-data build` to use it.")
+    if only in (None, "places"):
+        places, landings, osm_base = osm.fetch(area_file.area.circle, query)
+        print(f"OpenStreetMap as of {osm_base}: {len(places)} named places, {len(landings)} landings")
+        kept = osm.assign_access(places, landings, area_file.spec["access_snap_m"])
+        collection = osm.places_collection(area_file.area.circle, area_file.area.hub_name, kept, osm_base)
+        write_text(cfg.osm_snapshot, json_text(collection))
+        print(f"Wrote {cfg.osm_snapshot}: {len(collection['features'])} places. Run `area-data build` to use it.")
+    if only == "access" and cfg.access_snapshot is None:
+        raise SystemExit(f"{cfg.path} names no access_snapshot")
+    if only in (None, "access") and cfg.access_snapshot is not None:
+        lines, access_base = osm.fetch_access(area_file.area.circle, query)
+        paths = osm.access_collection(area_file.area.circle, lines, access_base)
+        write_text(cfg.access_snapshot, json_text(paths))
+        print(f"Wrote {cfg.access_snapshot}: {len(paths['features'])} paths and waterways.")
 
 
 # --- build ---
@@ -146,12 +157,24 @@ def build(cfg: Config, downloads: Downloads) -> Built:
     applied = decisions.apply(result, cfg.decisions, osm_features, area_file.features, cfg.rebuild)
     generator = provenance(cfg, area, downloads)
     collection = communities_collection(result, area_file.hub_access or osm_hub_access, generator)
+    summary = annotate_access(cfg, area_file, collection["features"])
     files = {
         area_file.communities_path: json_text(collection),
-        cfg.report: rebuild_report(area, result, len(places), applied, generator),
+        cfg.report: rebuild_report(area, result, len(places), applied, generator, summary),
         cfg.id_map: id_map_text(result),
     }
     return Built(files, result, len(places))
+
+
+def annotate_access(cfg: Config, area_file: AreaFile, features: list[dict]) -> AccessSummary | None:
+    """What the paths and waterways of the access snapshot say about each community (access.py), set on its
+    feature; None when the config names no access snapshot."""
+    if cfg.access_snapshot is None:
+        return None
+    snapshot = json.loads(cfg.access_snapshot.read_text(encoding="utf-8"))
+    hub = access.Hub(area_file.area.hub_lon, area_file.area.hub_lat, area_file.area.hub_radius_m)
+    access.annotate(features, hub, access.lines_of(snapshot), cfg.access)
+    return AccessSummary.of(features, float(area_file.spec["access_radius_m"]), cfg.access)
 
 
 def provenance(cfg: Config, area: Area, downloads: Downloads) -> dict:
@@ -164,6 +187,15 @@ def provenance(cfg: Config, area: Area, downloads: Downloads) -> dict:
             "note": f"OpenStreetMap as of {snapshot.get('osm_base') or 'an unrecorded date'}",
         }
     ]
+    if cfg.access_snapshot is not None:
+        paths = json.loads(cfg.access_snapshot.read_text(encoding="utf-8"))
+        inputs.append(
+            {
+                "file": repo_path(cfg.access_snapshot),
+                "sha256": canonical_sha256(paths),
+                "note": f"OpenStreetMap paths and waterways as of {paths.get('osm_base') or 'an unrecorded date'}",
+            }
+        )
     for path in sorted(downloads.used, key=lambda p: p.name):
         note = next((text for prefix, text in _INPUT_NOTES.items() if path.name.startswith(prefix)), "")
         inputs.append({"file": path.name, "sha256": file_sha256(path), "note": note})
@@ -230,7 +262,7 @@ def main(argv: list[str] | None = None) -> None:
     )
     sub = parser.add_subparsers(dest="command", required=True)
     commands = {
-        "osm": sub.add_parser("osm", help="refresh the OpenStreetMap snapshot of the area"),
+        "osm": sub.add_parser("osm", help="refresh the OpenStreetMap snapshots of the area"),
         "build": sub.add_parser("build", help="build the area's community list from its config"),
         "check": sub.add_parser("check", help="check the list against the census, and access to school"),
     }
@@ -238,6 +270,7 @@ def main(argv: list[str] | None = None) -> None:
         command.add_argument("area", help="area id (config in tools/area-data/areas/) or path of a config")
         command.add_argument("--cache", type=Path, default=TOOL_DIR / ".cache", help="downloaded sources")
     commands["build"].add_argument("--check", action="store_true", help="fail if the committed files differ")
+    commands["osm"].add_argument("--only", choices=["places", "access"], help="refresh only one of the snapshots")
     commands["check"].add_argument("--out", type=Path, help="output folder (default: tools/area-data/out/<area id>)")
     commands["check"].add_argument("--school-year", type=int, default=2024, help="year of the INEP school census")
     commands["check"].add_argument("--local-m", type=float, default=1000.0, help="a school this close is local")
@@ -245,7 +278,7 @@ def main(argv: list[str] | None = None) -> None:
     cfg = load(resolve(args.area))
     downloads = Downloads(args.cache)
     if args.command == "osm":
-        refresh_osm(cfg)
+        refresh_osm(cfg, args.only)
     elif args.command == "build":
         build_command(cfg, downloads, args.check)
     else:

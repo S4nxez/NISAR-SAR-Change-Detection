@@ -88,9 +88,13 @@ def classification(result: Classification) -> dict[str, Any]:
     return {
         "areaId": result.area_id,
         "classes": {cid: kind.value for cid, kind in result.classes.items()},
+        "reasons": {cid: reason.value for cid, reason in result.reasons.items()},
+        "anchors": {cid: list(anchors) for cid, anchors in result.anchors.items()},
         "totals": {
             "monitored": totals[CommunityClass.MONITORED],
+            "dependent": totals[CommunityClass.DEPENDENT],
             "unresolved": totals[CommunityClass.UNRESOLVED],
+            "road": totals[CommunityClass.ROAD],
             "inland": totals[CommunityClass.INLAND],
             "noData": totals[CommunityClass.NO_DATA],
         },
@@ -104,6 +108,7 @@ def classification(result: Classification) -> dict[str, Any]:
                     "noData": item.counts.no_data,
                 },
                 "unconfirmed": list(item.unconfirmed),
+                "dependents": {cid: status.value for cid, status in item.dependents.items()},
             }
             for item in result.passes
         ],

@@ -10,6 +10,7 @@ import com.riverlifeline.pipeline.domain.model.area.Bbox;
 import com.riverlifeline.pipeline.domain.model.area.Circle;
 import com.riverlifeline.pipeline.domain.model.area.Community;
 import com.riverlifeline.pipeline.domain.model.area.GaugeStation;
+import com.riverlifeline.pipeline.domain.model.area.LandLink;
 import com.riverlifeline.pipeline.domain.model.area.Method;
 import com.riverlifeline.pipeline.domain.model.area.Target;
 import com.riverlifeline.shared.domain.GeoPoint;
@@ -204,9 +205,23 @@ public class AreaFiles implements AreaCatalog {
                     text(p, "name"),
                     p.path("place").asText("unknown"),
                     new GeoPoint(c.get(0).asDouble(), c.get(1).asDouble()),
-                    point(p.get("access"))));
+                    point(p.get("access")),
+                    p.hasNonNull("mapped_water_m") ? num(p, "mapped_water_m") : null,
+                    landLinks(p.get("land_links"))));
         }
         return out;
+    }
+
+    /** The places a community reaches along mapped land paths ({@code [{"to", "km"}]}); none when absent. */
+    private static List<LandLink> landLinks(JsonNode node) {
+        if (node == null || node.isNull()) {
+            return List.of();
+        }
+        List<LandLink> links = new ArrayList<>();
+        for (JsonNode link : node) {
+            links.add(new LandLink(text(link, "to"), num(link, "km")));
+        }
+        return links;
     }
 
     /** A point written as {@code [lon, lat]} or {@code {"lon", "lat"}}; null when absent. */

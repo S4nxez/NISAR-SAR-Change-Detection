@@ -8,6 +8,7 @@ import com.riverlifeline.pipeline.application.port.out.PassRepository;
 import com.riverlifeline.pipeline.application.port.out.PassRepository.StoredPass;
 import com.riverlifeline.pipeline.domain.model.area.Area;
 import com.riverlifeline.pipeline.domain.model.area.AreaId;
+import com.riverlifeline.pipeline.domain.model.area.Community;
 import com.riverlifeline.pipeline.domain.model.job.JobId;
 import com.riverlifeline.pipeline.domain.model.job.JobInputs;
 import com.riverlifeline.pipeline.domain.model.job.JobInputs.Gauge;
@@ -105,7 +106,11 @@ public final class JobFactory {
 
     public boolean classify(Area area) {
         JobInputs inputs = new JobInputs.ClassifyCommunities(
-                area.id(), area.method().accessRadiusM(), area.communityIds(), passes.evaluatedRoutes(area.id()));
+                area.id(),
+                area.method().accessRadiusM(),
+                area.communityIds(),
+                passes.evaluatedRoutes(area.id()),
+                area.communities().stream().filter(Community::hasMappedAccess).toList());
         return submit(inputs, area.id(), JobSubject.area(area.id()));
     }
 

@@ -627,6 +627,32 @@ components:
                 description: A community missing here (added after the pass) counts as no data on it.
                 type: array
                 items: { $ref: "#/components/schemas/CommunityRoute" }
+        communityAccess:
+          description: >-
+            What the maps say about each community's access besides the radar, from the area's communities file
+            (`mapped_water_m`, `land_links`). Optional: a community without an entry has no mapped waterway nearby and
+            no land link. Rules in docs/community-classes.md.
+          type: array
+          items: { $ref: "#/components/schemas/CommunityAccess" }
+
+    CommunityAccess:
+      type: object
+      required: [communityId, mappedWaterM, landLinks]
+      properties:
+        communityId: { type: string }
+        mappedWaterM:
+          type: [number, "null"]
+          minimum: 0
+          description: Distance to the nearest mapped waterway (OpenStreetMap river, stream, canal); null when none is mapped nearby
+        landLinks:
+          description: Places reachable along mapped land paths (OpenStreetMap highways and tracks), nearest first
+          type: array
+          items:
+            type: object
+            required: [to, km]
+            properties:
+              to: { type: string, description: "A community id, or `hub` for the hub town" }
+              km: { type: number, minimum: 0, description: "Length along the paths" }
 
     StatusCounts:
       type: object
@@ -639,31 +665,48 @@ components:
 
     Classification:
       type: object
-      required: [areaId, classes, totals, passes]
+      description: Rules of each class in docs/community-classes.md.
+      required: [areaId, classes, reasons, anchors, totals, passes]
       properties:
         areaId: { type: string }
         classes:
           type: object
-          additionalProperties: { type: string, enum: [monitored, unresolved, inland, no_data] }
+          additionalProperties: { type: string, enum: [monitored, dependent, unresolved, road, inland, no_data] }
+        reasons:
+          description: Why each unresolved community is (only those)
+          type: object
+          additionalProperties: { type: string, enum: [narrow_channel, unseen_channel] }
+        anchors:
+          description: The monitored communities each dependent one reaches by land, nearest first (only those)
+          type: object
+          additionalProperties: { type: array, items: { type: string }, minItems: 1 }
         totals:
           type: object
-          required: [monitored, unresolved, inland, noData]
+          required: [monitored, dependent, unresolved, road, inland, noData]
           properties:
             monitored: { type: integer }
+            dependent: { type: integer }
             unresolved: { type: integer }
+            road: { type: integer }
             inland: { type: integer }
             noData: { type: integer }
         passes:
           type: array
           items:
             type: object
-            required: [passId, counts, unconfirmed]
+            required: [passId, counts, unconfirmed, dependents]
             properties:
               passId: { type: string }
               counts:
                 allOf: [{ $ref: "#/components/schemas/StatusCounts" }]
-                description: Over monitored communities; an unconfirmed isolation counts as at risk
+                description: Over monitored and dependent communities; an unconfirmed isolation counts as at risk
               unconfirmed: { type: array, items: { type: string }, description: "Isolated on this pass but not on the previous one with data" }
+              dependents:
+                description: >-
+                  Each dependent community's status on this pass: the best of its anchors' (connected, at_risk,
+                  no_data, isolated), before the confirmation rule
+                type: object
+                additionalProperties: { type: string, enum: [connected, at_risk, isolated, no_data] }
 
     # --- Droughts -----------------------------------------------------------------------------------------------
 

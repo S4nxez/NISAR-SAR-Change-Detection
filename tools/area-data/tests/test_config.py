@@ -53,3 +53,16 @@ def test_resolve_finds_an_area_config_by_its_id(tmp_path):
 def test_the_tefe_config_loads():
     cfg = load(resolve("tefe"))
     assert cfg.area_file.name == "tefe.json" and cfg.osm_snapshot.exists()
+
+
+def test_the_access_snapshot_and_its_rules_are_optional(tmp_path):
+    without = load(write_config(tmp_path))
+    assert without.access_snapshot is None
+    assert without.access.snap_m == 300
+
+    cfg = load(write_config(tmp_path, access_snapshot="sources/x_osm_access.geojson", access={"max_path_km": 20}))
+    assert cfg.access_snapshot == (tmp_path / "sources" / "x_osm_access.geojson").resolve()
+    assert cfg.access.max_path_km == 20 and cfg.access.water_search_m == 2000
+
+    with pytest.raises(SystemExit, match="Unknown access settings"):
+        load(write_config(tmp_path, access={"walk_km": 5}))

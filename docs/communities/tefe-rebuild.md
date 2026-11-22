@@ -178,13 +178,84 @@ Taken by people, with their reason, in the area's config; applied after the rule
 
 None.
 
+## Access from the maps
+
+From the OpenStreetMap paths and waterways of the area (`access_snapshot`), set on each community as `mapped_water_m` and `land_links`. The worker reads them only for communities the radar never saw near water (docs/community-classes.md): a waterway within the access radius makes them `unresolved` (unseen channel), a path to the hub `road`, a path to monitored communities `dependent`.
+
+Rules: a community joins the paths within 300 m, links run up to 30 km along them, waterways are searched within 2000 m.
+
+| What the maps show | Communities |
+|---|---|
+| A waterway within the access radius (1000 m) | 121 |
+| A path to the hub | 25 |
+| Paths only to other communities | 23 |
+
+### Linked to the hub by a mapped path
+
+| Name | Id | Km |
+|---|---|---|
+| Maranata | geo-6x3uwcnp | 7.8 |
+| Ramal do Bacuri | geo-6x3uwf6e | 8.0 |
+| Estrada do Emade | geo-6x3ux13z | 8.0 |
+| Vista Alegre | geo-6x3uwbvp | 8.3 |
+| Maranata | geo-6x3uqyfd | 9.4 |
+| Ramal do Bacuri | geo-6x3uw6nk | 9.8 |
+| Estrada da Emade | geo-6x6h2h23 | 12.4 |
+| Aldeia Indígena Nova Esperança | geo-6x3urggf | 12.6 |
+| Agrovila Flora Agrícola | geo-6x3uq70h | 13.4 |
+| São Benedito | geo-6x3ut7h9 | 15.6 |
+| Boa Vontade | geo-6x6h28e8 | 16.3 |
+| Andiroba | geo-6x6h0p9c | 16.4 |
+| Km 13 | geo-6x6h1p4w | 18.7 |
+| Km 11 | geo-6x6h0t48 | 19.2 |
+| Agrovila da Emade | geo-6x6h1qc5 | 19.9 |
+| Novo Paraiso | geo-6x6h3150 | 20.4 |
+| Km 15 | geo-6x6h31qq | 20.5 |
+| Pavão | geo-6x6h0uwy | 20.8 |
+| Nova Jerusalém | geo-6x6h34b8 | 21.6 |
+| Km 16 | geo-6x6h370v | 21.6 |
+| Km 17 | geo-6x6h3k6t | 22.4 |
+| Bom Jesus | geo-6x6h9d5q | 26.3 |
+| Nova Esperança | geo-6x6h9seb | 28.0 |
+| Kokama | geo-6x6h9kzh | 28.9 |
+| Aldeia Indígena Barreira da Missão do Meio | geo-6x6h9mjd | 29.1 |
+
+### Linked by mapped paths only to other communities
+
+| Name | Id | Reaches (nearest first) |
+|---|---|---|
+| Aldeia Indígena Betel | geo-6x6h9m8d | Aldeia Indígena da Barreirinha de Cima, Aldeia Indígena Barreira da Missão do Meio, Kokama, Nova Esperança, Bom Jesus and 20 more |
+| Aldeia Indígena da Barreirinha de Cima | geo-6x6h9njr | Aldeia Indígena Betel, Aldeia Indígena Barreira da Missão do Meio, Kokama, Nova Esperança, Bom Jesus and 20 more |
+| Alvarães | geo-6x3vtp52 | Castanheirinha, Campo do Edmundo, Bau, Nogueira |
+| Bau | geo-6x3vm384 | Nogueira, Campo do Edmundo, Alvarães, Castanheirinha |
+| Boara | geo-6x6hcjd7 | Boara de Cima, Boarazinho |
+| Boara de Cima | geo-6x6hcjch | Boara, Boarazinho |
+| Boarazinho | geo-6x6hchu2 | Boara, Boara de Cima |
+| Buiu | geo-6x3tucme | Cate Espera |
+| Cairara | geo-6x65731w | Pavão, Km 13, Agrovila da Emade, Novo Paraiso, Km 15 and 3 more |
+| Campo do Edmundo | geo-6x3vscwj | Alvarães, Castanheirinha, Bau, Nogueira |
+| Castanheirinha | geo-6x3vubp8 | Alvarães, Campo do Edmundo, Bau, Nogueira |
+| Cate Espera | geo-6x3tucms | Buiu |
+| Coadi | geo-6x3y8mp6 | Nossa Senhora de Fátima |
+| Missão | geo-6x6hbdjc | Vila Valente, Vila Basto |
+| Nogueira | geo-6x3vjz78 | Bau, Campo do Edmundo, Alvarães, Castanheirinha |
+| Nossa Senhora de Fátima | geo-6x3y8mm5 | Coadi |
+| Santa Clara | geo-6x3vrcnx | Santa Cruz |
+| Santa Cruz | geo-6x6j0pdu | Santa Clara |
+| Santo Isidoro | geo-6x6hdhq6 | Nova Esperança, Kokama, Bom Jesus, Aldeia Indígena Barreira da Missão do Meio, Aldeia Indígena Betel and 20 more |
+| São Francisco | geo-6x6j36y5 | São Francisco do Capivara |
+| São Francisco do Capivara | geo-6x6j36vg | São Francisco |
+| Vila Basto | geo-6x6hbk4c | Vila Valente, Missão |
+| Vila Valente | geo-6x6hbdbt | Missão, Vila Basto |
+
 ## Inputs
 
-Config `tools/area-data/areas/tefe.json` (sha256 `bf219de48790493e`).
+Config `tools/area-data/areas/tefe.json` (sha256 `8db45c7a429bda9a`).
 
 | Input | sha256 | Note |
 |---|---|---|
 | tools/area-data/sources/tefe_osm_places.geojson | `3b63ce62da176b41` | OpenStreetMap as of 2026-11-21T22:32:06Z |
+| tools/area-data/sources/tefe_osm_access.geojson | `43c30df3e963f60f` | OpenStreetMap paths and waterways as of 2026-11-22T00:55:55Z |
 | cnefe_1300029_ALVARAES.zip | `3146a3e179150f0b` | IBGE CNEFE 2022 |
 | cnefe_1302801_MARAA.zip | `b79965440c3e5767` | IBGE CNEFE 2022 |
 | cnefe_1304203_TEFE.zip | `38da42ebd61237a7` | IBGE CNEFE 2022 |

@@ -5,12 +5,17 @@
   "tool": "tools/area-data",
   "command": "area-data build tefe",
   "config": "tools/area-data/areas/tefe.json",
-  "config_sha256": "bf219de48790493ebab2bd8b85a7631bcb74014e3dd65b756bb2c021583842b7",
+  "config_sha256": "8db45c7a429bda9aaf117125aad178b905c8ceb112cb6b2ba3f065713361fdb9",
   "inputs": [
    {
     "file": "tools/area-data/sources/tefe_osm_places.geojson",
     "sha256": "3b63ce62da176b41e30ec9a26fa1c86600eedb588cade82609278d327e67f530",
     "note": "OpenStreetMap as of 2026-11-21T22:32:06Z"
+   },
+   {
+    "file": "tools/area-data/sources/tefe_osm_access.geojson",
+    "sha256": "43c30df3e963f60fb3f323d71ebd8a106850735d8b301a2bb00116657c7dae72",
+    "note": "OpenStreetMap paths and waterways as of 2026-11-22T00:55:55Z"
    },
    {
     "file": "cnefe_1300029_ALVARAES.zip",
@@ -69,7 +74,8 @@
     "osm_ids": [
      "osm3924302370"
     ],
-    "satellite_buildings": 2
+    "satellite_buildings": 2,
+    "mapped_water_m": 32
    },
    "geometry": {
     "type": "Point",
@@ -98,7 +104,8 @@
     "osm_ids": [
      "osm3986858839"
     ],
-    "satellite_buildings": 7
+    "satellite_buildings": 7,
+    "mapped_water_m": 604
    },
    "geometry": {
     "type": "Point",
@@ -127,7 +134,8 @@
     "osm_ids": [
      "osm3924302372"
     ],
-    "satellite_buildings": 17
+    "satellite_buildings": 17,
+    "mapped_water_m": 855
    },
    "geometry": {
     "type": "Point",
@@ -156,7 +164,110 @@
     "osm_ids": [
      "osm3986858840"
     ],
-    "satellite_buildings": 205
+    "satellite_buildings": 205,
+    "mapped_water_m": 1448,
+    "land_links": [
+     {
+      "to": "geo-6x3uqyfd",
+      "km": 4.1
+     },
+     {
+      "to": "geo-6x3uwbvp",
+      "km": 5.5
+     },
+     {
+      "to": "geo-6x3uwcnp",
+      "km": 5.5
+     },
+     {
+      "to": "geo-6x3ux13z",
+      "km": 6.7
+     },
+     {
+      "to": "geo-6x3uwf6e",
+      "km": 6.8
+     },
+     {
+      "to": "geo-6x3uw6nk",
+      "km": 8.7
+     },
+     {
+      "to": "geo-6x6h2h23",
+      "km": 12.3
+     },
+     {
+      "to": "geo-6x3urggf",
+      "km": 12.5
+     },
+     {
+      "to": "hub",
+      "km": 13.4
+     },
+     {
+      "to": "geo-6x3ut7h9",
+      "km": 14.5
+     },
+     {
+      "to": "geo-6x6h28e8",
+      "km": 16.3
+     },
+     {
+      "to": "geo-6x6h0p9c",
+      "km": 16.3
+     },
+     {
+      "to": "geo-6x6h1p4w",
+      "km": 18.6
+     },
+     {
+      "to": "geo-6x6h0t48",
+      "km": 19.2
+     },
+     {
+      "to": "geo-6x6h1qc5",
+      "km": 19.9
+     },
+     {
+      "to": "geo-6x6h3150",
+      "km": 20.3
+     },
+     {
+      "to": "geo-6x6h31qq",
+      "km": 20.4
+     },
+     {
+      "to": "geo-6x6h0uwy",
+      "km": 20.8
+     },
+     {
+      "to": "geo-6x6h370v",
+      "km": 21.5
+     },
+     {
+      "to": "geo-6x6h34b8",
+      "km": 21.5
+     },
+     {
+      "to": "geo-6x6h3k6t",
+      "km": 22.3
+     },
+     {
+      "to": "geo-6x6h9d5q",
+      "km": 26.2
+     },
+     {
+      "to": "geo-6x6h9seb",
+      "km": 28.0
+     },
+     {
+      "to": "geo-6x6h9kzh",
+      "km": 28.8
+     },
+     {
+      "to": "geo-6x6h9mjd",
+      "km": 29.0
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -187,7 +298,125 @@
     "osm_ids": [
      "osm3986858841"
     ],
-    "satellite_buildings": 66
+    "satellite_buildings": 66,
+    "land_links": [
+     {
+      "to": "geo-6x6h1p4w",
+      "km": 1.4
+     },
+     {
+      "to": "geo-6x6h3150",
+      "km": 2.3
+     },
+     {
+      "to": "geo-6x6h31qq",
+      "km": 2.4
+     },
+     {
+      "to": "geo-6x6h370v",
+      "km": 3.5
+     },
+     {
+      "to": "geo-6x6h34b8",
+      "km": 3.5
+     },
+     {
+      "to": "geo-6x6h0uwy",
+      "km": 4.0
+     },
+     {
+      "to": "geo-6x6h3k6t",
+      "km": 4.3
+     },
+     {
+      "to": "geo-6x6h28e8",
+      "km": 4.4
+     },
+     {
+      "to": "geo-6x6h0t48",
+      "km": 5.9
+     },
+     {
+      "to": "geo-6x6h2h23",
+      "km": 7.6
+     },
+     {
+      "to": "geo-6x6h9d5q",
+      "km": 8.1
+     },
+     {
+      "to": "geo-6x6h0p9c",
+      "km": 8.1
+     },
+     {
+      "to": "geo-6x3urggf",
+      "km": 8.6
+     },
+     {
+      "to": "geo-6x6h9seb",
+      "km": 9.9
+     },
+     {
+      "to": "geo-6x6h9kzh",
+      "km": 10.8
+     },
+     {
+      "to": "geo-6x6h9mjd",
+      "km": 11.0
+     },
+     {
+      "to": "geo-6x6h9m8d",
+      "km": 12.1
+     },
+     {
+      "to": "geo-6x6hdhq6",
+      "km": 12.3
+     },
+     {
+      "to": "geo-6x6h9njr",
+      "km": 12.8
+     },
+     {
+      "to": "geo-6x3ux13z",
+      "km": 13.2
+     },
+     {
+      "to": "geo-6x3uwcnp",
+      "km": 14.4
+     },
+     {
+      "to": "geo-6x3uwf6e",
+      "km": 14.6
+     },
+     {
+      "to": "geo-6x3uwbvp",
+      "km": 14.8
+     },
+     {
+      "to": "geo-6x3uqyfd",
+      "km": 16.0
+     },
+     {
+      "to": "geo-6x3uw6nk",
+      "km": 16.5
+     },
+     {
+      "to": "geo-6x3uq70h",
+      "km": 19.9
+     },
+     {
+      "to": "hub",
+      "km": 19.9
+     },
+     {
+      "to": "geo-6x3ut7h9",
+      "km": 22.3
+     },
+     {
+      "to": "geo-6x65731w",
+      "km": 27.8
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -213,7 +442,118 @@
     "census_locality": "ALDEIA INDIGENA BARREIRA DA MISSAO DO MEIO",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 49
+    "satellite_buildings": 49,
+    "mapped_water_m": 593,
+    "land_links": [
+     {
+      "to": "geo-6x6h9kzh",
+      "km": 0.3
+     },
+     {
+      "to": "geo-6x6h9seb",
+      "km": 1.0
+     },
+     {
+      "to": "geo-6x6h9m8d",
+      "km": 1.1
+     },
+     {
+      "to": "geo-6x6h9njr",
+      "km": 1.8
+     },
+     {
+      "to": "geo-6x6h9d5q",
+      "km": 2.9
+     },
+     {
+      "to": "geo-6x6hdhq6",
+      "km": 4.2
+     },
+     {
+      "to": "geo-6x6h3k6t",
+      "km": 6.7
+     },
+     {
+      "to": "geo-6x6h370v",
+      "km": 7.5
+     },
+     {
+      "to": "geo-6x6h31qq",
+      "km": 8.6
+     },
+     {
+      "to": "geo-6x6h3150",
+      "km": 9.4
+     },
+     {
+      "to": "geo-6x6h34b8",
+      "km": 10.0
+     },
+     {
+      "to": "geo-6x6h1p4w",
+      "km": 10.5
+     },
+     {
+      "to": "geo-6x6h1qc5",
+      "km": 11.0
+     },
+     {
+      "to": "geo-6x6h0uwy",
+      "km": 13.1
+     },
+     {
+      "to": "geo-6x6h28e8",
+      "km": 13.5
+     },
+     {
+      "to": "geo-6x6h0t48",
+      "km": 15.0
+     },
+     {
+      "to": "geo-6x6h2h23",
+      "km": 16.7
+     },
+     {
+      "to": "geo-6x6h0p9c",
+      "km": 17.3
+     },
+     {
+      "to": "geo-6x3urggf",
+      "km": 17.7
+     },
+     {
+      "to": "geo-6x3ux13z",
+      "km": 22.4
+     },
+     {
+      "to": "geo-6x3uwcnp",
+      "km": 23.5
+     },
+     {
+      "to": "geo-6x3uwf6e",
+      "km": 23.8
+     },
+     {
+      "to": "geo-6x3uwbvp",
+      "km": 24.0
+     },
+     {
+      "to": "geo-6x3uqyfd",
+      "km": 25.1
+     },
+     {
+      "to": "geo-6x3uw6nk",
+      "km": 25.6
+     },
+     {
+      "to": "geo-6x3uq70h",
+      "km": 29.0
+     },
+     {
+      "to": "hub",
+      "km": 29.1
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -239,7 +579,110 @@
     "census_locality": "ALDEIA INDIGENA BETEL",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 78
+    "satellite_buildings": 78,
+    "mapped_water_m": 655,
+    "land_links": [
+     {
+      "to": "geo-6x6h9njr",
+      "km": 0.7
+     },
+     {
+      "to": "geo-6x6h9mjd",
+      "km": 1.1
+     },
+     {
+      "to": "geo-6x6h9kzh",
+      "km": 1.4
+     },
+     {
+      "to": "geo-6x6h9seb",
+      "km": 2.1
+     },
+     {
+      "to": "geo-6x6h9d5q",
+      "km": 4.0
+     },
+     {
+      "to": "geo-6x6hdhq6",
+      "km": 5.3
+     },
+     {
+      "to": "geo-6x6h3k6t",
+      "km": 7.8
+     },
+     {
+      "to": "geo-6x6h370v",
+      "km": 8.6
+     },
+     {
+      "to": "geo-6x6h31qq",
+      "km": 9.7
+     },
+     {
+      "to": "geo-6x6h3150",
+      "km": 10.5
+     },
+     {
+      "to": "geo-6x6h34b8",
+      "km": 11.1
+     },
+     {
+      "to": "geo-6x6h1p4w",
+      "km": 11.6
+     },
+     {
+      "to": "geo-6x6h1qc5",
+      "km": 12.1
+     },
+     {
+      "to": "geo-6x6h0uwy",
+      "km": 14.2
+     },
+     {
+      "to": "geo-6x6h28e8",
+      "km": 14.6
+     },
+     {
+      "to": "geo-6x6h0t48",
+      "km": 16.1
+     },
+     {
+      "to": "geo-6x6h2h23",
+      "km": 17.8
+     },
+     {
+      "to": "geo-6x6h0p9c",
+      "km": 18.4
+     },
+     {
+      "to": "geo-6x3urggf",
+      "km": 18.8
+     },
+     {
+      "to": "geo-6x3ux13z",
+      "km": 23.5
+     },
+     {
+      "to": "geo-6x3uwcnp",
+      "km": 24.6
+     },
+     {
+      "to": "geo-6x3uwf6e",
+      "km": 24.9
+     },
+     {
+      "to": "geo-6x3uwbvp",
+      "km": 25.1
+     },
+     {
+      "to": "geo-6x3uqyfd",
+      "km": 26.2
+     },
+     {
+      "to": "geo-6x3uw6nk",
+      "km": 26.7
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -265,7 +708,8 @@
     "census_locality": "ALDEIA INDIGENA KANATA AEITU",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 8
+    "satellite_buildings": 8,
+    "mapped_water_m": 324
    },
    "geometry": {
     "type": "Point",
@@ -317,7 +761,121 @@
     "census_locality": "ALDEIA INDIGENA NOVA ESPERANCA",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 22
+    "satellite_buildings": 22,
+    "land_links": [
+     {
+      "to": "geo-6x6h2h23",
+      "km": 1.0
+     },
+     {
+      "to": "geo-6x6h28e8",
+      "km": 5.0
+     },
+     {
+      "to": "geo-6x6h0p9c",
+      "km": 5.0
+     },
+     {
+      "to": "geo-6x3ux13z",
+      "km": 5.9
+     },
+     {
+      "to": "geo-6x3uwcnp",
+      "km": 7.0
+     },
+     {
+      "to": "geo-6x6h1p4w",
+      "km": 7.3
+     },
+     {
+      "to": "geo-6x3uwf6e",
+      "km": 7.3
+     },
+     {
+      "to": "geo-6x3uwbvp",
+      "km": 7.5
+     },
+     {
+      "to": "geo-6x6h0t48",
+      "km": 7.9
+     },
+     {
+      "to": "geo-6x6h1qc5",
+      "km": 8.6
+     },
+     {
+      "to": "geo-6x3uqyfd",
+      "km": 8.6
+     },
+     {
+      "to": "geo-6x6h3150",
+      "km": 9.0
+     },
+     {
+      "to": "geo-6x6h31qq",
+      "km": 9.1
+     },
+     {
+      "to": "geo-6x3uw6nk",
+      "km": 9.1
+     },
+     {
+      "to": "geo-6x6h0uwy",
+      "km": 9.5
+     },
+     {
+      "to": "geo-6x6h370v",
+      "km": 10.2
+     },
+     {
+      "to": "geo-6x6h34b8",
+      "km": 10.2
+     },
+     {
+      "to": "geo-6x6h3k6t",
+      "km": 11.0
+     },
+     {
+      "to": "geo-6x3uq70h",
+      "km": 12.5
+     },
+     {
+      "to": "hub",
+      "km": 12.6
+     },
+     {
+      "to": "geo-6x6h9d5q",
+      "km": 14.9
+     },
+     {
+      "to": "geo-6x3ut7h9",
+      "km": 15.0
+     },
+     {
+      "to": "geo-6x6h9seb",
+      "km": 16.7
+     },
+     {
+      "to": "geo-6x6h9kzh",
+      "km": 17.5
+     },
+     {
+      "to": "geo-6x6h9mjd",
+      "km": 17.7
+     },
+     {
+      "to": "geo-6x6h9m8d",
+      "km": 18.8
+     },
+     {
+      "to": "geo-6x6hdhq6",
+      "km": 19.0
+     },
+     {
+      "to": "geo-6x6h9njr",
+      "km": 19.5
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -428,7 +986,8 @@
      "osm3675584335",
      "osm3986860572"
     ],
-    "satellite_buildings": 32
+    "satellite_buildings": 32,
+    "mapped_water_m": 209
    },
    "geometry": {
     "type": "Point",
@@ -459,7 +1018,8 @@
     "osm_ids": [
      "osm3984833623"
     ],
-    "satellite_buildings": 17
+    "satellite_buildings": 17,
+    "mapped_water_m": 1121
    },
    "geometry": {
     "type": "Point",
@@ -485,7 +1045,110 @@
     "census_locality": "ALDEIA INDIGENA DA BARREIRINHA DE CIMA",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 77
+    "satellite_buildings": 77,
+    "mapped_water_m": 540,
+    "land_links": [
+     {
+      "to": "geo-6x6h9m8d",
+      "km": 0.7
+     },
+     {
+      "to": "geo-6x6h9mjd",
+      "km": 1.8
+     },
+     {
+      "to": "geo-6x6h9kzh",
+      "km": 2.1
+     },
+     {
+      "to": "geo-6x6h9seb",
+      "km": 2.9
+     },
+     {
+      "to": "geo-6x6h9d5q",
+      "km": 4.7
+     },
+     {
+      "to": "geo-6x6hdhq6",
+      "km": 6.0
+     },
+     {
+      "to": "geo-6x6h3k6t",
+      "km": 8.5
+     },
+     {
+      "to": "geo-6x6h370v",
+      "km": 9.3
+     },
+     {
+      "to": "geo-6x6h31qq",
+      "km": 10.5
+     },
+     {
+      "to": "geo-6x6h3150",
+      "km": 11.2
+     },
+     {
+      "to": "geo-6x6h34b8",
+      "km": 11.8
+     },
+     {
+      "to": "geo-6x6h1p4w",
+      "km": 12.3
+     },
+     {
+      "to": "geo-6x6h1qc5",
+      "km": 12.8
+     },
+     {
+      "to": "geo-6x6h0uwy",
+      "km": 14.9
+     },
+     {
+      "to": "geo-6x6h28e8",
+      "km": 15.4
+     },
+     {
+      "to": "geo-6x6h0t48",
+      "km": 16.8
+     },
+     {
+      "to": "geo-6x6h2h23",
+      "km": 18.6
+     },
+     {
+      "to": "geo-6x6h0p9c",
+      "km": 19.1
+     },
+     {
+      "to": "geo-6x3urggf",
+      "km": 19.5
+     },
+     {
+      "to": "geo-6x3ux13z",
+      "km": 24.2
+     },
+     {
+      "to": "geo-6x3uwcnp",
+      "km": 25.3
+     },
+     {
+      "to": "geo-6x3uwf6e",
+      "km": 25.6
+     },
+     {
+      "to": "geo-6x3uwbvp",
+      "km": 25.8
+     },
+     {
+      "to": "geo-6x3uqyfd",
+      "km": 26.9
+     },
+     {
+      "to": "geo-6x3uw6nk",
+      "km": 27.4
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -575,7 +1238,26 @@
     "osm_ids": [
      "osm415524054"
     ],
-    "satellite_buildings": 745
+    "satellite_buildings": 745,
+    "mapped_water_m": 710,
+    "land_links": [
+     {
+      "to": "geo-6x3vubp8",
+      "km": 1.0
+     },
+     {
+      "to": "geo-6x3vscwj",
+      "km": 4.4
+     },
+     {
+      "to": "geo-6x3vm384",
+      "km": 11.5
+     },
+     {
+      "to": "geo-6x3vjz78",
+      "km": 12.7
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -633,7 +1315,121 @@
     "osm_ids": [
      "osm3986858843"
     ],
-    "satellite_buildings": 86
+    "satellite_buildings": 86,
+    "land_links": [
+     {
+      "to": "geo-6x6h2h23",
+      "km": 4.0
+     },
+     {
+      "to": "geo-6x6h28e8",
+      "km": 4.5
+     },
+     {
+      "to": "geo-6x3urggf",
+      "km": 5.0
+     },
+     {
+      "to": "geo-6x6h1p4w",
+      "km": 6.9
+     },
+     {
+      "to": "geo-6x6h0t48",
+      "km": 7.4
+     },
+     {
+      "to": "geo-6x6h1qc5",
+      "km": 8.1
+     },
+     {
+      "to": "geo-6x6h3150",
+      "km": 8.6
+     },
+     {
+      "to": "geo-6x6h31qq",
+      "km": 8.7
+     },
+     {
+      "to": "geo-6x6h0uwy",
+      "km": 9.0
+     },
+     {
+      "to": "geo-6x3ux13z",
+      "km": 9.7
+     },
+     {
+      "to": "geo-6x6h370v",
+      "km": 9.8
+     },
+     {
+      "to": "geo-6x6h34b8",
+      "km": 9.8
+     },
+     {
+      "to": "geo-6x6h3k6t",
+      "km": 10.6
+     },
+     {
+      "to": "geo-6x3uwcnp",
+      "km": 10.8
+     },
+     {
+      "to": "geo-6x3uwf6e",
+      "km": 11.1
+     },
+     {
+      "to": "geo-6x3uwbvp",
+      "km": 11.3
+     },
+     {
+      "to": "geo-6x3uqyfd",
+      "km": 12.4
+     },
+     {
+      "to": "geo-6x3uw6nk",
+      "km": 12.9
+     },
+     {
+      "to": "geo-6x6h9d5q",
+      "km": 14.5
+     },
+     {
+      "to": "geo-6x6h9seb",
+      "km": 16.3
+     },
+     {
+      "to": "geo-6x3uq70h",
+      "km": 16.3
+     },
+     {
+      "to": "hub",
+      "km": 16.4
+     },
+     {
+      "to": "geo-6x6h9kzh",
+      "km": 17.1
+     },
+     {
+      "to": "geo-6x6h9mjd",
+      "km": 17.3
+     },
+     {
+      "to": "geo-6x6h9m8d",
+      "km": 18.4
+     },
+     {
+      "to": "geo-6x6hdhq6",
+      "km": 18.6
+     },
+     {
+      "to": "geo-6x3ut7h9",
+      "km": 18.7
+     },
+     {
+      "to": "geo-6x6h9njr",
+      "km": 19.1
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -661,7 +1457,8 @@
     "osm_ids": [
      "osm3984833606"
     ],
-    "satellite_buildings": 0
+    "satellite_buildings": 0,
+    "mapped_water_m": 182
    },
    "geometry": {
     "type": "Point",
@@ -690,7 +1487,8 @@
     "osm_ids": [
      "osm3984833607"
     ],
-    "satellite_buildings": 43
+    "satellite_buildings": 43,
+    "mapped_water_m": 1817
    },
    "geometry": {
     "type": "Point",
@@ -719,7 +1517,8 @@
     "osm_ids": [
      "osm3984833608"
     ],
-    "satellite_buildings": 51
+    "satellite_buildings": 51,
+    "mapped_water_m": 1001
    },
    "geometry": {
     "type": "Point",
@@ -750,7 +1549,8 @@
     "osm_ids": [
      "osm3924265055"
     ],
-    "satellite_buildings": 1
+    "satellite_buildings": 1,
+    "mapped_water_m": 78
    },
    "geometry": {
     "type": "Point",
@@ -779,7 +1579,8 @@
     "osm_ids": [
      "osm3986858845"
     ],
-    "satellite_buildings": 11
+    "satellite_buildings": 11,
+    "mapped_water_m": 1769
    },
    "geometry": {
     "type": "Point",
@@ -808,7 +1609,8 @@
     "osm_ids": [
      "osm3986858847"
     ],
-    "satellite_buildings": 30
+    "satellite_buildings": 30,
+    "mapped_water_m": 827
    },
    "geometry": {
     "type": "Point",
@@ -837,7 +1639,25 @@
     "osm_ids": [
      "osm3984833609"
     ],
-    "satellite_buildings": 24
+    "satellite_buildings": 24,
+    "land_links": [
+     {
+      "to": "geo-6x3vjz78",
+      "km": 6.8
+     },
+     {
+      "to": "geo-6x3vscwj",
+      "km": 7.1
+     },
+     {
+      "to": "geo-6x3vtp52",
+      "km": 11.5
+     },
+     {
+      "to": "geo-6x3vubp8",
+      "km": 12.1
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -865,7 +1685,8 @@
     "osm_ids": [
      "osm3924267758"
     ],
-    "satellite_buildings": 0
+    "satellite_buildings": 0,
+    "mapped_water_m": 254
    },
    "geometry": {
     "type": "Point",
@@ -894,7 +1715,8 @@
     "osm_ids": [
      "osm3984833610"
     ],
-    "satellite_buildings": 5
+    "satellite_buildings": 5,
+    "mapped_water_m": 447
    },
    "geometry": {
     "type": "Point",
@@ -923,7 +1745,8 @@
     "osm_ids": [
      "osm3986858849"
     ],
-    "satellite_buildings": 15
+    "satellite_buildings": 15,
+    "mapped_water_m": 363
    },
    "geometry": {
     "type": "Point",
@@ -952,7 +1775,8 @@
     "osm_ids": [
      "osm3986858851"
     ],
-    "satellite_buildings": 5
+    "satellite_buildings": 5,
+    "mapped_water_m": 278
    },
    "geometry": {
     "type": "Point",
@@ -981,7 +1805,126 @@
     "osm_ids": [
      "osm8595241926"
     ],
-    "satellite_buildings": 142
+    "satellite_buildings": 142,
+    "mapped_water_m": 1559,
+    "land_links": [
+     {
+      "to": "geo-6x6h1p4w",
+      "km": 3.1
+     },
+     {
+      "to": "geo-6x6h0t48",
+      "km": 3.7
+     },
+     {
+      "to": "geo-6x6h2h23",
+      "km": 4.0
+     },
+     {
+      "to": "geo-6x6h1qc5",
+      "km": 4.4
+     },
+     {
+      "to": "geo-6x6h0p9c",
+      "km": 4.5
+     },
+     {
+      "to": "geo-6x6h3150",
+      "km": 4.8
+     },
+     {
+      "to": "geo-6x6h31qq",
+      "km": 4.9
+     },
+     {
+      "to": "geo-6x3urggf",
+      "km": 5.0
+     },
+     {
+      "to": "geo-6x6h0uwy",
+      "km": 5.3
+     },
+     {
+      "to": "geo-6x6h370v",
+      "km": 6.0
+     },
+     {
+      "to": "geo-6x6h34b8",
+      "km": 6.1
+     },
+     {
+      "to": "geo-6x6h3k6t",
+      "km": 6.8
+     },
+     {
+      "to": "geo-6x3ux13z",
+      "km": 9.6
+     },
+     {
+      "to": "geo-6x6h9d5q",
+      "km": 10.7
+     },
+     {
+      "to": "geo-6x3uwcnp",
+      "km": 10.8
+     },
+     {
+      "to": "geo-6x3uwf6e",
+      "km": 11.0
+     },
+     {
+      "to": "geo-6x3uwbvp",
+      "km": 11.2
+     },
+     {
+      "to": "geo-6x3uqyfd",
+      "km": 12.4
+     },
+     {
+      "to": "geo-6x6h9seb",
+      "km": 12.5
+     },
+     {
+      "to": "geo-6x3uw6nk",
+      "km": 12.9
+     },
+     {
+      "to": "geo-6x6h9kzh",
+      "km": 13.4
+     },
+     {
+      "to": "geo-6x6h9mjd",
+      "km": 13.5
+     },
+     {
+      "to": "geo-6x6h9m8d",
+      "km": 14.6
+     },
+     {
+      "to": "geo-6x6hdhq6",
+      "km": 14.8
+     },
+     {
+      "to": "geo-6x6h9njr",
+      "km": 15.4
+     },
+     {
+      "to": "geo-6x3uq70h",
+      "km": 16.3
+     },
+     {
+      "to": "hub",
+      "km": 16.3
+     },
+     {
+      "to": "geo-6x3ut7h9",
+      "km": 18.7
+     },
+     {
+      "to": "geo-6x65731w",
+      "km": 29.2
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -1012,7 +1955,18 @@
     "osm_ids": [
      "osm9829129139"
     ],
-    "satellite_buildings": 51
+    "satellite_buildings": 51,
+    "mapped_water_m": 254,
+    "land_links": [
+     {
+      "to": "geo-6x6hcjch",
+      "km": 0.3
+     },
+     {
+      "to": "geo-6x6hchu2",
+      "km": 0.6
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -1041,7 +1995,18 @@
     "osm_ids": [
      "osm3986858853"
     ],
-    "satellite_buildings": 41
+    "satellite_buildings": 41,
+    "mapped_water_m": 220,
+    "land_links": [
+     {
+      "to": "geo-6x6hcjd7",
+      "km": 0.3
+     },
+     {
+      "to": "geo-6x6hchu2",
+      "km": 0.9
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -1070,7 +2035,18 @@
     "osm_ids": [
      "osm3986858854"
     ],
-    "satellite_buildings": 26
+    "satellite_buildings": 26,
+    "mapped_water_m": 275,
+    "land_links": [
+     {
+      "to": "geo-6x6hcjd7",
+      "km": 0.6
+     },
+     {
+      "to": "geo-6x6hcjch",
+      "km": 0.9
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -1098,7 +2074,8 @@
     "osm_ids": [
      "osm3924302373"
     ],
-    "satellite_buildings": 0
+    "satellite_buildings": 0,
+    "mapped_water_m": 98
    },
    "geometry": {
     "type": "Point",
@@ -1127,7 +2104,8 @@
     "osm_ids": [
      "osm3984711997"
     ],
-    "satellite_buildings": 41
+    "satellite_buildings": 41,
+    "mapped_water_m": 109
    },
    "geometry": {
     "type": "Point",
@@ -1156,7 +2134,8 @@
     "osm_ids": [
      "osm3924302374"
     ],
-    "satellite_buildings": 21
+    "satellite_buildings": 21,
+    "mapped_water_m": 141
    },
    "geometry": {
     "type": "Point",
@@ -1185,7 +2164,122 @@
     "osm_ids": [
      "osm3986858856"
     ],
-    "satellite_buildings": 10
+    "satellite_buildings": 10,
+    "mapped_water_m": 1907,
+    "land_links": [
+     {
+      "to": "geo-6x6h9seb",
+      "km": 1.8
+     },
+     {
+      "to": "geo-6x6h9kzh",
+      "km": 2.7
+     },
+     {
+      "to": "geo-6x6h9mjd",
+      "km": 2.9
+     },
+     {
+      "to": "geo-6x6h3k6t",
+      "km": 3.9
+     },
+     {
+      "to": "geo-6x6h9m8d",
+      "km": 4.0
+     },
+     {
+      "to": "geo-6x6hdhq6",
+      "km": 4.2
+     },
+     {
+      "to": "geo-6x6h370v",
+      "km": 4.7
+     },
+     {
+      "to": "geo-6x6h9njr",
+      "km": 4.7
+     },
+     {
+      "to": "geo-6x6h31qq",
+      "km": 5.8
+     },
+     {
+      "to": "geo-6x6h3150",
+      "km": 6.6
+     },
+     {
+      "to": "geo-6x6h34b8",
+      "km": 7.2
+     },
+     {
+      "to": "geo-6x6h1p4w",
+      "km": 7.7
+     },
+     {
+      "to": "geo-6x6h1qc5",
+      "km": 8.1
+     },
+     {
+      "to": "geo-6x6h0uwy",
+      "km": 10.3
+     },
+     {
+      "to": "geo-6x6h28e8",
+      "km": 10.7
+     },
+     {
+      "to": "geo-6x6h0t48",
+      "km": 12.2
+     },
+     {
+      "to": "geo-6x6h2h23",
+      "km": 13.9
+     },
+     {
+      "to": "geo-6x6h0p9c",
+      "km": 14.5
+     },
+     {
+      "to": "geo-6x3urggf",
+      "km": 14.9
+     },
+     {
+      "to": "geo-6x3ux13z",
+      "km": 19.6
+     },
+     {
+      "to": "geo-6x3uwcnp",
+      "km": 20.7
+     },
+     {
+      "to": "geo-6x3uwf6e",
+      "km": 21.0
+     },
+     {
+      "to": "geo-6x3uwbvp",
+      "km": 21.1
+     },
+     {
+      "to": "geo-6x3uqyfd",
+      "km": 22.3
+     },
+     {
+      "to": "geo-6x3uw6nk",
+      "km": 22.8
+     },
+     {
+      "to": "geo-6x3uq70h",
+      "km": 26.2
+     },
+     {
+      "to": "hub",
+      "km": 26.3
+     },
+     {
+      "to": "geo-6x3ut7h9",
+      "km": 28.6
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -1214,7 +2308,14 @@
     "osm_ids": [
      "osm3984711998"
     ],
-    "satellite_buildings": 25
+    "satellite_buildings": 25,
+    "mapped_water_m": 56,
+    "land_links": [
+     {
+      "to": "geo-6x3tucms",
+      "km": 0.0
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -1243,7 +2344,8 @@
     "osm_ids": [
      "osm3924302376"
     ],
-    "satellite_buildings": 29
+    "satellite_buildings": 29,
+    "mapped_water_m": 568
    },
    "geometry": {
     "type": "Point",
@@ -1272,7 +2374,8 @@
     "osm_ids": [
      "osm416652595"
     ],
-    "satellite_buildings": 583
+    "satellite_buildings": 583,
+    "mapped_water_m": 837
    },
    "geometry": {
     "type": "Point",
@@ -1301,7 +2404,42 @@
     "osm_ids": [
      "osm3986860560"
     ],
-    "satellite_buildings": 49
+    "satellite_buildings": 49,
+    "mapped_water_m": 341,
+    "land_links": [
+     {
+      "to": "geo-6x6h0uwy",
+      "km": 25.6
+     },
+     {
+      "to": "geo-6x6h1p4w",
+      "km": 26.6
+     },
+     {
+      "to": "geo-6x6h1qc5",
+      "km": 27.8
+     },
+     {
+      "to": "geo-6x6h3150",
+      "km": 28.3
+     },
+     {
+      "to": "geo-6x6h31qq",
+      "km": 28.4
+     },
+     {
+      "to": "geo-6x6h28e8",
+      "km": 29.2
+     },
+     {
+      "to": "geo-6x6h370v",
+      "km": 29.5
+     },
+     {
+      "to": "geo-6x6h34b8",
+      "km": 29.5
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -1329,7 +2467,8 @@
     "osm_ids": [
      "osm3984833612"
     ],
-    "satellite_buildings": 0
+    "satellite_buildings": 0,
+    "mapped_water_m": 945
    },
    "geometry": {
     "type": "Point",
@@ -1360,7 +2499,25 @@
     "osm_ids": [
      "osm3984833613"
     ],
-    "satellite_buildings": 11
+    "satellite_buildings": 11,
+    "land_links": [
+     {
+      "to": "geo-6x3vtp52",
+      "km": 4.4
+     },
+     {
+      "to": "geo-6x3vubp8",
+      "km": 5.0
+     },
+     {
+      "to": "geo-6x3vm384",
+      "km": 7.1
+     },
+     {
+      "to": "geo-6x3vjz78",
+      "km": 8.4
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -1420,7 +2577,8 @@
     "osm_ids": [
      "osm3984833614"
     ],
-    "satellite_buildings": 29
+    "satellite_buildings": 29,
+    "mapped_water_m": 1108
    },
    "geometry": {
     "type": "Point",
@@ -1448,7 +2606,8 @@
     "osm_ids": [
      "osm3984833615"
     ],
-    "satellite_buildings": 0
+    "satellite_buildings": 0,
+    "mapped_water_m": 579
    },
    "geometry": {
     "type": "Point",
@@ -1477,7 +2636,8 @@
     "osm_ids": [
      "osm3924302377"
     ],
-    "satellite_buildings": 5
+    "satellite_buildings": 5,
+    "mapped_water_m": 121
    },
    "geometry": {
     "type": "Point",
@@ -1542,7 +2702,26 @@
     "osm_ids": [
      "osm3984833617"
     ],
-    "satellite_buildings": 68
+    "satellite_buildings": 68,
+    "mapped_water_m": 1532,
+    "land_links": [
+     {
+      "to": "geo-6x3vtp52",
+      "km": 1.0
+     },
+     {
+      "to": "geo-6x3vscwj",
+      "km": 5.0
+     },
+     {
+      "to": "geo-6x3vm384",
+      "km": 12.1
+     },
+     {
+      "to": "geo-6x3vjz78",
+      "km": 13.3
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -1568,7 +2747,14 @@
     "census_locality": "COMUNIDADE CATE ESPERA",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 25
+    "satellite_buildings": 25,
+    "mapped_water_m": 81,
+    "land_links": [
+     {
+      "to": "geo-6x3tucme",
+      "km": 0.0
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -1599,7 +2785,8 @@
     "osm_ids": [
      "osm3984712016"
     ],
-    "satellite_buildings": 17
+    "satellite_buildings": 17,
+    "mapped_water_m": 87
    },
    "geometry": {
     "type": "Point",
@@ -1630,7 +2817,14 @@
     "osm_ids": [
      "osm2661355762"
     ],
-    "satellite_buildings": 48
+    "satellite_buildings": 48,
+    "mapped_water_m": 476,
+    "land_links": [
+     {
+      "to": "geo-6x3y8mm5",
+      "km": 0.4
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -1661,7 +2855,8 @@
     "osm_ids": [
      "osm3924302395"
     ],
-    "satellite_buildings": 17
+    "satellite_buildings": 17,
+    "mapped_water_m": 194
    },
    "geometry": {
     "type": "Point",
@@ -1690,7 +2885,8 @@
     "osm_ids": [
      "osm9755637967"
     ],
-    "satellite_buildings": 23
+    "satellite_buildings": 23,
+    "mapped_water_m": 274
    },
    "geometry": {
     "type": "Point",
@@ -1719,7 +2915,8 @@
     "osm_ids": [
      "osm3986860565"
     ],
-    "satellite_buildings": 9
+    "satellite_buildings": 9,
+    "mapped_water_m": 231
    },
    "geometry": {
     "type": "Point",
@@ -1830,7 +3027,8 @@
     "census_locality": "ESTRADA DA EMADE",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 13
+    "satellite_buildings": 13,
+    "mapped_water_m": 370
    },
    "geometry": {
     "type": "Point",
@@ -1856,7 +3054,122 @@
     "census_locality": "ESTRADA DA EMADE",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 10
+    "satellite_buildings": 10,
+    "mapped_water_m": 1532,
+    "land_links": [
+     {
+      "to": "geo-6x3urggf",
+      "km": 1.0
+     },
+     {
+      "to": "geo-6x6h28e8",
+      "km": 4.0
+     },
+     {
+      "to": "geo-6x6h0p9c",
+      "km": 4.0
+     },
+     {
+      "to": "geo-6x3ux13z",
+      "km": 5.7
+     },
+     {
+      "to": "geo-6x6h1p4w",
+      "km": 6.3
+     },
+     {
+      "to": "geo-6x3uwcnp",
+      "km": 6.8
+     },
+     {
+      "to": "geo-6x6h0t48",
+      "km": 6.9
+     },
+     {
+      "to": "geo-6x3uwf6e",
+      "km": 7.1
+     },
+     {
+      "to": "geo-6x3uwbvp",
+      "km": 7.3
+     },
+     {
+      "to": "geo-6x6h1qc5",
+      "km": 7.6
+     },
+     {
+      "to": "geo-6x6h3150",
+      "km": 8.0
+     },
+     {
+      "to": "geo-6x6h31qq",
+      "km": 8.1
+     },
+     {
+      "to": "geo-6x3uqyfd",
+      "km": 8.4
+     },
+     {
+      "to": "geo-6x6h0uwy",
+      "km": 8.5
+     },
+     {
+      "to": "geo-6x3uw6nk",
+      "km": 8.9
+     },
+     {
+      "to": "geo-6x6h370v",
+      "km": 9.2
+     },
+     {
+      "to": "geo-6x6h34b8",
+      "km": 9.3
+     },
+     {
+      "to": "geo-6x6h3k6t",
+      "km": 10.0
+     },
+     {
+      "to": "geo-6x3uq70h",
+      "km": 12.3
+     },
+     {
+      "to": "hub",
+      "km": 12.4
+     },
+     {
+      "to": "geo-6x6h9d5q",
+      "km": 13.9
+     },
+     {
+      "to": "geo-6x3ut7h9",
+      "km": 14.8
+     },
+     {
+      "to": "geo-6x6h9seb",
+      "km": 15.7
+     },
+     {
+      "to": "geo-6x6h9kzh",
+      "km": 16.6
+     },
+     {
+      "to": "geo-6x6h9mjd",
+      "km": 16.7
+     },
+     {
+      "to": "geo-6x6h9m8d",
+      "km": 17.8
+     },
+     {
+      "to": "geo-6x6hdhq6",
+      "km": 18.0
+     },
+     {
+      "to": "geo-6x6h9njr",
+      "km": 18.6
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -1882,7 +3195,122 @@
     "census_locality": "ESTRADA DO EMADE",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 70
+    "satellite_buildings": 70,
+    "mapped_water_m": 1498,
+    "land_links": [
+     {
+      "to": "geo-6x3uwcnp",
+      "km": 1.2
+     },
+     {
+      "to": "geo-6x3uwf6e",
+      "km": 1.5
+     },
+     {
+      "to": "geo-6x3uwbvp",
+      "km": 1.7
+     },
+     {
+      "to": "geo-6x3uqyfd",
+      "km": 2.8
+     },
+     {
+      "to": "geo-6x3uw6nk",
+      "km": 3.3
+     },
+     {
+      "to": "geo-6x6h2h23",
+      "km": 5.7
+     },
+     {
+      "to": "geo-6x3urggf",
+      "km": 5.9
+     },
+     {
+      "to": "geo-6x3uq70h",
+      "km": 6.7
+     },
+     {
+      "to": "hub",
+      "km": 8.0
+     },
+     {
+      "to": "geo-6x3ut7h9",
+      "km": 9.2
+     },
+     {
+      "to": "geo-6x6h28e8",
+      "km": 9.6
+     },
+     {
+      "to": "geo-6x6h0p9c",
+      "km": 9.7
+     },
+     {
+      "to": "geo-6x6h1p4w",
+      "km": 12.0
+     },
+     {
+      "to": "geo-6x6h0t48",
+      "km": 12.5
+     },
+     {
+      "to": "geo-6x6h1qc5",
+      "km": 13.2
+     },
+     {
+      "to": "geo-6x6h3150",
+      "km": 13.7
+     },
+     {
+      "to": "geo-6x6h31qq",
+      "km": 13.8
+     },
+     {
+      "to": "geo-6x6h0uwy",
+      "km": 14.1
+     },
+     {
+      "to": "geo-6x6h370v",
+      "km": 14.9
+     },
+     {
+      "to": "geo-6x6h34b8",
+      "km": 14.9
+     },
+     {
+      "to": "geo-6x6h3k6t",
+      "km": 15.7
+     },
+     {
+      "to": "geo-6x6h9d5q",
+      "km": 19.6
+     },
+     {
+      "to": "geo-6x6h9seb",
+      "km": 21.3
+     },
+     {
+      "to": "geo-6x6h9kzh",
+      "km": 22.2
+     },
+     {
+      "to": "geo-6x6h9mjd",
+      "km": 22.4
+     },
+     {
+      "to": "geo-6x6h9m8d",
+      "km": 23.5
+     },
+     {
+      "to": "geo-6x6hdhq6",
+      "km": 23.7
+     },
+     {
+      "to": "geo-6x6h9njr",
+      "km": 24.2
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -1911,7 +3339,8 @@
     "osm_ids": [
      "osm3984833619"
     ],
-    "satellite_buildings": 11
+    "satellite_buildings": 11,
+    "mapped_water_m": 1118
    },
    "geometry": {
     "type": "Point",
@@ -1971,7 +3400,8 @@
     "osm_ids": [
      "osm3986860570"
     ],
-    "satellite_buildings": 61
+    "satellite_buildings": 61,
+    "mapped_water_m": 1129
    },
    "geometry": {
     "type": "Point",
@@ -2002,7 +3432,8 @@
     "osm_ids": [
      "osm3986860571"
     ],
-    "satellite_buildings": 5
+    "satellite_buildings": 5,
+    "mapped_water_m": 87
    },
    "geometry": {
     "type": "Point",
@@ -2030,7 +3461,8 @@
     "osm_ids": [
      "osm3984833620"
     ],
-    "satellite_buildings": 0
+    "satellite_buildings": 0,
+    "mapped_water_m": 668
    },
    "geometry": {
     "type": "Point",
@@ -2059,7 +3491,8 @@
     "osm_ids": [
      "osm3924302378"
     ],
-    "satellite_buildings": 20
+    "satellite_buildings": 20,
+    "mapped_water_m": 120
    },
    "geometry": {
     "type": "Point",
@@ -2120,7 +3553,8 @@
     "osm_ids": [
      "osm3986860573"
     ],
-    "satellite_buildings": 36
+    "satellite_buildings": 36,
+    "mapped_water_m": 633
    },
    "geometry": {
     "type": "Point",
@@ -2151,7 +3585,8 @@
     "osm_ids": [
      "osm3986860574"
     ],
-    "satellite_buildings": 74
+    "satellite_buildings": 74,
+    "mapped_water_m": 759
    },
    "geometry": {
     "type": "Point",
@@ -2182,7 +3617,8 @@
     "osm_ids": [
      "osm3984833622"
     ],
-    "satellite_buildings": 19
+    "satellite_buildings": 19,
+    "mapped_water_m": 349
    },
    "geometry": {
     "type": "Point",
@@ -2239,7 +3675,8 @@
     "osm_ids": [
      "osm3984712003"
     ],
-    "satellite_buildings": 38
+    "satellite_buildings": 38,
+    "mapped_water_m": 1042
    },
    "geometry": {
     "type": "Point",
@@ -2298,7 +3735,8 @@
     "osm_ids": [
      "osm3984712015"
     ],
-    "satellite_buildings": 0
+    "satellite_buildings": 0,
+    "mapped_water_m": 10
    },
    "geometry": {
     "type": "Point",
@@ -2329,7 +3767,8 @@
     "osm_ids": [
      "osm3986860575"
     ],
-    "satellite_buildings": 5
+    "satellite_buildings": 5,
+    "mapped_water_m": 95
    },
    "geometry": {
     "type": "Point",
@@ -2358,7 +3797,8 @@
     "osm_ids": [
      "osm3984833625"
     ],
-    "satellite_buildings": 6
+    "satellite_buildings": 6,
+    "mapped_water_m": 70
    },
    "geometry": {
     "type": "Point",
@@ -2387,7 +3827,8 @@
     "osm_ids": [
      "osm3984833626"
     ],
-    "satellite_buildings": 14
+    "satellite_buildings": 14,
+    "mapped_water_m": 1067
    },
    "geometry": {
     "type": "Point",
@@ -2417,7 +3858,8 @@
     "osm_ids": [
      "osm3984833627"
     ],
-    "satellite_buildings": 0
+    "satellite_buildings": 0,
+    "mapped_water_m": 288
    },
    "geometry": {
     "type": "Point",
@@ -2446,7 +3888,8 @@
     "osm_ids": [
      "osm3984833628"
     ],
-    "satellite_buildings": 19
+    "satellite_buildings": 19,
+    "mapped_water_m": 1278
    },
    "geometry": {
     "type": "Point",
@@ -2472,7 +3915,8 @@
     "census_locality": "COMUNIDADE JURUPARI",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 23
+    "satellite_buildings": 23,
+    "mapped_water_m": 1600
    },
    "geometry": {
     "type": "Point",
@@ -2498,7 +3942,8 @@
     "census_locality": "JUTICA",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 88
+    "satellite_buildings": 88,
+    "mapped_water_m": 91
    },
    "geometry": {
     "type": "Point",
@@ -2524,7 +3969,121 @@
     "census_locality": "KM 11",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 7
+    "satellite_buildings": 7,
+    "land_links": [
+     {
+      "to": "geo-6x6h28e8",
+      "km": 3.7
+     },
+     {
+      "to": "geo-6x6h1p4w",
+      "km": 4.6
+     },
+     {
+      "to": "geo-6x6h1qc5",
+      "km": 5.9
+     },
+     {
+      "to": "geo-6x6h3150",
+      "km": 6.3
+     },
+     {
+      "to": "geo-6x6h31qq",
+      "km": 6.4
+     },
+     {
+      "to": "geo-6x6h0uwy",
+      "km": 6.7
+     },
+     {
+      "to": "geo-6x6h2h23",
+      "km": 6.9
+     },
+     {
+      "to": "geo-6x6h0p9c",
+      "km": 7.4
+     },
+     {
+      "to": "geo-6x6h370v",
+      "km": 7.5
+     },
+     {
+      "to": "geo-6x6h34b8",
+      "km": 7.5
+     },
+     {
+      "to": "geo-6x3urggf",
+      "km": 7.9
+     },
+     {
+      "to": "geo-6x6h3k6t",
+      "km": 8.3
+     },
+     {
+      "to": "geo-6x6h9d5q",
+      "km": 12.2
+     },
+     {
+      "to": "geo-6x3ux13z",
+      "km": 12.5
+     },
+     {
+      "to": "geo-6x3uwcnp",
+      "km": 13.7
+     },
+     {
+      "to": "geo-6x3uwf6e",
+      "km": 13.9
+     },
+     {
+      "to": "geo-6x6h9seb",
+      "km": 14.0
+     },
+     {
+      "to": "geo-6x3uwbvp",
+      "km": 14.1
+     },
+     {
+      "to": "geo-6x6h9kzh",
+      "km": 14.8
+     },
+     {
+      "to": "geo-6x6h9mjd",
+      "km": 15.0
+     },
+     {
+      "to": "geo-6x3uqyfd",
+      "km": 15.3
+     },
+     {
+      "to": "geo-6x3uw6nk",
+      "km": 15.8
+     },
+     {
+      "to": "geo-6x6h9m8d",
+      "km": 16.1
+     },
+     {
+      "to": "geo-6x6hdhq6",
+      "km": 16.3
+     },
+     {
+      "to": "geo-6x6h9njr",
+      "km": 16.8
+     },
+     {
+      "to": "geo-6x3uq70h",
+      "km": 19.2
+     },
+     {
+      "to": "hub",
+      "km": 19.2
+     },
+     {
+      "to": "geo-6x3ut7h9",
+      "km": 21.6
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -2550,7 +4109,125 @@
     "census_locality": "KM 13",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 27
+    "satellite_buildings": 27,
+    "land_links": [
+     {
+      "to": "geo-6x6h1qc5",
+      "km": 1.4
+     },
+     {
+      "to": "geo-6x6h3150",
+      "km": 1.8
+     },
+     {
+      "to": "geo-6x6h31qq",
+      "km": 1.9
+     },
+     {
+      "to": "geo-6x6h0uwy",
+      "km": 2.7
+     },
+     {
+      "to": "geo-6x6h370v",
+      "km": 3.0
+     },
+     {
+      "to": "geo-6x6h34b8",
+      "km": 3.0
+     },
+     {
+      "to": "geo-6x6h28e8",
+      "km": 3.1
+     },
+     {
+      "to": "geo-6x6h3k6t",
+      "km": 3.8
+     },
+     {
+      "to": "geo-6x6h0t48",
+      "km": 4.6
+     },
+     {
+      "to": "geo-6x6h2h23",
+      "km": 6.3
+     },
+     {
+      "to": "geo-6x6h0p9c",
+      "km": 6.9
+     },
+     {
+      "to": "geo-6x3urggf",
+      "km": 7.3
+     },
+     {
+      "to": "geo-6x6h9d5q",
+      "km": 7.7
+     },
+     {
+      "to": "geo-6x6h9seb",
+      "km": 9.5
+     },
+     {
+      "to": "geo-6x6h9kzh",
+      "km": 10.3
+     },
+     {
+      "to": "geo-6x6h9mjd",
+      "km": 10.5
+     },
+     {
+      "to": "geo-6x6h9m8d",
+      "km": 11.6
+     },
+     {
+      "to": "geo-6x6hdhq6",
+      "km": 11.8
+     },
+     {
+      "to": "geo-6x3ux13z",
+      "km": 12.0
+     },
+     {
+      "to": "geo-6x6h9njr",
+      "km": 12.3
+     },
+     {
+      "to": "geo-6x3uwcnp",
+      "km": 13.1
+     },
+     {
+      "to": "geo-6x3uwf6e",
+      "km": 13.4
+     },
+     {
+      "to": "geo-6x3uwbvp",
+      "km": 13.6
+     },
+     {
+      "to": "geo-6x3uqyfd",
+      "km": 14.7
+     },
+     {
+      "to": "geo-6x3uw6nk",
+      "km": 15.2
+     },
+     {
+      "to": "geo-6x3uq70h",
+      "km": 18.6
+     },
+     {
+      "to": "hub",
+      "km": 18.7
+     },
+     {
+      "to": "geo-6x3ut7h9",
+      "km": 21.0
+     },
+     {
+      "to": "geo-6x65731w",
+      "km": 26.6
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -2576,7 +4253,125 @@
     "census_locality": "KM 15",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 36
+    "satellite_buildings": 36,
+    "land_links": [
+     {
+      "to": "geo-6x6h3150",
+      "km": 0.8
+     },
+     {
+      "to": "geo-6x6h370v",
+      "km": 1.1
+     },
+     {
+      "to": "geo-6x6h34b8",
+      "km": 1.4
+     },
+     {
+      "to": "geo-6x6h1p4w",
+      "km": 1.9
+     },
+     {
+      "to": "geo-6x6h3k6t",
+      "km": 1.9
+     },
+     {
+      "to": "geo-6x6h1qc5",
+      "km": 2.4
+     },
+     {
+      "to": "geo-6x6h0uwy",
+      "km": 4.5
+     },
+     {
+      "to": "geo-6x6h28e8",
+      "km": 4.9
+     },
+     {
+      "to": "geo-6x6h9d5q",
+      "km": 5.8
+     },
+     {
+      "to": "geo-6x6h0t48",
+      "km": 6.4
+     },
+     {
+      "to": "geo-6x6h9seb",
+      "km": 7.6
+     },
+     {
+      "to": "geo-6x6h2h23",
+      "km": 8.1
+     },
+     {
+      "to": "geo-6x6h9kzh",
+      "km": 8.5
+     },
+     {
+      "to": "geo-6x6h9mjd",
+      "km": 8.6
+     },
+     {
+      "to": "geo-6x6h0p9c",
+      "km": 8.7
+     },
+     {
+      "to": "geo-6x3urggf",
+      "km": 9.1
+     },
+     {
+      "to": "geo-6x6h9m8d",
+      "km": 9.7
+     },
+     {
+      "to": "geo-6x6hdhq6",
+      "km": 9.9
+     },
+     {
+      "to": "geo-6x6h9njr",
+      "km": 10.5
+     },
+     {
+      "to": "geo-6x3ux13z",
+      "km": 13.8
+     },
+     {
+      "to": "geo-6x3uwcnp",
+      "km": 14.9
+     },
+     {
+      "to": "geo-6x3uwf6e",
+      "km": 15.2
+     },
+     {
+      "to": "geo-6x3uwbvp",
+      "km": 15.4
+     },
+     {
+      "to": "geo-6x3uqyfd",
+      "km": 16.5
+     },
+     {
+      "to": "geo-6x3uw6nk",
+      "km": 17.0
+     },
+     {
+      "to": "geo-6x3uq70h",
+      "km": 20.4
+     },
+     {
+      "to": "hub",
+      "km": 20.5
+     },
+     {
+      "to": "geo-6x3ut7h9",
+      "km": 22.8
+     },
+     {
+      "to": "geo-6x65731w",
+      "km": 28.4
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -2602,7 +4397,125 @@
     "census_locality": "KM 16",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 47
+    "satellite_buildings": 47,
+    "land_links": [
+     {
+      "to": "geo-6x6h3k6t",
+      "km": 0.8
+     },
+     {
+      "to": "geo-6x6h31qq",
+      "km": 1.1
+     },
+     {
+      "to": "geo-6x6h3150",
+      "km": 1.9
+     },
+     {
+      "to": "geo-6x6h34b8",
+      "km": 2.5
+     },
+     {
+      "to": "geo-6x6h1p4w",
+      "km": 3.0
+     },
+     {
+      "to": "geo-6x6h1qc5",
+      "km": 3.5
+     },
+     {
+      "to": "geo-6x6h9d5q",
+      "km": 4.7
+     },
+     {
+      "to": "geo-6x6h0uwy",
+      "km": 5.6
+     },
+     {
+      "to": "geo-6x6h28e8",
+      "km": 6.0
+     },
+     {
+      "to": "geo-6x6h9seb",
+      "km": 6.5
+     },
+     {
+      "to": "geo-6x6h9kzh",
+      "km": 7.3
+     },
+     {
+      "to": "geo-6x6h0t48",
+      "km": 7.5
+     },
+     {
+      "to": "geo-6x6h9mjd",
+      "km": 7.5
+     },
+     {
+      "to": "geo-6x6h9m8d",
+      "km": 8.6
+     },
+     {
+      "to": "geo-6x6hdhq6",
+      "km": 8.8
+     },
+     {
+      "to": "geo-6x6h2h23",
+      "km": 9.2
+     },
+     {
+      "to": "geo-6x6h9njr",
+      "km": 9.3
+     },
+     {
+      "to": "geo-6x6h0p9c",
+      "km": 9.8
+     },
+     {
+      "to": "geo-6x3urggf",
+      "km": 10.2
+     },
+     {
+      "to": "geo-6x3ux13z",
+      "km": 14.9
+     },
+     {
+      "to": "geo-6x3uwcnp",
+      "km": 16.0
+     },
+     {
+      "to": "geo-6x3uwf6e",
+      "km": 16.3
+     },
+     {
+      "to": "geo-6x3uwbvp",
+      "km": 16.5
+     },
+     {
+      "to": "geo-6x3uqyfd",
+      "km": 17.6
+     },
+     {
+      "to": "geo-6x3uw6nk",
+      "km": 18.1
+     },
+     {
+      "to": "geo-6x3uq70h",
+      "km": 21.5
+     },
+     {
+      "to": "hub",
+      "km": 21.6
+     },
+     {
+      "to": "geo-6x3ut7h9",
+      "km": 23.9
+     },
+     {
+      "to": "geo-6x65731w",
+      "km": 29.5
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -2628,7 +4541,121 @@
     "census_locality": "KM 17",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 30
+    "satellite_buildings": 30,
+    "land_links": [
+     {
+      "to": "geo-6x6h370v",
+      "km": 0.8
+     },
+     {
+      "to": "geo-6x6h31qq",
+      "km": 1.9
+     },
+     {
+      "to": "geo-6x6h3150",
+      "km": 2.7
+     },
+     {
+      "to": "geo-6x6h34b8",
+      "km": 3.3
+     },
+     {
+      "to": "geo-6x6h1p4w",
+      "km": 3.8
+     },
+     {
+      "to": "geo-6x6h9d5q",
+      "km": 3.9
+     },
+     {
+      "to": "geo-6x6h1qc5",
+      "km": 4.3
+     },
+     {
+      "to": "geo-6x6h9seb",
+      "km": 5.7
+     },
+     {
+      "to": "geo-6x6h0uwy",
+      "km": 6.4
+     },
+     {
+      "to": "geo-6x6h9kzh",
+      "km": 6.5
+     },
+     {
+      "to": "geo-6x6h9mjd",
+      "km": 6.7
+     },
+     {
+      "to": "geo-6x6h28e8",
+      "km": 6.8
+     },
+     {
+      "to": "geo-6x6h9m8d",
+      "km": 7.8
+     },
+     {
+      "to": "geo-6x6hdhq6",
+      "km": 8.0
+     },
+     {
+      "to": "geo-6x6h0t48",
+      "km": 8.3
+     },
+     {
+      "to": "geo-6x6h9njr",
+      "km": 8.5
+     },
+     {
+      "to": "geo-6x6h2h23",
+      "km": 10.0
+     },
+     {
+      "to": "geo-6x6h0p9c",
+      "km": 10.6
+     },
+     {
+      "to": "geo-6x3urggf",
+      "km": 11.0
+     },
+     {
+      "to": "geo-6x3ux13z",
+      "km": 15.7
+     },
+     {
+      "to": "geo-6x3uwcnp",
+      "km": 16.8
+     },
+     {
+      "to": "geo-6x3uwf6e",
+      "km": 17.1
+     },
+     {
+      "to": "geo-6x3uwbvp",
+      "km": 17.3
+     },
+     {
+      "to": "geo-6x3uqyfd",
+      "km": 18.4
+     },
+     {
+      "to": "geo-6x3uw6nk",
+      "km": 18.9
+     },
+     {
+      "to": "geo-6x3uq70h",
+      "km": 22.3
+     },
+     {
+      "to": "hub",
+      "km": 22.4
+     },
+     {
+      "to": "geo-6x3ut7h9",
+      "km": 24.7
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -2657,7 +4684,118 @@
     "osm_ids": [
      "osm3986860576"
     ],
-    "satellite_buildings": 33
+    "satellite_buildings": 33,
+    "mapped_water_m": 585,
+    "land_links": [
+     {
+      "to": "geo-6x6h9mjd",
+      "km": 0.3
+     },
+     {
+      "to": "geo-6x6h9seb",
+      "km": 0.9
+     },
+     {
+      "to": "geo-6x6h9m8d",
+      "km": 1.4
+     },
+     {
+      "to": "geo-6x6h9njr",
+      "km": 2.1
+     },
+     {
+      "to": "geo-6x6h9d5q",
+      "km": 2.7
+     },
+     {
+      "to": "geo-6x6hdhq6",
+      "km": 4.0
+     },
+     {
+      "to": "geo-6x6h3k6t",
+      "km": 6.5
+     },
+     {
+      "to": "geo-6x6h370v",
+      "km": 7.3
+     },
+     {
+      "to": "geo-6x6h31qq",
+      "km": 8.5
+     },
+     {
+      "to": "geo-6x6h3150",
+      "km": 9.2
+     },
+     {
+      "to": "geo-6x6h34b8",
+      "km": 9.8
+     },
+     {
+      "to": "geo-6x6h1p4w",
+      "km": 10.3
+     },
+     {
+      "to": "geo-6x6h1qc5",
+      "km": 10.8
+     },
+     {
+      "to": "geo-6x6h0uwy",
+      "km": 12.9
+     },
+     {
+      "to": "geo-6x6h28e8",
+      "km": 13.4
+     },
+     {
+      "to": "geo-6x6h0t48",
+      "km": 14.8
+     },
+     {
+      "to": "geo-6x6h2h23",
+      "km": 16.6
+     },
+     {
+      "to": "geo-6x6h0p9c",
+      "km": 17.1
+     },
+     {
+      "to": "geo-6x3urggf",
+      "km": 17.5
+     },
+     {
+      "to": "geo-6x3ux13z",
+      "km": 22.2
+     },
+     {
+      "to": "geo-6x3uwcnp",
+      "km": 23.3
+     },
+     {
+      "to": "geo-6x3uwf6e",
+      "km": 23.6
+     },
+     {
+      "to": "geo-6x3uwbvp",
+      "km": 23.8
+     },
+     {
+      "to": "geo-6x3uqyfd",
+      "km": 24.9
+     },
+     {
+      "to": "geo-6x3uw6nk",
+      "km": 25.4
+     },
+     {
+      "to": "geo-6x3uq70h",
+      "km": 28.8
+     },
+     {
+      "to": "hub",
+      "km": 28.9
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -2686,7 +4824,8 @@
     "osm_ids": [
      "osm3984833629"
     ],
-    "satellite_buildings": 47
+    "satellite_buildings": 47,
+    "mapped_water_m": 712
    },
    "geometry": {
     "type": "Point",
@@ -2714,7 +4853,8 @@
     "osm_ids": [
      "osm3986860578"
     ],
-    "satellite_buildings": 9
+    "satellite_buildings": 9,
+    "mapped_water_m": 1303
    },
    "geometry": {
     "type": "Point",
@@ -2743,7 +4883,8 @@
     "osm_ids": [
      "osm3675578808"
     ],
-    "satellite_buildings": 20
+    "satellite_buildings": 20,
+    "mapped_water_m": 952
    },
    "geometry": {
     "type": "Point",
@@ -2772,7 +4913,8 @@
     "osm_ids": [
      "osm3984833630"
     ],
-    "satellite_buildings": 3
+    "satellite_buildings": 3,
+    "mapped_water_m": 621
    },
    "geometry": {
     "type": "Point",
@@ -2803,7 +4945,8 @@
     "osm_ids": [
      "osm3984833631"
     ],
-    "satellite_buildings": 176
+    "satellite_buildings": 176,
+    "mapped_water_m": 1336
    },
    "geometry": {
     "type": "Point",
@@ -2833,7 +4976,8 @@
      "osm3986860581",
      "osm3986860580"
     ],
-    "satellite_buildings": 122
+    "satellite_buildings": 122,
+    "mapped_water_m": 264
    },
    "geometry": {
     "type": "Point",
@@ -2862,7 +5006,121 @@
     "osm_ids": [
      "osm3986860582"
     ],
-    "satellite_buildings": 206
+    "satellite_buildings": 206,
+    "land_links": [
+     {
+      "to": "geo-6x3uwbvp",
+      "km": 1.6
+     },
+     {
+      "to": "geo-6x3uwcnp",
+      "km": 1.6
+     },
+     {
+      "to": "geo-6x3ux13z",
+      "km": 2.8
+     },
+     {
+      "to": "geo-6x3uwf6e",
+      "km": 2.9
+     },
+     {
+      "to": "geo-6x3uq70h",
+      "km": 4.1
+     },
+     {
+      "to": "geo-6x3uw6nk",
+      "km": 4.8
+     },
+     {
+      "to": "geo-6x6h2h23",
+      "km": 8.4
+     },
+     {
+      "to": "geo-6x3urggf",
+      "km": 8.6
+     },
+     {
+      "to": "hub",
+      "km": 9.4
+     },
+     {
+      "to": "geo-6x3ut7h9",
+      "km": 10.6
+     },
+     {
+      "to": "geo-6x6h28e8",
+      "km": 12.4
+     },
+     {
+      "to": "geo-6x6h0p9c",
+      "km": 12.4
+     },
+     {
+      "to": "geo-6x6h1p4w",
+      "km": 14.7
+     },
+     {
+      "to": "geo-6x6h0t48",
+      "km": 15.3
+     },
+     {
+      "to": "geo-6x6h1qc5",
+      "km": 16.0
+     },
+     {
+      "to": "geo-6x6h3150",
+      "km": 16.4
+     },
+     {
+      "to": "geo-6x6h31qq",
+      "km": 16.5
+     },
+     {
+      "to": "geo-6x6h0uwy",
+      "km": 16.8
+     },
+     {
+      "to": "geo-6x6h370v",
+      "km": 17.6
+     },
+     {
+      "to": "geo-6x6h34b8",
+      "km": 17.6
+     },
+     {
+      "to": "geo-6x6h3k6t",
+      "km": 18.4
+     },
+     {
+      "to": "geo-6x6h9d5q",
+      "km": 22.3
+     },
+     {
+      "to": "geo-6x6h9seb",
+      "km": 24.1
+     },
+     {
+      "to": "geo-6x6h9kzh",
+      "km": 24.9
+     },
+     {
+      "to": "geo-6x6h9mjd",
+      "km": 25.1
+     },
+     {
+      "to": "geo-6x6h9m8d",
+      "km": 26.2
+     },
+     {
+      "to": "geo-6x6hdhq6",
+      "km": 26.4
+     },
+     {
+      "to": "geo-6x6h9njr",
+      "km": 26.9
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -2888,7 +5146,122 @@
     "census_locality": "MARANATA",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 71
+    "satellite_buildings": 71,
+    "mapped_water_m": 1701,
+    "land_links": [
+     {
+      "to": "geo-6x3uwbvp",
+      "km": 0.5
+     },
+     {
+      "to": "geo-6x3ux13z",
+      "km": 1.2
+     },
+     {
+      "to": "geo-6x3uwf6e",
+      "km": 1.3
+     },
+     {
+      "to": "geo-6x3uqyfd",
+      "km": 1.6
+     },
+     {
+      "to": "geo-6x3uw6nk",
+      "km": 3.2
+     },
+     {
+      "to": "geo-6x3uq70h",
+      "km": 5.5
+     },
+     {
+      "to": "geo-6x6h2h23",
+      "km": 6.8
+     },
+     {
+      "to": "geo-6x3urggf",
+      "km": 7.0
+     },
+     {
+      "to": "hub",
+      "km": 7.8
+     },
+     {
+      "to": "geo-6x3ut7h9",
+      "km": 9.0
+     },
+     {
+      "to": "geo-6x6h28e8",
+      "km": 10.8
+     },
+     {
+      "to": "geo-6x6h0p9c",
+      "km": 10.8
+     },
+     {
+      "to": "geo-6x6h1p4w",
+      "km": 13.1
+     },
+     {
+      "to": "geo-6x6h0t48",
+      "km": 13.7
+     },
+     {
+      "to": "geo-6x6h1qc5",
+      "km": 14.4
+     },
+     {
+      "to": "geo-6x6h3150",
+      "km": 14.8
+     },
+     {
+      "to": "geo-6x6h31qq",
+      "km": 14.9
+     },
+     {
+      "to": "geo-6x6h0uwy",
+      "km": 15.2
+     },
+     {
+      "to": "geo-6x6h370v",
+      "km": 16.0
+     },
+     {
+      "to": "geo-6x6h34b8",
+      "km": 16.0
+     },
+     {
+      "to": "geo-6x6h3k6t",
+      "km": 16.8
+     },
+     {
+      "to": "geo-6x6h9d5q",
+      "km": 20.7
+     },
+     {
+      "to": "geo-6x6h9seb",
+      "km": 22.5
+     },
+     {
+      "to": "geo-6x6h9kzh",
+      "km": 23.3
+     },
+     {
+      "to": "geo-6x6h9mjd",
+      "km": 23.5
+     },
+     {
+      "to": "geo-6x6h9m8d",
+      "km": 24.6
+     },
+     {
+      "to": "geo-6x6hdhq6",
+      "km": 24.8
+     },
+     {
+      "to": "geo-6x6h9njr",
+      "km": 25.3
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -2916,7 +5289,8 @@
     "osm_ids": [
      "osm3986860584"
     ],
-    "satellite_buildings": 0
+    "satellite_buildings": 0,
+    "mapped_water_m": 512
    },
    "geometry": {
     "type": "Point",
@@ -2945,7 +5319,8 @@
     "osm_ids": [
      "osm3986860585"
     ],
-    "satellite_buildings": 5
+    "satellite_buildings": 5,
+    "mapped_water_m": 558
    },
    "geometry": {
     "type": "Point",
@@ -2976,7 +5351,8 @@
     "osm_ids": [
      "osm3986860587"
     ],
-    "satellite_buildings": 15
+    "satellite_buildings": 15,
+    "mapped_water_m": 58
    },
    "geometry": {
     "type": "Point",
@@ -3036,7 +5412,8 @@
     "osm_ids": [
      "osm3986860588"
     ],
-    "satellite_buildings": 18
+    "satellite_buildings": 18,
+    "mapped_water_m": 476
    },
    "geometry": {
     "type": "Point",
@@ -3065,7 +5442,18 @@
     "osm_ids": [
      "osm3986860589"
     ],
-    "satellite_buildings": 40
+    "satellite_buildings": 40,
+    "mapped_water_m": 293,
+    "land_links": [
+     {
+      "to": "geo-6x6hbdbt",
+      "km": 1.1
+     },
+     {
+      "to": "geo-6x6hbk4c",
+      "km": 2.3
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -3120,7 +5508,8 @@
     "osm_ids": [
      "osm3986860591"
     ],
-    "satellite_buildings": 9
+    "satellite_buildings": 9,
+    "mapped_water_m": 946
    },
    "geometry": {
     "type": "Point",
@@ -3151,7 +5540,8 @@
     "osm_ids": [
      "osm3986860593"
     ],
-    "satellite_buildings": 3
+    "satellite_buildings": 3,
+    "mapped_water_m": 117
    },
    "geometry": {
     "type": "Point",
@@ -3240,7 +5630,8 @@
      "osm3984833635",
      "osm3984833634"
     ],
-    "satellite_buildings": 30
+    "satellite_buildings": 30,
+    "mapped_water_m": 362
    },
    "geometry": {
     "type": "Point",
@@ -3272,7 +5663,25 @@
      "osm3984833636",
      "osm10300290342"
     ],
-    "satellite_buildings": 273
+    "satellite_buildings": 273,
+    "land_links": [
+     {
+      "to": "geo-6x3vm384",
+      "km": 6.8
+     },
+     {
+      "to": "geo-6x3vscwj",
+      "km": 8.4
+     },
+     {
+      "to": "geo-6x3vtp52",
+      "km": 12.7
+     },
+     {
+      "to": "geo-6x3vubp8",
+      "km": 13.3
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -3301,7 +5710,8 @@
     "osm_ids": [
      "osm3986860598"
     ],
-    "satellite_buildings": 39
+    "satellite_buildings": 39,
+    "mapped_water_m": 428
    },
    "geometry": {
     "type": "Point",
@@ -3327,7 +5737,14 @@
     "census_locality": "COMUNIDADE NOSSA SENHORA DE FATIMA",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 33
+    "satellite_buildings": 33,
+    "mapped_water_m": 194,
+    "land_links": [
+     {
+      "to": "geo-6x3y8mp6",
+      "km": 0.4
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -3356,7 +5773,8 @@
     "osm_ids": [
      "osm3986860600"
     ],
-    "satellite_buildings": 10
+    "satellite_buildings": 10,
+    "mapped_water_m": 317
    },
    "geometry": {
     "type": "Point",
@@ -3382,7 +5800,118 @@
     "census_locality": "COMUNIDADE NOVA ESPERANCA",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 104
+    "satellite_buildings": 104,
+    "mapped_water_m": 498,
+    "land_links": [
+     {
+      "to": "geo-6x6h9kzh",
+      "km": 0.9
+     },
+     {
+      "to": "geo-6x6h9mjd",
+      "km": 1.0
+     },
+     {
+      "to": "geo-6x6h9d5q",
+      "km": 1.8
+     },
+     {
+      "to": "geo-6x6h9m8d",
+      "km": 2.1
+     },
+     {
+      "to": "geo-6x6h9njr",
+      "km": 2.9
+     },
+     {
+      "to": "geo-6x6hdhq6",
+      "km": 3.1
+     },
+     {
+      "to": "geo-6x6h3k6t",
+      "km": 5.7
+     },
+     {
+      "to": "geo-6x6h370v",
+      "km": 6.5
+     },
+     {
+      "to": "geo-6x6h31qq",
+      "km": 7.6
+     },
+     {
+      "to": "geo-6x6h3150",
+      "km": 8.3
+     },
+     {
+      "to": "geo-6x6h34b8",
+      "km": 9.0
+     },
+     {
+      "to": "geo-6x6h1p4w",
+      "km": 9.5
+     },
+     {
+      "to": "geo-6x6h1qc5",
+      "km": 9.9
+     },
+     {
+      "to": "geo-6x6h0uwy",
+      "km": 12.1
+     },
+     {
+      "to": "geo-6x6h28e8",
+      "km": 12.5
+     },
+     {
+      "to": "geo-6x6h0t48",
+      "km": 14.0
+     },
+     {
+      "to": "geo-6x6h2h23",
+      "km": 15.7
+     },
+     {
+      "to": "geo-6x6h0p9c",
+      "km": 16.3
+     },
+     {
+      "to": "geo-6x3urggf",
+      "km": 16.7
+     },
+     {
+      "to": "geo-6x3ux13z",
+      "km": 21.3
+     },
+     {
+      "to": "geo-6x3uwcnp",
+      "km": 22.5
+     },
+     {
+      "to": "geo-6x3uwf6e",
+      "km": 22.7
+     },
+     {
+      "to": "geo-6x3uwbvp",
+      "km": 22.9
+     },
+     {
+      "to": "geo-6x3uqyfd",
+      "km": 24.1
+     },
+     {
+      "to": "geo-6x3uw6nk",
+      "km": 24.6
+     },
+     {
+      "to": "geo-6x3uq70h",
+      "km": 28.0
+     },
+     {
+      "to": "hub",
+      "km": 28.0
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -3411,7 +5940,8 @@
     "osm_ids": [
      "osm3986860599"
     ],
-    "satellite_buildings": 14
+    "satellite_buildings": 14,
+    "mapped_water_m": 37
    },
    "geometry": {
     "type": "Point",
@@ -3442,7 +5972,8 @@
     "osm_ids": [
      "osm3986860601"
     ],
-    "satellite_buildings": 3
+    "satellite_buildings": 3,
+    "mapped_water_m": 283
    },
    "geometry": {
     "type": "Point",
@@ -3497,7 +6028,125 @@
     "census_locality": "NOVA JERUSALEM",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 54
+    "satellite_buildings": 54,
+    "land_links": [
+     {
+      "to": "geo-6x6h31qq",
+      "km": 1.4
+     },
+     {
+      "to": "geo-6x6h3150",
+      "km": 1.9
+     },
+     {
+      "to": "geo-6x6h370v",
+      "km": 2.5
+     },
+     {
+      "to": "geo-6x6h1p4w",
+      "km": 3.0
+     },
+     {
+      "to": "geo-6x6h3k6t",
+      "km": 3.3
+     },
+     {
+      "to": "geo-6x6h1qc5",
+      "km": 3.5
+     },
+     {
+      "to": "geo-6x6h0uwy",
+      "km": 5.6
+     },
+     {
+      "to": "geo-6x6h28e8",
+      "km": 6.1
+     },
+     {
+      "to": "geo-6x6h9d5q",
+      "km": 7.2
+     },
+     {
+      "to": "geo-6x6h0t48",
+      "km": 7.5
+     },
+     {
+      "to": "geo-6x6h9seb",
+      "km": 9.0
+     },
+     {
+      "to": "geo-6x6h2h23",
+      "km": 9.3
+     },
+     {
+      "to": "geo-6x6h0p9c",
+      "km": 9.8
+     },
+     {
+      "to": "geo-6x6h9kzh",
+      "km": 9.8
+     },
+     {
+      "to": "geo-6x6h9mjd",
+      "km": 10.0
+     },
+     {
+      "to": "geo-6x3urggf",
+      "km": 10.2
+     },
+     {
+      "to": "geo-6x6h9m8d",
+      "km": 11.1
+     },
+     {
+      "to": "geo-6x6hdhq6",
+      "km": 11.3
+     },
+     {
+      "to": "geo-6x6h9njr",
+      "km": 11.8
+     },
+     {
+      "to": "geo-6x3ux13z",
+      "km": 14.9
+     },
+     {
+      "to": "geo-6x3uwcnp",
+      "km": 16.0
+     },
+     {
+      "to": "geo-6x3uwf6e",
+      "km": 16.3
+     },
+     {
+      "to": "geo-6x3uwbvp",
+      "km": 16.5
+     },
+     {
+      "to": "geo-6x3uqyfd",
+      "km": 17.6
+     },
+     {
+      "to": "geo-6x3uw6nk",
+      "km": 18.1
+     },
+     {
+      "to": "geo-6x3uq70h",
+      "km": 21.5
+     },
+     {
+      "to": "hub",
+      "km": 21.6
+     },
+     {
+      "to": "geo-6x3ut7h9",
+      "km": 24.0
+     },
+     {
+      "to": "geo-6x65731w",
+      "km": 29.5
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -3582,7 +6231,8 @@
     "osm_ids": [
      "osm3924267794"
     ],
-    "satellite_buildings": 0
+    "satellite_buildings": 0,
+    "mapped_water_m": 177
    },
    "geometry": {
     "type": "Point",
@@ -3608,7 +6258,125 @@
     "census_locality": "NOVO PARAISO",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 58
+    "satellite_buildings": 58,
+    "land_links": [
+     {
+      "to": "geo-6x6h31qq",
+      "km": 0.8
+     },
+     {
+      "to": "geo-6x6h1p4w",
+      "km": 1.8
+     },
+     {
+      "to": "geo-6x6h370v",
+      "km": 1.9
+     },
+     {
+      "to": "geo-6x6h34b8",
+      "km": 1.9
+     },
+     {
+      "to": "geo-6x6h1qc5",
+      "km": 2.3
+     },
+     {
+      "to": "geo-6x6h3k6t",
+      "km": 2.7
+     },
+     {
+      "to": "geo-6x6h0uwy",
+      "km": 4.4
+     },
+     {
+      "to": "geo-6x6h28e8",
+      "km": 4.8
+     },
+     {
+      "to": "geo-6x6h0t48",
+      "km": 6.3
+     },
+     {
+      "to": "geo-6x6h9d5q",
+      "km": 6.6
+     },
+     {
+      "to": "geo-6x6h2h23",
+      "km": 8.0
+     },
+     {
+      "to": "geo-6x6h9seb",
+      "km": 8.3
+     },
+     {
+      "to": "geo-6x6h0p9c",
+      "km": 8.6
+     },
+     {
+      "to": "geo-6x3urggf",
+      "km": 9.0
+     },
+     {
+      "to": "geo-6x6h9kzh",
+      "km": 9.2
+     },
+     {
+      "to": "geo-6x6h9mjd",
+      "km": 9.4
+     },
+     {
+      "to": "geo-6x6h9m8d",
+      "km": 10.5
+     },
+     {
+      "to": "geo-6x6hdhq6",
+      "km": 10.7
+     },
+     {
+      "to": "geo-6x6h9njr",
+      "km": 11.2
+     },
+     {
+      "to": "geo-6x3ux13z",
+      "km": 13.7
+     },
+     {
+      "to": "geo-6x3uwcnp",
+      "km": 14.8
+     },
+     {
+      "to": "geo-6x3uwf6e",
+      "km": 15.1
+     },
+     {
+      "to": "geo-6x3uwbvp",
+      "km": 15.3
+     },
+     {
+      "to": "geo-6x3uqyfd",
+      "km": 16.4
+     },
+     {
+      "to": "geo-6x3uw6nk",
+      "km": 16.9
+     },
+     {
+      "to": "geo-6x3uq70h",
+      "km": 20.3
+     },
+     {
+      "to": "hub",
+      "km": 20.4
+     },
+     {
+      "to": "geo-6x3ut7h9",
+      "km": 22.8
+     },
+     {
+      "to": "geo-6x65731w",
+      "km": 28.3
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -3636,7 +6404,8 @@
     "osm_ids": [
      "osm8632395939"
     ],
-    "satellite_buildings": 5
+    "satellite_buildings": 5,
+    "mapped_water_m": 597
    },
    "geometry": {
     "type": "Point",
@@ -3670,7 +6439,8 @@
     "osm_ids": [
      "osm3984833637"
     ],
-    "satellite_buildings": 35
+    "satellite_buildings": 35,
+    "mapped_water_m": 89
    },
    "geometry": {
     "type": "Point",
@@ -3699,7 +6469,8 @@
     "osm_ids": [
      "osm3984833638"
     ],
-    "satellite_buildings": 4
+    "satellite_buildings": 4,
+    "mapped_water_m": 1083
    },
    "geometry": {
     "type": "Point",
@@ -3730,7 +6501,8 @@
     "osm_ids": [
      "osm3984833639"
     ],
-    "satellite_buildings": 8
+    "satellite_buildings": 8,
+    "mapped_water_m": 299
    },
    "geometry": {
     "type": "Point",
@@ -3761,7 +6533,125 @@
     "osm_ids": [
      "osm3986860604"
     ],
-    "satellite_buildings": 3
+    "satellite_buildings": 3,
+    "land_links": [
+     {
+      "to": "geo-6x6h1p4w",
+      "km": 2.7
+     },
+     {
+      "to": "geo-6x6h1qc5",
+      "km": 4.0
+     },
+     {
+      "to": "geo-6x6h3150",
+      "km": 4.4
+     },
+     {
+      "to": "geo-6x6h31qq",
+      "km": 4.5
+     },
+     {
+      "to": "geo-6x6h28e8",
+      "km": 5.3
+     },
+     {
+      "to": "geo-6x6h370v",
+      "km": 5.6
+     },
+     {
+      "to": "geo-6x6h34b8",
+      "km": 5.6
+     },
+     {
+      "to": "geo-6x6h3k6t",
+      "km": 6.4
+     },
+     {
+      "to": "geo-6x6h0t48",
+      "km": 6.7
+     },
+     {
+      "to": "geo-6x6h2h23",
+      "km": 8.5
+     },
+     {
+      "to": "geo-6x6h0p9c",
+      "km": 9.0
+     },
+     {
+      "to": "geo-6x3urggf",
+      "km": 9.5
+     },
+     {
+      "to": "geo-6x6h9d5q",
+      "km": 10.3
+     },
+     {
+      "to": "geo-6x6h9seb",
+      "km": 12.1
+     },
+     {
+      "to": "geo-6x6h9kzh",
+      "km": 12.9
+     },
+     {
+      "to": "geo-6x6h9mjd",
+      "km": 13.1
+     },
+     {
+      "to": "geo-6x3ux13z",
+      "km": 14.1
+     },
+     {
+      "to": "geo-6x6h9m8d",
+      "km": 14.2
+     },
+     {
+      "to": "geo-6x6hdhq6",
+      "km": 14.4
+     },
+     {
+      "to": "geo-6x6h9njr",
+      "km": 14.9
+     },
+     {
+      "to": "geo-6x3uwcnp",
+      "km": 15.2
+     },
+     {
+      "to": "geo-6x3uwf6e",
+      "km": 15.5
+     },
+     {
+      "to": "geo-6x3uwbvp",
+      "km": 15.7
+     },
+     {
+      "to": "geo-6x3uqyfd",
+      "km": 16.8
+     },
+     {
+      "to": "geo-6x3uw6nk",
+      "km": 17.3
+     },
+     {
+      "to": "geo-6x3uq70h",
+      "km": 20.8
+     },
+     {
+      "to": "hub",
+      "km": 20.8
+     },
+     {
+      "to": "geo-6x3ut7h9",
+      "km": 23.2
+     },
+     {
+      "to": "geo-6x65731w",
+      "km": 25.6
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -3789,7 +6679,8 @@
     "osm_ids": [
      "osm3986860605"
     ],
-    "satellite_buildings": 0
+    "satellite_buildings": 0,
+    "mapped_water_m": 171
    },
    "geometry": {
     "type": "Point",
@@ -3817,7 +6708,8 @@
     "osm_ids": [
      "osm3986860606"
     ],
-    "satellite_buildings": 0
+    "satellite_buildings": 0,
+    "mapped_water_m": 1104
    },
    "geometry": {
     "type": "Point",
@@ -3846,7 +6738,8 @@
     "osm_ids": [
      "osm3984833640"
     ],
-    "satellite_buildings": 36
+    "satellite_buildings": 36,
+    "mapped_water_m": 678
    },
    "geometry": {
     "type": "Point",
@@ -3903,7 +6796,8 @@
     "census_locality": "COMUNIDADE PONTA DA CASTANHA",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 21
+    "satellite_buildings": 21,
+    "mapped_water_m": 1763
    },
    "geometry": {
     "type": "Point",
@@ -3932,7 +6826,8 @@
     "osm_ids": [
      "osm3924302385"
     ],
-    "satellite_buildings": 15
+    "satellite_buildings": 15,
+    "mapped_water_m": 79
    },
    "geometry": {
     "type": "Point",
@@ -3961,7 +6856,8 @@
     "osm_ids": [
      "osm3924302386"
     ],
-    "satellite_buildings": 1
+    "satellite_buildings": 1,
+    "mapped_water_m": 740
    },
    "geometry": {
     "type": "Point",
@@ -3987,7 +6883,8 @@
     "census_locality": "PORTO NAZARE",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 26
+    "satellite_buildings": 26,
+    "mapped_water_m": 828
    },
    "geometry": {
     "type": "Point",
@@ -4016,7 +6913,8 @@
     "osm_ids": [
      "osm3986860610"
     ],
-    "satellite_buildings": 14
+    "satellite_buildings": 14,
+    "mapped_water_m": 86
    },
    "geometry": {
     "type": "Point",
@@ -4045,7 +6943,8 @@
     "osm_ids": [
      "osm3986860611"
     ],
-    "satellite_buildings": 12
+    "satellite_buildings": 12,
+    "mapped_water_m": 301
    },
    "geometry": {
     "type": "Point",
@@ -4073,7 +6972,8 @@
     "osm_ids": [
      "osm3986860612"
     ],
-    "satellite_buildings": 0
+    "satellite_buildings": 0,
+    "mapped_water_m": 119
    },
    "geometry": {
     "type": "Point",
@@ -4101,7 +7001,8 @@
     "osm_ids": [
      "osm3984712023"
     ],
-    "satellite_buildings": 17
+    "satellite_buildings": 17,
+    "mapped_water_m": 1350
    },
    "geometry": {
     "type": "Point",
@@ -4130,7 +7031,8 @@
     "osm_ids": [
      "osm3984712024"
     ],
-    "satellite_buildings": 201
+    "satellite_buildings": 201,
+    "mapped_water_m": 833
    },
    "geometry": {
     "type": "Point",
@@ -4156,7 +7058,121 @@
     "census_locality": "RAMAL DO BACURI",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 34
+    "satellite_buildings": 34,
+    "land_links": [
+     {
+      "to": "geo-6x3uwf6e",
+      "km": 2.0
+     },
+     {
+      "to": "geo-6x3uwcnp",
+      "km": 3.2
+     },
+     {
+      "to": "geo-6x3ux13z",
+      "km": 3.3
+     },
+     {
+      "to": "geo-6x3uwbvp",
+      "km": 3.6
+     },
+     {
+      "to": "geo-6x3uqyfd",
+      "km": 4.8
+     },
+     {
+      "to": "geo-6x3ut7h9",
+      "km": 5.9
+     },
+     {
+      "to": "geo-6x3uq70h",
+      "km": 8.7
+     },
+     {
+      "to": "geo-6x6h2h23",
+      "km": 8.9
+     },
+     {
+      "to": "geo-6x3urggf",
+      "km": 9.1
+     },
+     {
+      "to": "hub",
+      "km": 9.8
+     },
+     {
+      "to": "geo-6x6h28e8",
+      "km": 12.9
+     },
+     {
+      "to": "geo-6x6h0p9c",
+      "km": 12.9
+     },
+     {
+      "to": "geo-6x6h1p4w",
+      "km": 15.2
+     },
+     {
+      "to": "geo-6x6h0t48",
+      "km": 15.8
+     },
+     {
+      "to": "geo-6x6h1qc5",
+      "km": 16.5
+     },
+     {
+      "to": "geo-6x6h3150",
+      "km": 16.9
+     },
+     {
+      "to": "geo-6x6h31qq",
+      "km": 17.0
+     },
+     {
+      "to": "geo-6x6h0uwy",
+      "km": 17.3
+     },
+     {
+      "to": "geo-6x6h370v",
+      "km": 18.1
+     },
+     {
+      "to": "geo-6x6h34b8",
+      "km": 18.1
+     },
+     {
+      "to": "geo-6x6h3k6t",
+      "km": 18.9
+     },
+     {
+      "to": "geo-6x6h9d5q",
+      "km": 22.8
+     },
+     {
+      "to": "geo-6x6h9seb",
+      "km": 24.6
+     },
+     {
+      "to": "geo-6x6h9kzh",
+      "km": 25.4
+     },
+     {
+      "to": "geo-6x6h9mjd",
+      "km": 25.6
+     },
+     {
+      "to": "geo-6x6h9m8d",
+      "km": 26.7
+     },
+     {
+      "to": "geo-6x6hdhq6",
+      "km": 26.9
+     },
+     {
+      "to": "geo-6x6h9njr",
+      "km": 27.4
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -4182,7 +7198,122 @@
     "census_locality": "RAMAL DO BACURI",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 51
+    "satellite_buildings": 51,
+    "mapped_water_m": 1333,
+    "land_links": [
+     {
+      "to": "geo-6x3uwcnp",
+      "km": 1.3
+     },
+     {
+      "to": "geo-6x3ux13z",
+      "km": 1.5
+     },
+     {
+      "to": "geo-6x3uwbvp",
+      "km": 1.8
+     },
+     {
+      "to": "geo-6x3uw6nk",
+      "km": 2.0
+     },
+     {
+      "to": "geo-6x3uqyfd",
+      "km": 2.9
+     },
+     {
+      "to": "geo-6x3uq70h",
+      "km": 6.8
+     },
+     {
+      "to": "geo-6x6h2h23",
+      "km": 7.1
+     },
+     {
+      "to": "geo-6x3urggf",
+      "km": 7.3
+     },
+     {
+      "to": "geo-6x3ut7h9",
+      "km": 7.9
+     },
+     {
+      "to": "hub",
+      "km": 8.0
+     },
+     {
+      "to": "geo-6x6h28e8",
+      "km": 11.0
+     },
+     {
+      "to": "geo-6x6h0p9c",
+      "km": 11.1
+     },
+     {
+      "to": "geo-6x6h1p4w",
+      "km": 13.4
+     },
+     {
+      "to": "geo-6x6h0t48",
+      "km": 13.9
+     },
+     {
+      "to": "geo-6x6h1qc5",
+      "km": 14.6
+     },
+     {
+      "to": "geo-6x6h3150",
+      "km": 15.1
+     },
+     {
+      "to": "geo-6x6h31qq",
+      "km": 15.2
+     },
+     {
+      "to": "geo-6x6h0uwy",
+      "km": 15.5
+     },
+     {
+      "to": "geo-6x6h370v",
+      "km": 16.3
+     },
+     {
+      "to": "geo-6x6h34b8",
+      "km": 16.3
+     },
+     {
+      "to": "geo-6x6h3k6t",
+      "km": 17.1
+     },
+     {
+      "to": "geo-6x6h9d5q",
+      "km": 21.0
+     },
+     {
+      "to": "geo-6x6h9seb",
+      "km": 22.7
+     },
+     {
+      "to": "geo-6x6h9kzh",
+      "km": 23.6
+     },
+     {
+      "to": "geo-6x6h9mjd",
+      "km": 23.8
+     },
+     {
+      "to": "geo-6x6h9m8d",
+      "km": 24.9
+     },
+     {
+      "to": "geo-6x6hdhq6",
+      "km": 25.1
+     },
+     {
+      "to": "geo-6x6h9njr",
+      "km": 25.6
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -4213,7 +7344,8 @@
     "osm_ids": [
      "osm3986860558"
     ],
-    "satellite_buildings": 19
+    "satellite_buildings": 19,
+    "mapped_water_m": 795
    },
    "geometry": {
     "type": "Point",
@@ -4243,7 +7375,8 @@
     "osm_ids": [
      "osm3984833642"
     ],
-    "satellite_buildings": 0
+    "satellite_buildings": 0,
+    "mapped_water_m": 343
    },
    "geometry": {
     "type": "Point",
@@ -4272,7 +7405,14 @@
     "osm_ids": [
      "osm3986860614"
     ],
-    "satellite_buildings": 33
+    "satellite_buildings": 33,
+    "mapped_water_m": 1317,
+    "land_links": [
+     {
+      "to": "geo-6x6j0pdu",
+      "km": 1.4
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -4301,7 +7441,14 @@
     "osm_ids": [
      "osm3986860615"
     ],
-    "satellite_buildings": 29
+    "satellite_buildings": 29,
+    "mapped_water_m": 1160,
+    "land_links": [
+     {
+      "to": "geo-6x3vrcnx",
+      "km": 1.4
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -4332,7 +7479,8 @@
     "osm_ids": [
      "osm3984833643"
     ],
-    "satellite_buildings": 11
+    "satellite_buildings": 11,
+    "mapped_water_m": 1100
    },
    "geometry": {
     "type": "Point",
@@ -4387,7 +7535,8 @@
     "census_locality": "SANTA LUZIA DO CURUPIRA",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 16
+    "satellite_buildings": 16,
+    "mapped_water_m": 63
    },
    "geometry": {
     "type": "Point",
@@ -4418,7 +7567,8 @@
     "osm_ids": [
      "osm3986860619"
     ],
-    "satellite_buildings": 7
+    "satellite_buildings": 7,
+    "mapped_water_m": 717
    },
    "geometry": {
     "type": "Point",
@@ -4444,7 +7594,8 @@
     "census_locality": "SANTA MARTA DO ATAPI",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 9
+    "satellite_buildings": 9,
+    "mapped_water_m": 95
    },
    "geometry": {
     "type": "Point",
@@ -4473,7 +7624,8 @@
     "osm_ids": [
      "osm3924302389"
     ],
-    "satellite_buildings": 26
+    "satellite_buildings": 26,
+    "mapped_water_m": 93
    },
    "geometry": {
     "type": "Point",
@@ -4504,7 +7656,8 @@
     "osm_ids": [
      "osm3924302390"
     ],
-    "satellite_buildings": 26
+    "satellite_buildings": 26,
+    "mapped_water_m": 136
    },
    "geometry": {
     "type": "Point",
@@ -4535,7 +7688,8 @@
     "osm_ids": [
      "osm3984833646"
     ],
-    "satellite_buildings": 9
+    "satellite_buildings": 9,
+    "mapped_water_m": 877
    },
    "geometry": {
     "type": "Point",
@@ -4564,7 +7718,110 @@
     "osm_ids": [
      "osm3986860622"
     ],
-    "satellite_buildings": 116
+    "satellite_buildings": 116,
+    "mapped_water_m": 558,
+    "land_links": [
+     {
+      "to": "geo-6x6h9seb",
+      "km": 3.1
+     },
+     {
+      "to": "geo-6x6h9kzh",
+      "km": 4.0
+     },
+     {
+      "to": "geo-6x6h9d5q",
+      "km": 4.2
+     },
+     {
+      "to": "geo-6x6h9mjd",
+      "km": 4.2
+     },
+     {
+      "to": "geo-6x6h9m8d",
+      "km": 5.3
+     },
+     {
+      "to": "geo-6x6h9njr",
+      "km": 6.0
+     },
+     {
+      "to": "geo-6x6h3k6t",
+      "km": 8.0
+     },
+     {
+      "to": "geo-6x6h370v",
+      "km": 8.8
+     },
+     {
+      "to": "geo-6x6h31qq",
+      "km": 9.9
+     },
+     {
+      "to": "geo-6x6h3150",
+      "km": 10.7
+     },
+     {
+      "to": "geo-6x6h34b8",
+      "km": 11.3
+     },
+     {
+      "to": "geo-6x6h1p4w",
+      "km": 11.8
+     },
+     {
+      "to": "geo-6x6h1qc5",
+      "km": 12.3
+     },
+     {
+      "to": "geo-6x6h0uwy",
+      "km": 14.4
+     },
+     {
+      "to": "geo-6x6h28e8",
+      "km": 14.8
+     },
+     {
+      "to": "geo-6x6h0t48",
+      "km": 16.3
+     },
+     {
+      "to": "geo-6x6h2h23",
+      "km": 18.0
+     },
+     {
+      "to": "geo-6x6h0p9c",
+      "km": 18.6
+     },
+     {
+      "to": "geo-6x3urggf",
+      "km": 19.0
+     },
+     {
+      "to": "geo-6x3ux13z",
+      "km": 23.7
+     },
+     {
+      "to": "geo-6x3uwcnp",
+      "km": 24.8
+     },
+     {
+      "to": "geo-6x3uwf6e",
+      "km": 25.1
+     },
+     {
+      "to": "geo-6x3uwbvp",
+      "km": 25.2
+     },
+     {
+      "to": "geo-6x3uqyfd",
+      "km": 26.4
+     },
+     {
+      "to": "geo-6x3uw6nk",
+      "km": 26.9
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -4593,7 +7850,8 @@
     "osm_ids": [
      "osm3984833647"
     ],
-    "satellite_buildings": 1
+    "satellite_buildings": 1,
+    "mapped_water_m": 1709
    },
    "geometry": {
     "type": "Point",
@@ -4624,7 +7882,8 @@
     "osm_ids": [
      "osm3924302391"
     ],
-    "satellite_buildings": 3
+    "satellite_buildings": 3,
+    "mapped_water_m": 186
    },
    "geometry": {
     "type": "Point",
@@ -4649,7 +7908,8 @@
     "census_locality": "SAPIA",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 0
+    "satellite_buildings": 0,
+    "mapped_water_m": 385
    },
    "geometry": {
     "type": "Point",
@@ -4711,7 +7971,8 @@
     "osm_ids": [
      "osm3986860623"
     ],
-    "satellite_buildings": 7
+    "satellite_buildings": 7,
+    "mapped_water_m": 807
    },
    "geometry": {
     "type": "Point",
@@ -4742,7 +8003,8 @@
     "osm_ids": [
      "osm3986860624"
     ],
-    "satellite_buildings": 10
+    "satellite_buildings": 10,
+    "mapped_water_m": 65
    },
    "geometry": {
     "type": "Point",
@@ -4768,7 +8030,8 @@
     "census_locality": "COMUNIDADE SIVIRINO",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 17
+    "satellite_buildings": 17,
+    "mapped_water_m": 114
    },
    "geometry": {
     "type": "Point",
@@ -4826,7 +8089,8 @@
     "osm_ids": [
      "osm8583188413"
     ],
-    "satellite_buildings": 4
+    "satellite_buildings": 4,
+    "mapped_water_m": 1920
    },
    "geometry": {
     "type": "Point",
@@ -4855,7 +8119,97 @@
     "osm_ids": [
      "osm3986860627"
     ],
-    "satellite_buildings": 38
+    "satellite_buildings": 38,
+    "land_links": [
+     {
+      "to": "geo-6x3uw6nk",
+      "km": 5.9
+     },
+     {
+      "to": "geo-6x3uwf6e",
+      "km": 7.9
+     },
+     {
+      "to": "geo-6x3uwcnp",
+      "km": 9.0
+     },
+     {
+      "to": "geo-6x3ux13z",
+      "km": 9.2
+     },
+     {
+      "to": "geo-6x3uwbvp",
+      "km": 9.5
+     },
+     {
+      "to": "geo-6x3uqyfd",
+      "km": 10.6
+     },
+     {
+      "to": "geo-6x3uq70h",
+      "km": 14.5
+     },
+     {
+      "to": "geo-6x6h2h23",
+      "km": 14.8
+     },
+     {
+      "to": "geo-6x3urggf",
+      "km": 15.0
+     },
+     {
+      "to": "hub",
+      "km": 15.6
+     },
+     {
+      "to": "geo-6x6h28e8",
+      "km": 18.7
+     },
+     {
+      "to": "geo-6x6h0p9c",
+      "km": 18.7
+     },
+     {
+      "to": "geo-6x6h1p4w",
+      "km": 21.0
+     },
+     {
+      "to": "geo-6x6h0t48",
+      "km": 21.6
+     },
+     {
+      "to": "geo-6x6h1qc5",
+      "km": 22.3
+     },
+     {
+      "to": "geo-6x6h3150",
+      "km": 22.8
+     },
+     {
+      "to": "geo-6x6h31qq",
+      "km": 22.8
+     },
+     {
+      "to": "geo-6x6h0uwy",
+      "km": 23.2
+     },
+     {
+      "to": "geo-6x6h370v",
+      "km": 23.9
+     },
+     {
+      "to": "geo-6x6h34b8",
+      "km": 24.0
+     },
+     {
+      "to": "geo-6x6h3k6t",
+      "km": 24.7
+     },
+     {
+      "to": "geo-6x6h9d5q",
+      "km": 28.6
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -4884,7 +8238,8 @@
     "osm_ids": [
      "osm3986860629"
     ],
-    "satellite_buildings": 11
+    "satellite_buildings": 11,
+    "mapped_water_m": 216
    },
    "geometry": {
     "type": "Point",
@@ -4913,7 +8268,14 @@
     "osm_ids": [
      "osm3924302392"
     ],
-    "satellite_buildings": 41
+    "satellite_buildings": 41,
+    "mapped_water_m": 162,
+    "land_links": [
+     {
+      "to": "geo-6x6j36vg",
+      "km": 0.0
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -4942,7 +8304,8 @@
     "osm_ids": [
      "osm3984833648"
     ],
-    "satellite_buildings": 30
+    "satellite_buildings": 30,
+    "mapped_water_m": 633
    },
    "geometry": {
     "type": "Point",
@@ -4968,7 +8331,14 @@
     "census_locality": "SAO FRANCISCO DO CAPIVARA",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 40
+    "satellite_buildings": 40,
+    "mapped_water_m": 141,
+    "land_links": [
+     {
+      "to": "geo-6x6j36y5",
+      "km": 0.0
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -4996,7 +8366,8 @@
     "osm_ids": [
      "osm3924267817"
     ],
-    "satellite_buildings": 0
+    "satellite_buildings": 0,
+    "mapped_water_m": 239
    },
    "geometry": {
     "type": "Point",
@@ -5027,7 +8398,8 @@
     "osm_ids": [
      "osm3986860632"
     ],
-    "satellite_buildings": 6
+    "satellite_buildings": 6,
+    "mapped_water_m": 1594
    },
    "geometry": {
     "type": "Point",
@@ -5056,7 +8428,8 @@
     "osm_ids": [
      "osm3984833650"
     ],
-    "satellite_buildings": 7
+    "satellite_buildings": 7,
+    "mapped_water_m": 597
    },
    "geometry": {
     "type": "Point",
@@ -5085,7 +8458,8 @@
     "osm_ids": [
      "osm3986860634"
     ],
-    "satellite_buildings": 26
+    "satellite_buildings": 26,
+    "mapped_water_m": 1027
    },
    "geometry": {
     "type": "Point",
@@ -5113,7 +8487,8 @@
     "osm_ids": [
      "osm3984712031"
     ],
-    "satellite_buildings": 11
+    "satellite_buildings": 11,
+    "mapped_water_m": 98
    },
    "geometry": {
     "type": "Point",
@@ -5142,7 +8517,8 @@
     "osm_ids": [
      "osm3924302393"
     ],
-    "satellite_buildings": 13
+    "satellite_buildings": 13,
+    "mapped_water_m": 91
    },
    "geometry": {
     "type": "Point",
@@ -5171,7 +8547,8 @@
     "osm_ids": [
      "osm3986860635"
     ],
-    "satellite_buildings": 1
+    "satellite_buildings": 1,
+    "mapped_water_m": 54
    },
    "geometry": {
     "type": "Point",
@@ -5200,7 +8577,8 @@
     "osm_ids": [
      "osm3986860636"
     ],
-    "satellite_buildings": 9
+    "satellite_buildings": 9,
+    "mapped_water_m": 1386
    },
    "geometry": {
     "type": "Point",
@@ -5229,7 +8607,8 @@
     "osm_ids": [
      "osm3984833652"
     ],
-    "satellite_buildings": 15
+    "satellite_buildings": 15,
+    "mapped_water_m": 1277
    },
    "geometry": {
     "type": "Point",
@@ -5257,7 +8636,8 @@
     "osm_ids": [
      "osm3986860637"
     ],
-    "satellite_buildings": 9
+    "satellite_buildings": 9,
+    "mapped_water_m": 926
    },
    "geometry": {
     "type": "Point",
@@ -5286,7 +8666,8 @@
     "osm_ids": [
      "osm3924302394"
     ],
-    "satellite_buildings": 17
+    "satellite_buildings": 17,
+    "mapped_water_m": 294
    },
    "geometry": {
     "type": "Point",
@@ -5314,7 +8695,8 @@
     "osm_ids": [
      "osm3984833654"
     ],
-    "satellite_buildings": 0
+    "satellite_buildings": 0,
+    "mapped_water_m": 931
    },
    "geometry": {
     "type": "Point",
@@ -5372,7 +8754,8 @@
     "osm_ids": [
      "osm10654589227"
     ],
-    "satellite_buildings": 8
+    "satellite_buildings": 8,
+    "mapped_water_m": 45
    },
    "geometry": {
     "type": "Point",
@@ -5401,7 +8784,8 @@
     "osm_ids": [
      "osm3986860640"
     ],
-    "satellite_buildings": 24
+    "satellite_buildings": 24,
+    "mapped_water_m": 992
    },
    "geometry": {
     "type": "Point",
@@ -5430,7 +8814,8 @@
     "osm_ids": [
      "osm3986860641"
     ],
-    "satellite_buildings": 9
+    "satellite_buildings": 9,
+    "mapped_water_m": 449
    },
    "geometry": {
     "type": "Point",
@@ -5459,7 +8844,8 @@
     "osm_ids": [
      "osm3984833656"
     ],
-    "satellite_buildings": 5
+    "satellite_buildings": 5,
+    "mapped_water_m": 376
    },
    "geometry": {
     "type": "Point",
@@ -5488,7 +8874,8 @@
     "osm_ids": [
      "osm3924267828"
     ],
-    "satellite_buildings": 9
+    "satellite_buildings": 9,
+    "mapped_water_m": 866
    },
    "geometry": {
     "type": "Point",
@@ -5571,7 +8958,8 @@
     "osm_ids": [
      "osm3986860642"
     ],
-    "satellite_buildings": 0
+    "satellite_buildings": 0,
+    "mapped_water_m": 141
    },
    "geometry": {
     "type": "Point",
@@ -5629,7 +9017,8 @@
     "osm_ids": [
      "osm3984835459"
     ],
-    "satellite_buildings": 14
+    "satellite_buildings": 14,
+    "mapped_water_m": 582
    },
    "geometry": {
     "type": "Point",
@@ -5689,7 +9078,8 @@
     "osm_ids": [
      "osm3924267833"
     ],
-    "satellite_buildings": 25
+    "satellite_buildings": 25,
+    "mapped_water_m": 701
    },
    "geometry": {
     "type": "Point",
@@ -5718,7 +9108,8 @@
     "osm_ids": [
      "osm3986860646"
     ],
-    "satellite_buildings": 23
+    "satellite_buildings": 23,
+    "mapped_water_m": 1387
    },
    "geometry": {
     "type": "Point",
@@ -5748,7 +9139,8 @@
     "osm_ids": [
      "osm3984835462"
     ],
-    "satellite_buildings": 0
+    "satellite_buildings": 0,
+    "mapped_water_m": 184
    },
    "geometry": {
     "type": "Point",
@@ -5777,7 +9169,8 @@
     "osm_ids": [
      "osm3986860647"
     ],
-    "satellite_buildings": 6
+    "satellite_buildings": 6,
+    "mapped_water_m": 58
    },
    "geometry": {
     "type": "Point",
@@ -5803,7 +9196,8 @@
     "census_locality": "TUIUCA",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 8
+    "satellite_buildings": 8,
+    "mapped_water_m": 1851
    },
    "geometry": {
     "type": "Point",
@@ -5832,7 +9226,8 @@
     "osm_ids": [
      "osm3984712038"
     ],
-    "satellite_buildings": 12
+    "satellite_buildings": 12,
+    "mapped_water_m": 1664
    },
    "geometry": {
     "type": "Point",
@@ -5860,7 +9255,8 @@
     "osm_ids": [
      "osm3924302396"
     ],
-    "satellite_buildings": 0
+    "satellite_buildings": 0,
+    "mapped_water_m": 46
    },
    "geometry": {
     "type": "Point",
@@ -5886,7 +9282,18 @@
     "census_locality": "VILA BASTO",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 46
+    "satellite_buildings": 46,
+    "mapped_water_m": 412,
+    "land_links": [
+     {
+      "to": "geo-6x6hbdbt",
+      "km": 1.2
+     },
+     {
+      "to": "geo-6x6hbdjc",
+      "km": 2.3
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -5915,7 +9322,8 @@
     "osm_ids": [
      "osm3986860650"
     ],
-    "satellite_buildings": 30
+    "satellite_buildings": 30,
+    "mapped_water_m": 577
    },
    "geometry": {
     "type": "Point",
@@ -5944,7 +9352,8 @@
     "osm_ids": [
      "osm3984835463"
     ],
-    "satellite_buildings": 39
+    "satellite_buildings": 39,
+    "mapped_water_m": 846
    },
    "geometry": {
     "type": "Point",
@@ -5973,7 +9382,18 @@
     "osm_ids": [
      "osm3986860651"
     ],
-    "satellite_buildings": 12
+    "satellite_buildings": 12,
+    "mapped_water_m": 326,
+    "land_links": [
+     {
+      "to": "geo-6x6hbdjc",
+      "km": 1.1
+     },
+     {
+      "to": "geo-6x6hbk4c",
+      "km": 1.2
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -6027,7 +9447,122 @@
     "census_locality": "VISTA ALEGRE",
     "other_names": [],
     "osm_ids": [],
-    "satellite_buildings": 63
+    "satellite_buildings": 63,
+    "mapped_water_m": 1872,
+    "land_links": [
+     {
+      "to": "geo-6x3uwcnp",
+      "km": 0.5
+     },
+     {
+      "to": "geo-6x3uqyfd",
+      "km": 1.6
+     },
+     {
+      "to": "geo-6x3ux13z",
+      "km": 1.7
+     },
+     {
+      "to": "geo-6x3uwf6e",
+      "km": 1.8
+     },
+     {
+      "to": "geo-6x3uw6nk",
+      "km": 3.6
+     },
+     {
+      "to": "geo-6x3uq70h",
+      "km": 5.5
+     },
+     {
+      "to": "geo-6x6h2h23",
+      "km": 7.3
+     },
+     {
+      "to": "geo-6x3urggf",
+      "km": 7.5
+     },
+     {
+      "to": "hub",
+      "km": 8.3
+     },
+     {
+      "to": "geo-6x3ut7h9",
+      "km": 9.5
+     },
+     {
+      "to": "geo-6x6h28e8",
+      "km": 11.2
+     },
+     {
+      "to": "geo-6x6h0p9c",
+      "km": 11.3
+     },
+     {
+      "to": "geo-6x6h1p4w",
+      "km": 13.6
+     },
+     {
+      "to": "geo-6x6h0t48",
+      "km": 14.1
+     },
+     {
+      "to": "geo-6x6h1qc5",
+      "km": 14.8
+     },
+     {
+      "to": "geo-6x6h3150",
+      "km": 15.3
+     },
+     {
+      "to": "geo-6x6h31qq",
+      "km": 15.4
+     },
+     {
+      "to": "geo-6x6h0uwy",
+      "km": 15.7
+     },
+     {
+      "to": "geo-6x6h370v",
+      "km": 16.5
+     },
+     {
+      "to": "geo-6x6h34b8",
+      "km": 16.5
+     },
+     {
+      "to": "geo-6x6h3k6t",
+      "km": 17.3
+     },
+     {
+      "to": "geo-6x6h9d5q",
+      "km": 21.1
+     },
+     {
+      "to": "geo-6x6h9seb",
+      "km": 22.9
+     },
+     {
+      "to": "geo-6x6h9kzh",
+      "km": 23.8
+     },
+     {
+      "to": "geo-6x6h9mjd",
+      "km": 24.0
+     },
+     {
+      "to": "geo-6x6h9m8d",
+      "km": 25.1
+     },
+     {
+      "to": "geo-6x6hdhq6",
+      "km": 25.2
+     },
+     {
+      "to": "geo-6x6h9njr",
+      "km": 25.8
+     }
+    ]
    },
    "geometry": {
     "type": "Point",
@@ -6056,7 +9591,8 @@
     "osm_ids": [
      "osm3986860654"
     ],
-    "satellite_buildings": 5
+    "satellite_buildings": 5,
+    "mapped_water_m": 97
    },
    "geometry": {
     "type": "Point",

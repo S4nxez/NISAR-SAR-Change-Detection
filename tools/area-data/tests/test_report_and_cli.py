@@ -4,12 +4,13 @@ import pytest
 from factories import AREA, community, dwellings, school, school_point
 
 from area_data import cli
+from area_data.access import AccessParams
 from area_data.audit import AuditParams, audit
 from area_data.cli import Built, build, build_command, id_map_text, read_area
 from area_data.config import load
 from area_data.model import Building
 from area_data.rebuild import Rebuild, RebuildParams, rebuild
-from area_data.report import communities_collection, rebuild_report, write_all
+from area_data.report import AccessSummary, communities_collection, rebuild_report, write_all
 from area_data.schools import locate, schooling
 from area_data.sources import Downloads
 
@@ -147,3 +148,84 @@ def test_build_writes_every_file_with_lf(tmp_path, monkeypatch):
 
 def test_id_map_text():
     assert id_map_text(Rebuild([], [], [])) == "old_id,new_id,change\n"
+
+
+def test_osm_only_access_refreshes_the_paths_and_waterways_and_leaves_the_places(tmp_path):
+    cfg = area_with(tmp_path, "osm1")
+    places_before = (tmp_path / "x_osm_places.geojson").read_text(encoding="utf-8")
+    raw = json.loads((tmp_path / "x_config.json").read_text(encoding="utf-8"))
+    raw["access_snapshot"] = "x_osm_access.geojson"
+    (tmp_path / "x_config.json").write_text(json.dumps(raw), encoding="utf-8")
+    cfg = load(tmp_path / "x_config.json")
+    track = {
+        "id": 5,
+        "tags": {"highway": "track"},
+        "geometry": [{"lon": -64.79, "lat": -3.38}, {"lon": -64.71, "lat": -3.35}],
+    }
+
+    cli.refresh_osm(
+        cfg, "access", lambda q: {"osm3s": {"timestamp_osm_base": "2026-11-22T00:00:00Z"}, "elements": [track]}
+    )
+
+    written = json.loads((tmp_path / "x_osm_access.geojson").read_text(encoding="utf-8"))
+    assert [f["properties"]["id"] for f in written["features"]] == ["osm-way-5"]
+    assert (tmp_path / "x_osm_places.geojson").read_text(encoding="utf-8") == places_before
+
+
+def test_osm_only_access_needs_an_access_snapshot(tmp_path):
+    cfg = area_with(tmp_path, "osm1")
+    with pytest.raises(SystemExit, match="names no access_snapshot"):
+        cli.refresh_osm(cfg, "access", lambda q: {})
+
+
+def test_annotate_access_sets_the_maps_on_the_list_and_summarises_them(tmp_path):
+    cfg = area_with(tmp_path, "osm1")
+    raw = json.loads((tmp_path / "x_config.json").read_text(encoding="utf-8"))
+    raw["access_snapshot"] = "x_osm_access.geojson"
+    (tmp_path / "x_config.json").write_text(json.dumps(raw), encoding="utf-8")
+    spec = json.loads((tmp_path / "x.json").read_text(encoding="utf-8"))
+    spec["access_radius_m"] = 1000
+    (tmp_path / "x.json").write_text(json.dumps(spec), encoding="utf-8")
+    track = {
+        "properties": {"id": "osm-way-5", "kind": "path", "tag": "track"},
+        "geometry": {"type": "LineString", "coordinates": [[-64.79, -3.38], [-64.71, -3.35]]},
+    }
+    creek = {
+        "properties": {"id": "osm-way-6", "kind": "waterway", "tag": "stream"},
+        "geometry": {"type": "LineString", "coordinates": [[-64.80, -3.381], [-64.78, -3.381]]},
+    }
+    (tmp_path / "x_osm_access.geojson").write_text(json.dumps({"features": [track, creek]}), encoding="utf-8")
+    cfg = load(tmp_path / "x_config.json")
+    features = [{"properties": {"id": "geo-a", "name": "Bacuri"}, "geometry": {"coordinates": [-64.79, -3.38]}}]
+
+    summary = cli.annotate_access(cfg, read_area(cfg.area_file), features)
+
+    assert features[0]["properties"]["land_links"][0]["to"] == "hub"
+    assert features[0]["properties"]["mapped_water_m"] == 111
+    assert [name for name, _, _ in summary.to_hub] == ["Bacuri"]
+    assert [name for name, _, _ in summary.near_water] == ["Bacuri"]
+    report = "\n".join(summary.lines())
+    assert "| A path to the hub | 1 |" in report
+    assert "| Bacuri | geo-a |" in report
+
+
+def test_annotate_access_does_nothing_without_an_access_snapshot(tmp_path):
+    cfg = area_with(tmp_path, "osm1")
+    features = [{"properties": {"id": "geo-a", "name": "Bacuri"}, "geometry": {"coordinates": [-64.79, -3.38]}}]
+
+    assert cli.annotate_access(cfg, read_area(cfg.area_file), features) is None
+    assert features[0]["properties"] == {"id": "geo-a", "name": "Bacuri"}
+
+
+def test_the_access_summary_lists_communities_linked_only_to_others_nearest_first():
+    features = [
+        {"properties": {"id": "a", "name": "A", "land_links": [{"to": "c", "km": 2.0}, {"to": "b", "km": 3.0}]}},
+        {"properties": {"id": "b", "name": "B", "land_links": [{"to": "hub", "km": 9.0}, {"to": "a", "km": 3.0}]}},
+        {"properties": {"id": "c", "name": "C", "mapped_water_m": 1500}},
+    ]
+
+    summary = AccessSummary.of(features, 1000.0, AccessParams())
+
+    assert summary.to_communities == [("A", "a", ["C", "B"])]
+    assert summary.to_hub == [("B", "b", 9.0)]
+    assert summary.near_water == []

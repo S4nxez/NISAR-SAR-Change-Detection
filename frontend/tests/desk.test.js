@@ -127,7 +127,35 @@ test("a place left out of the monitor explains why instead", () => {
     history: { monitored: false, exclusionReason: "inland" },
     hubName: "Tefé",
   });
-  assert.match(container.textContent, /does not depend on the river/);
+  assert.match(container.textContent, /Nothing ties it to the river/);
+
+  renderDossier(container, {
+    community: community(),
+    history: { monitored: false, exclusionReason: "terra_firme" },
+    hubName: "Tefé",
+  });
+  assert.match(container.textContent, /no path to the hub or to a monitored community/);
+
+  renderDossier(container, {
+    community: community(),
+    history: { monitored: false, exclusionReason: "road_served" },
+    hubName: "Tefé",
+  });
+  assert.match(container.textContent, /links it to Tefé: it is supplied by road/);
+
+  renderDossier(container, {
+    community: community(),
+    history: { monitored: false, exclusionReason: "unseen_channel" },
+    hubName: "Tefé",
+  });
+  assert.match(container.textContent, /the maps show a stream or river close by/);
+
+  renderDossier(container, {
+    community: community(),
+    history: { monitored: false, exclusionReason: "never_navigable" },
+    hubName: "Tefé",
+  });
+  assert.match(container.textContent, /too narrow/);
 
   renderDossier(container, {
     community: community(),
@@ -141,4 +169,22 @@ test("history bars grow with the width class, and stay low without a route", () 
   assert.equal(barHeight({ routeWidthM: 0 }, CLASSES), 16);
   assert.equal(barHeight({ routeWidthM: 400 }, CLASSES), 100);
   assert.equal(barHeight({ routeWidthM: null }, CLASSES), 10);
+});
+
+test("a community that reaches the river by land names the communities it depends on", () => {
+  const container = installDom('<div id="d"></div>').querySelector("#d");
+  const dependent = community({ latest: { status: "isolated", reason: "via_land_cut", routeWidthM: null } });
+
+  renderDossier(container, {
+    community: dependent,
+    history: { monitored: true, dependsOn: ["geo-a", "geo-b"], assessments: [] },
+    hubName: "Tefé",
+    classesM: CLASSES,
+    nameOf: (id) => ({ "geo-a": "Bacuri", "geo-b": "Nogueira" })[id],
+  });
+
+  assert.match(container.textContent, /reaches the river by land through Bacuri, Nogueira/);
+  assert.match(container.textContent, /Reaches the river through\s*Bacuri, Nogueira/);
+  assert.match(container.textContent, /Measured from\s*the routes of those communities/);
+  assert.doesNotMatch(container.textContent, /Narrowest point of the route/);
 });

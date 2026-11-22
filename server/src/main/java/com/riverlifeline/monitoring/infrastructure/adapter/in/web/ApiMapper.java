@@ -16,6 +16,7 @@ import com.riverlifeline.monitoring.domain.model.aoi.AoiId;
 import com.riverlifeline.monitoring.domain.model.aoi.AoiParameters;
 import com.riverlifeline.monitoring.domain.model.community.BoardingPoint;
 import com.riverlifeline.monitoring.domain.model.community.Community;
+import com.riverlifeline.monitoring.domain.model.community.CommunityId;
 import com.riverlifeline.monitoring.domain.model.community.CommunitySnapshot;
 import com.riverlifeline.monitoring.domain.model.pass.LayerId;
 import com.riverlifeline.monitoring.domain.model.pass.LayerImage;
@@ -292,6 +293,7 @@ final class ApiMapper {
                 community.exclusionReason() == null
                         ? null
                         : community.exclusionReason().code(),
+                community.dependsOn().stream().map(CommunityId::value).toList(),
                 point(community.villageLocation()),
                 boarding == null
                         ? null

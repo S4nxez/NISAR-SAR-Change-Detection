@@ -35,17 +35,21 @@ def test_returns_the_classes_totals_and_per_pass_counts_as_the_contract_shapes_t
     assert result.data == {
         "areaId": "tefe",
         "classes": {"uarini": "monitored", "far": "inland", "new": "no_data"},
-        "totals": {"monitored": 1, "unresolved": 0, "inland": 1, "noData": 1},
+        "reasons": {},
+        "anchors": {},
+        "totals": {"monitored": 1, "dependent": 0, "unresolved": 0, "road": 0, "inland": 1, "noData": 1},
         "passes": [
             {
                 "passId": "p1",
                 "counts": {"connected": 0, "atRisk": 1, "isolated": 0, "noData": 0},
                 "unconfirmed": ["uarini"],
+                "dependents": {},
             },
             {
                 "passId": "p2",
                 "counts": {"connected": 1, "atRisk": 0, "isolated": 0, "noData": 0},
                 "unconfirmed": [],
+                "dependents": {},
             },
         ],
     }

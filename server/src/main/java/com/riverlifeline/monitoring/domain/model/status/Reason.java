@@ -16,7 +16,11 @@ public enum Reason {
     NO_ROUTE_CONFIRMED("no_route_confirmed", Status.ISOLATED, "No water route (confirmed)"),
     OUTSIDE_COVERAGE("outside_coverage", Status.NO_DATA, "Not covered by this pass"),
     ROUTE_THROUGH_NODATA("route_through_nodata", Status.NO_DATA, "Route crosses an image gap"),
-    PASS_NOT_EVALUATED("pass_not_evaluated", Status.NO_DATA, "Pass covers < %2$d %% of the area");
+    PASS_NOT_EVALUATED("pass_not_evaluated", Status.NO_DATA, "Pass covers < %2$d %% of the area"),
+    VIA_LAND_CONNECTED("via_land_connected", Status.CONNECTED, "Reached by land from a connected community"),
+    VIA_LAND_AT_RISK("via_land_at_risk", Status.AT_RISK, "Reached by land from communities at risk"),
+    VIA_LAND_CUT("via_land_cut", Status.ISOLATED, "Every community it reaches by land is cut off (confirmed)"),
+    VIA_LAND_NO_DATA("via_land_no_data", Status.NO_DATA, "The communities it reaches by land were not seen");
 
     private final String code;
     private final Status status;

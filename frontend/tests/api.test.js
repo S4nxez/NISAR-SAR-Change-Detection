@@ -312,7 +312,26 @@ test("a card that isn't monitored says so, with its reason", async () => {
 
   assert.equal(history.monitored, false);
   assert.equal(history.exclusionReason, "inland");
+  assert.deepEqual(history.dependsOn, []);
   assert.equal(history.lat, undefined);
+});
+
+test("a card of a community that reaches the river by land lists the ones it depends on", async () => {
+  respond({
+    "./api/v1/aois/tefe/communities/y": {
+      id: "y",
+      name: "Y",
+      monitored: true,
+      exclusion_reason: null,
+      depends_on: ["geo-a", "geo-b"],
+      history: [],
+    },
+  });
+
+  const history = await loadHistory("y", true, "tefe");
+
+  assert.equal(history.monitored, true);
+  assert.deepEqual(history.dependsOn, ["geo-a", "geo-b"]);
 });
 
 test("the latest pass's imagery is named from the catalog and read relative to the page", async () => {

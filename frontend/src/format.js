@@ -60,14 +60,17 @@ export function formatLevel(centimetres) {
 // Why a pass gives no width, by the API's reason codes: no route found, or a route it couldn't verify
 const NO_ROUTE_REASONS = new Set(["no_route_confirmed", "no_route_unconfirmed"]);
 const UNVERIFIED_REASONS = new Set(["route_unverified", "route_through_nodata"]);
+// A community that reaches the river by land through others has no route of its own (docs/community-classes.md)
+const LAND_REASONS = new Set(["via_land_connected", "via_land_at_risk", "via_land_cut", "via_land_no_data"]);
 
 /**
  * The width class of a route, from the narrowest width it still passes (`widthM`, one of the area's tested widths, or
  * 0 below the first) and the area's `classesM`: "< 40 m", "40–60 m", "≥ 400 m". Without a width it says why, from
- * the status and the API's `reason`: "no route", "not verified", or an em dash (not seen).
+ * the status and the API's `reason`: "by land", "no route", "not verified", or an em dash (not seen).
  */
 export function widthClassLabel(widthM, status, classesM = [], reason = null) {
   if (widthM == null) {
+    if (LAND_REASONS.has(reason)) return "by land";
     if (status === "isolated" || NO_ROUTE_REASONS.has(reason)) return "no route";
     if (UNVERIFIED_REASONS.has(reason)) return "not verified";
     return "—";

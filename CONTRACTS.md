@@ -9,6 +9,21 @@ Every item of `GET /api/v1/aois/{aoi}/passes` (and the pass detail, which repeat
 the pass has, e.g. `["radar_hh", "sentinel1_vv", "water", "change", "nodata"]`, the same ids as the detail's
 `layers[].id`. The page's clock offers only the evaluated passes that have both `radar_hh` and `sentinel1_vv`.
 
+## Communities: classes, `exclusion_reason`, `depends_on` and reasons
+
+How a community is classed and judged is in [`docs/community-classes.md`](docs/community-classes.md). In
+`GET /api/v1/aois/{aoi}/communities/{id}` (and the files mode's `communities.geojson` properties):
+
+| Field | Meaning |
+|---|---|
+| `monitored` | `true` for `monitored` and `dependent` communities (counted on every pass) |
+| `exclusion_reason` | Why a community is not monitored: `terra_firme` (`inland`: no water seen nor mapped nearby, no mapped path to the hub or a monitored community), `never_navigable` (`unresolved`, narrow channels only), `unseen_channel` (`unresolved`, a mapped waterway the radar never saw), `road_served` (`road`, a mapped path to the hub), `no_boarding_point`; null when monitored |
+| `depends_on` | Ids of the monitored communities a `dependent` one reaches the river through by land, nearest first; `[]` otherwise (optional in the files mode) |
+
+A dependent community's status on a pass comes from its anchors', with the reasons `via_land_connected`,
+`via_land_at_risk`, `via_land_cut` (isolated, confirmed), `via_land_no_data`, or `no_route_unconfirmed` for a first
+isolation. `GET /api/v1/meta` lists every reason with its status and label.
+
 ## Early warning (experimental): `aois/<id>/early_warning.json`
 
 Written offline by the worker's CLI (`python -m worker early-warning`, [`docs/early-warning.md`](docs/early-warning.md)),
@@ -30,7 +45,7 @@ nothing in it changes a status, a count or a colour of the main record.
 | `level_forecast[]` | `{date, p10_cm, p50_cm, p90_cm}` for each day after `issued_at` (120 days) |
 | `observed_level[]` | `{date, level_cm}` around `issued_at` (120 days either side) |
 | `communities[]` | One per community of the area file, sorted by `expected_cutoff_date` (none last) |
-| `communities[].class` | Whole-record class (`monitored`, `unresolved`, `inland`, `no_data`); only `monitored` ones get thresholds and warnings |
+| `communities[].class` | Whole-record class (`monitored`, `dependent`, `unresolved`, `road`, `inland`, `no_data`, [`docs/community-classes.md`](docs/community-classes.md)); only `monitored` ones get thresholds and warnings |
 | `communities[].at_risk_below_cm`, `isolated_below_cm` | Gauge level at or below which the river twin sees the community at risk (route under the safe width) or cut off; null when it never is within the levels swept |
 | `communities[].bottleneck` | `{location: [lon, lat], width_class_m}`: approximate point where its safe-width water ends closest to the hub, and the width level of its route, at the at-risk level; null without one |
 | `communities[].warnings[]` | `{horizon_days (7, 14, 30), p_at_risk, p_isolated}`: chance the level is below each threshold at that horizon |

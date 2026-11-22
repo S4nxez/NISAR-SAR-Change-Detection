@@ -10,6 +10,7 @@ It is not part of the running system: it writes the area files the backend ships
 
 ```
 OpenStreetMap ──osm──▶ sources/<id>_osm_places.geojson ─┐
+              └─osm──▶ sources/<id>_osm_access.geojson ─┤ (paths and waterways)
                                                         │
 areas/<id>.json (paths, thresholds, decisions) ─────────┼──build──▶ server/.../areas/<id>_communities.geojson
                                                         │           docs/communities/<id>-rebuild.md   (report)
@@ -18,8 +19,8 @@ IBGE CNEFE 2022, Google Open Buildings v3 (downloaded) ─┘           docs/com
 
 | Command | What it does |
 |---|---|
-| `area-data osm <id>` | Refreshes the OpenStreetMap snapshot: named places and landings from Overpass, each place with the pier or port people use (`osm.py`, the generator of the area's first list, recovered from `processing/` removed in #27) |
-| `area-data build <id>` | Builds the list, its report and its id map from the config, the snapshot and the sources (`rebuild.py`, then `decisions.py`) |
+| `area-data osm <id>` | Refreshes the OpenStreetMap snapshots: named places and landings from Overpass, each place with the pier or port people use (`osm.py`, the generator of the area's first list, recovered from `processing/` removed in #27), and, when the config names an `access_snapshot`, the paths and waterways. `--only places` or `--only access` refreshes one of them |
+| `area-data build <id>` | Builds the list, its report and its id map from the config, the snapshots and the sources (`rebuild.py`, then `decisions.py`, then `access.py`) |
 | `area-data build <id> --check` | Builds in memory and fails if the committed files differ: the list is exactly what its config and sources give |
 | `area-data check <id>` | Reports how the list matches the census and which communities have to travel to school (`out/<id>/`) |
 
@@ -47,7 +48,10 @@ reason and the next build keeps it.
 
   `keep` restores an OSM place the rules dropped (`osm_id` from the report's suspicious points); `add` creates one
   with a `manual-` id. A decision that no longer matches anything stops the build instead of being ignored.
-- **Newer OpenStreetMap data**: `area-data osm <id>`, then `area-data build <id>`.
+- **Newer OpenStreetMap data**: `area-data osm <id>`, then `area-data build <id>`. Only the paths and waterways
+  (the list stays the same, only what the maps say about access changes): `area-data osm <id> --only access`.
+- **What the maps say about access** (`mapped_water_m`, `land_links`): the `access` settings of `areas/<id>.json`
+  (`AccessParams` in `access.py`: `snap_m`, `max_path_km`, `water_search_m`).
 
 Then run `area-data build <id>`, review the diff of the report, and commit the config with the files it wrote.
 Changing the communities file changes the area's digest, so the backend evaluates every pass again with the new list.
@@ -59,6 +63,7 @@ Changing the communities file changes the area's digest, so the backend evaluate
 | IBGE CNEFE 2022 | Every address the census visited, with the enumerator's GPS point, the locality name the residents gave and its kind (dwelling, school...) | Whether a community exists and where; schools' points |
 | Google Open Buildings v3 | Buildings detected in satellite imagery (CC BY 4.0 / ODbL) | Evidence of houses where the census has none; it misses many small houses under the canopy |
 | OpenStreetMap (the snapshot) | Place points with names, piers and ports | Names (with accents), piers, the town kind |
+| OpenStreetMap (the access snapshot) | Ways: every `highway` (roads, tracks, paths) and `waterway` | Land links between communities and to the hub, mapped waterways near each community |
 | INEP Censo Escolar microdata | Every school: stages, enrolments, public transport | Which communities travel to school (`check`) |
 | IBGE municipal mesh (API v3) | Municipality polygons | Which municipalities' census files to read |
 
@@ -79,6 +84,13 @@ Each community has these properties besides `id`, `name`, `place` and the pier `
 | `census_locality`, `other_names`, `osm_ids` | The names and OSM points it comes from |
 | `satellite_buildings` | Buildings within 300 m in Open Buildings |
 | `decisions`, `renamed_from`, `moved_from` | Only when a decision changed it: its reasons, and its name or point before |
+| `mapped_water_m` | Metres to the nearest mapped waterway (river, stream, canal), when one is within `water_search_m` |
+| `land_links` | `[{"to", "km"}]`: the hub (`"hub"`) and the communities it reaches along mapped paths, nearest first, up to `max_path_km`; only when there is one |
+
+The backend sends `mapped_water_m` and `land_links` to the worker, which uses them only for the communities the radar
+never saw near water: `road`, `unresolved` (unseen channel), `dependent` or `inland`. The rules are in
+[`docs/community-classes.md`](../../docs/community-classes.md); the build's report lists what the maps show
+(section "Access from the maps").
 
 **Ids.** `geo-` and the 8-character geohash of where the community was first placed (a cell of about 38 m x 19 m),
 e.g. `geo-6x3utxgb`: unique, readable as an approximate place, and neighbours share a prefix. Once given, an id never
@@ -116,6 +128,9 @@ the community's own, default 1000). Its files:
 - Satellite footprints miss small houses under the canopy (17 of the communities the census confirms around Tefé show
   none within 300 m), so the satellite only rescues points; its absence alone never drops a census community.
 - Distances are straight lines. Most trips are by boat along winding channels, so a real trip is longer.
+- OpenStreetMap seldom maps forest trails, so a community without `land_links` may still walk to a neighbour; and a
+  mapped stream may be seasonal. `land_links` are measured along the mapped ways, to the first mapped point inside the
+  hub's radius.
 - The state's upper secondary with *mediação tecnológica* and its indigenous education centres are one INEP school per
   municipality whose classes are given in many communities. They cannot be placed, so a community can have upper
   secondary classes of its own that `check` does not show.

@@ -4,10 +4,13 @@ import pytest
 
 from area_data.model import Circle
 from area_data.osm import (
+    access_collection,
     assign_access,
     circle_box,
     fetch,
+    fetch_access,
     landing_from_element,
+    line_from_element,
     overpass,
     place_from_element,
     places_collection,
@@ -145,3 +148,56 @@ def test_the_collection_drops_the_hub_and_places_outside_and_sorts_by_name_then_
     assert collection["hub_access"] == {"lon": 0.001, "lat": 0.0, "source": "pier"}
     assert collection["osm_base"] == "2026-11-21T22:32:06Z"
     assert "OpenStreetMap" in collection["attribution"]
+
+
+def test_line_from_element_keeps_paths_and_waterways_with_their_tag():
+    way = {
+        "id": 7,
+        "tags": {"highway": "track", "name": "Ramal"},
+        "geometry": [{"lon": 1.0, "lat": 2.0}, {"lon": 1.1, "lat": 2.1}],
+    }
+    water = {"id": 8, "tags": {"waterway": "stream"}, "geometry": [{"lon": 1.0, "lat": 2.0}, {"lon": 1.1, "lat": 2.1}]}
+
+    assert line_from_element(way) == {
+        "type": "Feature",
+        "properties": {"id": "osm-way-7", "kind": "path", "tag": "track", "name": "Ramal"},
+        "geometry": {"type": "LineString", "coordinates": [[1.0, 2.0], [1.1, 2.1]]},
+    }
+    assert line_from_element(water)["properties"] == {"id": "osm-way-8", "kind": "waterway", "tag": "stream"}
+    assert line_from_element({"id": 9, "tags": {"building": "yes"}, "geometry": way["geometry"]}) is None
+    assert line_from_element({"id": 10, "tags": {"highway": "path"}, "geometry": way["geometry"][:1]}) is None
+
+
+def test_fetch_access_and_its_collection_keep_the_ways_that_touch_the_circle_sorted_by_id():
+    queries = []
+
+    def query(q):
+        queries.append(q)
+        return {
+            "osm3s": {"timestamp_osm_base": "2026-11-22T00:00:00Z"},
+            "elements": [
+                {
+                    "id": 2,
+                    "tags": {"highway": "track"},
+                    "geometry": [{"lon": 0.0, "lat": 0.0}, {"lon": 0.5, "lat": 0.0}],
+                },
+                {
+                    "id": 1,
+                    "tags": {"waterway": "river"},
+                    "geometry": [{"lon": 0.05, "lat": 0.0}, {"lon": 0.06, "lat": 0.0}],
+                },
+                {
+                    "id": 3,
+                    "tags": {"highway": "path"},
+                    "geometry": [{"lon": 0.5, "lat": 0.5}, {"lon": 0.6, "lat": 0.6}],
+                },
+            ],
+        }
+
+    circle = Circle(0.0, 0.0, 11_057.4)
+    lines, osm_base = fetch_access(circle, query)
+    collection = access_collection(circle, lines, osm_base)
+
+    assert 'way["highway"]' in queries[0] and 'way["waterway"]' in queries[0]
+    assert collection["osm_base"] == "2026-11-22T00:00:00Z"
+    assert [f["properties"]["id"] for f in collection["features"]] == ["osm-way-1", "osm-way-2"]

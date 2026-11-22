@@ -332,7 +332,7 @@
         "osm_ref": "node/3011223350",
         "population": null,
         "monitored": false,
-        "exclusion_reason": "terra_firme",
+        "exclusion_reason": "road_served",
         "boarding_point": null,
         "reference_max_width_class_m": null
       }

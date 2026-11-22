@@ -8,13 +8,14 @@ import json
 from dataclasses import dataclass, fields
 from pathlib import Path
 
+from area_data.access import AccessParams
 from area_data.audit import AuditParams
 from area_data.decisions import Decision, parse
 from area_data.rebuild import RebuildParams
 
 TOOL_DIR = Path(__file__).resolve().parents[2]
 REPO_DIR = TOOL_DIR.parents[1]
-_KEYS = {"area_file", "osm_snapshot", "report", "id_map", "audit", "rebuild", "decisions"}
+_KEYS = {"area_file", "osm_snapshot", "access_snapshot", "report", "id_map", "audit", "rebuild", "access", "decisions"}
 
 
 @dataclass(frozen=True)
@@ -28,6 +29,9 @@ class Config:
     rebuild: RebuildParams
     decisions: list[Decision]
     raw: dict
+    # OpenStreetMap paths and waterways (access.py); without it the list says nothing about access
+    access_snapshot: Path | None = None
+    access: AccessParams = AccessParams()
 
     @property
     def sha256(self) -> str:
@@ -92,4 +96,6 @@ def load(path: Path) -> Config:
         rebuild=_params(RebuildParams, raw.get("rebuild", {}), "rebuild"),
         decisions=parse(raw.get("decisions", [])),
         raw=raw,
+        access_snapshot=at("access_snapshot") if raw.get("access_snapshot") else None,
+        access=_params(AccessParams, raw.get("access", {}), "access"),
     )

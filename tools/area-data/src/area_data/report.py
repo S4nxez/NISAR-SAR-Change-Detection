@@ -4,8 +4,10 @@ import csv
 import json
 from collections import Counter
 from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 
+from area_data.access import AccessParams
 from area_data.audit import Audit, CommunityCheck
 from area_data.geo import in_circle, metres
 from area_data.model import Area, LocatedSchool, Settlement
@@ -254,8 +256,86 @@ def _km(m: float | None) -> str:
     return "" if m is None else f"{m / 1000:.2f}"
 
 
+@dataclass(frozen=True)
+class AccessSummary:
+    """What the paths and waterways of the maps say about the communities of a built list (access.py)."""
+
+    access_radius_m: float
+    params: AccessParams
+    # (name, id, metres) of the communities with a waterway mapped within the area's access radius
+    near_water: list[tuple[str, str, int]]
+    # (name, id, km) of the communities a mapped path links to the hub
+    to_hub: list[tuple[str, str, float]]
+    # (name, id, names of the communities it reaches) of those linked only to other communities
+    to_communities: list[tuple[str, str, list[str]]]
+
+    @classmethod
+    def of(cls, features: list[dict], access_radius_m: float, params: AccessParams) -> "AccessSummary":
+        names = {f["properties"]["id"]: f["properties"]["name"] for f in features}
+        near_water, to_hub, to_communities = [], [], []
+        for f in features:
+            p = f["properties"]
+            if p.get("mapped_water_m") is not None and p["mapped_water_m"] <= access_radius_m:
+                near_water.append((p["name"], p["id"], p["mapped_water_m"]))
+            links = p.get("land_links", [])
+            hub = next((link["km"] for link in links if link["to"] == "hub"), None)
+            if hub is not None:
+                to_hub.append((p["name"], p["id"], hub))
+            elif links:
+                to_communities.append((p["name"], p["id"], [names.get(link["to"], link["to"]) for link in links]))
+        return cls(
+            access_radius_m,
+            params,
+            sorted(near_water, key=lambda t: (t[2], t[1])),
+            sorted(to_hub, key=lambda t: (t[2], t[1])),
+            sorted(to_communities, key=lambda t: (t[0], t[1])),
+        )
+
+    def lines(self) -> list[str]:
+        def names(items: list[str]) -> str:
+            shown = ", ".join(items[:5])
+            return shown + (f" and {len(items) - 5} more" if len(items) > 5 else "")
+
+        return [
+            "## Access from the maps",
+            "",
+            "From the OpenStreetMap paths and waterways of the area (`access_snapshot`), set on each community as "
+            "`mapped_water_m` and `land_links`. The worker reads them only for communities the radar never saw near "
+            "water (docs/community-classes.md): a waterway within the access radius makes them `unresolved` "
+            "(unseen channel), a path to the hub `road`, a path to monitored communities `dependent`.",
+            "",
+            f"Rules: a community joins the paths within {self.params.snap_m:g} m, links run up to "
+            f"{self.params.max_path_km:g} km along them, waterways are searched within "
+            f"{self.params.water_search_m:g} m.",
+            "",
+            "| What the maps show | Communities |",
+            "|---|---|",
+            f"| A waterway within the access radius ({self.access_radius_m:g} m) | {len(self.near_water)} |",
+            f"| A path to the hub | {len(self.to_hub)} |",
+            f"| Paths only to other communities | {len(self.to_communities)} |",
+            "",
+            "### Linked to the hub by a mapped path",
+            "",
+            "| Name | Id | Km |",
+            "|---|---|---|",
+            *(f"| {name} | {cid} | {km:.1f} |" for name, cid, km in self.to_hub),
+            "",
+            "### Linked by mapped paths only to other communities",
+            "",
+            "| Name | Id | Reaches (nearest first) |",
+            "|---|---|---|",
+            *(f"| {name} | {cid} | {names(reached)} |" for name, cid, reached in self.to_communities),
+            "",
+        ]
+
+
 def rebuild_report(
-    area: Area, result: Rebuild, before: int, applied: Sequence[str] = (), generator: dict | None = None
+    area: Area,
+    result: Rebuild,
+    before: int,
+    applied: Sequence[str] = (),
+    generator: dict | None = None,
+    access: AccessSummary | None = None,
 ) -> str:
     kept = result.communities
     by_confidence = Counter(c.confidence for c in kept)
@@ -356,6 +436,8 @@ def rebuild_report(
         "",
         *([f"- {line}" for line in applied] or ["None."]),
     ]
+    if access is not None:
+        lines += ["", *access.lines()[:-1]]
     if generator:
         lines += [
             "",

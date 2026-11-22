@@ -197,6 +197,7 @@ public final class ApiResponses {
             String osmRef,
             boolean monitored,
             String exclusionReason,
+            List<String> dependsOn,
             List<Double> villageLocation,
             BoardingPointResponse boardingPoint,
             Integer referenceMaxWidthClassM,

@@ -3,6 +3,7 @@ package com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 /** The rows of the pipeline's tables (V5) the public API reads, as plain values. */
 public final class PipelineRows {
@@ -39,8 +40,40 @@ public final class PipelineRows {
             ChangeRow change,
             RasterBox sentinel1Vv) {}
 
-    /** {@code pass_counts}: counts over monitored communities, and the unconfirmed isolations. */
-    public record CountsRow(int connected, int atRisk, int isolated, int noData, List<String> unconfirmed) {}
+    /**
+     * {@code pass_counts}: counts over monitored and dependent communities, the unconfirmed isolations, and each
+     * dependent community's status on the pass (from its anchors', before the confirmation rule).
+     */
+    public record CountsRow(
+            int connected,
+            int atRisk,
+            int isolated,
+            int noData,
+            List<String> unconfirmed,
+            Map<String, String> dependents) {
+        public CountsRow {
+            unconfirmed = List.copyOf(unconfirmed);
+            dependents = dependents == null ? Map.of() : Map.copyOf(dependents);
+        }
+
+        public CountsRow(int connected, int atRisk, int isolated, int noData, List<String> unconfirmed) {
+            this(connected, atRisk, isolated, noData, unconfirmed, Map.of());
+        }
+    }
+
+    /**
+     * {@code community_class}: a community's whole-record class, why it is unresolved ({@code reason}, null for the
+     * other classes) and, if dependent, its anchors nearest first (docs/community-classes.md).
+     */
+    public record ClassRow(String communityClass, String reason, List<String> anchors) {
+        public ClassRow {
+            anchors = anchors == null ? List.of() : List.copyOf(anchors);
+        }
+
+        public ClassRow(String communityClass) {
+            this(communityClass, null, List.of());
+        }
+    }
 
     /** {@code pass_change}: water lost and gained since an earlier pass. */
     public record ChangeRow(String sincePassId, double lostKm2, double gainedKm2, RasterBox raster) {}

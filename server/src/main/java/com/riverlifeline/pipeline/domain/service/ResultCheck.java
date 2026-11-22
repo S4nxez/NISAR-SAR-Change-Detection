@@ -12,6 +12,7 @@ import com.riverlifeline.pipeline.domain.model.raster.RasterUnit;
 import com.riverlifeline.pipeline.domain.model.raster.ResultRasterName;
 import com.riverlifeline.pipeline.domain.model.result.ChangeResult;
 import com.riverlifeline.pipeline.domain.model.result.Classification;
+import com.riverlifeline.pipeline.domain.model.result.CommunityClass;
 import com.riverlifeline.pipeline.domain.model.result.CommunityRoute;
 import com.riverlifeline.pipeline.domain.model.result.DroughtForecast;
 import com.riverlifeline.pipeline.domain.model.result.JobResult;
@@ -79,6 +80,7 @@ public final class ResultCheck {
                 if (area == null || !classification.areaId().equals(area.id())) {
                     problems.add("areaId is not the job's area");
                 }
+                classification(classification, problems);
             }
             case TRAIN_DROUGHT_MODEL -> {
                 if (!(result instanceof TrainedDroughtModel trained)) {
@@ -141,6 +143,34 @@ public final class ResultCheck {
             return "must be on the area grid";
         }
         return null;
+    }
+
+    /** Reasons only for unresolved communities, anchors (monitored ones) for every dependent one and only those. */
+    private static void classification(Classification c, List<String> problems) {
+        Map<String, CommunityClass> classes = c.classes();
+        c.reasons().keySet().stream()
+                .filter(id -> classes.get(id) != CommunityClass.UNRESOLVED)
+                .forEach(id -> problems.add("reason for " + id + ", which is not unresolved"));
+        classes.forEach((id, kind) -> {
+            if (kind == CommunityClass.DEPENDENT
+                    && c.anchors().getOrDefault(id, List.of()).isEmpty()) {
+                problems.add("dependent " + id + " has no anchors");
+            }
+        });
+        c.anchors().forEach((id, anchors) -> {
+            if (classes.get(id) != CommunityClass.DEPENDENT) {
+                problems.add("anchors for " + id + ", which is not dependent");
+            }
+            anchors.stream()
+                    .filter(anchor -> classes.get(anchor) != CommunityClass.MONITORED)
+                    .forEach(anchor -> problems.add("anchor " + anchor + " of " + id + " is not monitored"));
+        });
+        for (Classification.PassCounts counts : c.passes()) {
+            counts.dependents().keySet().stream()
+                    .filter(id -> classes.get(id) != CommunityClass.DEPENDENT)
+                    .forEach(id -> problems.add("pass " + counts.passId().value() + " has a status for " + id
+                            + ", which is not dependent"));
+        }
     }
 
     private static void communities(PassAssessment pass, Area area, List<String> problems) {

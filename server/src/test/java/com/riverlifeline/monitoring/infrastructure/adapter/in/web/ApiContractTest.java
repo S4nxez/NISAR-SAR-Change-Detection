@@ -64,9 +64,11 @@ class ApiContractTest {
                 .andExpect(jsonPath("$.status_table[*].code")
                         .value(contains("isolated", "at_risk", "connected", "no_data")))
                 .andExpect(jsonPath("$.status_table[0].shape").value("square"))
-                .andExpect(jsonPath("$.reasons.length()").value(8))
+                .andExpect(jsonPath("$.reasons.length()").value(12))
                 .andExpect(jsonPath("$.reasons[0].label").value("Route ≥ 60 m"))
                 .andExpect(jsonPath("$.reasons[7].label").value("Pass covers < 80 % of the area"))
+                .andExpect(jsonPath("$.reasons[10].code").value("via_land_cut"))
+                .andExpect(jsonPath("$.reasons[10].status").value("isolated"))
                 .andExpect(jsonPath("$.layers[*].id")
                         .value(contains("radar_hh", "sentinel1_vv", "water", "flooded_vegetation", "change", "nodata")))
                 .andExpect(jsonPath("$.layers[1].default_visible").value(false))
@@ -210,7 +212,8 @@ class ApiContractTest {
                 .andExpect(jsonPath("$.current.route.type").value("LineString"));
         mvc.perform(get(TEFE + "/communities/osm-node-3011223350"))
                 .andExpect(jsonPath("$.monitored").value(false))
-                .andExpect(jsonPath("$.exclusion_reason").value("terra_firme"))
+                .andExpect(jsonPath("$.exclusion_reason").value("road_served"))
+                .andExpect(jsonPath("$.depends_on").isEmpty())
                 .andExpect(jsonPath("$.current").value(nullValue()));
     }
 

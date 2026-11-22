@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.PipelineRows.AssessmentRow;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.PipelineRows.ChangeRow;
+import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.PipelineRows.ClassRow;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.PipelineRows.CountsRow;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.PipelineRows.GaugeRow;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.PipelineRows.PassRow;
@@ -51,7 +52,8 @@ public class JdbcPipelineReader implements PipelineReader {
         return jdbc.query(
                 """
                 SELECT p.*, %s, %s, %s,
-                    k.connected, k.at_risk, k.isolated, k.no_data, k.unconfirmed, s.dates AS s1_dates
+                    k.connected, k.at_risk, k.isolated, k.no_data, k.unconfirmed, k.dependents,
+                    s.dates AS s1_dates
                 FROM radar_pass p
                 LEFT JOIN raster w ON w.id = p.water_raster_id
                 LEFT JOIN raster r ON r.id = p.radar_raster_id
@@ -73,7 +75,8 @@ public class JdbcPipelineReader implements PipelineReader {
                         rs.getInt("at_risk"),
                         rs.getInt("isolated"),
                         rs.getInt("no_data"),
-                        strings(unconfirmed));
+                        strings(unconfirmed),
+                        statuses(rs.getString("dependents")));
         String dates = rs.getString("s1_dates");
         Timestamp assessed = rs.getTimestamp("assessed_at");
         return new PassRow(
@@ -120,15 +123,33 @@ public class JdbcPipelineReader implements PipelineReader {
     }
 
     @Override
-    public Map<String, String> communityClasses(String areaId) {
-        Map<String, String> classes = new HashMap<>();
+    public Map<String, ClassRow> communityClasses(String areaId) {
+        Map<String, ClassRow> classes = new HashMap<>();
         jdbc.query(
-                "SELECT community_id, class FROM community_class WHERE area_id = :area",
+                "SELECT community_id, class, reason, anchors FROM community_class WHERE area_id = :area",
                 new MapSqlParameterSource("area", areaId),
                 rs -> {
-                    classes.put(rs.getString("community_id"), rs.getString("class"));
+                    String anchors = rs.getString("anchors");
+                    classes.put(
+                            rs.getString("community_id"),
+                            new ClassRow(
+                                    rs.getString("class"),
+                                    rs.getString("reason"),
+                                    anchors == null ? List.of() : strings(anchors)));
                 });
         return classes;
+    }
+
+    /** A JSON object {community id: status}; empty when the classification predates it. */
+    private Map<String, String> statuses(String value) {
+        if (value == null) {
+            return Map.of();
+        }
+        try {
+            return json.readValue(value, new TypeReference<Map<String, String>>() {});
+        } catch (Exception e) {
+            throw new IllegalStateException("Unreadable dependents: " + value, e);
+        }
     }
 
     @Override

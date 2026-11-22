@@ -9,6 +9,7 @@ import com.riverlifeline.pipeline.application.port.out.JobInputsEncoder;
 import com.riverlifeline.pipeline.domain.model.area.Area;
 import com.riverlifeline.pipeline.domain.model.area.AreaGrid;
 import com.riverlifeline.pipeline.domain.model.area.Community;
+import com.riverlifeline.pipeline.domain.model.area.LandLink;
 import com.riverlifeline.pipeline.domain.model.area.Method;
 import com.riverlifeline.pipeline.domain.model.area.Target;
 import com.riverlifeline.pipeline.domain.model.job.JobInputs;
@@ -93,6 +94,10 @@ public class JacksonJobInputsEncoder implements JobInputsEncoder {
                             .put("timeUtc", p.timeUtc());
                     ArrayNode communities = pass.putArray("communities");
                     p.communities().forEach(route -> communities.add(communityRoute(route)));
+                }
+                if (!c.access().isEmpty()) {
+                    ArrayNode access = node.putArray("communityAccess");
+                    c.access().forEach(community -> access.add(communityAccess(community)));
                 }
             }
             case JobInputs.TrainDroughtModel t -> {
@@ -300,6 +305,16 @@ public class JacksonJobInputsEncoder implements JobInputsEncoder {
         node.put("status", r.status().wire());
         node.put("bottleneckM", r.bottleneckM());
         node.put("distanceToWaterM", r.distanceToWaterM());
+        return node;
+    }
+
+    private ObjectNode communityAccess(Community community) {
+        ObjectNode node = json.createObjectNode().put("communityId", community.id());
+        node.put("mappedWaterM", community.mappedWaterM());
+        ArrayNode links = node.putArray("landLinks");
+        for (LandLink link : community.landLinks()) {
+            links.addObject().put("to", link.to()).put("km", link.km());
+        }
         return node;
     }
 

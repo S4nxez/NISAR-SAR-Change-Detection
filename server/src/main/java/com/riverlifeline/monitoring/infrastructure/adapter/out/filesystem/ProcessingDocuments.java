@@ -104,6 +104,7 @@ final class ProcessingDocuments {
             Integer population,
             Boolean monitored,
             String exclusionReason,
+            List<String> dependsOn,
             BoardingPointDocument boardingPoint,
             Integer referenceMaxWidthClassM) {}
 

@@ -4,7 +4,7 @@ import pytest
 from sample_jobs import job
 
 from worker.adapters.backend.jobs_json import parse_job
-from worker.domain.connectivity import ClassifyCommunitiesInputs
+from worker.domain.connectivity import ClassifyCommunitiesInputs, CommunityAccess, LandLink
 from worker.domain.drought import DroughtModel, ForecastDroughtInputs, TrainDroughtModelInputs
 from worker.domain.errors import InvalidJob
 from worker.domain.jobs import JobType
@@ -66,6 +66,25 @@ def test_reads_routes_and_models():
     assert classify.passes[0].status_of("nogueira").distance_to_water_m == 900
     assert forecast.model == DroughtModel("baseline", 1, 90, {"bias": 0.1})
     assert forecast.recent[0].soil_moisture is None
+
+
+def test_reads_what_the_maps_say_about_each_community_and_does_without_it():
+    access = [
+        {"communityId": "nogueira", "mappedWaterM": 180, "landLinks": [{"to": "hub", "km": 12.5}]},
+        {"communityId": "uarini", "mappedWaterM": None, "landLinks": []},
+    ]
+
+    body = job("classify_communities")
+    body["inputs"]["communityAccess"] = access
+
+    with_maps = parse_job(body).inputs
+    without = parse_job(job("classify_communities")).inputs
+
+    assert with_maps.access == (
+        CommunityAccess("nogueira", 180.0, (LandLink("hub", 12.5),)),
+        CommunityAccess("uarini", None, ()),
+    )
+    assert without.access == ()
 
 
 def test_a_granule_without_hv_is_single_polarisation():

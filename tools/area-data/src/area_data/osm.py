@@ -8,6 +8,9 @@ sources/ can be refreshed and audited.
     port, becomes X's access point and is dropped as a community; otherwise the nearest landing (ferry terminal, pier,
     harbour) within the area's `access_snap_m` for the place kind.
   - The hub town is taken out of the list; its access goes to "hub_access".
+
+The paths (every highway) and waterways of the area are a second snapshot (`fetch_access`, `access_collection`),
+read by access.py.
 """
 
 import json
@@ -95,6 +98,44 @@ def fetch(circle: Circle, query: Query = overpass) -> tuple[list[dict], list[dic
     osm_base = places.get("osm3s", {}).get("timestamp_osm_base", "")
     named = [p for p in map(place_from_element, places.get("elements", [])) if p]
     return named, [landing_from_element(e) for e in landings.get("elements", [])], osm_base
+
+
+def line_from_element(element: dict) -> dict | None:
+    """Overpass way with its geometry -> GeoJSON LineString feature of the access snapshot: `kind` path (a highway)
+    or waterway, its OSM `tag` value and `name`. None for a way that is neither or has fewer than two points."""
+    tags = element.get("tags", {})
+    if tags.get("highway"):
+        kind, tag = "path", tags["highway"]
+    elif tags.get("waterway"):
+        kind, tag = "waterway", tags["waterway"]
+    else:
+        return None
+    points = [[round(p["lon"], 7), round(p["lat"], 7)] for p in element.get("geometry", [])]
+    if len(points) < 2:
+        return None
+    properties = {"id": f"osm-way-{element['id']}", "kind": kind, "tag": tag}
+    if tags.get("name"):
+        properties["name"] = tags["name"]
+    return {"type": "Feature", "properties": properties, "geometry": {"type": "LineString", "coordinates": points}}
+
+
+def fetch_access(circle: Circle, query: Query = overpass) -> tuple[list[dict], str]:
+    """The paths (every highway) and waterways of the area's box as snapshot features, and the date of the data."""
+    box = circle_box(circle)
+    answer = query(f'[out:json][timeout:180];(way["highway"]{box};way["waterway"]{box};);out geom tags;')
+    lines = [line for line in map(line_from_element, answer.get("elements", [])) if line]
+    return lines, answer.get("osm3s", {}).get("timestamp_osm_base", "")
+
+
+def access_collection(circle: Circle, lines: list[dict], osm_base: str = "") -> dict:
+    """GeoJSON of the area's paths and waterways: the ways with a point within the circle, sorted by id, so the same
+    data gives the same file."""
+    kept = [line for line in lines if any(in_circle(circle, lon, lat) for lon, lat in line["geometry"]["coordinates"])]
+    collection: dict = {"type": "FeatureCollection", "attribution": ATTRIBUTION}
+    if osm_base:
+        collection["osm_base"] = osm_base
+    collection["features"] = sorted(kept, key=lambda line: line["properties"]["id"])
+    return collection
 
 
 def _port_owner(folded_name: str, by_name: dict[str, list[dict]]) -> str | None:

@@ -11,6 +11,7 @@ import com.riverlifeline.monitoring.domain.model.pass.Pass;
 import com.riverlifeline.monitoring.domain.model.pass.PassId;
 import com.riverlifeline.monitoring.domain.model.status.Status;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.PipelineRows.AssessmentRow;
+import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.PipelineRows.ClassRow;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.PipelineRows.GaugeRow;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.PipelineRows.PassRow;
 import java.time.Clock;
@@ -48,7 +49,7 @@ class PipelineMonitoringRepositoryTest {
         }
 
         @Override
-        public Map<String, String> communityClasses(String areaId) {
+        public Map<String, ClassRow> communityClasses(String areaId) {
             return Map.of();
         }
 

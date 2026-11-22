@@ -34,8 +34,8 @@ view, and the page shows it in its own **Forecast** tab next to the map's (`#t=f
    radar water (IoU over the area, over permanent water and over seasonal ground), and the synthetic status of each
    monitored community with the radar's.
 
-Only communities the whole record classes as `monitored` get thresholds; `unresolved`, `inland` and `no_data` ones are
-listed with their class only.
+Only communities the whole record classes as `monitored` get thresholds ([`community-classes.md`](community-classes.md));
+`dependent`, `unresolved`, `road`, `inland` and `no_data` ones are listed with their class only.
 
 ## Data
 

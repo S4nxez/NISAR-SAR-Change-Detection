@@ -1,9 +1,11 @@
 package com.riverlifeline.pipeline.domain.model.result;
 
-/** A community's whole-record class. */
+/** A community's whole-record class (docs/community-classes.md). */
 public enum CommunityClass {
     MONITORED("monitored"),
+    DEPENDENT("dependent"),
     UNRESOLVED("unresolved"),
+    ROAD("road"),
     INLAND("inland"),
     NO_DATA("no_data");
 

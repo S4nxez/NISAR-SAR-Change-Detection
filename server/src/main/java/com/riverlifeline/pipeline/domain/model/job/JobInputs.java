@@ -3,6 +3,7 @@ package com.riverlifeline.pipeline.domain.model.job;
 import com.riverlifeline.pipeline.domain.model.area.Area;
 import com.riverlifeline.pipeline.domain.model.area.AreaGrid;
 import com.riverlifeline.pipeline.domain.model.area.AreaId;
+import com.riverlifeline.pipeline.domain.model.area.Community;
 import com.riverlifeline.pipeline.domain.model.pass.PassId;
 import com.riverlifeline.pipeline.domain.model.pass.PassInfo;
 import com.riverlifeline.pipeline.domain.model.raster.RasterRef;
@@ -155,12 +156,27 @@ public sealed interface JobInputs {
         }
     }
 
-    record ClassifyCommunities(AreaId areaId, double accessRadiusM, List<String> communityIds, List<PassRoutes> passes)
+    /**
+     * {@code access}: the communities the maps say something about besides the radar (a mapped waterway nearby, land
+     * links), sent as {@code communityAccess}.
+     */
+    record ClassifyCommunities(
+            AreaId areaId,
+            double accessRadiusM,
+            List<String> communityIds,
+            List<PassRoutes> passes,
+            List<Community> access)
             implements JobInputs {
         public ClassifyCommunities {
             Objects.requireNonNull(areaId, "areaId");
             communityIds = List.copyOf(communityIds);
             passes = List.copyOf(passes);
+            access = access == null ? List.of() : List.copyOf(access);
+        }
+
+        public ClassifyCommunities(
+                AreaId areaId, double accessRadiusM, List<String> communityIds, List<PassRoutes> passes) {
+            this(areaId, accessRadiusM, communityIds, passes, List.of());
         }
 
         @Override

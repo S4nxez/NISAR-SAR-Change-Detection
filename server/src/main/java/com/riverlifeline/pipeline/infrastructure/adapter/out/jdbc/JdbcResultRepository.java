@@ -13,7 +13,9 @@ import com.riverlifeline.pipeline.domain.model.result.DroughtForecast;
 import com.riverlifeline.pipeline.domain.model.result.TrainedDroughtModel;
 import com.riverlifeline.pipeline.domain.model.source.DroughtModel;
 import java.time.Instant;
+import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.core.namedparam.SqlParameterSource;
@@ -56,12 +58,22 @@ public class JdbcResultRepository implements ResultRepository {
                 .map(e -> new MapSqlParameterSource("area", c.areaId().value())
                         .addValue("community", e.getKey())
                         .addValue("class", e.getValue().wire())
+                        .addValue(
+                                "reason",
+                                c.reasons().containsKey(e.getKey())
+                                        ? c.reasons().get(e.getKey()).wire()
+                                        : null)
+                        .addValue(
+                                "anchors",
+                                c.anchors().containsKey(e.getKey())
+                                        ? write(c.anchors().get(e.getKey()))
+                                        : null)
                         .addValue("now", ts(now)))
                 .toArray(SqlParameterSource[]::new);
         if (classes.length > 0) {
             jdbc.batchUpdate("""
-                    INSERT INTO community_class (area_id, community_id, class, updated_at)
-                    VALUES (:area, :community, :class, :now)
+                    INSERT INTO community_class (area_id, community_id, class, reason, anchors, updated_at)
+                    VALUES (:area, :community, :class, :reason, :anchors, :now)
                     """, classes);
         }
         SqlParameterSource[] counts = c.passes().stream()
@@ -72,13 +84,14 @@ public class JdbcResultRepository implements ResultRepository {
                         .addValue("isolated", pc.isolated())
                         .addValue("noData", pc.noData())
                         .addValue("unconfirmed", write(pc.unconfirmed()))
+                        .addValue("dependents", write(dependents(pc)))
                         .addValue("now", ts(now)))
                 .toArray(SqlParameterSource[]::new);
         if (counts.length > 0) {
             jdbc.batchUpdate("""
                     INSERT INTO pass_counts (area_id, pass_id, connected, at_risk, isolated, no_data, unconfirmed,
-                        updated_at)
-                    VALUES (:area, :pass, :connected, :atRisk, :isolated, :noData, :unconfirmed, :now)
+                        dependents, updated_at)
+                    VALUES (:area, :pass, :connected, :atRisk, :isolated, :noData, :unconfirmed, :dependents, :now)
                     """, counts);
         }
     }
@@ -140,6 +153,13 @@ public class JdbcResultRepository implements ResultRepository {
                         .addValue("probability", forecast.probability())
                         .addValue("risk", forecast.riskLevel())
                         .addValue("now", ts(now)));
+    }
+
+    /** Each dependent community's status by its contract name, in a stable order. */
+    private static Map<String, String> dependents(Classification.PassCounts counts) {
+        Map<String, String> statuses = new TreeMap<>();
+        counts.dependents().forEach((id, status) -> statuses.put(id, status.wire()));
+        return statuses;
     }
 
     private String write(Object value) {

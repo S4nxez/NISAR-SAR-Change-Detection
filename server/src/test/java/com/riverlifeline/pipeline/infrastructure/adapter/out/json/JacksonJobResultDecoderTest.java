@@ -15,8 +15,11 @@ import com.riverlifeline.pipeline.domain.model.result.DroughtForecast;
 import com.riverlifeline.pipeline.domain.model.result.PassAssessment;
 import com.riverlifeline.pipeline.domain.model.result.RouteStatus;
 import com.riverlifeline.pipeline.domain.model.result.TrainedDroughtModel;
+import com.riverlifeline.pipeline.domain.model.result.UnresolvedReason;
 import com.riverlifeline.pipeline.infrastructure.ContractSchema;
 import com.riverlifeline.pipeline.infrastructure.json.ContractJson;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 /** Results as the worker posts them; each sample is first checked against its schema in api/worker-api.yaml. */
@@ -90,15 +93,36 @@ class JacksonJobResultDecoderTest {
     }
 
     @Test
+    void aClassificationOfAWorkerWithoutTheMapsHasNoReasonsAnchorsNorDependents() {
+        String older = """
+                {"areaId": "lake", "classes": {"a": "monitored", "b": "inland"},
+                 "totals": {"monitored": 1, "unresolved": 0, "inland": 1, "noData": 0},
+                 "passes": [{"passId": "2026-10-23_t161A",
+                             "counts": {"connected": 0, "atRisk": 1, "isolated": 0, "noData": 0}, "unconfirmed": []}]}""";
+
+        Classification k = (Classification) decoder.decode(JobType.CLASSIFY_COMMUNITIES, older);
+
+        assertThat(k.reasons()).isEmpty();
+        assertThat(k.anchors()).isEmpty();
+        assertThat(k.passes().get(0).dependents()).isEmpty();
+        assertThatThrownBy(() ->
+                        decoder.decode(JobType.CLASSIFY_COMMUNITIES, older.replace("\"inland\"}", "\"coastal\"}")))
+                .isInstanceOf(InvalidResultException.class);
+    }
+
+    @Test
     void theOtherResultsAreReadToo() throws Exception {
         String change = """
                 {"passId": "2026-10-23_t161A", "sincePassId": "2026-10-11_t161A", "lostKm2": 3.5, "gainedKm2": 0,
                  "rasters": {"change": %s}}""".formatted(WATER);
         String classification = """
-                {"areaId": "lake", "classes": {"a": "monitored", "b": "inland"},
-                 "totals": {"monitored": 1, "unresolved": 0, "inland": 1, "noData": 0},
+                {"areaId": "lake",
+                 "classes": {"a": "monitored", "b": "inland", "c": "dependent", "d": "unresolved", "e": "road"},
+                 "reasons": {"d": "unseen_channel"}, "anchors": {"c": ["a"]},
+                 "totals": {"monitored": 1, "dependent": 1, "unresolved": 1, "road": 1, "inland": 1, "noData": 0},
                  "passes": [{"passId": "2026-10-23_t161A",
-                             "counts": {"connected": 0, "atRisk": 1, "isolated": 0, "noData": 0}, "unconfirmed": []}]}""";
+                             "counts": {"connected": 0, "atRisk": 2, "isolated": 0, "noData": 0},
+                             "unconfirmed": [], "dependents": {"c": "at_risk"}}]}""";
         String trained = """
                 {"region": "lake", "observations": 3650, "droughts": 4,
                  "model": {"kind": "baseline", "version": 2, "lookbackDays": 90, "parameters": {"threshold": 0.4}}}""";
@@ -115,8 +139,14 @@ class JacksonJobResultDecoderTest {
 
         assertThat(c.lostKm2()).isEqualTo(3.5);
         assertThat(c.rasters()).containsOnlyKeys(ResultRasterName.CHANGE);
-        assertThat(k.classes()).containsEntry("b", CommunityClass.INLAND);
-        assertThat(k.passes().get(0).atRisk()).isEqualTo(1);
+        assertThat(k.classes())
+                .containsEntry("b", CommunityClass.INLAND)
+                .containsEntry("c", CommunityClass.DEPENDENT)
+                .containsEntry("e", CommunityClass.ROAD);
+        assertThat(k.reasons()).containsExactly(Map.entry("d", UnresolvedReason.UNSEEN_CHANNEL));
+        assertThat(k.anchors()).containsExactly(Map.entry("c", List.of("a")));
+        assertThat(k.passes().get(0).atRisk()).isEqualTo(2);
+        assertThat(k.passes().get(0).dependents()).containsExactly(Map.entry("c", RouteStatus.AT_RISK));
         assertThat(t.model().parametersJson()).isEqualTo("{\"threshold\":0.4}");
         assertThat(f.riskLevel()).isEqualTo("high");
         assertThatThrownBy(() -> decoder.decode(JobType.FORECAST_DROUGHT, forecast.replace("0.62", "1.62")))

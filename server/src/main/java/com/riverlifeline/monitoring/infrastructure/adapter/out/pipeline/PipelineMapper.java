@@ -28,6 +28,7 @@ import com.riverlifeline.monitoring.domain.model.status.PassStatuses;
 import com.riverlifeline.monitoring.domain.model.status.Reason;
 import com.riverlifeline.monitoring.domain.model.status.Status;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.PipelineRows.AssessmentRow;
+import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.PipelineRows.ClassRow;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.PipelineRows.GaugeRow;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.PipelineRows.PassRow;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.PipelineRows.RasterBox;
@@ -54,9 +55,13 @@ import java.util.Set;
  * <ul>
  *   <li>A pass's statuses apply the whole-record rules: an isolation the next pass has not confirmed yet is at risk
  *       ({@code no_route_unconfirmed}), and each status says what it was on the community's previous evaluated pass.
- *   <li>A community is monitored when its whole-record class is {@code monitored}; inland places are terra firme and
- *       the ones only linked through channels the radar can't resolve are never navigable. Before the first
- *       classification every community counts as monitored.
+ *   <li>A community is monitored when its whole-record class is {@code monitored} or {@code dependent}
+ *       (docs/community-classes.md). A dependent community reaches the river by land through its anchors: its status
+ *       on a pass is the one the worker derived from theirs, with the same confirmation rule. The others say why they
+ *       are left out: {@code inland} is terra firme as far as radar and maps tell, {@code road} is served by road
+ *       from the hub, and {@code unresolved} is never navigable (only channels narrower than the radar resolves) or
+ *       on an unseen channel (a mapped waterway the radar never saw). Before the first classification every
+ *       community counts as monitored.
  *   <li>The layer images are rendered from the stored rasters ({@link RasterLayerImageRepository}): their path names
  *       the raster and the layer, their bounds are the raster's outer edges.
  * </ul>
@@ -80,10 +85,11 @@ public final class PipelineMapper {
             AreaFile area,
             List<PassRow> passes,
             List<AssessmentRow> assessments,
-            Map<String, String> classes,
+            Map<String, ClassRow> classes,
             List<GaugeRow> gauge,
             ObjectMapper json) {
         Set<String> monitored = monitoredIds(area, classes);
+        Set<String> dependent = idsOf(classes, "dependent");
         Map<String, List<AssessmentRow>> byPass = new HashMap<>();
         assessments.forEach(row ->
                 byPass.computeIfAbsent(row.passId(), k -> new ArrayList<>()).add(row));
@@ -101,8 +107,13 @@ public final class PipelineMapper {
                 Set<String> unconfirmed = row.counts() == null
                         ? Set.of()
                         : new HashSet<>(row.counts().unconfirmed());
+                Map<String, String> derived =
+                        row.counts() == null ? Map.of() : row.counts().dependents();
                 for (AssessmentRow assessment : byPass.getOrDefault(row.passId(), List.of())) {
                     String cid = assessment.communityId();
+                    if (dependent.contains(cid) && derived.containsKey(cid)) {
+                        continue;
+                    }
                     CommunityAssessment before = previous.get(cid);
                     CommunityAssessment now = assessment(
                             assessment,
@@ -111,6 +122,20 @@ public final class PipelineMapper {
                             previousPass.get(cid));
                     judged.add(now);
                     if (now.changed() && monitored.contains(cid)) {
+                        changed++;
+                    }
+                    previous.put(cid, now);
+                    previousPass.put(cid, id);
+                }
+                for (Map.Entry<String, String> entry : derived.entrySet()) {
+                    String cid = entry.getKey();
+                    if (!dependent.contains(cid)) {
+                        continue;
+                    }
+                    CommunityAssessment now = dependentAssessment(
+                            cid, entry.getValue(), unconfirmed.contains(cid), previous.get(cid), previousPass.get(cid));
+                    judged.add(now);
+                    if (now.changed()) {
                         changed++;
                     }
                     previous.put(cid, now);
@@ -179,32 +204,55 @@ public final class PipelineMapper {
                         (int) Math.round(m.edgeMarginM())));
     }
 
-    /** Every community of the area file, with its whole-record class. */
-    static List<Community> communities(AreaFile area, Map<String, String> classes) {
+    /** Every community of the area file, with its whole-record class and, if dependent, its anchors. */
+    static List<Community> communities(AreaFile area, Map<String, ClassRow> classes) {
         Set<String> monitored = monitoredIds(area, classes);
         return area.communities().stream()
-                .map(place -> new Community(
-                        CommunityId.of(place.id()),
-                        place.name(),
-                        kind(place.place()),
-                        null,
-                        place.id(),
-                        null,
-                        monitored.contains(place.id()),
-                        exclusion(classes.get(place.id())),
-                        place.location(),
-                        place.access() == null ? null : new BoardingPoint(place.access(), null, null, null),
-                        null))
+                .map(place -> {
+                    ClassRow row = classes.get(place.id());
+                    return new Community(
+                            CommunityId.of(place.id()),
+                            place.name(),
+                            kind(place.place()),
+                            null,
+                            place.id(),
+                            null,
+                            monitored.contains(place.id()),
+                            exclusion(row),
+                            place.location(),
+                            place.access() == null ? null : new BoardingPoint(place.access(), null, null, null),
+                            null,
+                            row != null && "dependent".equals(row.communityClass())
+                                    ? row.anchors().stream()
+                                            .map(CommunityId::of)
+                                            .toList()
+                                    : List.of());
+                })
                 .toList();
     }
 
-    private static Set<String> monitoredIds(AreaFile area, Map<String, String> classes) {
+    /** The communities the counts cover: monitored and dependent ones, or all of them before the first classification. */
+    private static Set<String> monitoredIds(AreaFile area, Map<String, ClassRow> classes) {
         Set<String> ids = new HashSet<>();
         for (AreaFile.CommunityPlace place : area.communities()) {
-            if (classes.isEmpty() || "monitored".equals(classes.get(place.id()))) {
+            ClassRow row = classes.get(place.id());
+            if (classes.isEmpty()
+                    || (row != null
+                            && ("monitored".equals(row.communityClass())
+                                    || "dependent".equals(row.communityClass())))) {
                 ids.add(place.id());
             }
         }
+        return ids;
+    }
+
+    private static Set<String> idsOf(Map<String, ClassRow> classes, String communityClass) {
+        Set<String> ids = new HashSet<>();
+        classes.forEach((id, row) -> {
+            if (communityClass.equals(row.communityClass())) {
+                ids.add(id);
+            }
+        });
         return ids;
     }
 
@@ -217,13 +265,17 @@ public final class PipelineMapper {
         };
     }
 
-    static ExclusionReason exclusion(String communityClass) {
-        if (communityClass == null) {
+    static ExclusionReason exclusion(ClassRow row) {
+        if (row == null || row.communityClass() == null) {
             return null;
         }
-        return switch (communityClass) {
+        return switch (row.communityClass()) {
             case "inland" -> ExclusionReason.TERRA_FIRME;
-            case "unresolved" -> ExclusionReason.NEVER_NAVIGABLE;
+            case "road" -> ExclusionReason.ROAD_SERVED;
+            case "unresolved" ->
+                "unseen_channel".equals(row.reason())
+                        ? ExclusionReason.UNSEEN_CHANNEL
+                        : ExclusionReason.NEVER_NAVIGABLE;
             default -> null;
         };
     }
@@ -379,6 +431,50 @@ public final class PipelineMapper {
                 reason,
                 status == Status.NO_DATA ? null : row.bottleneckM(),
                 !row.unverifiedRoute(),
+                before,
+                previous == null ? null : previousPassId,
+                before != null && before != status,
+                null,
+                null);
+    }
+
+    /**
+     * A dependent community's status on a pass: the one the worker derived from its anchors'. {@code unconfirmed} marks
+     * an isolation its previous pass with data did not show: at risk until a second pass confirms it.
+     */
+    static CommunityAssessment dependentAssessment(
+            String communityId,
+            String derived,
+            boolean unconfirmed,
+            CommunityAssessment previous,
+            PassId previousPassId) {
+        Status status;
+        Reason reason;
+        switch (derived) {
+            case "connected" -> {
+                status = Status.CONNECTED;
+                reason = Reason.VIA_LAND_CONNECTED;
+            }
+            case "at_risk" -> {
+                status = Status.AT_RISK;
+                reason = Reason.VIA_LAND_AT_RISK;
+            }
+            case "isolated" -> {
+                status = unconfirmed ? Status.AT_RISK : Status.ISOLATED;
+                reason = unconfirmed ? Reason.NO_ROUTE_UNCONFIRMED : Reason.VIA_LAND_CUT;
+            }
+            default -> {
+                status = Status.NO_DATA;
+                reason = Reason.VIA_LAND_NO_DATA;
+            }
+        }
+        Status before = previous == null ? null : previous.status();
+        return new CommunityAssessment(
+                CommunityId.of(communityId),
+                status,
+                reason,
+                null,
+                true,
                 before,
                 previous == null ? null : previousPassId,
                 before != null && before != status,

@@ -8,6 +8,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.riverlifeline.pipeline.PipelineTestData;
+import com.riverlifeline.pipeline.domain.model.area.Community;
+import com.riverlifeline.pipeline.domain.model.area.LandLink;
 import com.riverlifeline.pipeline.domain.model.job.JobInputs;
 import com.riverlifeline.pipeline.domain.model.pass.PassId;
 import com.riverlifeline.pipeline.domain.model.pass.PassInfo;
@@ -27,6 +29,7 @@ import com.riverlifeline.pipeline.domain.model.source.GaugeDay;
 import com.riverlifeline.pipeline.domain.model.source.WeatherDay;
 import com.riverlifeline.pipeline.infrastructure.ContractSchema;
 import com.riverlifeline.pipeline.infrastructure.json.ContractJson;
+import com.riverlifeline.shared.domain.GeoPoint;
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -107,17 +110,37 @@ class JacksonJobInputsEncoderTest {
                 new JobInputs.DetectChange(AREA_ID, area().grid(), pass.id(), since, water, water),
                 "DetectChangeInputs");
         assertThat(change.has("areaId")).isFalse();
-        encode(
+        JobInputs.PassRoutes routes = new JobInputs.PassRoutes(
+                pass.id(),
+                pass.date(),
+                pass.timeUtc(),
+                List.of(new CommunityRoute("a", new RouteResult(RouteStatus.NO_DATA, null, null))));
+        JsonNode classify = encode(
+                new JobInputs.ClassifyCommunities(AREA_ID, 1000, List.of("a", "b"), List.of(routes)),
+                "ClassifyCommunitiesInputs");
+        assertThat(classify.has("communityAccess")).isFalse();
+        JsonNode withMaps = encode(
                 new JobInputs.ClassifyCommunities(
                         AREA_ID,
                         1000,
                         List.of("a", "b"),
-                        List.of(new JobInputs.PassRoutes(
-                                pass.id(),
-                                pass.date(),
-                                pass.timeUtc(),
-                                List.of(new CommunityRoute("a", new RouteResult(RouteStatus.NO_DATA, null, null)))))),
+                        List.of(routes),
+                        List.of(
+                                new Community(
+                                        "a",
+                                        "Alpha",
+                                        "village",
+                                        new GeoPoint(-64.75, -3.4),
+                                        null,
+                                        180.0,
+                                        List.of(new LandLink(LandLink.HUB, 12.5), new LandLink("b", 20))),
+                                new Community(
+                                        "b", "Beta", "hamlet", new GeoPoint(-64.7, -3.4), null, null, List.of()))),
                 "ClassifyCommunitiesInputs");
+        assertThat(withMaps.at("/communityAccess/0/mappedWaterM").asDouble()).isEqualTo(180.0);
+        assertThat(withMaps.at("/communityAccess/0/landLinks/0/to").asText()).isEqualTo("hub");
+        assertThat(withMaps.at("/communityAccess/0/landLinks/1/km").asDouble()).isEqualTo(20.0);
+        assertThat(withMaps.at("/communityAccess/1/mappedWaterM").isNull()).isTrue();
         List<WeatherDay> weather = List.of(new WeatherDay(LocalDate.parse("2026-11-13"), 2.5, 27.1, null));
         encode(
                 new JobInputs.TrainDroughtModel(

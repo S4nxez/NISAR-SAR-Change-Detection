@@ -22,11 +22,13 @@ import com.riverlifeline.pipeline.domain.model.raster.ResultRasterName;
 import com.riverlifeline.pipeline.domain.model.raster.XY;
 import com.riverlifeline.pipeline.domain.model.result.ChangeResult;
 import com.riverlifeline.pipeline.domain.model.result.Classification;
+import com.riverlifeline.pipeline.domain.model.result.CommunityClass;
 import com.riverlifeline.pipeline.domain.model.result.CommunityRoute;
 import com.riverlifeline.pipeline.domain.model.result.DroughtForecast;
 import com.riverlifeline.pipeline.domain.model.result.PassAssessment;
 import com.riverlifeline.pipeline.domain.model.result.RouteResult;
 import com.riverlifeline.pipeline.domain.model.result.RouteStatus;
+import com.riverlifeline.pipeline.domain.model.result.UnresolvedReason;
 import com.riverlifeline.pipeline.domain.service.ResultCheck;
 import java.time.LocalDate;
 import java.util.List;
@@ -170,5 +172,40 @@ class ResultCheckTest {
                 .isEmpty();
         assertThat(ResultCheck.problems(job(JobType.CLASSIFY_COMMUNITIES, "lake"), forecast, area()))
                 .contains("classify_communities needs a Classification");
+    }
+
+    @Test
+    void aClassificationGivesReasonsOnlyToUnresolvedCommunitiesAndMonitoredAnchorsToEveryDependentOne() {
+        Map<String, CommunityClass> classes = Map.of(
+                "a", CommunityClass.MONITORED,
+                "b", CommunityClass.DEPENDENT,
+                "c", CommunityClass.UNRESOLVED,
+                "d", CommunityClass.DEPENDENT,
+                "e", CommunityClass.INLAND);
+        List<Classification.PassCounts> passes = List.of(new Classification.PassCounts(
+                PASS, 1, 1, 0, 0, List.of(), Map.of("b", RouteStatus.AT_RISK, "e", RouteStatus.ISOLATED)));
+        Classification consistent = new Classification(
+                AREA_ID,
+                classes,
+                Map.of("c", UnresolvedReason.UNSEEN_CHANNEL),
+                Map.of("b", List.of("a"), "d", List.of("a")),
+                List.of(new Classification.PassCounts(
+                        PASS, 2, 0, 0, 0, List.of(), Map.of("b", RouteStatus.CONNECTED, "d", RouteStatus.CONNECTED))));
+        Classification broken = new Classification(
+                AREA_ID,
+                classes,
+                Map.of("a", UnresolvedReason.NARROW_CHANNEL),
+                Map.of("b", List.of("c"), "e", List.of("a")),
+                passes);
+
+        assertThat(ResultCheck.problems(job(JobType.CLASSIFY_COMMUNITIES, "lake"), consistent, area()))
+                .isEmpty();
+        assertThat(ResultCheck.problems(job(JobType.CLASSIFY_COMMUNITIES, "lake"), broken, area()))
+                .containsExactlyInAnyOrder(
+                        "reason for a, which is not unresolved",
+                        "dependent d has no anchors",
+                        "anchor c of b is not monitored",
+                        "anchors for e, which is not dependent",
+                        "pass " + PASS.value() + " has a status for e, which is not dependent");
     }
 }

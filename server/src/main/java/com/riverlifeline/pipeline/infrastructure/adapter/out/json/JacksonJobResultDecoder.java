@@ -3,6 +3,7 @@ package com.riverlifeline.pipeline.infrastructure.adapter.out.json;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.NullNode;
 import com.riverlifeline.pipeline.application.exception.InvalidResultException;
 import com.riverlifeline.pipeline.application.port.out.JobResultDecoder;
 import com.riverlifeline.pipeline.domain.model.area.AreaId;
@@ -24,6 +25,7 @@ import com.riverlifeline.pipeline.domain.model.result.PassAssessment;
 import com.riverlifeline.pipeline.domain.model.result.RouteResult;
 import com.riverlifeline.pipeline.domain.model.result.RouteStatus;
 import com.riverlifeline.pipeline.domain.model.result.TrainedDroughtModel;
+import com.riverlifeline.pipeline.domain.model.result.UnresolvedReason;
 import com.riverlifeline.pipeline.domain.model.source.DroughtModel;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -136,17 +138,41 @@ public class JacksonJobResultDecoder implements JobResultDecoder {
             Map.Entry<String, JsonNode> e = it.next();
             classes.put(e.getKey(), CommunityClass.fromWire(e.getValue().asText()));
         }
+        Map<String, UnresolvedReason> reasons = new LinkedHashMap<>();
+        optionalObject(d, "reasons")
+                .fields()
+                .forEachRemaining(e -> reasons.put(
+                        e.getKey(), UnresolvedReason.fromWire(e.getValue().asText())));
+        Map<String, List<String>> anchors = new LinkedHashMap<>();
+        optionalObject(d, "anchors").fields().forEachRemaining(e -> {
+            if (!e.getValue().isArray()) {
+                throw new IllegalArgumentException("anchors." + e.getKey() + " must be an array");
+            }
+            anchors.put(e.getKey(), list(e.getValue(), JsonNode::asText));
+        });
         List<Classification.PassCounts> passes = list(array(d, "passes"), p -> {
             JsonNode counts = object(p, "counts");
+            Map<String, RouteStatus> dependents = new LinkedHashMap<>();
+            optionalObject(p, "dependents")
+                    .fields()
+                    .forEachRemaining(e -> dependents.put(
+                            e.getKey(), RouteStatus.fromWire(e.getValue().asText())));
             return new Classification.PassCounts(
                     new PassId(text(p, "passId")),
                     integer(counts, "connected"),
                     integer(counts, "atRisk"),
                     integer(counts, "isolated"),
                     integer(counts, "noData"),
-                    list(array(p, "unconfirmed"), JsonNode::asText));
+                    list(array(p, "unconfirmed"), JsonNode::asText),
+                    dependents);
         });
-        return new Classification(new AreaId(text(d, "areaId")), classes, passes);
+        return new Classification(new AreaId(text(d, "areaId")), classes, reasons, anchors, passes);
+    }
+
+    /** An object a worker of an older release leaves out: empty when absent. */
+    private static JsonNode optionalObject(JsonNode node, String name) {
+        JsonNode value = node.get(name);
+        return value == null || value.isNull() ? NullNode.getInstance() : object(node, name);
     }
 
     private TrainedDroughtModel trained(JsonNode d) {
