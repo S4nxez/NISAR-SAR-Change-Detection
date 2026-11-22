@@ -101,6 +101,10 @@ INPUTS = {
         "occurrence": raster("occ", unit="percent"),
         "sentinel1Candidates": [{"date": "2026-10-25", "tiles": [band("s1a"), band("s1b")]}],
     },
+    "assess_scene": {
+        "area": AREA,
+        "scene": {"date": "2023-10-12", "tiles": [band("s1a"), band("s1b")]},
+    },
     "reevaluate_pass": {
         "area": AREA,
         "pass": PASS,

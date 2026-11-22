@@ -1,12 +1,18 @@
 """Early warning (experimental): when the river at the gauge would cut each community off, and how likely that is.
 
-Pure arithmetic on what the adapters measured: the level thresholds of every community (from the river twin), the
-level forecast quantiles (from the forecaster) and the passes the radar judged. Nothing here changes a status of the
-main record: the warnings are a separate, experimental product (docs/early-warning.md).
+Pure arithmetic on what the adapters measured: the level thresholds of every community (the river twin's, or the
+belief over them once the radar's observations are weighed in: observed_thresholds), the level forecast quantiles (from
+the forecaster) and the passes the radar judged. Nothing here changes a status of the main record: the warnings are a
+separate, experimental product (docs/early-warning.md).
 """
 
 from dataclasses import dataclass, field
 from datetime import date, timedelta
+
+from worker.domain.observed_thresholds import LevelBelief
+
+# A threshold as the warnings take it: a level, an uncertain level, or none (the route is never lost)
+ThresholdLevel = LevelBelief | float | None
 
 
 @dataclass(frozen=True)
@@ -75,20 +81,43 @@ def _segment(points, first):
     return (b, c) if c[0] > b[0] else (a, c)
 
 
+def chance_below(threshold: ThresholdLevel, q: LevelQuantiles) -> float:
+    """P(level < threshold). An uncertain threshold weighs each of its candidate levels by its probability; "never"
+    is never crossed."""
+    if threshold is None:
+        return 0.0
+    if isinstance(threshold, LevelBelief):
+        p = sum(
+            w * probability_below(level, q)
+            for level, w in zip(threshold.levels_cm, threshold.p_levels, strict=False)
+            if w > 0
+        )
+        return min(1.0, max(0.0, p))
+    return probability_below(threshold, q)
+
+
 def warnings_for(
-    threshold: Threshold, forecast: list[LevelQuantiles], issued: date, horizons: tuple[int, ...]
+    at_risk: ThresholdLevel,
+    isolated: ThresholdLevel,
+    forecast: list[LevelQuantiles],
+    issued: date,
+    horizons: tuple[int, ...],
 ) -> list[Warning]:
-    """p(at risk) and p(isolated) at each horizon after the issue date; None when the community has no such
-    threshold or the forecast does not reach the horizon."""
+    """p(at risk) and p(isolated) at each horizon after the issue date; None when the community has no such threshold
+    or the forecast does not reach the horizon. A community cut off is also at risk: p(at risk) is never below
+    p(isolated)."""
     by_day = {q.day: q for q in forecast}
     out = []
     for h in horizons:
         q = by_day.get(issued + timedelta(days=h))
-
-        def p(level: float | None, q=q) -> float | None:
-            return None if level is None or q is None else round(probability_below(level, q), 3)
-
-        out.append(Warning(h, p(threshold.at_risk_below_cm), p(threshold.isolated_below_cm)))
+        if q is None:
+            out.append(Warning(h, None, None))
+            continue
+        p_isolated = None if isolated is None else round(chance_below(isolated, q), 3)
+        p_at_risk = None if at_risk is None else round(chance_below(at_risk, q), 3)
+        if p_at_risk is not None and p_isolated is not None:
+            p_at_risk = max(p_at_risk, p_isolated)
+        out.append(Warning(h, p_at_risk, p_isolated))
     return out
 
 
@@ -177,10 +206,15 @@ def _median(values: list[int]) -> float | None:
     return float(ordered[mid]) if len(ordered) % 2 else (ordered[mid - 1] + ordered[mid]) / 2
 
 
-def synthetic_status(level_cm: float, threshold: Threshold) -> str:
-    """The status the river twin gives a community at a gauge level, from its thresholds."""
-    if threshold.isolated_below_cm is not None and level_cm <= threshold.isolated_below_cm:
+def status_at(level_cm: float, at_risk_below_cm: float | None, isolated_below_cm: float | None) -> str:
+    """The status thresholds give a community at a gauge level."""
+    if isolated_below_cm is not None and level_cm <= isolated_below_cm:
         return "isolated"
-    if threshold.at_risk_below_cm is not None and level_cm <= threshold.at_risk_below_cm:
+    if at_risk_below_cm is not None and level_cm <= at_risk_below_cm:
         return "at_risk"
     return "connected"
+
+
+def synthetic_status(level_cm: float, threshold: Threshold) -> str:
+    """The status the river twin gives a community at a gauge level, from its thresholds."""
+    return status_at(level_cm, threshold.at_risk_below_cm, threshold.isolated_below_cm)
