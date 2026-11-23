@@ -9,6 +9,7 @@ One row per run of `river-benchmark run` (see docs/river-monitor-benchmark.md). 
 | [community-location-audit-s1fix](20261123T170545Z_community-location-audit-s1fix.md) | 2026-11-23 | 4 | `a87ff66` | 0.800 | 5 | 0.929 | 0.388 | 0.074 | 0.956 | 4 | 10 | -0.638 | 1.000 | 38 | 4 | 0 | 0.985 | 45 |
 | [sentinel1-10m-water](20261123T201633Z_sentinel1-10m-water.md) | 2026-11-23 | 4 | `b415669`* | 0.800 | 5 | 0.930 | 0.502 | 0.094 | 0.943 | 10 | 9 | -0.724 | 1.000 | 39 | 11 | 0 | 0.985 | 53 |
 | [sentinel1-10m-water-hold](20261124T230205Z_sentinel1-10m-water-hold.md) | 2026-11-24 | 4 | `dde887a`* | 0.800 | 5 | 0.930 | 0.502 | 0.094 | 0.943 | 10 | 9 | -0.724 | 1.000 | 39 | 11 | 0 | 0.985 | 53 |
+| [sentinel1-channel-width](20261123T181201Z_sentinel1-channel-width.md) | 2026-11-23 | 4 | `cb83280`* | 0.800 | 5 | 0.930 | 0.502 | 0.094 | 0.943 | 10 | 9 | -0.724 | 1.000 | 39 | 11 | 0 | 0.985 | 53 |
 
 Columns:
 
