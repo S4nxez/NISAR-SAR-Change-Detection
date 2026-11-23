@@ -174,7 +174,11 @@ public final class StagingService {
         for (Map.Entry<LocalDate, List<Scene>> date : byDate.entrySet()) {
             for (Scene scene : date.getValue()) {
                 sentinel1
-                        .read(scene, area.grid(), inputs)
+                        .read(
+                                scene,
+                                area.grid(),
+                                method.stagingPixelM(area.grid().pixelM()),
+                                inputs)
                         .ifPresent(t -> tiles.computeIfAbsent(date.getKey(), d -> new ArrayList<>())
                                 .add(t));
             }

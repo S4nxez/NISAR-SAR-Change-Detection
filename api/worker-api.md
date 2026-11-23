@@ -84,9 +84,9 @@ A raster is a JSON description plus a body of raw bytes.
 
 | Raster | Codes |
 |---|---|
-| `water` | 0 dry, 1 water of a channel at least the safe width wide, 2 narrower channel, 3 water under vegetation (never a route), 255 no data |
+| `water` | 0 dry, 1 water of a channel at least the safe width wide, 2 narrower channel, 3 water under vegetation (never a route), 4 open water only Sentinel-1 sees where NISAR saw land and 5 where NISAR has no data (`sentinel1.channels`; a route like any other water, by width), 255 no data |
 | `sentinel1` | 0 undecided, 1 water, 2 land, 255 not seen |
-| `change` | 0 unchanged, 1 water lost, 2 water gained, 255 not judged (no data on either pass) |
+| `change` | 0 unchanged, 1 water lost, 2 water gained, 255 not judged (no NISAR data on either pass). It compares NISAR's open water (1 and 2): class 4 counts as land, class 5 as no data |
 | `occurrence` (`unit: "percent"`) | 0–100 % of the months with water (JRC 1984–2021), 255 no data |
 
 ### The area grid
@@ -100,7 +100,7 @@ it from the area file: for a `circle`, the bbox is the square around it; `width 
 
 | `type` | What the worker does | Inputs (all in the job) | Result |
 |---|---|---|---|
-| `assess_pass` | Reads one NISAR pass onto the area grid (fill mask, dB, speckle filter per granule, resampling), trims the swath edge, maps water and water under vegetation, picks the usable Sentinel-1 dates and classifies them, applies the low-water rule, measures every community's route to the hub | `area`, `pass`, `granules` (HH and, if dual-pol, HV windows, linear power, product CRS), `gauge` days, `occurrence`, `sentinel1Candidates` (VV tiles per date, linear power) | `PassAssessment` + rasters `water`, `radar` (filtered HH, dB, half resolution) and, when a scene was used, `sentinel1` and `sentinel1_vv` (the darkest filtered VV of the scenes used, dB, half resolution) |
+| `assess_pass` | Reads one NISAR pass onto the area grid (fill mask, dB, speckle filter per granule, resampling), trims the swath edge, maps water and water under vegetation, picks the usable Sentinel-1 dates and classifies them, adds the channels only Sentinel-1 sees (`sentinel1.channels`), applies the low-water rule, measures every community's route to the hub | `area`, `pass`, `granules` (HH and, if dual-pol, HV windows, linear power, product CRS), `gauge` days, `occurrence`, `sentinel1Candidates` (VV tiles per date, linear power) | `PassAssessment` + rasters `water`, `radar` (filtered HH, dB, half resolution) and, when a scene was used, `sentinel1` and `sentinel1_vv` (the darkest filtered VV of the scenes used, dB, half resolution) |
 | `assess_scene` | Judges one Sentinel-1 date of the archive on its own, for the early warning's thresholds: the date's VV tiles onto the area grid, refined Lee, water below `method.sentinel1.waterDb` (and the weak one where it touches it), the swath edge trimmed, every community's route to the hub. No low-water rule (C band already reads a drained bed as land) and no vegetated water. Judged wherever the scene has data | `area` (with `method.sentinel1`), `scene` (`Sentinel1Date`: the VV tiles of the date, linear power) | `SceneAssessment` (`date`, `coverage`, `waterKm2`, `hubLink`, `communities`), no raster |
 | `reevaluate_pass` | Same judgement from the stored masks, without radar: after a change to the method parameters or the communities | `area`, `pass`, stored `water`, stored `sentinel1` and its dates, `gauge`, `occurrence` | `PassAssessment` + raster `water` |
 | `detect_change` | Water lost and gained between two shown passes of the same track, where both have data | `grid`, both `water` rasters | `ChangeResult` + raster `change` |
@@ -167,7 +167,7 @@ Tefé (`circle` of 55 km, `step_deg` 0.00018) gives an area grid of about 5 500 
 | Raster | Size, raw | Kept |
 |---|---|---|
 | NISAR window, one band of one granule, 20 m (20 MHz) | ~120 MB float32 (~480 MB at 10 m, 40 MHz) | until the job ends |
-| Sentinel-1 VV tile cropped to the bbox, 20 m overview | ~120 MB float32, up to ~9 dates in ±4 days | until the job ends |
+| Sentinel-1 VV tile cropped to the bbox, 20 m overview | ~120 MB float32 (~480 MB at 10 m, `pixel_m: 10`), up to ~9 dates in ±4 days (2–3 over Tefé) | until the job ends |
 | `water`, `sentinel1`, `change` (area grid, uint8) | ~30 MB each, a few MB gzipped | always |
 | `radar`, `sentinel1_vv` (half resolution, float32) | ~30 MB each | always (the page paints them on demand) |
 
@@ -256,7 +256,8 @@ no native HDF5 library, nothing to install on the Pi's ARM image.
 - **Sentinel-1 RTC (COG).** STAC search of `sentinel-1-rtc` on Planetary Computer over the bbox, ±`maxDays`, items with
   a `vv` asset, signed with the anonymous SAS token (cached for its lifetime). A small COG reader of our own reads the
   header and IFDs, the GeoKeys (EPSG), tie point and pixel scale (a corner origin moves half a pixel to the centre),
-  picks the coarsest overview whose pixel is no larger than the area's, and fetches only the tiles over the window,
+  picks the coarsest overview whose pixel is no larger than `sentinel1.pixelM` (the area's pixel without it; 10 m, the
+  full resolution, with the `channels` rule), and fetches only the tiles over the window,
   merging adjacent ranges. Decoders: none or Deflate (`java.util.zip`), with no predictor, the horizontal one or the
   floating point one (what Planetary Computer uses); anything else fails staging with a clear error. Values pass
   through untouched (linear power, `nodata` -32768). A scene whose tiles over the window are all empty is left out.

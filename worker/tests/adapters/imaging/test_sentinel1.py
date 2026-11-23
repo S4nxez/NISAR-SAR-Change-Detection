@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date
 
 import numpy as np
@@ -7,7 +8,7 @@ from fakes import FakeRasters
 from worker.adapters.imaging import sentinel1
 from worker.adapters.imaging.arrays import to_array
 from worker.adapters.imaging.water import Sentinel1View
-from worker.domain.area import AreaGrid, Sentinel1Method
+from worker.domain.area import AreaGrid, Sentinel1Channels, Sentinel1Method
 from worker.domain.errors import InvalidJob
 from worker.domain.passes import Gauge, GaugeDay, Sentinel1Date
 from worker.domain.rasters import XY, DType, Raster, RasterMeta, RasterRef, Sentinel1Class, Unit
@@ -22,8 +23,12 @@ def to_degrees(x, y):
     return np.asarray(x) / 100_000.0, np.asarray(y) / 100_000.0
 
 
-def factory(_source: str, _target: str):
-    return to_degrees
+def to_metres(lon, lat):
+    return np.asarray(lon) * 100_000.0, np.asarray(lat) * 100_000.0
+
+
+def factory(_source: str, target: str):
+    return to_degrees if target == "EPSG:4326" else to_metres
 
 
 def tile(href: str, west_db: float | None, east_db: float | None) -> tuple[RasterRef, Raster]:
@@ -184,3 +189,103 @@ def test_the_classes_travel_as_a_raster_and_come_back_the_same():
         Sentinel1Class.NOT_SEEN,
     )
     assert (back.water == view.water).all() and (back.land == view.land).all() and (back.seen == view.seen).all()
+
+
+CHANNELS = Sentinel1Channels(
+    max_dates=2,
+    speckle_filter="none",
+    looks=4.4,
+    water_db=-18.0,
+    weak_db=-16.0,
+    water_db_adaptive=None,
+    min_fraction=0.5,
+    min_patch_m2=2000,
+    max_gap_m=20,
+)
+FULL_RESOLUTION = Sentinel1Method(
+    max_days=4, level_tolerance_cm=30, water_db=-18.0, weak_db=-16.0, land_db=-16.0, pixel_m=10.0, channels=CHANNELS
+)
+
+
+def fine_tile(href: str, channel_cols: tuple[int, int] | None, land_db: float = -7.0) -> tuple[RasterRef, Raster]:
+    """A VV tile of 10 m pixels over the whole grid (600 x 400 px): land, crossed north-south by a channel (-22 dB) on
+    the 10 m columns [first, last)."""
+    values = np.full((400, 600), 10 ** (land_db / 10), np.float32)
+    if channel_cols is not None:
+        values[:, channel_cols[0] : channel_cols[1]] = 10 ** (-22.0 / 10)
+    meta = RasterMeta(
+        600, 400, DType.FLOAT32, "NaN", Unit.LINEAR_POWER, "EPSG:32720", XY(-6479995.0, -340005.0), XY(10.0, -10.0)
+    )
+    ref = RasterRef(f"/internal/worker/rasters/{href}", meta)
+    return ref, Raster(meta, values.tobytes())
+
+
+def test_the_fine_grid_splits_every_area_pixel():
+    fine, factor = sentinel1.fine_grid(GRID, 10.0)
+
+    assert factor == 2
+    assert (fine.width, fine.height, fine.pixel_m) == (600, 400, 10.0)
+    assert (fine.step.x, fine.step.y) == pytest.approx((0.0001, -0.0001))
+    # the four fine pixels of area pixel (0, 0) are centred around its centre
+    assert (fine.origin.x + fine.step.x / 2, fine.origin.y + fine.step.y / 2) == pytest.approx(
+        (GRID.origin.x, GRID.origin.y)
+    )
+    assert sentinel1.fine_grid(GRID, None) == (GRID, 1)
+
+
+def test_water_fraction_of_each_area_pixel():
+    water = np.array([[1, 1, 1, 0], [1, 0, 0, 0]], bool)
+    seen = np.array([[1, 1, 1, 1], [1, 1, 0, 0]], bool)
+
+    assert sentinel1.water_fraction(water, seen, 2).tolist() == [[0.75, 0.5]]
+
+
+def test_at_full_resolution_sentinel1_keeps_a_channel_the_20_m_average_loses():
+    # a 20 m channel straddling two area pixels: each holds half water, half land
+    scene = fine_tile("s1", (301, 303))
+
+    view = sentinel1.pass_view([scenes("2026-10-25", scene)], FULL_RESOLUTION, source(scene), GRID, factory)
+
+    assert not view.water[:, 145:155].any()  # averaged to 20 m, half water reads about -10 dB: land
+    assert view.channels[5:195, 150:152].all()
+    assert not view.channels[:, :149].any() and not view.channels[:, 153:].any()
+    assert view.seen[5:195, 5:295].all()
+
+
+def test_channels_can_be_filtered_with_refined_lee():
+    scene = fine_tile("s1", (298, 306))  # 80 m wide
+    filtered = replace(FULL_RESOLUTION, channels=replace(CHANNELS, speckle_filter="refined_lee"))
+
+    view = sentinel1.pass_view([scenes("2026-10-25", scene)], filtered, source(scene), GRID, factory)
+
+    assert view.channels[5:195, 149:153].all()
+
+
+def test_an_unknown_channels_filter_makes_the_job_invalid():
+    scene = fine_tile("s1", (301, 304))
+    unknown = replace(FULL_RESOLUTION, channels=replace(CHANNELS, speckle_filter="median"))
+
+    with pytest.raises(InvalidJob):
+        sentinel1.pass_view([scenes("2026-10-25", scene)], unknown, source(scene), GRID, factory)
+
+
+def test_without_the_channels_rule_there_are_no_channels():
+    scene = fine_tile("s1", (301, 303))
+
+    view = sentinel1.pass_view([scenes("2026-10-25", scene)], METHOD, source(scene), GRID, factory)
+
+    assert view.channels is None
+
+
+def test_channels_average_only_the_closest_dates():
+    closest = fine_tile("closest", (300, 304))
+    windy = fine_tile("windy", None)  # a later date: bright everywhere
+    dates = [scenes("2026-10-25", closest), scenes("2026-10-27", windy)]
+    rasters = source(closest, windy)
+
+    one = replace(FULL_RESOLUTION, channels=replace(CHANNELS, max_dates=1))
+    alone = sentinel1.pass_view(dates, one, rasters, GRID, factory)
+    both = sentinel1.pass_view(dates, FULL_RESOLUTION, rasters, GRID, factory)
+
+    assert alone.channels[5:195, 150:152].all()
+    assert not both.channels.any()  # averaged with the bright date the channel reads about -10 dB

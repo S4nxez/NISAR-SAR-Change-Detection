@@ -32,6 +32,10 @@ class WaterClass(IntEnum):
     WIDE = 1
     NARROW = 2
     VEGETATED = 3
+    # Open water only Sentinel-1 sees (area.method.sentinel1.channels), where NISAR saw land
+    SENTINEL1 = 4
+    # Open water only Sentinel-1 sees, where NISAR has no data
+    SENTINEL1_IN_GAP = 5
     NO_DATA = 255
 
 
