@@ -37,6 +37,7 @@ class AreaFilesTest {
         assertThat(tefe.method().sentinel1().maxDays()).isEqualTo(4);
         assertThat(tefe.method().sentinel1().pixelM()).isEqualTo(10);
         assertThat(tefe.method().sentinel1().channels().minFraction()).isEqualTo(0.5);
+        assertThat(tefe.method().sentinel1().channels().minWidthM()).isEqualTo(30);
         assertThat(tefe.method().lowWater().seasonalPctHigh()).isEqualTo(90);
         assertThat(tefe.digest()).matches("[0-9a-f]{64}");
         assertThat(files.occurrencePng(tefe.id())).isPresent();
@@ -100,7 +101,7 @@ class AreaFilesTest {
                  "widths_m": [40], "safe_width_m": 60,
                  "sentinel1": {"max_days": 4, "water_db": -18, "land_db": -16, "pixel_m": 10,
                    "channels": {"max_dates": 2, "looks": 4.4, "water_db": -18, "weak_db": -16, "min_fraction": 0.5,
-                                "min_patch_m2": 2000, "max_gap_m": 20,
+                                "min_patch_m2": 2000, "max_gap_m": 20, "min_width_m": 30,
                                 "water_db_adaptive": {"range_db": [-22, -15], "tile_m": 2000, "min_tiles": 5}}}}""");
         AreaFiles files = new AreaFiles(
                 ContractJson.mapper(),
@@ -117,5 +118,6 @@ class AreaFilesTest {
         assertThat(s1.channels().waterDbAdaptive().rangeDbLow()).isEqualTo(-22);
         assertThat(s1.channels().minFraction()).isEqualTo(0.5);
         assertThat(s1.channels().maxGapM()).isEqualTo(20);
+        assertThat(s1.channels().minWidthM()).isEqualTo(30);
     }
 }

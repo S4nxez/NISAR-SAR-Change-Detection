@@ -75,7 +75,9 @@ shared secret in the `X-Worker-Token` header.
    an area pixel) that touch NISAR's open water join the open water: class 4, or 5 where NISAR has no data. They are
    routes, but a route is connected only when it reaches `safeWidthM` without them (NISAR and Sentinel-1 each round a
    30 m channel to whole pixels, and their union can read 60 m); otherwise it is at most at risk. Water under
-   vegetation stays NISAR's.
+   vegetation stays NISAR's. With `minWidthM` only channels at least that wide are added, measured where the shore
+   really is: half way between the pass's water and land levels, since the water threshold cuts a channel about one
+   resolution cell (~17 m) narrower than it is.
 4. **Low water** (`water.py`): at a river level up to `gaugeMaxCm`, on seasonal ground (`seasonalPct` of the water
    occurrence), beds Sentinel-1 sees as mud leave the routes, and broad beds no scene judged make a route at most at
    risk (`unverifiedRoute`).

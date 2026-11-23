@@ -26,6 +26,6 @@
   "sentinel1": {"max_days": 4, "level_tolerance_cm": 30, "water_db": -18.0, "weak_db": -16.0, "land_db": -16.0,
                 "pixel_m": 10,
                 "channels": {"max_dates": 2, "speckle_filter": "none", "looks": 4.4, "water_db": -18.0, "weak_db": -16.0,
-                             "min_fraction": 0.5, "min_patch_m2": 2000, "max_gap_m": 20}},
+                             "min_fraction": 0.5, "min_patch_m2": 2000, "max_gap_m": 20, "min_width_m": 30}},
   "communities": "tefe_communities.geojson"
 }

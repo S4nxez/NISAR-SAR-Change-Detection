@@ -257,7 +257,8 @@ public class JacksonJobInputsEncoder implements JobInputsEncoder {
         node.set("waterDbAdaptive", adaptive(c.waterDbAdaptive()));
         return node.put("minFraction", c.minFraction())
                 .put("minPatchM2", c.minPatchM2())
-                .put("maxGapM", c.maxGapM());
+                .put("maxGapM", c.maxGapM())
+                .put("minWidthM", c.minWidthM());
     }
 
     private ObjectNode pass(PassInfo pass) {

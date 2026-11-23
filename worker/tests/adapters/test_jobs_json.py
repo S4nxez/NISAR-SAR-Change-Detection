@@ -111,6 +111,24 @@ def test_an_area_without_full_resolution_sentinel1_has_no_channels_rule():
     assert (sentinel1.pixel_m, sentinel1.channels) == (None, None)
 
 
+def test_reads_the_minimum_width_of_the_sentinel1_channels():
+    body = job("assess_pass")
+    body["inputs"]["area"]["method"]["sentinel1"]["channels"] = {
+        "maxDates": 2,
+        "speckleFilter": "none",
+        "looks": 4.4,
+        "waterDb": -18,
+        "weakDb": -16,
+        "waterDbAdaptive": None,
+        "minFraction": 0.5,
+        "minPatchM2": 2000,
+        "maxGapM": 20,
+        "minWidthM": 30,
+    }
+
+    assert parse_job(body).inputs.area.method.sentinel1.channels.min_width_m == 30
+
+
 def test_reads_the_sentinel1_channels_rule():
     body = job("assess_pass")
     body["inputs"]["area"]["method"]["sentinel1"].update(
@@ -136,3 +154,4 @@ def test_reads_the_sentinel1_channels_rule():
     assert channels.speckle_filter == "none"
     assert channels.water_db_adaptive.range_db == (-22, -15)
     assert (channels.min_fraction, channels.min_patch_m2, channels.max_gap_m) == (0.5, 2000, 20)
+    assert channels.min_width_m == 0  # an older backend sends no width limit
