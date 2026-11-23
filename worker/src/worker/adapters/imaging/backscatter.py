@@ -100,8 +100,10 @@ def resample_into(out: np.ndarray, db: np.ndarray, grid: AreaGrid, transform: Tr
 
 def average_onto(values: np.ndarray, origin: XY, step: XY, grid: AreaGrid, to_lonlat: Transform) -> np.ndarray:
     """A raster in its own projection averaged onto the area grid (linear power, NaN ignored): every source pixel goes
-    to the grid pixel holding its centre. For sources whose pixel is no larger than the grid's; grid pixels no source
-    pixel falls in are NaN."""
+    to the grid pixel holding its centre. For sources whose pixel is about the grid's or smaller. A source pixel a bit
+    larger than the grid's in one direction (a 20 m overview on a grid of 0.00018 degrees, 19.9 m north-south) leaves
+    some grid pixels with no centre in them, in lines across the scene: those between pixels with data are filled
+    (fill_gaps). Grid pixels outside the source stay NaN."""
     total = np.zeros(grid.width * grid.height)
     count = np.zeros(grid.width * grid.height)
     cols = origin.x + np.arange(values.shape[1]) * step.x
@@ -121,4 +123,38 @@ def average_onto(values: np.ndarray, origin: XY, step: XY, grid: AreaGrid, to_lo
         count += np.bincount(index, minlength=count.size)
     with np.errstate(invalid="ignore", divide="ignore"):
         mean = np.where(count > 0, total / count, np.nan)
-    return mean.reshape(grid.height, grid.width).astype(np.float32)
+    return fill_gaps(mean.reshape(grid.height, grid.width).astype(np.float32))
+
+
+# Pairs of opposite neighbours: a pixel between two pixels with data is a gap, not the edge of the data
+_OPPOSITE = (((0, -1), (0, 1)), ((-1, 0), (1, 0)), ((-1, -1), (1, 1)), ((-1, 1), (1, -1)))
+_NEIGHBOURS = tuple((dr, dc) for dr in (-1, 0, 1) for dc in (-1, 0, 1) if dr or dc)
+
+
+def fill_gaps(values: np.ndarray) -> np.ndarray:
+    """The NaN pixels lying between two pixels with data (left and right, above and below, or on a diagonal) get the
+    mean of their neighbours with data; NaN at the edge of the data, with data on one side only, stays NaN. In place,
+    and returned."""
+    ok = np.isfinite(values)
+    padded_ok = np.pad(ok, 1)
+    height, width = values.shape
+
+    def shifted(mask: np.ndarray, dr: int, dc: int) -> np.ndarray:
+        return mask[1 + dr : 1 + dr + height, 1 + dc : 1 + dc + width]
+
+    between = np.zeros_like(ok)
+    for a, b in _OPPOSITE:
+        between |= shifted(padded_ok, *a) & shifted(padded_ok, *b)
+    rows, cols = np.nonzero(~ok & between)
+    if not rows.size:
+        return values
+    padded = np.pad(values, 1, constant_values=np.nan)
+    total = np.zeros(rows.size)
+    count = np.zeros(rows.size)
+    for dr, dc in _NEIGHBOURS:
+        v = padded[rows + 1 + dr, cols + 1 + dc]
+        has = np.isfinite(v)
+        total[has] += v[has]
+        count[has] += 1
+    values[rows, cols] = total / count
+    return values
