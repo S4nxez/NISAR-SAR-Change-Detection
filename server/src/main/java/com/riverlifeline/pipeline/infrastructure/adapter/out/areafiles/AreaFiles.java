@@ -211,7 +211,8 @@ public class AreaFiles implements AreaCatalog {
                         adaptive(c.get("water_db_adaptive")),
                         num(c, "min_fraction"),
                         c.path("min_patch_m2").asDouble(0),
-                        c.path("max_gap_m").asDouble(0));
+                        c.path("max_gap_m").asDouble(0),
+                        c.path("min_width_m").asDouble(0));
     }
 
     private static GaugeStation gauge(JsonNode g) {

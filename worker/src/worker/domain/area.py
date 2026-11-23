@@ -108,8 +108,10 @@ class Sentinel1Channels:
     (`speckle_filter`: refined_lee, or none: the average of the dates is the only smoothing) and classed on a grid
     `pixel_m` fine (water below `water_db`, or below `weak_db` touching it; measured on the mixed tiles
     with `water_db_adaptive`); patches under `min_patch_m2` are dropped and gaps up to `max_gap_m` that Sentinel-1 does
-    not see as land are bridged. An area pixel is a channel pixel when at least `min_fraction` of its fine pixels are
-    water."""
+    not see as land are bridged. With `min_width_m`, only channels at least that wide are kept, measured on their
+    extent at half way between the water and the land levels of the pass (a threshold near the water level cuts a
+    channel about one resolution cell, ~17 m, narrower than it is). An area pixel is a channel pixel when at least
+    `min_fraction` of its fine pixels are water."""
 
     max_dates: int
     speckle_filter: str  # refined_lee or none
@@ -120,6 +122,8 @@ class Sentinel1Channels:
     min_fraction: float
     min_patch_m2: float
     max_gap_m: float
+    # 0: no width limit
+    min_width_m: float = 0.0
 
 
 @dataclass(frozen=True)
