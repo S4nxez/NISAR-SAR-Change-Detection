@@ -80,9 +80,15 @@ def test_summary_counts_verdicts_by_kind():
     }
 
 
+# Verdicts written before the rebuilt community list, which must keep their OpenStreetMap ids
+LEGACY_REVIEWS = {"reviews.json": 8, "crosscheck_reviews.json": 6}
+
+
 def test_the_exam_files_are_valid_and_keep_their_legacy_ids():
     from river_benchmark.exam import EXAM_DIR
 
     for name, load in (("reviews.json", reviews.load), ("crosscheck_reviews.json", crosscheck.load_reviews)):
         items = load(f"{EXAM_DIR}/{name}")
-        assert items and all(r["legacy_ids"] for r in items)
+        assert items and all("legacy_ids" in r and (r["legacy_ids"] or r["community_ids"]) for r in items)
+        # the verdicts written on the OpenStreetMap list keep counting on it
+        assert sum(1 for r in items if r["legacy_ids"]) >= LEGACY_REVIEWS[name]
