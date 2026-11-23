@@ -11,6 +11,7 @@ import { renderLayerControls } from "./components/layerControls.js";
 import { renderLedger } from "./components/ledger.js";
 import { renderLevelForecastChart } from "./components/levelForecastChart.js";
 import { renderMapKey } from "./components/mapKey.js";
+import { setUpMastScroll } from "./components/mastScroll.js";
 import { setUpTabs } from "./components/tabs.js";
 import { formatShortDay, formatUtcTime } from "./format.js";
 import { readHash, writeHash } from "./hashState.js";
@@ -480,6 +481,7 @@ async function init() {
   // A shared link opens the same view: its tab, its day, then its community
   const asked = readHash();
   setUpViewTabs(asked.tab);
+  setUpMastScroll();
   setUpThemeToggle();
   // The layers start folded, so the map shows first; a soft periodic nudge on their toggle (CSS) invites a click
   setUpPanelToggle($("#layers-toggle"), false);
