@@ -160,6 +160,7 @@ public class PipelineHarness {
     public static class FakeSentinel1 implements Sentinel1Scenes {
         public final List<Scene> scenes = new ArrayList<>();
         public final List<LocalDate[]> searches = new ArrayList<>();
+        public final List<Double> pixels = new ArrayList<>();
         public RuntimeException fail;
 
         @Override
@@ -174,7 +175,8 @@ public class PipelineHarness {
         }
 
         @Override
-        public Optional<RasterRef> read(Scene scene, AreaGrid grid, RasterSink sink) throws IOException {
+        public Optional<RasterRef> read(Scene scene, AreaGrid grid, double pixelM, RasterSink sink) throws IOException {
+            pixels.add(pixelM);
             if (scene.id().startsWith("off")) {
                 return Optional.empty();
             }

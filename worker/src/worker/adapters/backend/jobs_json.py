@@ -17,6 +17,7 @@ from worker.domain.area import (
     LonLat,
     LowWater,
     Method,
+    Sentinel1Channels,
     Sentinel1Method,
     Speckle,
     Target,
@@ -174,10 +175,7 @@ def _method(item: Json) -> Method:
         edge_margin_m=_number(item["edgeMarginM"]),
         water_db=_number(item["waterDb"]),
         water_db_weak=_optional(item["waterDbWeak"], _number),
-        water_db_adaptive=_optional(
-            item["waterDbAdaptive"],
-            lambda a: AdaptiveThreshold(_pair(a["rangeDb"]), _number(a["tileM"]), int(a["minTiles"])),
-        ),
+        water_db_adaptive=_optional(item["waterDbAdaptive"], _adaptive),
         speckle=Speckle(
             filter=str(speckle["filter"]),
             looks=_optional(speckle["looks"], _number),
@@ -198,16 +196,37 @@ def _method(item: Json) -> Method:
                 _number(w["vetoRadiusM"]),
             ),
         ),
-        sentinel1=_optional(
-            item["sentinel1"],
-            lambda s: Sentinel1Method(
-                max_days=int(s["maxDays"]),
-                level_tolerance_cm=_number(s["levelToleranceCm"]),
-                water_db=_number(s["waterDb"]),
-                weak_db=_optional(s["weakDb"], _number),
-                land_db=_number(s["landDb"]),
-            ),
-        ),
+        sentinel1=_optional(item["sentinel1"], _sentinel1_method),
+    )
+
+
+def _adaptive(item: Json) -> AdaptiveThreshold:
+    return AdaptiveThreshold(_pair(item["rangeDb"]), _number(item["tileM"]), int(item["minTiles"]))
+
+
+def _sentinel1_method(item: Json) -> Sentinel1Method:
+    return Sentinel1Method(
+        max_days=int(item["maxDays"]),
+        level_tolerance_cm=_number(item["levelToleranceCm"]),
+        water_db=_number(item["waterDb"]),
+        weak_db=_optional(item["weakDb"], _number),
+        land_db=_number(item["landDb"]),
+        pixel_m=_optional(item.get("pixelM"), _number),
+        channels=_optional(item.get("channels"), _sentinel1_channels),
+    )
+
+
+def _sentinel1_channels(item: Json) -> Sentinel1Channels:
+    return Sentinel1Channels(
+        max_dates=int(item["maxDates"]),
+        speckle_filter=str(item["speckleFilter"]),
+        looks=_number(item["looks"]),
+        water_db=_number(item["waterDb"]),
+        weak_db=_optional(item["weakDb"], _number),
+        water_db_adaptive=_optional(item["waterDbAdaptive"], _adaptive),
+        min_fraction=_number(item["minFraction"]),
+        min_patch_m2=_number(item["minPatchM2"]),
+        max_gap_m=_number(item["maxGapM"]),
     )
 
 

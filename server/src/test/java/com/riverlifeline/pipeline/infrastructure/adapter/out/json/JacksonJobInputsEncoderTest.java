@@ -88,6 +88,30 @@ class JacksonJobInputsEncoderTest {
         assertThat(node.at("/gauge/days/0/levelCm").asDouble()).isEqualTo(950.5);
         assertThat(node.at("/occurrence/nodata").isIntegralNumber()).isTrue();
         assertThat(node.at("/sentinel1Candidates/0/tiles/0/nodata").asInt()).isEqualTo(-32768);
+        assertThat(node.at("/area/method/sentinel1/pixelM").isNull()).isTrue();
+        assertThat(node.at("/area/method/sentinel1/channels").isNull()).isTrue();
+    }
+
+    @Test
+    void theSentinel1ChannelsRuleFollowsTheContract() throws Exception {
+        JobInputs.AssessPass inputs = new JobInputs.AssessPass(
+                PipelineTestData.area("digest-1", PipelineTestData.fullResolutionSentinel1()),
+                pass,
+                List.of(new JobInputs.GranuleWindow("granule.h5", 176, window(NoData.NAN), null)),
+                null,
+                null,
+                List.of());
+
+        JsonNode s1 = encode(inputs, "AssessPassInputs").at("/area/method/sentinel1");
+
+        assertThat(s1.get("pixelM").asDouble()).isEqualTo(10);
+        JsonNode channels = s1.get("channels");
+        assertThat(channels.get("maxDates").asInt()).isEqualTo(2);
+        assertThat(channels.get("speckleFilter").asText()).isEqualTo("none");
+        assertThat(channels.at("/waterDbAdaptive/rangeDb/0").asDouble()).isEqualTo(-22);
+        assertThat(channels.get("minFraction").asDouble()).isEqualTo(0.5);
+        assertThat(channels.get("minPatchM2").asDouble()).isEqualTo(2000);
+        assertThat(channels.get("maxGapM").asDouble()).isEqualTo(20);
     }
 
     @Test

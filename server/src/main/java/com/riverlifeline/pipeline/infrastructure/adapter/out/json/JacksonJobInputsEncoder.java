@@ -193,16 +193,7 @@ public class JacksonJobInputsEncoder implements JobInputsEncoder {
                 .put("edgeMarginM", m.edgeMarginM())
                 .put("waterDb", m.waterDb())
                 .put("waterDbWeak", m.waterDbWeak());
-        if (m.waterDbAdaptive() == null) {
-            node.putNull("waterDbAdaptive");
-        } else {
-            ObjectNode adaptive = node.putObject("waterDbAdaptive");
-            adaptive.putArray("rangeDb")
-                    .add(m.waterDbAdaptive().rangeDbLow())
-                    .add(m.waterDbAdaptive().rangeDbHigh());
-            adaptive.put("tileM", m.waterDbAdaptive().tileM())
-                    .put("minTiles", m.waterDbAdaptive().minTiles());
-        }
+        node.set("waterDbAdaptive", adaptive(m.waterDbAdaptive()));
         node.putObject("speckle")
                 .put("filter", m.speckle().filter())
                 .put("looks", m.speckle().looks())
@@ -237,9 +228,36 @@ public class JacksonJobInputsEncoder implements JobInputsEncoder {
                     .put("levelToleranceCm", m.sentinel1().levelToleranceCm())
                     .put("waterDb", m.sentinel1().waterDb())
                     .put("weakDb", m.sentinel1().weakDb())
-                    .put("landDb", m.sentinel1().landDb());
+                    .put("landDb", m.sentinel1().landDb())
+                    .put("pixelM", m.sentinel1().pixelM())
+                    .set("channels", channels(m.sentinel1().channels()));
         }
         return node;
+    }
+
+    private JsonNode adaptive(Method.AdaptiveThreshold a) {
+        if (a == null) {
+            return json.nullNode();
+        }
+        ObjectNode adaptive = json.createObjectNode();
+        adaptive.putArray("rangeDb").add(a.rangeDbLow()).add(a.rangeDbHigh());
+        return adaptive.put("tileM", a.tileM()).put("minTiles", a.minTiles());
+    }
+
+    private JsonNode channels(Method.Sentinel1Channels c) {
+        if (c == null) {
+            return json.nullNode();
+        }
+        ObjectNode node = json.createObjectNode()
+                .put("maxDates", c.maxDates())
+                .put("speckleFilter", c.speckleFilter())
+                .put("looks", c.looks())
+                .put("waterDb", c.waterDb())
+                .put("weakDb", c.weakDb());
+        node.set("waterDbAdaptive", adaptive(c.waterDbAdaptive()));
+        return node.put("minFraction", c.minFraction())
+                .put("minPatchM2", c.minPatchM2())
+                .put("maxGapM", c.maxGapM());
     }
 
     private ObjectNode pass(PassInfo pass) {

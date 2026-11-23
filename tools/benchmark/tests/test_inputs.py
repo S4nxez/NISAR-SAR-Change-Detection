@@ -75,3 +75,37 @@ def test_full_resolution_repeats_the_half_resolution_radar():
     assert full.shape == (60, 100)
     assert full[0, 0] == full[1, 1] == 0 and full[2, 2] == 51
     assert rasters.full_resolution(None, g) is None
+
+
+def test_sentinel1_is_staged_at_the_pixel_the_area_asks_for(tmp_path):
+    file = area_file(sentinel1={"max_days": 2, "water_db": -18, "land_db": -16, "pixel_m": 10})
+    area = areas.from_file(file, communities(("a", "A", 1, 1)))
+    asked = []
+
+    def tiles(area_id, bbox, pixel_m, *rest):
+        asked.append(pixel_m)
+        return {}
+
+    Inputs(str(tmp_path), None, window=lambda area_id, bbox, g, *a: window(g["name"]), s1_tiles=tiles).assess_pass(
+        area, PASS, None
+    )
+
+    assert asked == [10.0]
+
+
+def test_windows_read_at_another_pixel_are_cached_apart(tmp_path):
+    assert sentinel1.tile_path("box", "c", "S").endswith("S.npz")
+    assert sentinel1.tile_path("box", "c", "S", 20.02).endswith("S.npz")
+    assert sentinel1.tile_path("box", "c", "S", 10.0).endswith("S_10m.npz")
+
+
+def test_the_water_sentinel1_adds_counts_as_water():
+    from worker.adapters.imaging.arrays import class_raster
+    from worker.domain.rasters import XY
+
+    codes = np.array([[0, 1, 2, 3, 4, 5, 255]], np.uint8)
+    layers = rasters.water_layers(class_raster(codes, XY(0, 0), XY(1, -1), "EPSG:4326"))
+
+    assert layers["water"].tolist() == [[False, True, True, False, True, True, False]]
+    assert layers["sentinel1"].tolist() == [[False, False, False, False, True, True, False]]
+    assert layers["valid"].tolist() == [[True, True, True, True, True, True, False]]

@@ -58,6 +58,23 @@ public final class PipelineTestData {
     }
 
     public static Area area(String digest) {
+        return area(digest, new Method.Sentinel1Method(4, 30, -18, -16.0, -16));
+    }
+
+    /** The Sentinel-1 rule of an area that stages the scenes at 10 m and adds the channels only Sentinel-1 sees. */
+    public static Method.Sentinel1Method fullResolutionSentinel1() {
+        return new Method.Sentinel1Method(
+                4,
+                30,
+                -18,
+                -16.0,
+                -16,
+                10.0,
+                new Method.Sentinel1Channels(
+                        2, "none", 4.4, -18, -16.0, new Method.AdaptiveThreshold(-22, -15, 2000, 5), 0.5, 2000, 20));
+    }
+
+    public static Area area(String digest, Method.Sentinel1Method sentinel1) {
         return new Area(
                 AREA_ID,
                 "Lake",
@@ -68,7 +85,7 @@ public final class PipelineTestData {
                         new Community("a", "Alpha", "village", new GeoPoint(-64.751, -3.401), null),
                         new Community(
                                 "b", "Beta", "hamlet", new GeoPoint(-64.749, -3.399), new GeoPoint(-64.7491, -3.3991))),
-                method(new Method.Sentinel1Method(4, 30, -18, -16.0, -16)),
+                method(sentinel1),
                 new GaugeStation("Gauge", STATION),
                 digest);
     }
