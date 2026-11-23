@@ -1,5 +1,5 @@
 // The masthead as the page scrolls: the wordmark shrinks and travels to the brand slot on the right of the tab bar,
-// where the small brand (a few canopy leaves and the name) takes over. `mastFrame` is the geometry, plain numbers so it can be checked on its own; `setUpMastScroll` measures the
+// where the small brand (the name) takes over. `mastFrame` is the geometry, plain numbers so it can be checked on its own; `setUpMastScroll` measures the
 // page and applies a frame on every scroll.
 
 const clamp01 = (value) => Math.min(1, Math.max(0, value));

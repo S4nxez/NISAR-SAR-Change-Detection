@@ -6,14 +6,12 @@
 /* On wide pages the masthead is as tall as the window allows, the same on both tabs so the bar doesn't jump */
 @media (min-width: 901px) {
   .mast-title {
-    padding: clamp(18px, 3.4vh, 44px) 16px clamp(12px, 2.4vh, 30px);
+    min-height: clamp(110px, 19vh, 210px);
+    padding: 0 16px;
   }
   .wordmark {
     margin: 0;
-    font-size: clamp(34px, min(7vh, 9vw), 96px);
-  }
-  .canopy {
-    height: clamp(80px, 15vh, 150px);
+    font-size: clamp(26px, 4.6vh, 48px);
   }
 
   /* The map starts at the window's edge; the text over and under it keeps the tab bar's margin */
@@ -40,13 +38,6 @@
   /* Without a download (the demo data) the list takes its row too */
   .roster:has(.roster-download[hidden]) .roster-body {
     grid-row: 1 / -1;
-  }
-}
-
-/* Below this the tab bar has no width for the whole brand beside the tabs */
-@media (max-width: 1000px) {
-  .tabs-brand-leaves {
-    display: none;
   }
 }
 

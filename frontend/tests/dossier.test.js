@@ -99,6 +99,21 @@ test("a route lost on one pass only is flagged as waiting for the next", () => {
   assert.match(container.textContent, /Narrowest point of the route\s*no route/);
 });
 
+test("a community the forecast covers has the way to its forecast; one it doesn't, none", () => {
+  const container = installDom('<div id="d"></div>').querySelector("#d");
+  const place = community({ id: "uarini", latest: { status: "connected", routeWidthM: 100 } });
+  const draw = (forecast) =>
+    renderDossier(container, { community: place, history: null, hubName: "Tefé", classesM: CLASSES, forecast });
+
+  draw(true);
+  const button = container.querySelector("[data-forecast]");
+  assert.equal(button.dataset.forecast, "uarini");
+  assert.equal(button.textContent, "See its forecast");
+
+  draw(false);
+  assert.equal(container.querySelector("[data-forecast]"), null);
+});
+
 test("a place left out of the monitor explains why instead", () => {
   const container = installDom('<div id="d"></div>').querySelector("#d");
 

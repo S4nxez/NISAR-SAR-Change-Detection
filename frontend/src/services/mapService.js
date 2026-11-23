@@ -20,12 +20,11 @@ const EQUATOR_METRES_PER_PIXEL = 156_543.03;
 // is public by design (every tile URL carries it): what protects it is the CARTO dashboard, which restricts it to our
 // domains, to basemaps and to a quota.
 const CARTO_API_KEY = "cb1_58s2_1_e8ce9388cc9827c921fc7005";
-const CARTO_STYLES = { light: "rastertiles/voyager", dark: "dark_all" };
 const CARTO_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
 
 // When CARTO refuses the key (a domain it isn't allowed on, like localhost), OpenStreetMap's own tiles keep the map
-// usable. They only come in a day style: CSS darkens them in the dark theme (.map-fallback in components.css).
+// usable. They only come in a day style: CSS darkens them to the page's night (.map-fallback in components.css).
 const OSM_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
@@ -44,7 +43,6 @@ const IMAGERY_PANE = "imagery";
 let map;
 let baseTiles;
 let basemap = "map";
-let theme = "dark";
 let cartoRefused = false;
 let hubLayer;
 let markerLayer;
@@ -61,11 +59,8 @@ let onCardClose = () => {};
 const markers = new Map();
 const images = new Map();
 
-/** The CARTO tile URL of the day ("light") or night ("dark") map, with the API key. */
-export function tileUrl(theme) {
-  const style = CARTO_STYLES[theme] ?? CARTO_STYLES.light;
-  return `https://{s}.basemaps.cartocdn.com/${style}/{z}/{x}/{y}{r}.png?key=${CARTO_API_KEY}`;
-}
+/** The CARTO tile URL of its night map (Dark Matter), with the API key. */
+export const TILE_URL = `https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=${CARTO_API_KEY}`;
 
 /**
  * A community glyph's size (px) at a zoom level: small when zoomed out, so neighbouring communities don't cover each
@@ -107,17 +102,8 @@ export function tooltipFor(community, classesM = []) {
  * `onImageError(layerId)` hears of every image the API fails to serve, and `onCardClose()` of the community card
  * being closed on the map (its button, Escape, a click elsewhere, or its community filtered out).
  */
-export async function createMap({
-  area,
-  hub,
-  communities,
-  onSelect,
-  theme: initialTheme = "dark",
-  onImageError: report,
-  onCardClose: reportClose,
-}) {
+export async function createMap({ area, hub, communities, onSelect, onImageError: report, onCardClose: reportClose }) {
   // A new map starts from nothing: no tiles, images or markers of a previous one
-  theme = initialTheme;
   onImageError = report ?? (() => {});
   onCardClose = reportClose ?? (() => {});
   card = null;
@@ -180,7 +166,6 @@ export async function createMap({
   frame(area, hub, communities);
   return {
     selectCommunity,
-    setTheme,
     setBasemap,
     setCommunities: (next) => setCommunities(next, onSelect),
     setVisibleIds,
@@ -227,7 +212,7 @@ function frame(area, hub, communities) {
   else if (area?.center) map.setView([area.center.lat, area.center.lng], FALLBACK_ZOOM);
 }
 
-/** Replaces the basemap tiles with the ones the basemap choice, the theme and CARTO's answer call for. */
+/** Replaces the basemap tiles with the ones the basemap choice and CARTO's answer call for. */
 function drawBasemap() {
   if (baseTiles) map.removeLayer(baseTiles);
   if (basemap === "satellite") {
@@ -235,11 +220,11 @@ function drawBasemap() {
   } else if (cartoRefused) {
     baseTiles = L.tileLayer(OSM_URL, { attribution: OSM_ATTRIBUTION, maxZoom: 19 });
   } else {
-    baseTiles = L.tileLayer(tileUrl(theme), { attribution: CARTO_ATTRIBUTION, subdomains: "abcd", maxZoom: 18 });
+    baseTiles = L.tileLayer(TILE_URL, { attribution: CARTO_ATTRIBUTION, subdomains: "abcd", maxZoom: 18 });
     baseTiles.on("tileerror", useOpenStreetMap);
   }
   baseTiles.addTo(map);
-  // Only the OpenStreetMap fallback needs darkening at night: the satellite photo stays as it is
+  // Only the OpenStreetMap fallback needs darkening: the satellite photo stays as it is
   map.getContainer().classList.toggle("map-fallback", basemap === "map" && cartoRefused);
 }
 
@@ -248,12 +233,6 @@ function setBasemap(next) {
   if (next === basemap) return;
   basemap = next;
   drawBasemap();
-}
-
-/** Switches the map basemap to the day ("light") or night ("dark") style. */
-function setTheme(next) {
-  theme = next;
-  if (basemap === "map" && !cartoRefused) baseTiles.setUrl(tileUrl(theme));
 }
 
 /** CARTO refused a tile: use OpenStreetMap for good, instead of leaving the map without a background. */

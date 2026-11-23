@@ -7,7 +7,7 @@ import {
   createMap,
   imagesAreSharp,
   markerSize,
-  tileUrl,
+  TILE_URL,
   tooltipFor,
 } from "../src/services/mapService.js";
 
@@ -50,7 +50,6 @@ const controls = await createMap({
   hub,
   communities,
   onSelect: (id) => selected.push(id),
-  theme: "light",
   onImageError: (id) => imageErrors.push(id),
   onCardClose: () => (closedCards += 1),
 });
@@ -103,32 +102,17 @@ test("the watched area is drawn as a sensor footprint: its circle, dashed, never
   assert.equal(circle.options.interactive, false);
 });
 
-test("starts on the CARTO day map (Voyager) with the API key, keeping its attribution", () => {
+test("starts on CARTO's night map (Dark Matter) with the API key, keeping its attribution", () => {
   const [tiles] = leaflet.tiles;
-  assert.equal(tiles.url, tileUrl("light"));
-  assert.match(tiles.url, /^https:\/\/\{s\}\.basemaps\.cartocdn\.com\/rastertiles\/voyager\/.*\.png\?key=cb1_\w+$/);
+  assert.equal(tiles.url, TILE_URL);
+  assert.match(tiles.url, /^https:\/\/\{s\}\.basemaps\.cartocdn\.com\/dark_all\/.*\.png\?key=cb1_\w+$/);
   assert.match(tiles.options.attribution, /OpenStreetMap.*CARTO/);
-});
-
-test("tileUrl gives Dark Matter for the dark theme and the day map for anything else", () => {
-  assert.match(tileUrl("dark"), /basemaps\.cartocdn\.com\/dark_all\/.*\?key=cb1_/);
-  assert.equal(tileUrl("sepia"), tileUrl("light"));
 });
 
 test("no attribution bar over the map: the credits are given for the layers panel to show", () => {
   assert.equal(leaflet.options.attributionControl, false);
   assert.match(BASEMAP_CREDITS.map, /openstreetmap\.org\/copyright.*carto\.com/);
   assert.match(BASEMAP_CREDITS.satellite, /EOX/);
-});
-
-test("setTheme switches the basemap between day and night", () => {
-  const [tiles] = leaflet.tiles;
-
-  controls.setTheme("dark");
-  assert.equal(tiles.url, tileUrl("dark"));
-
-  controls.setTheme("light");
-  assert.equal(tiles.url, tileUrl("light"));
 });
 
 test("the hub is a white diamond above everything, named as where routes are traced to", () => {
@@ -365,8 +349,7 @@ test("images turn crisp once one of their pixels covers a screen pixel", () => {
   leaflet.zoomTo(9);
 });
 
-test("the satellite basemap replaces the map tiles, and the map comes back in the current theme", () => {
-  controls.setTheme("dark");
+test("the satellite basemap replaces the map tiles, and the night map comes back", () => {
   controls.setBasemap("satellite");
   const satellite = leaflet.tiles.at(-1);
   assert.equal(satellite.url, SATELLITE_URL);
@@ -375,8 +358,7 @@ test("the satellite basemap replaces the map tiles, and the map comes back in th
 
   controls.setBasemap("map");
   assert.equal(satellite.removed, true);
-  assert.equal(leaflet.tiles.at(-1).url, tileUrl("dark"));
-  controls.setTheme("light");
+  assert.equal(leaflet.tiles.at(-1).url, TILE_URL);
 });
 
 test("setCommunities redraws the markers for another pass", () => {
@@ -391,7 +373,7 @@ test("setCommunities redraws the markers for another pass", () => {
 });
 
 // Swaps the map's tiles for good, so it comes after the basemap tests
-test("when CARTO refuses a tile it falls back to OpenStreetMap once, which the dark theme then darkens with CSS", () => {
+test("when CARTO refuses a tile it falls back to OpenStreetMap once, which CSS darkens to the page's night", () => {
   const carto = leaflet.tiles.at(-1);
   const warn = console.warn;
   console.warn = () => {};
@@ -407,9 +389,6 @@ test("when CARTO refuses a tile it falls back to OpenStreetMap once, which the d
   assert.equal(osm.url, "https://tile.openstreetmap.org/{z}/{x}/{y}.png");
   assert.match(osm.options.attribution, /OpenStreetMap/);
   assert.ok(leaflet.containerClasses.has("map-fallback"));
-
-  controls.setTheme("dark");
-  assert.equal(osm.url, "https://tile.openstreetmap.org/{z}/{x}/{y}.png");
 
   // The satellite photo needs no darkening; back on the map, OpenStreetMap is still the one used
   controls.setBasemap("satellite");

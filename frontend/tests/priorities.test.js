@@ -275,8 +275,6 @@ function drawn({ view = {}, options = {}, size = null } = {}) {
         onTier: note("tier"),
         onPage: note("page"),
         onSelect: note("select"),
-        onDetail: note("detail"),
-        onMap: note("map"),
       },
     );
   draw(view);
@@ -404,19 +402,19 @@ test("a crowd is shown in columns and by pages, with no scroll", () => {
   assert.match(container.querySelector(".pr-pager").textContent, /57–70 of 70/, "never past the last page");
 });
 
-test("the one picked says why it is there, and leads to its forecast and to the map", () => {
+test("a community picked in the list or on the map is reported, and the one seen last is marked", () => {
   const { container, calls } = drawn({ view: { selectedId: "now" } });
-  assert.match(
-    container.querySelector(".pr-pick").textContent,
-    /NOW\s+Cut off below 1350 cm\. The river was already 23 cm below that on 1 Sep\./,
-  );
+  assert.ok(container.querySelector('.pr-row[data-priority="now"]').classList.contains("is-selected"));
   assert.ok(container.querySelector('.pr-mark[data-priority="now"]').classList.contains("is-selected"));
+  assert.equal(container.querySelector("[data-detail], [data-on-map]"), null, "no card of its own: its detail opens");
 
-  container.querySelector("[data-detail]").click();
-  container.querySelector("[data-on-map]").click();
+  container.querySelector('.pr-row[data-priority="week"]').click();
+  container
+    .querySelector('.pr-mark[data-priority="now"]')
+    .dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   assert.deepEqual(calls, [
-    ["detail", "now"],
-    ["map", "now"],
+    ["select", "week"],
+    ["select", "now"],
   ]);
 });
 

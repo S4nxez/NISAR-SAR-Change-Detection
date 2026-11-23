@@ -53,7 +53,7 @@ function historyBars(history, passId, classesM) {
  * Renders the dossier. `community` is the selected one as the pass on screen saw it and `history` its card (null while
  * loading or when it failed).
  */
-export function renderDossier(container, { community, history, passId, hubName, classesM = [] }) {
+export function renderDossier(container, { community, history, passId, hubName, classesM = [], forecast = false }) {
   const status = statusOf(community);
   const latest = community.latest;
   const name = `<h3 class="dossier-name">${escapeHtml(community.name)}</h3>`;
@@ -93,5 +93,6 @@ export function renderDossier(container, { community, history, passId, hubName, 
     <p class="dossier-status">${glyph(markOf(community), 11)}<span>${escapeHtml(statusLine)}</span></p>
     ${unconfirmed}
     <dl class="dossier-facts">${facts}</dl>
-    ${historyBars(history, passId, classesM)}`;
+    ${historyBars(history, passId, classesM)}
+    ${forecast ? `<p class="dossier-actions"><button type="button" class="pill" data-forecast="${escapeHtml(community.id)}">See its forecast</button></p>` : ""}`;
 }

@@ -13,16 +13,14 @@
 
 .headline-title {
   margin: 0;
-  font: 700 clamp(22px, 2.4vw, 34px) / 1.15 var(--text);
+  font: 600 clamp(21px, 2.05vw, 30px) / 1.2 var(--text);
+  letter-spacing: -0.005em;
   text-wrap: balance;
 }
 
+/* The count is part of the sentence, in its colour: not a figure set above it */
 .headline-count {
-  font-family: var(--display);
-  font-weight: 400;
-  font-size: 1.75em;
-  line-height: 0.8;
-  vertical-align: -0.06em;
+  font-variant-numeric: tabular-nums;
 }
 
 .headline-count-alert {
@@ -67,7 +65,7 @@
 
 .log-text {
   fill: var(--faint);
-  font: 10px var(--mono);
+  font: 10.5px var(--mono);
 }
 
 .log-today {
@@ -95,7 +93,7 @@
 
 .dossier .dossier-name {
   margin: 0 20px 4px 0;
-  font: 700 18px/1.25 var(--text);
+  font: 600 18px/1.25 var(--text);
 }
 
 .dossier .dossier-copy {
@@ -113,8 +111,6 @@
 
 .dossier .dossier-warning {
   margin: 10px 0 0;
-  padding-left: 10px;
-  border-left: 2px solid var(--at-risk);
   color: var(--at-risk);
 }
 
@@ -126,13 +122,13 @@
 }
 
 .dossier-facts .telemetry {
-  font-size: 9.5px;
-  letter-spacing: 0.06em;
+  font-size: 11px;
+  letter-spacing: 0.01em;
 }
 
 .dossier-facts dd {
   margin: 2px 0 0;
-  font: 600 12.5px var(--mono);
+  font: 600 13px var(--text);
 }
 
 .history {
@@ -141,8 +137,8 @@
 
 .dossier .history > .telemetry {
   margin: 0 0 8px;
-  font-size: 9.5px;
-  letter-spacing: 0.06em;
+  font-size: 11px;
+  letter-spacing: 0.01em;
 }
 
 .history-bars {

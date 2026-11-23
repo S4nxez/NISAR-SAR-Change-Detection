@@ -11,8 +11,14 @@
 .cf-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+  gap: 14px;
+}
+
+/* The way back to the priorities, the forecast's first view */
+.cf-back {
+  flex: none;
+  padding: 8px 14px;
+  font-size: 13px;
 }
 
 .cf-search {
@@ -24,7 +30,7 @@
   width: 100%;
   height: 44px;
   margin: 0;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--deck);
   font-size: 16px;
 }
@@ -40,7 +46,7 @@
   padding: 6px;
   overflow: hidden;
   border: 1px solid var(--rule);
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--deck);
   box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
   list-style: none;
@@ -89,8 +95,7 @@
 }
 
 .cf-head {
-  padding: 4px 0 4px 18px;
-  border-left: 4px solid var(--tier);
+  padding: 2px 0 0;
 }
 
 .cf-title {
@@ -102,19 +107,18 @@
 }
 
 .cf-name {
-  font: 700 30px/1.15 var(--text);
+  font: 600 30px/1.15 var(--text);
+  letter-spacing: -0.01em;
 }
 
 .cf-where {
   color: var(--dust);
 }
 
+/* The verdict in its group's colour, part of the line: no badge */
 .cf-verdict {
-  padding: 2px 12px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--tier) 18%, transparent);
   color: var(--tier);
-  font-weight: 700;
+  font: 600 16px var(--text);
 }
 
 .cf-outlook {
@@ -124,19 +128,23 @@
   text-wrap: pretty;
 }
 
+/* The chart and its figures on the page, apart by rules, not in boxes */
 .cf-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 372px;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
 }
 
 .cf-figure,
 .cf-facts {
   min-height: 0;
-  padding: 14px 18px;
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  background: var(--deck);
+}
+
+.cf-facts {
+  padding-left: 24px;
+  border-left: 1px solid var(--rule);
 }
 
 .cf-figure {
@@ -159,9 +167,10 @@
 }
 
 .cf-chances {
-  width: 100%;
+  width: calc(100% + 20px);
   border-collapse: separate;
-  border-spacing: 4px;
+  border-spacing: 10px 0;
+  margin-inline: -10px;
   font-size: 13px;
   text-align: center;
 }
@@ -182,12 +191,13 @@
 
 .cf-chances tbody th {
   color: var(--star);
+  font-weight: 600;
 }
 
 .cf-chances .pr-chance {
   display: block;
-  padding: 6px 4px;
-  font-size: 12.5px;
+  padding: 4px 0 6px;
+  font-size: 15px;
 }
 
 .cf-list {
@@ -195,16 +205,19 @@
   grid-template-columns: 1fr 1fr;
   gap: 12px 18px;
   margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule-soft);
 }
 
 .cf-list dt {
-  font-size: 9.5px;
-  letter-spacing: 0.05em;
+  font-size: 11px;
+  letter-spacing: 0.01em;
 }
 
 .cf-list dd {
   margin: 2px 0 0;
-  font: 600 15px/1.3 var(--mono);
+  font: 600 15.5px/1.3 var(--text);
+  font-variant-numeric: tabular-nums;
 }
 
 .cf-list small {
@@ -242,18 +255,17 @@
   .cf-detail {
     gap: 8px;
   }
-  .cf-figure,
-  .cf-facts {
-    padding: 10px 14px;
+  .cf-body {
+    padding-top: 10px;
   }
   .cf-facts {
-    gap: 6px;
-  }
-  .cf-chances {
-    border-spacing: 3px;
+    gap: 8px;
   }
   .cf-chances .pr-chance {
-    padding: 3px;
+    padding: 2px 0 4px;
+  }
+  .cf-list {
+    padding-top: 8px;
   }
   .cf-list {
     gap: 6px 14px;
@@ -268,7 +280,7 @@
     grid-template-columns: minmax(0, 1fr) 300px;
   }
   .cf-facts {
-    padding: 12px;
+    padding-left: 18px;
   }
 }
 
@@ -278,5 +290,10 @@
   }
   .cf-body {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .cf-facts {
+    padding: 14px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--rule);
   }
 }

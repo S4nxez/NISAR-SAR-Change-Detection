@@ -105,23 +105,6 @@
   }
 }
 
-@media (max-width: 480px) {
-  /* The bar's first row may hold the demo notice, the name and the switch */
-  .tabs-end {
-    gap: 12px;
-  }
-  .tabs-brand-leaves,
-  .theme-toggle-label {
-    display: none;
-  }
-  .mast-title {
-    padding-top: 44px;
-  }
-  .canopy {
-    height: 130px;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

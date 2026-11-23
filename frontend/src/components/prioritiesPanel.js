@@ -190,28 +190,6 @@ function columnsOf(items, layout, page, { tier, selectedId, priorities }) {
   return columns.join("");
 }
 
-/** The community picked: why it is here, and the ways to look closer. */
-function pickCard(item, priorities) {
-  if (!item) return "";
-  const margin =
-    item.marginCm == null
-      ? ""
-      : item.marginCm <= 0
-        ? `The river was already ${Math.abs(item.marginCm)} cm below that on ${formatShortDay(priorities.issuedAt)}.`
-        : `The river was ${item.marginCm} cm above that on ${formatShortDay(priorities.issuedAt)}.`;
-  const level =
-    item.cutOffCm == null
-      ? "The forecast has no cut-off level for it."
-      : `Cut off below ${item.cutOffCm} cm. ${margin}`;
-  return `<div class="pr-pick pr-tier-${item.tier}" aria-live="polite">
-    <p><b>${escapeHtml(item.name)}</b> ${escapeHtml(level)}</p>
-    <p class="pr-pick-actions">
-      <button type="button" class="pill" data-detail="${escapeHtml(item.id)}">Its forecast</button>
-      <button type="button" class="pill" data-on-map="${escapeHtml(item.id)}">See it on the map</button>
-    </p>
-  </div>`;
-}
-
 function sectorsLine(sectors, hubName) {
   if (!sectors.length) return "";
   const parts = sectors.slice(0, 3).map(({ wind, count, nearKm, farKm }) => {
@@ -223,22 +201,20 @@ function sectorsLine(sectors, hubName) {
 
 /**
  * Fills `container` with the priorities (`prioritiesOf`). `view` holds the group shown (`tier`), its `page` and the
- * community picked (`selectedId`); `map` what the map needs besides (`bounds`, `hub`, `places`, `water`). Handlers:
- * `onTier(id)`, `onPage(number)`, `onSelect(id)`, `onDetail(id)` and `onMap(id)`. The focus stays where it was.
+ * community seen last (`selectedId`), which is marked; `map` what the map needs besides (`bounds`, `hub`, `places`,
+ * `water`). Handlers: `onTier(id)`, `onPage(number)` and `onSelect(id)`, a community picked in the list or on the map.
+ * The focus stays where it was.
  */
 export function renderPriorities(container, priorities, { view = {}, map = {}, hubName }, handlers) {
   const { tier = "week", selectedId = null } = view;
   const active = container.ownerDocument.activeElement;
-  const focused = container.contains(active)
-    ? ["priority", "tier", "page", "detail", "onMap"].find((key) => active.dataset?.[key])
-    : null;
+  const focused = container.contains(active) ? ["priority", "tier", "page"].find((key) => active.dataset?.[key]) : null;
   const focusedValue = focused ? active.dataset[focused] : null;
   const focusedTag = focused ? active.tagName : null;
 
   const sentence = headlineOf(priorities, hubName);
   const context = contextOf(priorities);
   const items = priorities.tiers[tier];
-  const picked = items.find((item) => item.id === selectedId);
   const inGroup = new Set(items.map((item) => item.id));
   const others = (map.places ?? []).filter((place) => !inGroup.has(place.id));
   const stale = priorities.stale
@@ -264,7 +240,6 @@ export function renderPriorities(container, priorities, { view = {}, map = {}, h
       <div class="pr-where">
         <div class="pr-map-box">
           ${priorityMap({ ...map, items, others, selectedId })}
-          ${pickCard(picked, priorities)}
         </div>
         ${sectorsLine(priorities.sectors[tier], hubName)}
       </div>
@@ -306,8 +281,6 @@ export function renderPriorities(container, priorities, { view = {}, map = {}, h
   on("[data-tier]", (element) => handlers.onTier(element.dataset.tier));
   on("[data-page]", (element) => handlers.onPage(Number(element.dataset.page)));
   on("[data-priority]", (element) => handlers.onSelect(element.dataset.priority));
-  on("[data-detail]", (element) => handlers.onDetail(element.dataset.detail));
-  on("[data-on-map]", (element) => handlers.onMap(element.dataset.onMap));
 
   if (focused) {
     const again = [...container.querySelectorAll(focusedTag.toLowerCase())].find(

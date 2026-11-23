@@ -2,39 +2,6 @@
    takes its colour through --tier, the map's status colours: red when the route is gone or about to go, amber while it
    is close, softening as it recedes. */
 
-/* The views, as a second, lighter row of tabs under the bar */
-.subtabs {
-  display: flex;
-  justify-content: center;
-  border-bottom: 1px solid var(--rule-soft);
-  background: color-mix(in srgb, var(--deck) 55%, var(--night));
-}
-
-.subtabs-list {
-  display: flex;
-  gap: 4px;
-}
-
-.subtab {
-  min-height: 42px;
-  padding: 0 18px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  color: var(--dust);
-  font: 600 14px var(--text);
-  cursor: pointer;
-}
-
-.subtab:hover,
-.subtab[aria-selected="true"] {
-  color: var(--star);
-}
-
-.subtab[aria-selected="true"] {
-  border-bottom-color: var(--gauge);
-}
-
 .forecast-section[hidden] {
   display: none;
 }
@@ -70,7 +37,7 @@
   margin: 0;
   padding: 8px 14px;
   border: 1px solid color-mix(in srgb, var(--at-risk) 55%, transparent);
-  border-radius: 6px;
+  border-radius: 4px;
   background: color-mix(in srgb, var(--at-risk) 10%, transparent);
   color: var(--star);
   font-size: 14px;
@@ -100,11 +67,12 @@
   font-size: 14.5px;
 }
 
-/* A card per tier: its count first, then when, and the river that goes with it. A click shows that tier. */
+/* The groups as one strip, read left to right as time goes: cut off now, then within 7, 14 and 30 days. Each is a tab
+   over the list below, the one shown underlined in its colour. */
 .pr-cards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  border-block: 1px solid var(--rule);
 }
 
 .pr-card {
@@ -114,46 +82,50 @@
     "count label"
     "count note";
   align-items: center;
-  gap: 0 14px;
-  padding: 10px 14px;
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  background: var(--deck);
-  box-shadow: inset 0 3px 0 var(--tier);
+  gap: 0 12px;
+  padding: 10px 18px 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   text-align: left;
   cursor: pointer;
+  transition: background-color 120ms ease-out;
+}
+
+.pr-card + .pr-card {
+  border-left: 1px solid var(--rule-soft);
 }
 
 .pr-card:hover:not(:disabled) {
-  background: var(--deck-2);
+  background: var(--deck);
 }
 
 .pr-card[aria-pressed="true"] {
-  border-color: var(--tier);
-  background: color-mix(in srgb, var(--tier) 14%, var(--deck));
+  background: var(--deck);
+  box-shadow: inset 0 -3px 0 var(--tier);
 }
 
 .pr-card:disabled {
   cursor: default;
 }
 
-.pr-card:disabled .pr-card-count {
+.pr-card:disabled :is(.pr-card-count, .pr-card-label) {
   color: var(--faint);
 }
 
 .pr-card-count {
   grid-area: count;
-  min-width: 1.1em;
+  min-width: 1ch;
   color: var(--tier);
-  font: 400 44px/1 var(--display);
-  text-align: center;
+  font: 600 32px/1 var(--display);
+  font-variant-numeric: tabular-nums;
 }
 
 .pr-card-label {
   grid-area: label;
   align-self: end;
   color: var(--star);
-  font: 700 15px/1.25 var(--text);
+  font: 600 15px/1.25 var(--text);
 }
 
 .pr-card-note {
@@ -178,18 +150,14 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  background: var(--deck);
 }
 
 .pr-list-title {
   margin: 0;
-  padding: 8px 14px;
-  border-bottom: 1px solid var(--rule-soft);
-  background: color-mix(in srgb, var(--tier) 16%, var(--deck));
+  padding: 0 12px 8px;
+  border-bottom: 1px solid var(--rule);
+  font: 600 16px/1.3 var(--text);
   color: var(--star);
-  font: 700 15px/1.3 var(--text);
 }
 
 .pr-list-title small {
@@ -248,8 +216,8 @@
 .pr-head-row {
   height: 24px;
   border-bottom: 1px solid var(--rule-soft);
-  font-size: 9px;
-  letter-spacing: 0.05em;
+  font-size: 11px;
+  letter-spacing: 0.01em;
 }
 
 .pr-row {
@@ -263,25 +231,24 @@
   cursor: pointer;
 }
 
-.pr-row:hover,
+.pr-row {
+  transition: background-color 120ms ease-out;
+}
+
+.pr-row:hover {
+  background: var(--deck);
+}
+
+/* The one seen last */
 .pr-row.is-selected {
   background: var(--deck-2);
 }
 
-.pr-row.is-selected {
-  outline: 1px solid var(--tier);
-  outline-offset: -1px;
-}
-
+/* Its number on the map beside, in the group's colour */
 .pr-rank {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--tier);
-  color: var(--night);
-  font: 700 11.5px/1 var(--mono);
+  color: var(--tier);
+  font: 600 15px/1 var(--display);
+  font-variant-numeric: tabular-nums;
 }
 
 /* The name gives way before where it is */
@@ -340,12 +307,15 @@
   text-align: center;
 }
 
-/* The redder, the likelier; the number says it too */
+/* The chance as its figure, redder the likelier, over a hairline as long as it is (--p, from 0 to 1) */
 .pr-chance {
-  padding: 3px 0;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--isolated) calc(var(--p) * 62%), var(--deck-2));
-  font: 600 11px/1.3 var(--mono);
+  padding: 2px 0 4px;
+  font: 600 12.5px/1.3 var(--text);
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--isolated) calc(var(--p) * 100%), var(--dust));
+  background:
+    linear-gradient(var(--isolated), var(--isolated)) left bottom / calc(var(--p) * 100%) 2px no-repeat,
+    linear-gradient(var(--rule), var(--rule)) left bottom / 100% 2px no-repeat;
   white-space: nowrap;
 }
 
@@ -389,9 +359,8 @@
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--deck) 60%, var(--night));
+  padding-left: 20px;
+  border-left: 1px solid var(--rule);
 }
 
 .pr-map-box {
@@ -479,46 +448,13 @@
 
 .pr-sectors {
   margin: 0;
-  padding: 9px 14px;
-  border-top: 1px solid var(--rule);
+  padding: 8px 0 0;
   color: var(--dust);
   font-size: 14px;
 }
 
 .pr-sectors b {
   color: var(--star);
-}
-
-/* Over the corner of the map with the fewest communities */
-.pr-pick {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  display: grid;
-  gap: 8px;
-  max-width: min(320px, 58%);
-  padding: 10px 14px;
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  background: var(--panel);
-  box-shadow: inset 3px 0 0 var(--tier);
-  font-size: 13.5px;
-  line-height: 1.4;
-}
-
-.pr-pick b {
-  display: block;
-  font-size: 15px;
-}
-
-.pr-pick p {
-  margin: 0;
-}
-
-.pr-pick-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
 }
 
 /* On a wide enough window the report fits it, like the map tab, and nothing scrolls */
@@ -565,7 +501,7 @@
     font-size: 11.5px;
   }
   .pr-card-count {
-    font-size: 36px;
+    font-size: 26px;
   }
 }
 
@@ -578,5 +514,10 @@
   }
   .pr-body {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .pr-where {
+    padding: 14px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--rule);
   }
 }

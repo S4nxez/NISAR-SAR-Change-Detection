@@ -88,7 +88,7 @@ main {
 }
 
 /* OpenStreetMap fallback (mapService.js) has no night style: darken its tiles, not the markers or the radar */
-:root[data-theme="dark"] .map-fallback .leaflet-tile-pane {
+.map-fallback .leaflet-tile-pane {
   filter: invert(1) hue-rotate(180deg) brightness(0.72) contrast(0.9) saturate(0.3);
 }
 
@@ -199,7 +199,7 @@ main {
 
 .dossier-popup .leaflet-popup-content-wrapper {
   border: 1px solid var(--rule);
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--deck);
   color: var(--star);
   box-shadow: 0 8px 28px rgb(0 0 0 / 0.35);
@@ -232,9 +232,9 @@ main {
   position: absolute;
   z-index: 1000;
   border: 1px solid var(--rule);
-  border-radius: 6px;
+  border-radius: 4px;
+  font: 12px/1.5 var(--text);
   background: var(--panel);
-  font: 11px/1.5 var(--mono);
 }
 
 .layers-panel {
@@ -260,9 +260,8 @@ main {
   padding: 11px 14px;
   border: 0;
   background: none;
-  font: 700 11px var(--mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font: 600 12.5px var(--text);
+  letter-spacing: 0.01em;
   text-align: left;
   cursor: pointer;
 }
@@ -324,16 +323,15 @@ main {
 
 .control-label {
   padding: 0;
-  font: 400 10.5px var(--mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font: 500 11.5px var(--text);
+  letter-spacing: 0.01em;
   color: var(--dust);
 }
 
 .segmented {
   display: flex;
   border: 1px solid var(--rule);
-  border-radius: 4px;
+  border-radius: 3px;
   overflow: hidden;
 }
 
@@ -344,9 +342,7 @@ main {
   border-left: 1px solid var(--rule);
   background: transparent;
   color: var(--dust);
-  font: 600 10.5px var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 600 12px var(--text);
   cursor: pointer;
 }
 
@@ -485,7 +481,7 @@ main {
 }
 
 .key-value {
-  font: 600 18px/1.2 var(--mono);
+  font: 500 18px/1.2 var(--mono);
 }
 
 .key-change {
@@ -528,7 +524,7 @@ main {
   margin: 0 18px;
   padding: 0 12px;
   border: 1px solid var(--rule);
-  border-radius: 4px;
+  border-radius: 3px;
   background: var(--night);
   color: var(--star);
 }
@@ -545,14 +541,12 @@ main {
 }
 
 .pill {
-  padding: 5px 11px;
+  padding: 5px 10px;
+  border-radius: 3px;
+  font: 600 12px var(--text);
   border: 1px solid var(--rule);
-  border-radius: 999px;
   background: transparent;
   color: var(--dust);
-  font: 600 10px var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
 }
@@ -562,7 +556,8 @@ main {
 }
 
 .pill[aria-pressed="true"] {
-  border-color: var(--star);
+  border-color: var(--gauge);
+  background: color-mix(in srgb, var(--gauge) 16%, transparent);
   color: var(--star);
 }
 
@@ -591,13 +586,17 @@ main {
   cursor: pointer;
 }
 
-.site-row:hover,
-.site-row.is-selected {
-  background: var(--deck-2);
+.site-row {
+  transition: background-color 120ms ease-out;
 }
 
+.site-row:hover {
+  background: var(--deck);
+}
+
+/* The one picked, as in the priorities: a lighter row, no bar down its side */
 .site-row.is-selected {
-  box-shadow: inset 3px 0 0 var(--selected);
+  background: var(--deck-2);
 }
 
 .site-main {
@@ -613,7 +612,7 @@ main {
 }
 
 .site-main strong {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .site-main small {
@@ -623,7 +622,7 @@ main {
 
 .site-route {
   text-align: right;
-  font-family: var(--mono);
+  font-family: var(--text);
 }
 
 .site-route b,
@@ -632,13 +631,13 @@ main {
 }
 
 .site-route b {
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 600;
 }
 
 .site-route small {
   color: var(--at-risk);
-  font-size: 10px;
+  font-size: 11.5px;
 }
 
 .list-empty {

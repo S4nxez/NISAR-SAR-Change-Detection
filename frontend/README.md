@@ -3,9 +3,10 @@
 Vanilla JavaScript page (ES modules, no build step) that shows which riverside communities around Tefé can still
 reach the town by water, on every NISAR pass, with the Sentinel-1 image of the pass to compare against.
 
-It looks like a mission control room: night colours (a day theme too), telemetry labels in mono capitals, the day's
-result written as a sentence, a hand-drawn pass log, and a canopy of leaves over the name. Everything is drawn with
-SVG and CSS: no chart or UI library, only Leaflet for the map.
+It looks like the river seen from orbit: the astronaut's photograph of Lake Tefé on the masthead, the black water of
+the lake as the page and the sediment of the Solimões as its one accent, in IBM Plex (Sans for the words, Mono for the
+figures, Condensed for the name and the counts). Night only: there is no day theme. The day's result is written as a
+sentence. Everything is drawn with SVG and CSS: no chart or UI library, only Leaflet for the map.
 
 It only talks to the backend, with relative URLs (the app is served under a path prefix):
 
@@ -30,7 +31,7 @@ population, distance to water...) is simply not shown.
 
 ## The page
 
-- **Mast:** the name, large and centred under the canopy. Over the map, the mission clock: "‹ day ›" (a day shows the
+- **Mast:** the name, centred on the photograph of Lake Tefé from the ISS. Over the map, the mission clock: "‹ day ›" (a day shows the
   latest evaluated pass on or before it) and Play record (one pass every 1.3 s). The day and the selected community
   live in the URL hash (`#d=2026-10-23&c=<id>`), so a link opens the same view.
 - **Scene:** the day's sentence above the map, and the community list beside it (search, filters, download). The
@@ -38,18 +39,21 @@ population, distance to water...) is simply not shown.
 - **Key:** the band under the map: its key, with the pass in figures (how many communities are in each status
   and how that moved since the pass before, how many changed, and the river level).
 - **Community card:** picking a community, on the map or in the list, opens its dossier on the map next to it: its
-  status, its route and its history. Closing the card leaves nothing picked.
+  status, its route and its history, and, for a community the forecast covers, the way to its forecast in detail.
+  Closing the card leaves nothing picked.
 
-The forecast tab has views of its own (`#t=forecast&s=<view>`). Only losing the route counts in them: a narrow one
-shows as the radar's mark of at risk, with no forecast of its own.
+The forecast tab has two views (`#t=forecast&s=<view>`), with no navigation of their own: it always opens on the
+priorities, a community picked in them or on the map's card opens its detail, and the detail has its way back. Only
+losing the route counts in them: a narrow one shows as the radar's mark of at risk, with no forecast of its own.
 
 - **Priorities** (the first): where to put the focus and the resources, without scrolling. How many communities need
   attention and by when, then one group at a time (it opens on the next 7 days): the ones already cut off, by how long
   the river is forecast to keep them so, and the ones expected to be, the likeliest first, with what the radar last saw,
-  their distance and direction from the hub and a map of their numbers. A group too big to fit goes in columns, then in
-  pages. `src/priorities.js` sorts them; a forecast older than 10 days is flagged as a test on past data.
-- **Community by community:** a search for any monitored community and its forecast in detail: what is expected of it in
-  a sentence, the river against its cut-off level with every radar pass on it, its chances and what the radar saw.
+  their distance and direction from the hub and a map of their numbers. A click on one, in the list or on the map,
+  opens its detail. A group too big to fit goes in columns, then in pages. `src/priorities.js` sorts them; a forecast older than 10 days is flagged as a test on past data.
+- **Community by community** (the detail): its forecast: what is expected of it in a sentence, the river against its
+  cut-off level with every radar pass on it, its chances and what the radar saw, with a search for any other monitored
+  community and the way back to the priorities.
 
 The map tab fits the window, without page scroll (`src/styles/one-screen.css`): the masthead shrinks with the window's
 height and docks into the tab bar when it is short, and on a phone the layers fold over the map and the list is a
@@ -76,7 +80,6 @@ analysis overlays the pass serves (water, change...), named and defaulted from `
 - `src/status.js`: what each status and mark means (labels, shapes, colours, severity order).
 - `src/format.js`: dates, width classes, levels and changes for display.
 - `src/hashState.js`: the day and community kept in the URL hash.
-- `src/theme.js`: the light/dark switch.
 - `src/imagery.js`: which images the map draws (radar sources, overlays, the user's choices).
 - `src/services/api.js`: the backend calls and the demo fallback. `src/services/mapService.js`: Leaflet map.
 - `src/components/`: the headline, the mission clock, the community list, the layers panel, the map
@@ -88,13 +91,13 @@ analysis overlays the pass serves (water, change...), named and defaulted from `
 Locally, `docker compose -f compose.dev.yml up -d` at the repository root serves this folder on
 http://localhost:5500 with `/api` proxied to the backend (see `docs/devops.md`). Tests: `npm test`.
 
-The map tiles (CARTO), Leaflet and the fonts (Google Fonts: Saira Stencil One, Atkinson Hyperlegible, Martian Mono)
-load from CDNs.
+The map tiles (CARTO), Leaflet and the fonts (Google Fonts: IBM Plex Sans, Sans Condensed and Mono) load from CDNs.
+The masthead's photograph ships with the app, `public/images/lake-tefe-iss.jpg`: NASA ISS052-E-39475, public domain,
+its 1920 px copy from Wikimedia Commons.
 
 The CARTO basemaps API key is a constant in `src/services/mapService.js`: it is public by design (every tile URL
 carries it), so it is protected on CARTO's side instead, restricted to our domains, to basemaps and to a quota.
 Without a key CARTO watermarks the tiles with "API key required".
 
-The header switch toggles light and dark (`src/theme.js`; the first visit follows the system): the page, the
-basemap (CARTO Voyager by day, Dark Matter by night) and the chart follow it. Where CARTO refuses the key, such as
-on localhost if it isn't allowed there, the map falls back to OpenStreetMap's tiles instead of showing no background.
+The basemap is CARTO's night map, Dark Matter. Where CARTO refuses the key, such as on localhost if it isn't allowed
+there, the map falls back to OpenStreetMap's tiles, darkened to match, instead of showing no background.

@@ -17,7 +17,6 @@ import {
 const PAGE = `
   <h1 class="wordmark">River Lifeline</h1>
   <p id="demo-notice" hidden>Demo data</p><div id="clock"></div>
-  <button id="theme-toggle" type="button" role="switch" aria-checked="true"></button>
   <div id="headline"></div>
   <div id="map"></div>
   <button id="layers-toggle" aria-controls="layer-controls" aria-expanded="true">Layers</button>
@@ -344,6 +343,7 @@ test("the layers panel credits the basemap on screen", async () => {
   assert.equal(map.options.attributionControl, false);
   assert.match(credits(), /OpenStreetMap.*CARTO/);
   assert.match(credits(), /NISAR L2 GCOV.*Places: © OpenStreetMap contributors.*River level: ANA, Tefé-Missões/);
+  assert.match(credits(), /Masthead: Lake Tefé from the International Space Station, NASA/);
 
   document.querySelector('[data-basemap="satellite"]').click();
   assert.match(credits(), /EOX.*Places: © OpenStreetMap contributors/);
@@ -359,21 +359,6 @@ test("the layers panel starts folded, so the map shows first, and unfolds and fo
   assert.equal(document.querySelector("#layer-controls").hidden, false);
   toggle.click();
   assert.equal(document.querySelector("#layer-controls").hidden, true);
-});
-
-test("the night switch turns the page and the basemap to day, and back", async () => {
-  const { document, map } = await startLive();
-  const toggle = document.querySelector("#theme-toggle");
-  document.documentElement.dataset.theme = "dark";
-
-  toggle.click();
-  assert.equal(document.documentElement.dataset.theme, "light");
-  assert.equal(toggle.getAttribute("aria-checked"), "false");
-  assert.match(map.tiles[0].url, /\/rastertiles\/voyager\//);
-
-  toggle.click();
-  assert.equal(document.documentElement.dataset.theme, "dark");
-  assert.match(map.tiles[0].url, /\/dark_all\//);
 });
 
 test("falls back to the demo data when the API is unreachable, and its passes still switch", async (t) => {

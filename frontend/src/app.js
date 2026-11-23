@@ -19,13 +19,13 @@ import { exportUrl, loadEarlyWarning, loadHistory, loadOverview, loadPass } from
 import { BASEMAP_CREDITS, createMap } from "./services/mapService.js";
 import { TIERS, prioritiesOf } from "./priorities.js";
 import { bySeverity } from "./status.js";
-import { currentTheme, toggleTheme } from "./theme.js";
 
 const PLAY_STEP_MS = 1300;
 // The tab a page opens on, left out of the URL so a link to the main view stays as it was
 const MAIN_TAB = "map";
-// The forecast's view it opens on, left out of the URL too
+// The forecast's view it opens on, left out of the URL too, and its other: one community in detail
 const MAIN_SECTION = "priorities";
+const SECTIONS = [MAIN_SECTION, "communities"];
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -52,8 +52,8 @@ let mapControls;
 // Leaflet cannot lay a map out in a hidden tab: it is created the first time the map tab shows
 let mapStarted = false;
 // The early warning: the forecast tab, never read by the rest of the page. `loaded` once the API answered; `radar` is the
-// last pass up to the forecast, `tier`, `page` and `priorityId` what is picked in the priorities, `selectedId` the
-// community seen in detail, with the `histories` loaded so far, and `section` the view on screen.
+// last pass up to the forecast, `tier` and `page` what is picked in the priorities, `selectedId` the community seen in
+// detail, with the `histories` loaded so far, and `section` the view on screen.
 const earlyWarning = {
   report: null,
   selectedId: null,
@@ -62,11 +62,9 @@ const earlyWarning = {
   radar: null,
   tier: "week",
   page: 0,
-  priorityId: null,
   section: MAIN_SECTION,
 };
 let viewTabs = null;
-let forecastTabs = null;
 let communitySearch = null;
 let playTimer = null;
 // The content of the card on the map: one element, redrawn in place as the pass and the selection change
@@ -178,6 +176,11 @@ function renderCard() {
     dossier = document.createElement("div");
     dossier.className = "dossier";
     dossier.setAttribute("aria-live", "polite");
+    // Its content is redrawn in place: one listener for the way to the forecast, whichever community it is for
+    dossier.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-forecast]");
+      if (button) openForecast(button.dataset.forecast);
+    });
   }
   renderDossier(dossier, {
     community,
@@ -185,8 +188,16 @@ function renderCard() {
     passId: state.passId,
     hubName: hubName(),
     classesM: classes(),
+    forecast: inForecast(community.id),
   });
   mapControls?.showCard(community.id, dossier);
+}
+
+/** Whether the early warning has a forecast of a community: only the monitored ones get one. */
+function inForecast(id) {
+  return (
+    earlyWarning.report?.communities.some((item) => item.community_id === id && item.class === "monitored") ?? false
+  );
 }
 
 /** The early warning read as priorities, with the radar before it and the places of the map; null without a report. */
@@ -249,6 +260,36 @@ function pickForecast(id) {
   renderCommunityView();
 }
 
+/** The forecast of one community in detail, from wherever it was picked: the priorities or the map's card. */
+function openForecast(id) {
+  earlyWarning.selectedId = id;
+  // Coming from the map, the forecast tab shows on its priorities first, then on the detail
+  if (state.tab !== "forecast") viewTabs?.show("forecast");
+  showSection("communities");
+  renderForecast();
+  saveView();
+}
+
+/** One of the forecast's two views, the other hidden: they have no navigation of their own (SECTIONS). */
+function showSection(wanted) {
+  const section = SECTIONS.includes(wanted) ? wanted : MAIN_SECTION;
+  earlyWarning.section = section;
+  for (const name of SECTIONS) {
+    const element = $(`#section-${name}`);
+    if (element) element.hidden = name !== section;
+  }
+  applyView();
+}
+
+/** The detail's way back to the priorities, where the forecast opens. */
+function setUpBackToPriorities() {
+  $("#back-to-priorities")?.addEventListener("click", () => {
+    showSection(MAIN_SECTION);
+    renderForecast();
+    saveView();
+  });
+}
+
 function showOnMap(id) {
   viewTabs?.show(MAIN_TAB);
   select(id);
@@ -284,7 +325,7 @@ function renderPrioritiesView() {
     container,
     priorities,
     {
-      view: { tier: earlyWarning.tier, page: earlyWarning.page, selectedId: earlyWarning.priorityId },
+      view: { tier: earlyWarning.tier, page: earlyWarning.page, selectedId: earlyWarning.selectedId },
       map: {
         bounds: area()?.bounds ?? null,
         hub: state.overview?.hub ?? null,
@@ -295,22 +336,14 @@ function renderPrioritiesView() {
     },
     {
       onTier: (tier) => {
-        Object.assign(earlyWarning, { tier, page: 0, priorityId: null });
+        Object.assign(earlyWarning, { tier, page: 0 });
         renderPrioritiesView();
       },
       onPage: (page) => {
         earlyWarning.page = page;
         renderPrioritiesView();
       },
-      onSelect: (id) => {
-        earlyWarning.priorityId = id === earlyWarning.priorityId ? null : id;
-        renderPrioritiesView();
-      },
-      onDetail: (id) => {
-        earlyWarning.selectedId = id;
-        forecastTabs?.show("communities");
-      },
-      onMap: showOnMap,
+      onSelect: openForecast,
     },
   );
 }
@@ -339,6 +372,8 @@ async function setUpEarlyWarning() {
   earlyWarning.report = report;
   earlyWarning.loaded = true;
   renderForecast();
+  // The card on the map gets its way to the forecast
+  renderCard();
   if (!report) return;
   earlyWarning.radar = await loadForecastRadar(report);
   renderForecast();
@@ -517,22 +552,10 @@ function credits() {
     "Radar: NISAR L2 GCOV (NASA/ISRO), ASF DAAC",
     "Places: © OpenStreetMap contributors",
     gauge && `River level: ${escapeHtml(gauge)}`,
+    "Masthead: Lake Tefé from the International Space Station, NASA (ISS052-E-39475)",
   ]
     .filter(Boolean)
     .join("<br />");
-}
-
-/** The light/dark switch: the page and the basemap follow it. */
-function setUpThemeToggle() {
-  const toggle = $("#theme-toggle");
-  if (!toggle) return;
-  const sync = () => toggle.setAttribute("aria-checked", String(currentTheme() === "dark"));
-  sync();
-  toggle.addEventListener("click", () => {
-    const theme = toggleTheme();
-    sync();
-    mapControls?.setTheme(theme);
-  });
 }
 
 /** The map and the forecast tabs: each one catches up when it shows, and the URL keeps the one on screen. */
@@ -547,6 +570,8 @@ function setUpViewTabs(wanted) {
         if (mapStarted) mapControls?.refreshSize();
         else startMap();
       } else {
+        // The forecast always opens on its priorities
+        showSection(MAIN_SECTION);
         renderForecast();
       }
       saveView();
@@ -558,21 +583,6 @@ function setUpViewTabs(wanted) {
   // The tabs change width when the window does and when the web fonts replace the fallback one
   globalThis.addEventListener?.("resize", tabs.refresh);
   document.fonts?.ready.then(tabs.refresh);
-}
-
-/** The forecast's own views, one at a time: the priorities and each community. */
-function setUpForecastTabs(wanted) {
-  forecastTabs = setUpTabs($("#forecast-tabs"), {
-    initial: wanted,
-    onChange: (section) => {
-      earlyWarning.section = section;
-      applyView();
-      renderForecast();
-      saveView();
-    },
-  });
-  earlyWarning.section = forecastTabs.current() ?? MAIN_SECTION;
-  applyView();
 }
 
 /** The tab on screen and the forecast's view, for the CSS (some fit the window) and the masthead's layout. */
@@ -593,7 +603,6 @@ function startMap() {
     hub: overview.hub,
     communities: state.communities,
     onSelect: (id) => select(id, { fly: false }),
-    theme: currentTheme(),
     onImageError: imageFailed,
     onCardClose: deselect,
   })
@@ -659,13 +668,13 @@ async function init() {
   // A shared link opens the same view: its tab, its day, then its community
   const asked = readHash();
   setUpViewTabs(asked.tab);
-  setUpForecastTabs(asked.section);
+  showSection(asked.section);
   mast = setUpMastScroll();
-  setUpThemeToggle();
   // The layers start folded, so the map shows first; a soft periodic nudge on their toggle (CSS) invites a click
   setUpPanelToggle($("#layers-toggle"), false);
   setUpListDrawer();
   setUpForecastSearch();
+  setUpBackToPriorities();
   setUpSearch();
   setUpResize();
 

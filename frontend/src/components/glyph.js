@@ -1,6 +1,6 @@
 // A status as shape and colour together, never colour alone: a circle (connected), a triangle (at risk), a square
 // (isolated), a hollow square (a route lost, still to confirm) or a hollow ring (no data). Drawn on a 12-unit grid at
-// any size; the colour comes from the theme's CSS (.glyph-<mark> in components.css), so it follows light and dark.
+// any size; the colour comes from the CSS (.glyph-<mark> in components.css).
 import { MARKS } from "../status.js";
 
 const SHAPES = {

@@ -41,6 +41,8 @@
   stroke: var(--night);
   stroke-width: 3px;
   stroke-linejoin: round;
+  font-family: var(--text);
+  font-size: 11.5px;
 }
 
 /* The levels below it, under everything else and faint, fading from its line to nothing */
