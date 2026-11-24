@@ -341,6 +341,21 @@ def hold_unverified(results: list[RouteResult], strict: list[RouteResult]) -> tu
     return out, held
 
 
+def hold_sentinel1(results: list[RouteResult], nisar_only: list[RouteResult]) -> list[RouteResult]:
+    """Routes connected only with the water Sentinel-1 adds are at risk. NISAR and Sentinel-1 are located
+    independently and each rounds a channel to whole 20 m pixels, so where both see a 30 m channel their union can be
+    three pixels wide, which the width levels read as 60 m. A route is connected only when it reaches the safe width
+    without that water (`nisar_only`, judged on NISAR's water and data). Its width becomes the one NISAR alone gives
+    it, 0 (under the narrowest level) when NISAR alone does not link it."""
+    out = []
+    for route, without in zip(results, nisar_only, strict=True):
+        if route.status == RouteStatus.CONNECTED and without.status != RouteStatus.CONNECTED:
+            width = without.bottleneck_m if without.bottleneck_m is not None else 0
+            route = RouteResult(RouteStatus.AT_RISK, width, route.distance_to_water_m)
+        out.append(route)
+    return out
+
+
 def seasonal_ground(occurrence: np.ndarray, low_pct: float, high_pct: float) -> np.ndarray:
     """Pixels whose water occurrence is known and in [low_pct, high_pct): ground that is water only part of the year,
     such as the bed of a lake or side channel that drains at low water. Ground below low_pct was rarely water in

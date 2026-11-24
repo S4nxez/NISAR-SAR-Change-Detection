@@ -84,7 +84,7 @@ A raster is a JSON description plus a body of raw bytes.
 
 | Raster | Codes |
 |---|---|
-| `water` | 0 dry, 1 water of a channel at least the safe width wide, 2 narrower channel, 3 water under vegetation (never a route), 4 open water only Sentinel-1 sees where NISAR saw land and 5 where NISAR has no data (`sentinel1.channels`; a route like any other water, by width), 255 no data |
+| `water` | 0 dry, 1 water of a channel at least the safe width wide, 2 narrower channel, 3 water under vegetation (never a route), 4 open water only Sentinel-1 sees where NISAR saw land and 5 where NISAR has no data (`sentinel1.channels`; a route, but connected only if it reaches the safe width without them), 255 no data |
 | `sentinel1` | 0 undecided, 1 water, 2 land, 255 not seen |
 | `change` | 0 unchanged, 1 water lost, 2 water gained, 255 not judged (no NISAR data on either pass). It compares NISAR's open water (1 and 2): class 4 counts as land, class 5 as no data |
 | `occurrence` (`unit: "percent"`) | 0–100 % of the months with water (JRC 1984–2021), 255 no data |

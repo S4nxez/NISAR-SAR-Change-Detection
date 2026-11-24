@@ -22,6 +22,7 @@ from worker.adapters.imaging.water import (
     Hub,
     Sentinel1View,
     connectivity,
+    hold_sentinel1,
     hold_unverified,
     low_water_route,
     pass_threshold,
@@ -69,7 +70,8 @@ class RadarPassAnalyzer:
       4. Sentinel-1: the scene dates within `sentinel1.maxDays` whose river level is within `levelToleranceCm` of the
          pass's, the darkest filtered VV of them on each pixel, classed as water, land or undecided; with
          `sentinel1.channels`, the channels it sees at its full resolution that touch NISAR's open water are added to
-         the open water (classes 4, and 5 where NISAR has no data), outside water under vegetation.
+         the open water (classes 4, and 5 where NISAR has no data), outside water under vegetation. A route
+         is connected only when it reaches `safeWidthM` without them; otherwise it is at most at risk.
     Then, for both job types: the low-water rule (`lowWater`: at low water, seasonal beds Sentinel-1 sees as mud leave
     the routes and the ones nobody judged make a route at most at risk), coverage, and the route of every community
     (from its water access when it has one) and of the main river to the hub by channel width.
@@ -237,17 +239,23 @@ def _judge(
         hub = hub_of(area)
         targets = [to_pixel(grid, *water_access(c.lon, c.lat, c.access)) for c in area.communities]
 
-        def routes_over(usable: np.ndarray, points: list[tuple[int, int]], access_m: float):
+        def routes_over(usable: np.ndarray, points: list[tuple[int, int]], access_m: float, seen=valid):
             return connectivity(
-                usable, valid, grid.pixel_m, hub, points, method.widths_m, access_m, method.safe_width_m, in_area
+                usable, seen, grid.pixel_m, hub, points, method.widths_m, access_m, method.safe_width_m, in_area
             )
 
-        results = routes_over(route, targets, method.access_radius_m)
-        if unverified is not None and unverified.any():
-            results, held = hold_unverified(results, routes_over(route & ~unverified, targets, method.access_radius_m))
-            held_ids = tuple(area.communities[i].id for i in held)
+        def judged(points: list[tuple[int, int]], access_m: float, hold: bool = True) -> tuple[list, list[int]]:
+            results, held = routes_over(route, points, access_m), []
+            if hold and unverified is not None and unverified.any():
+                results, held = hold_unverified(results, routes_over(route & ~unverified, points, access_m))
+            if added.any():  # connected needs the safe width without the water only Sentinel-1 sees
+                results = hold_sentinel1(results, routes_over(route & ~added, points, access_m, nisar_valid))
+            return results, held
+
+        results, held = judged(targets, method.access_radius_m)
+        held_ids = tuple(area.communities[i].id for i in held)
         communities = tuple(CommunityRoute(c.id, r) for c, r in zip(area.communities, results, strict=True))
-        hub_link = routes_over(route, [to_pixel(grid, area.river.lon, area.river.lat)], area.river.radius_m)[0]
+        hub_link = judged([to_pixel(grid, area.river.lon, area.river.lat)], area.river.radius_m, hold=False)[0][0]
 
     codes = np.full(water.shape, WaterClass.NO_DATA, np.uint8)
     codes[valid] = WaterClass.DRY
