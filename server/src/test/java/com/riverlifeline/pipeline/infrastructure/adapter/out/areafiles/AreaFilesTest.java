@@ -26,8 +26,10 @@ class AreaFilesTest {
 
         assertThat(tefe.grid().width()).isEqualTo(5499);
         assertThat(tefe.grid().height()).isEqualTo(5527);
-        assertThat(tefe.communities()).hasSize(204);
-        assertThat(tefe.communities()).allMatch(c -> c.id().startsWith("osm"));
+        // Built by tools/area-data from the 2022 census, satellite buildings and OpenStreetMap
+        assertThat(tefe.communities()).hasSize(209);
+        assertThat(tefe.communities()).allMatch(c -> c.id().matches("geo-[0-9b-hjkmnp-z]{8}(-\\d+)?"));
+        assertThat(tefe.communities()).extracting(c -> c.id()).doesNotHaveDuplicates();
         assertThat(tefe.hub().name()).isEqualTo("Tefé");
         assertThat(tefe.gauge().code()).isEqualTo("12900001");
         assertThat(tefe.method().safeWidthM()).isEqualTo(60);

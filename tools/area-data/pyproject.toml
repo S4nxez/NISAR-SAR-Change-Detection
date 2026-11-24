@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "area-data"
+version = "0.1.0"
+description = "Offline checks of a study area's communities against official Brazilian sources (IBGE CNEFE, INEP)"
+requires-python = ">=3.12"
+# Standard library only: the sources are CSV files inside zip archives and JSON
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest==8.4.2", "ruff==0.12.9"]
+
+[project.scripts]
+area-data = "area_data.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
