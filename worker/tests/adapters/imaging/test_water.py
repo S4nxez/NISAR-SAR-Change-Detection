@@ -8,6 +8,7 @@ from worker.adapters.imaging.water import (
     connectivity,
     coverage_around,
     disk,
+    hold_sentinel1,
     near_labels,
     route_status,
     sentinel1_channels,
@@ -290,3 +291,30 @@ def test_sentinel1_adds_nothing_without_nisar_water():
     channels = np.ones((10, 10), bool)
 
     assert not sentinel1_channels(np.zeros((10, 10), bool), None, channels).any()
+
+
+def test_a_route_connected_only_with_the_water_sentinel1_adds_is_at_risk():
+    with_s1 = [
+        RouteResult(RouteStatus.CONNECTED, 60, 0),  # NISAR alone: 2 px, under 40 m
+        RouteResult(RouteStatus.CONNECTED, 100, 0),  # NISAR alone does not link it
+        RouteResult(RouteStatus.CONNECTED, 100, 0),  # NISAR alone is connected too
+        RouteResult(RouteStatus.AT_RISK, 0, 0),
+        RouteResult(RouteStatus.ISOLATED, None, 900),
+    ]
+    nisar_only = [
+        RouteResult(RouteStatus.AT_RISK, 0, 0),
+        RouteResult(RouteStatus.ISOLATED, None, 900),
+        RouteResult(RouteStatus.CONNECTED, 60, 0),
+        RouteResult(RouteStatus.ISOLATED, None, 900),
+        RouteResult(RouteStatus.ISOLATED, None, 900),
+    ]
+
+    held = hold_sentinel1(with_s1, nisar_only)
+
+    assert held == [
+        RouteResult(RouteStatus.AT_RISK, 0, 0),
+        RouteResult(RouteStatus.AT_RISK, 0, 0),
+        RouteResult(RouteStatus.CONNECTED, 100, 0),
+        RouteResult(RouteStatus.AT_RISK, 0, 0),
+        RouteResult(RouteStatus.ISOLATED, None, 900),
+    ]

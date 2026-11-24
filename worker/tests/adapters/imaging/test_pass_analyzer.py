@@ -518,3 +518,15 @@ def test_reevaluation_keeps_the_channels_sentinel1_added_while_the_area_has_the_
     assert statuses(without_rule)["inland"] == RouteStatus.ISOLATED
     codes = to_array(without_rule.rasters["water"])
     assert not np.isin(codes, (WaterClass.SENTINEL1, WaterClass.SENTINEL1_IN_GAP)).any()
+
+
+def test_a_channel_sentinel1_alone_sees_wide_is_still_only_at_risk():
+    vv, scenes = channel_scene(width_m=120.0)
+
+    result = run(CHANNELS_AREA, window("hh", WATER_THEN_LAND), vv, candidates=[scenes])
+
+    route = {c.community_id: c.route for c in result.communities}["inland"]
+    assert route.status == RouteStatus.AT_RISK  # 120 m wide on the map, but NISAR alone does not link it
+    assert route.bottleneck_m == 0
+    assert statuses(result)["on_the_river"] == RouteStatus.CONNECTED
+    assert result.hub_link.status == RouteStatus.CONNECTED

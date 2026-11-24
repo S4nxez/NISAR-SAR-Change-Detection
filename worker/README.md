@@ -73,7 +73,9 @@ shared secret in the `X-Worker-Token` header.
    mean, and the `maxDates` closest dates are averaged, filtered (`speckleFilter`) and classed there, so a channel
    one or two area pixels wide, which a 20 m average turns into land, survives. Its pixels (at least `minFraction` of
    an area pixel) that touch NISAR's open water join the open water: class 4, or 5 where NISAR has no data. They are
-   routes like any other water, judged by width; water under vegetation stays NISAR's.
+   routes, but a route is connected only when it reaches `safeWidthM` without them (NISAR and Sentinel-1 each round a
+   30 m channel to whole pixels, and their union can read 60 m); otherwise it is at most at risk. Water under
+   vegetation stays NISAR's.
 4. **Low water** (`water.py`): at a river level up to `gaugeMaxCm`, on seasonal ground (`seasonalPct` of the water
    occurrence), beds Sentinel-1 sees as mud leave the routes, and broad beds no scene judged make a route at most at
    risk (`unverifiedRoute`).
