@@ -75,6 +75,33 @@ export function radarPoints(history, levels) {
     });
 }
 
+/**
+ * The likely range of a cut-off level (its 10-90 % range): "likely 820–880 cm", or "likely up to 880 cm" when the low
+ * end is "never" (below every level of the record); null without a range.
+ */
+export function rangeText(range) {
+  const [low, high] = Array.isArray(range) ? range : [null, null];
+  if (high == null) return null;
+  if (low == null) return `likely up to ${Math.round(high)} cm`;
+  if (Math.round(low) === Math.round(high)) return `likely ${Math.round(high)} cm`;
+  return `likely ${Math.round(low)}–${Math.round(high)} cm`;
+}
+
+const counted = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+/**
+ * What a cut-off level rests on: the river twin, and the radar observations that moved it ("The river twin, 3 NISAR
+ * passes and 12 Sentinel-1 scenes"); null for a report without the counts.
+ */
+export function evidenceText(observations) {
+  if (!observations) return null;
+  const parts = [];
+  if (observations.nisar) parts.push(counted(observations.nisar, "NISAR pass", "NISAR passes"));
+  if (observations.sentinel1) parts.push(counted(observations.sentinel1, "Sentinel-1 scene", "Sentinel-1 scenes"));
+  if (!parts.length) return "The river twin alone: no radar pass has judged it yet";
+  return parts.length === 1 ? `The river twin and ${parts[0]}` : `The river twin, ${parts[0]} and ${parts[1]}`;
+}
+
 const fact = (label, value, small = "") =>
   `<div><dt class="telemetry">${escapeHtml(label)}</dt><dd>${value}${small ? `<small>${escapeHtml(small)}</small>` : ""}</dd></div>`;
 const centimetres = (cm) => (cm == null ? "—" : `${Math.round(cm)} cm`);
@@ -101,8 +128,10 @@ function facts(item, { history, priorities, hubName }) {
   const linked = history && latest ? lastLinked(history.assessments, latest.acquiredOn) : null;
   const below = item.marginCm != null && item.marginCm <= 0;
   const { radarMark } = item;
+  const evidence = evidenceText(item.observations);
   return [
-    fact("Cut off below", centimetres(item.cutOffCm)),
+    fact("Cut off below", centimetres(item.cutOffCm), rangeText(item.cutOffRange) ?? ""),
+    evidence ? fact("Cut-off level from", escapeHtml(evidence)) : "",
     fact(`River on ${formatShortDay(issuedAt)}`, centimetres(levelCm), margin),
     below && (item.untilDate || item.untilBeyond)
       ? fact(

@@ -2,7 +2,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { assessment, community, installDom } from "./helpers/browser.js";
-import { outlookText, radarPoints, renderCommunityForecast, verdictOf } from "../src/components/communityForecast.js";
+import {
+  evidenceText,
+  outlookText,
+  radarPoints,
+  rangeText,
+  renderCommunityForecast,
+  verdictOf,
+} from "../src/components/communityForecast.js";
 import { prioritiesOf } from "../src/priorities.js";
 import { REPORT } from "./helpers/earlyWarning.js";
 
@@ -144,7 +151,8 @@ test("it names the community, says what is expected, and gives its cut-off level
     ["40 %", "70 %", "90 %"],
   );
   assert.deepEqual(factsOf(container), {
-    "Cut off below": "860 cm",
+    "Cut off below": "860 cmlikely up to 880 cm",
+    "Cut-off level from": "The river twin, 3 NISAR passes and 12 Sentinel-1 scenes",
     "River on 1 Sep": "900 cm40 cm above its cut-off level",
     "Cut off expected": "~ 8 Sepin 7 days",
     "Radar of 31 Aug": "At risk",
@@ -181,5 +189,22 @@ test("one with no cut-off expected says so, and an empty forecast too", () => {
   assert.equal(container.querySelector(".cf-name").textContent, "never");
   assert.equal(factsOf(container)["Cut off expected"], "No");
   assert.equal(factsOf(container)["Cut off below"], "—");
+  assert.equal(factsOf(container)["Cut-off level from"], undefined); // a report without the counts
   assert.match(drawn({ id: "nobody" }).container.textContent, /No community in this forecast/);
+});
+
+test("rangeText gives a cut-off level's likely range, open below when it may never be reached", () => {
+  assert.equal(rangeText([820, 880]), "likely 820–880 cm");
+  assert.equal(rangeText([null, 880]), "likely up to 880 cm");
+  assert.equal(rangeText([860.2, 859.8]), "likely 860 cm");
+  assert.equal(rangeText([null, null]), null);
+  assert.equal(rangeText(null), null);
+});
+
+test("evidenceText says what a cut-off level rests on", () => {
+  assert.equal(evidenceText({ nisar: 3, sentinel1: 12 }), "The river twin, 3 NISAR passes and 12 Sentinel-1 scenes");
+  assert.equal(evidenceText({ nisar: 1, sentinel1: 0 }), "The river twin and 1 NISAR pass");
+  assert.equal(evidenceText({ nisar: 0, sentinel1: 1 }), "The river twin and 1 Sentinel-1 scene");
+  assert.equal(evidenceText({ nisar: 0, sentinel1: 0 }), "The river twin alone: no radar pass has judged it yet");
+  assert.equal(evidenceText(null), null);
 });
