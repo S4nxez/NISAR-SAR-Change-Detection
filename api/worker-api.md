@@ -28,8 +28,9 @@ The machine-readable spec is [`worker-api.yaml`](worker-api.yaml) (OpenAPI 3.1).
 
 1. **One way in, one way out.** The worker calls `GET /internal/worker/jobs/next`, downloads the rasters the job
    references (`href`), uploads the rasters of its result, then posts the result or the failure. No other endpoint,
-   no other host. The one exception is outside the job loop: the early warning's offline CLI reads an area's
-   observations (`GET /internal/worker/areas/{areaId}/observations`, below). `href`s are backend paths; the worker refuses absolute URLs to other hosts (the token goes with
+   no other host. The exceptions are outside the job loop: the early warning's offline CLI reads an area's
+   observations (`GET /internal/worker/areas/{areaId}/observations`) and its gauges' telemetry
+   (`GET /internal/worker/areas/{areaId}/gauges`), below. `href`s are backend paths; the worker refuses absolute URLs to other hosts (the token goes with
    every request).
 2. **Self-contained jobs.** A job carries every value its use case needs (area, method parameters, communities, gauge
    days, earlier results, model). The worker never asks for "the area" or "the weather" on its own and never needs to
@@ -132,6 +133,11 @@ judged status of its communities, oldest first: each evaluated NISAR pass (`sens
 judged Sentinel-1 date (`sensor: sentinel1`, id `sentinel1-<date>`), with the statuses it judged (never `no_data`).
 The worker's offline CLI reads it (`python -m worker observations`) to build the early warning
 ([`docs/early-warning.md`](../docs/early-warning.md)); the job loop never calls it.
+
+`GET /internal/worker/areas/{areaId}/gauges` (same token) answers every day the backend keeps of the area's gauge and
+of the gauges of its area file's `upstream_gauges`: the daily median of each station's ANA telemetry, read by the
+backend's recurring gauge refresh like the area's own gauge. The CLI reads it (`python -m worker gauges`) to carry the
+long gauge histories, which ANA publishes months late, on to the last reading; the job loop never calls it.
 
 A pass result is applied to the record only when it arrives for the job's current lease, so a pass is never counted
 twice.

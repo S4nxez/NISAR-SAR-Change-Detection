@@ -85,6 +85,7 @@ class SceneArchiveServiceTest {
                         area.communities(),
                         PipelineTestData.method(null),
                         area.gauge(),
+                        area.upstreamGauges(),
                         area.digest()));
         assertThat(h.archive().discover()).isZero();
         assertThat(h.sentinel1.searches).isEmpty();

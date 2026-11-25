@@ -22,16 +22,21 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.riverlifeline.pipeline.application.exception.InvalidResultException;
 import com.riverlifeline.pipeline.application.exception.NotLeasedException;
 import com.riverlifeline.pipeline.application.exception.RasterTooLargeException;
+import com.riverlifeline.pipeline.application.port.in.EarlyWarningGauges;
+import com.riverlifeline.pipeline.application.port.in.EarlyWarningGauges.AreaGauges;
+import com.riverlifeline.pipeline.application.port.in.EarlyWarningGauges.StationDays;
 import com.riverlifeline.pipeline.application.port.in.EarlyWarningObservations;
 import com.riverlifeline.pipeline.application.port.in.EarlyWarningObservations.AreaObservations;
 import com.riverlifeline.pipeline.application.port.in.EarlyWarningObservations.Observation;
 import com.riverlifeline.pipeline.application.port.in.WorkerJobs;
 import com.riverlifeline.pipeline.domain.model.area.AreaId;
+import com.riverlifeline.pipeline.domain.model.area.GaugeStation;
 import com.riverlifeline.pipeline.domain.model.job.JobType;
 import com.riverlifeline.pipeline.domain.model.job.LeaseId;
 import com.riverlifeline.pipeline.domain.model.job.LeasedJob;
 import com.riverlifeline.pipeline.domain.model.result.CommunityClass;
 import com.riverlifeline.pipeline.domain.model.result.RouteStatus;
+import com.riverlifeline.pipeline.domain.model.source.GaugeDay;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -53,11 +58,12 @@ class WorkerApiControllerTest {
     private static final String TOKEN = "s3cret";
     private final WorkerJobs jobs = mock(WorkerJobs.class);
     private final EarlyWarningObservations observations = mock(EarlyWarningObservations.class);
+    private final EarlyWarningGauges gauges = mock(EarlyWarningGauges.class);
     private MockMvc mvc;
 
     @BeforeEach
     void setUp() {
-        mvc = MockMvcBuilders.standaloneSetup(new WorkerApiController(jobs, observations))
+        mvc = MockMvcBuilders.standaloneSetup(new WorkerApiController(jobs, observations, gauges))
                 .setControllerAdvice(new WorkerApiExceptionHandler())
                 .addFilter(new WorkerTokenFilter(TOKEN), "/internal/worker/*")
                 .build();
@@ -79,7 +85,7 @@ class WorkerApiControllerTest {
         mvc.perform(get("/internal/worker/jobs/next?types=assess_pass&contract=1")
                         .header("X-Worker-Token", "nope"))
                 .andExpect(status().isUnauthorized());
-        MockMvc closed = MockMvcBuilders.standaloneSetup(new WorkerApiController(jobs, observations))
+        MockMvc closed = MockMvcBuilders.standaloneSetup(new WorkerApiController(jobs, observations, gauges))
                 .addFilter(new WorkerTokenFilter(""), "/internal/worker/*")
                 .build();
         closed.perform(get("/internal/worker/jobs/next?types=assess_pass&contract=1")
@@ -276,5 +282,38 @@ class WorkerApiControllerTest {
         mvc.perform(get("/internal/worker/areas/nowhere/observations").header("X-Worker-Token", TOKEN))
                 .andExpect(status().isNotFound());
         mvc.perform(get("/internal/worker/areas/tefe/observations")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void theGaugesOfAnAreaAreServedForTheEarlyWarning() throws Exception {
+        when(gauges.of("tefe"))
+                .thenReturn(Optional.of(new AreaGauges(
+                        new AreaId("tefe"),
+                        new StationDays(
+                                new GaugeStation("Tefé", "12900001"),
+                                List.of(new GaugeDay(LocalDate.parse("2026-11-22"), 842.5))),
+                        List.of(new StationDays(
+                                new GaugeStation("Fonte Boa", "12351000"),
+                                List.of(
+                                        new GaugeDay(LocalDate.parse("2026-11-21"), 1268),
+                                        new GaugeDay(LocalDate.parse("2026-11-22"), 1270)))))));
+        when(gauges.of("dry")).thenReturn(Optional.of(new AreaGauges(new AreaId("dry"), null, List.of())));
+
+        mvc.perform(get("/internal/worker/areas/tefe/gauges").header("X-Worker-Token", TOKEN))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.areaId").value("tefe"))
+                .andExpect(jsonPath("$.gauge.code").value("12900001"))
+                .andExpect(jsonPath("$.gauge.days[0].day").value("2026-11-22"))
+                .andExpect(jsonPath("$.gauge.days[0].levelCm").value(842.5))
+                .andExpect(jsonPath("$.upstream[0].code").value("12351000"))
+                .andExpect(jsonPath("$.upstream[0].name").value("Fonte Boa"))
+                .andExpect(jsonPath("$.upstream[0].days[1].levelCm").value(1270.0));
+        mvc.perform(get("/internal/worker/areas/dry/gauges").header("X-Worker-Token", TOKEN))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.gauge").isEmpty())
+                .andExpect(jsonPath("$.upstream").isEmpty());
+        mvc.perform(get("/internal/worker/areas/nowhere/gauges").header("X-Worker-Token", TOKEN))
+                .andExpect(status().isNotFound());
+        mvc.perform(get("/internal/worker/areas/tefe/gauges")).andExpect(status().isUnauthorized());
     }
 }

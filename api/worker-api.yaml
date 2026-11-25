@@ -8,8 +8,9 @@ info:
 
     The worker pulls jobs, downloads the rasters they reference, uploads the rasters of its result and posts the
     result or the failure. It calls nothing else, stores nothing and parses no file format: rasters are raw
-    little-endian arrays described by `RasterMeta`. One read sits outside the job loop: the early warning's offline
-    CLI reads an area's observations (`GET /internal/worker/areas/{areaId}/observations`).
+    little-endian arrays described by `RasterMeta`. Two reads sit outside the job loop: the early warning's offline
+    CLI reads an area's observations (`GET /internal/worker/areas/{areaId}/observations`) and its gauges' telemetry
+    (`GET /internal/worker/areas/{areaId}/gauges`).
 
     Served on the backend's internal address only (`BACKEND_URL`, never behind the public proxy). Every request
     carries the shared secret in `X-Worker-Token`.
@@ -67,6 +68,29 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AreaObservations" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { description: "No such area" }
+
+  /internal/worker/areas/{areaId}/gauges:
+    get:
+      operationId: areaGauges
+      summary: Every stored day of an area's gauge and of its upstream gauges
+      description: |
+        For the experimental early warning, which the worker's CLI builds offline (`python -m worker gauges`,
+        docs/early-warning.md): the daily median level the backend keeps of the area's gauge and of each gauge of
+        the area file's `upstream_gauges` (ANA telemetry, read with the backend's recurring work), oldest first. The
+        CLI carries the long gauge histories on to their last reading with them. The job loop never calls it.
+      parameters:
+        - name: areaId
+          in: path
+          required: true
+          schema: { type: string, pattern: "^[A-Za-z0-9_-]{1,50}$" }
+      responses:
+        "200":
+          description: The area's gauges
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AreaGauges" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { description: "No such area" }
 
@@ -483,7 +507,7 @@ components:
       required: [day, levelCm]
       properties:
         day: { type: string, format: date }
-        levelCm: { type: number, description: "Daily median level at the area's gauge" }
+        levelCm: { type: number, description: "Daily median level at the gauge" }
 
     Gauge:
       type: object
@@ -670,6 +694,22 @@ components:
               statuses:
                 type: object
                 additionalProperties: { type: string, enum: [connected, at_risk, isolated] }
+
+    StationDays:
+      type: object
+      required: [code, name, days]
+      properties:
+        code: { type: string, description: "ANA station code" }
+        name: { type: string }
+        days: { type: array, items: { $ref: "#/components/schemas/GaugeDay" }, description: "Every stored day, oldest first (empty before the first read)" }
+
+    AreaGauges:
+      type: object
+      required: [areaId, gauge, upstream]
+      properties:
+        areaId: { type: string }
+        gauge: { oneOf: [{ type: "null" }, { $ref: "#/components/schemas/StationDays" }], description: "Null when the area has no gauge" }
+        upstream: { type: array, items: { $ref: "#/components/schemas/StationDays" }, description: "In the order of the area file's upstream_gauges" }
 
     ChangeResult:
       type: object

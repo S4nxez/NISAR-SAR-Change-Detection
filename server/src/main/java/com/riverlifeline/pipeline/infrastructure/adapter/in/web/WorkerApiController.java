@@ -8,6 +8,9 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.util.RawValue;
 import com.riverlifeline.pipeline.application.exception.InvalidRequestException;
 import com.riverlifeline.pipeline.application.exception.InvalidResultException;
+import com.riverlifeline.pipeline.application.port.in.EarlyWarningGauges;
+import com.riverlifeline.pipeline.application.port.in.EarlyWarningGauges.AreaGauges;
+import com.riverlifeline.pipeline.application.port.in.EarlyWarningGauges.StationDays;
 import com.riverlifeline.pipeline.application.port.in.EarlyWarningObservations;
 import com.riverlifeline.pipeline.application.port.in.EarlyWarningObservations.AreaObservations;
 import com.riverlifeline.pipeline.application.port.in.EarlyWarningObservations.Observation;
@@ -52,11 +55,13 @@ public class WorkerApiController {
 
     private final WorkerJobs jobs;
     private final EarlyWarningObservations observations;
+    private final EarlyWarningGauges gauges;
     private final ObjectMapper json = ContractJson.mapper();
 
-    public WorkerApiController(WorkerJobs jobs, EarlyWarningObservations observations) {
+    public WorkerApiController(WorkerJobs jobs, EarlyWarningObservations observations, EarlyWarningGauges gauges) {
         this.jobs = jobs;
         this.observations = observations;
+        this.gauges = gauges;
     }
 
     @GetMapping("/jobs/next")
@@ -182,6 +187,35 @@ public class WorkerApiController {
             new TreeMap<>(o.statuses()).forEach((id, status) -> statuses.put(id, status.wire()));
         }
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(json.writeValueAsString(body));
+    }
+
+    /**
+     * Every stored day of an area's gauge and of its upstream gauges (ANA telemetry), for the early warning the
+     * worker's CLI builds offline (`python -m worker gauges`). Never called by the job loop.
+     */
+    @GetMapping("/areas/{areaId}/gauges")
+    public ResponseEntity<String> gauges(@PathVariable String areaId) throws JsonProcessingException {
+        Optional<AreaGauges> found = gauges.of(areaId);
+        if (found.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        ObjectNode body =
+                json.createObjectNode().put("areaId", found.get().area().value());
+        if (found.get().gauge() == null) {
+            body.putNull("gauge");
+        } else {
+            station(body.putObject("gauge"), found.get().gauge());
+        }
+        ArrayNode upstream = body.putArray("upstream");
+        found.get().upstream().forEach(s -> station(upstream.addObject(), s));
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(json.writeValueAsString(body));
+    }
+
+    private static void station(ObjectNode node, StationDays station) {
+        node.put("code", station.station().code()).put("name", station.station().name());
+        ArrayNode days = node.putArray("days");
+        station.days()
+                .forEach(d -> days.addObject().put("day", d.day().toString()).put("levelCm", d.levelCm()));
     }
 
     private JsonNode object(String body) {

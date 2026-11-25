@@ -1,6 +1,7 @@
 package com.riverlifeline.pipeline.infrastructure.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.riverlifeline.pipeline.application.port.in.EarlyWarningGauges;
 import com.riverlifeline.pipeline.application.port.in.EarlyWarningObservations;
 import com.riverlifeline.pipeline.application.port.in.PipelineTasks;
 import com.riverlifeline.pipeline.application.port.in.WorkerJobs;
@@ -22,6 +23,7 @@ import com.riverlifeline.pipeline.application.port.out.Sentinel1Scenes;
 import com.riverlifeline.pipeline.application.port.out.Transactions;
 import com.riverlifeline.pipeline.application.port.out.WeatherSource;
 import com.riverlifeline.pipeline.application.service.FollowUps;
+import com.riverlifeline.pipeline.application.service.GaugeRecordService;
 import com.riverlifeline.pipeline.application.service.Housekeeping;
 import com.riverlifeline.pipeline.application.service.JobFactory;
 import com.riverlifeline.pipeline.application.service.ObservationService;
@@ -320,6 +322,11 @@ public class PipelineConfiguration {
                         from == null || from.isBlank() ? null : LocalDate.parse(from.strip()),
                         p.sceneArchive().stagedJobs()),
                 clock);
+    }
+
+    @Bean
+    EarlyWarningGauges earlyWarningGauges(AreaCatalog areas, GaugeRepository gauges) {
+        return new GaugeRecordService(areas, gauges);
     }
 
     @Bean

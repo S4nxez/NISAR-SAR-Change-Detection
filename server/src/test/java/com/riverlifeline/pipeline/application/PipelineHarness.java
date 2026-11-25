@@ -66,6 +66,7 @@ public class PipelineHarness {
     public final List<GranuleRef> found = new ArrayList<>();
     public final List<GaugeReading> readings = new ArrayList<>();
     public final List<LocalDate[]> gaugeCalls = new ArrayList<>();
+    public final List<String> gaugeStations = new ArrayList<>();
     public final List<WeatherDay> weatherDays = new ArrayList<>();
     public final PipelineSettings settings =
             new PipelineSettings(Duration.ofMinutes(15), 2, 2, Duration.ofHours(24), 30, Duration.ofMinutes(15));
@@ -118,6 +119,7 @@ public class PipelineHarness {
         PassSearch search = bbox -> List.copyOf(found);
         GaugeSource gaugeSource = (station, from, to) -> {
             gaugeCalls.add(new LocalDate[] {from, to});
+            gaugeStations.add(station);
             return readings.stream()
                     .filter(r -> !r.day().isBefore(from) && !r.day().isAfter(to))
                     .toList();
