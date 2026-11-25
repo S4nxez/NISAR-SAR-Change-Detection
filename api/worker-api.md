@@ -119,7 +119,9 @@ route could run through a gap).
   `assess_pass` job for each pass it has no result for.
 - After an `assess_pass` or `reevaluate_pass` result: `detect_change` against the previous shown pass of the same
   track (and from it to the next one, when a pass arrived out of order), then `classify_communities` for the area.
-- After a change to an area file: one `reevaluate_pass` per stored pass, then `classify_communities`.
+- After a change to an area file: one `reevaluate_pass` per stored pass, then `classify_communities`. Until they have
+  run, `/api/v1` serves a community rebuilt with a new id the results stored under its former ids (its `osm_ids`,
+  the point kept first: `tools/area-data`), with each pass's counts taken from those statuses.
 - Per region, on its own schedule: `train_drought_model`, then `forecast_drought` jobs.
 - When the Sentinel-1 archive is on (`SCENE_ARCHIVE_FROM`): once a day, search the archive over each area with a
   Sentinel-1 method since that day and record every date; every few minutes, create an `assess_scene` job for the
