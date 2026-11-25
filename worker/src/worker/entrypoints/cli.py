@@ -93,6 +93,7 @@ def early_warning(argv: list[str]) -> Path:
         "--prior-sd-cm", type=float, help="spread of the prior around the twin's levels (default: learnt from the data)"
     )
     ap.add_argument("--upstream", default="", help="gauge histories of upstream stations, comma separated")
+    ap.add_argument("--telemetry", type=Path, help=TELEMETRY_HELP)
     ap.add_argument(
         "--level-hindcast",
         default="1990-01-01,",
@@ -103,17 +104,19 @@ def early_warning(argv: list[str]) -> Path:
 
     area = read_area(a.area_file)
     levels, gauge = read_gauge(a.gauge)
+    station = str(gauge.get("station_code") or "")
+    levels, upstream = _with_telemetry(a.telemetry, station, levels, _upstream(a.upstream))
     first, last = (date.fromisoformat(d) for d in a.record.split(","))
     record = [v for d, v in levels.items() if first <= d <= last]
     occurrence = read_occurrence(a.occurrence, area.grid)
     classes, passes = read_passes(a.observations, area.grid)
     river = RiverTwin(area, occurrence, record)
     forecast_days = 120
-    forecaster = RecessionAwareForecaster(levels, _upstream(a.upstream), max_horizon_days=forecast_days)
+    forecaster = RecessionAwareForecaster(levels, upstream, max_horizon_days=forecast_days)
     datum = "; ".join(c.get("note", "") for c in gauge.get("datum_changes", [])) or "levels as published"
     request = EarlyWarningRequest(
         aoi_id=area.id,
-        station_code=gauge.get("station_code", ""),
+        station_code=station,
         datum_note=f"Current datum. {datum}",
         issued_at=a.issued_at or max(levels),
         hindcast_issues=tuple(date.fromisoformat(d) for d in a.hindcast.split(",") if d),
@@ -144,6 +147,48 @@ def _upstream(paths: str) -> dict[str, dict[date, float]]:
     return out
 
 
+TELEMETRY_HELP = (
+    "the backend's telemetry of the gauge and the upstream gauges (`python -m worker gauges`): carries each history "
+    "on to its last reading"
+)
+
+
+def _with_telemetry(
+    path: Path | None, station: str, levels: dict[date, float], upstream: dict[str, dict[date, float]]
+) -> tuple[dict[date, float], dict[str, dict[date, float]]]:
+    """The gauge's and the upstream gauges' histories carried on to their last reading by the backend's telemetry
+    (worker.domain.gauge_record): the long series is published months late, the telemetry is a day old."""
+    if path is None:
+        return levels, upstream
+    from worker.adapters.files.early_warning_inputs import read_telemetry
+    from worker.domain.gauge_record import extend
+
+    telemetry = read_telemetry(path)
+    log = logging.getLogger(__name__)
+
+    def carried(code: str, history: dict[date, float]) -> dict[date, float]:
+        if code not in telemetry:
+            log.warning("gauge %s: no telemetry, its history ends on %s", code, max(history, default=None))
+            return history
+        out = extend(history, telemetry[code])
+        offset = "none (too few shared days)" if out.offset_cm is None else f"{out.offset_cm:+.1f} cm"
+        log.info(
+            "gauge %s: history to %s, %d telemetry days added to %s; datum offset %s over %d shared days (spread %s)",
+            code,
+            out.history_until,
+            out.added_days,
+            out.until,
+            offset,
+            out.overlap_days,
+            "-" if out.spread_cm is None else f"{out.spread_cm:.1f} cm",
+        )
+        return out.levels
+
+    for code in sorted(set(telemetry) - {station} - set(upstream)):
+        log.warning("gauge %s: telemetry without a history (--upstream) is left out", code)
+    return carried(station, levels), {code: carried(code, history) for code, history in upstream.items()}
+
+
 def _window(text: str, levels: dict[date, float]) -> tuple[date, date] | None:
     """`first,last` issue dates of the long hindcast; an empty last is 30 days before the last gauge day."""
     if not text or text.strip().lower() == "none":
@@ -164,15 +209,16 @@ def level_hindcast(argv: list[str]) -> Path:
     ap = argparse.ArgumentParser(prog="worker level-hindcast", description=level_hindcast.__doc__)
     ap.add_argument("--gauge", required=True, type=Path, help="gauge history (scripts/fetch_gauge_history.py)")
     ap.add_argument("--upstream", default="", help="gauge histories of upstream stations, comma separated")
+    ap.add_argument("--telemetry", type=Path, help=TELEMETRY_HELP)
     ap.add_argument("--levels", required=True, help="levels (cm) a fall below which is an event, comma separated")
     ap.add_argument("--window", default="1990-01-01,", help="first,last issue (empty last: 30 days before the end)")
     ap.add_argument("--every-days", type=int, default=5, help="days between issues")
     ap.add_argument("--out", required=True, type=Path, help="the hindcast JSON to write")
     a = ap.parse_args(argv)
 
-    levels, _ = read_gauge(a.gauge)
+    levels, gauge = read_gauge(a.gauge)
+    levels, upstream = _with_telemetry(a.telemetry, str(gauge.get("station_code") or ""), levels, _upstream(a.upstream))
     first, last = _window(a.window, levels)
-    upstream = _upstream(a.upstream)
     models = {
         RecessionAwareForecaster.name: RecessionAwareForecaster(levels, upstream, max_horizon_days=30),
         AnomalyPersistence.name: AnomalyPersistence(levels),
@@ -204,6 +250,23 @@ def observations(argv: list[str], backend: BackendClient | None = None) -> Path:
     return a.out
 
 
+def gauges(argv: list[str], backend: BackendClient | None = None) -> Path:
+    """`python -m worker gauges --area <id> --out <file>`: every day the backend keeps of the area's gauge and its
+    upstream gauges (ANA telemetry), from the backend (BACKEND_URL, WORKER_TOKEN), as the --telemetry file of
+    `early-warning` and `level-hindcast`."""
+    ap = argparse.ArgumentParser(prog="worker gauges", description=gauges.__doc__)
+    ap.add_argument("--area", required=True, help="the area's id")
+    ap.add_argument("--out", required=True, type=Path, help="the telemetry file to write")
+    a = ap.parse_args(argv)
+    if backend is None:
+        settings = Settings.from_env(os.environ)
+        backend = BackendClient(settings.backend_url, settings.worker_token)
+    document = backend.gauges(a.area)
+    a.out.parent.mkdir(parents=True, exist_ok=True)
+    a.out.write_text(json.dumps(document, ensure_ascii=False), encoding="utf-8")
+    return a.out
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     if sys.argv[1:2] == ["early-warning"]:
@@ -211,6 +274,9 @@ def main() -> None:
         return
     if sys.argv[1:2] == ["observations"]:
         logging.getLogger(__name__).info("observations written to %s", observations(sys.argv[2:]))
+        return
+    if sys.argv[1:2] == ["gauges"]:
+        logging.getLogger(__name__).info("gauges written to %s", gauges(sys.argv[2:]))
         return
     if sys.argv[1:2] == ["level-hindcast"]:
         logging.getLogger(__name__).info("level hindcast written to %s", level_hindcast(sys.argv[2:]))

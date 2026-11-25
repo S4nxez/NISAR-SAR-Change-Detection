@@ -6,7 +6,14 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from worker.adapters.files.early_warning_inputs import grid_of, read_area, read_gauge, read_occurrence, read_passes
+from worker.adapters.files.early_warning_inputs import (
+    grid_of,
+    read_area,
+    read_gauge,
+    read_occurrence,
+    read_passes,
+    read_telemetry,
+)
 from worker.entrypoints import cli
 
 AREAS = Path(__file__).parents[3] / "server" / "src" / "main" / "resources" / "areas"
@@ -138,3 +145,62 @@ def test_upstream_gauges_are_read_by_station_code(tmp_path):
     upstream = cli._upstream(f"{tmp_path / 'up.json'}, ")
 
     assert upstream == {"12351000": {date(2026, 1, 1): 1500.0}}
+
+
+def test_the_cli_writes_the_gauges_the_backend_holds(tmp_path):
+    class Backend:
+        def gauges(self, area_id):
+            return {"area_id": area_id, "gauge": None, "upstream": []}
+
+    out = cli.gauges(["--area", "tefe", "--out", str(tmp_path / "telemetry.json")], backend=Backend())
+
+    assert json.loads(out.read_text(encoding="utf-8")) == {"area_id": "tefe", "gauge": None, "upstream": []}
+
+
+def test_the_cli_runs_the_gauges_export_instead_of_the_worker(monkeypatch):
+    calls = []
+    monkeypatch.setattr(cli, "gauges", lambda argv: calls.append(argv) or Path("out.json"))
+    monkeypatch.setattr(cli, "build_worker", lambda settings: pytest.fail("the worker must not start"))
+    monkeypatch.setattr(cli.sys, "argv", ["worker", "gauges", "--area", "tefe", "--out", "x"])
+
+    cli.main()
+
+    assert calls == [["--area", "tefe", "--out", "x"]]
+
+
+def telemetry_file(tmp_path) -> Path:
+    document = {
+        "area_id": "tefe",
+        "gauge": {"station_code": "12900001", "name": "Tefé", "days": [["2026-11-20", 850.0], ["2026-11-21", 845.0]]},
+        "upstream": [
+            {"station_code": "12351000", "name": "Fonte Boa", "days": [["2026-07-01", 1200.0]]},
+            {"station_code": "99999999", "name": "Elsewhere", "days": [["2026-07-01", 1.0]]},
+        ],
+    }
+    (tmp_path / "telemetry.json").write_text(json.dumps(document), encoding="utf-8")
+    return tmp_path / "telemetry.json"
+
+
+def test_the_telemetry_file_is_read_by_station_code(tmp_path):
+    telemetry = read_telemetry(telemetry_file(tmp_path))
+
+    assert set(telemetry) == {"12900001", "12351000", "99999999"}
+    assert telemetry["12900001"][date(2026, 11, 21)] == 845.0
+
+
+def test_the_telemetry_carries_each_history_on_to_its_last_reading(tmp_path):
+    levels = {date(2026, 11, 20): 850.0}
+    upstream = {"12351000": {date(2026, 6, 30): 1210.0}, "10100000": {date(2026, 5, 31): 300.0}}
+
+    levels, upstream = cli._with_telemetry(telemetry_file(tmp_path), "12900001", levels, upstream)
+
+    assert max(levels) == date(2026, 11, 21) and levels[date(2026, 11, 21)] == 845.0
+    assert upstream["12351000"][date(2026, 7, 1)] == 1200.0  # too few shared days: taken as it is
+    assert max(upstream["10100000"]) == date(2026, 5, 31)  # no telemetry: the history alone
+    assert "99999999" not in upstream  # telemetry without a history is left out
+
+
+def test_without_a_telemetry_file_the_histories_are_left_alone():
+    levels, upstream = {date(2026, 1, 1): 1.0}, {"x": {date(2026, 1, 1): 2.0}}
+
+    assert cli._with_telemetry(None, "12900001", levels, upstream) == (levels, upstream)

@@ -38,8 +38,8 @@ published file the tab says so.
    - **Recessions.** The anomaly against the day-of-year climatology is carried forward and changed by what the record
      says follows it: per horizon and per season (issues within ±30 days of the day of the year, years before the
      issue's), a ridge regression of the change of the anomaly on the anomaly today, its trend over the last 10 days
-     and the trend of the anomaly at each upstream gauge of the Solimões (Fonte Boa, Santo Antônio do Içá, Tabatinga):
-     the fall on its way down the river. The ridge pulls every coefficient towards persistence where the record does
+     and the trend of the anomaly at each upstream gauge of the Solimões (Fonte Boa, Santo Antônio do Içá, Tabatinga,
+     read live from their telemetry): the fall on its way down the river. The ridge pulls every coefficient towards persistence where the record does
      not support it. Without the upstream trends that day (a gap, a datum jump in the window), the fit without them is
      used; without the local trend, persistence.
    - **Uncertainty.** The 5/10/50/90/95 % range comes from the out-of-sample errors of this same forecast (each past
@@ -82,19 +82,48 @@ that day, against the falls of the river below the communities' cut-off levels, 
   and 30 days against what happened: detection (POD), false alarm ratio, Brier score and a reliability table.
 - **Coverage**: how often the river ended below the 5 % and 10 % quantiles, on every issue and with the river falling.
 
-`early_warning.json` carries it (`level_hindcast`) for the published forecast and anomaly persistence. On Tefé, issues
-from 1990 to 2026, on the cut-off levels of the fixture's communities (21 levels from 720 to 1500 cm):
+`early_warning.json` carries it (`level_hindcast`) for the published forecast and anomaly persistence;
+`python -m worker level-hindcast` adds the recession-aware forecast without the upstream gauges. On Tefé, issues from
+1990 to 2026, on the cut-off levels of the fixture's communities (20 levels from 720 to 1490 cm):
 
-| Forecast (1990–2026, 2509 issues, 598 falls) | Falls warned (p ≥ 0.2) | ≥ 7 days ahead | Median error 7 / 14 days | Below p10, river falling (nominal 10 %) | False alarms at 7 days (p ≥ 0.2) |
+| Forecast (1990–2026, 2511 issues, 568 falls) | Falls warned (p ≥ 0.2) | ≥ 7 days ahead | Median error 7 / 14 days | Below p10, river falling (nominal 10 %) | False alarms at 7 days (p ≥ 0.2) |
 |---|---|---|---|---|---|
-| anomaly_persistence | 66 % | 52 % | 18.4 / 34.3 cm | 22 % | 41 % |
-| recession_aware | 98 % | 91 % | 9.9 / 21.4 cm | 7 % | 40 % |
+| anomaly_persistence | 66 % | 53 % | 18.4 / 34.3 cm | 22 % | 41 % |
+| recession_aware, without the upstream gauges | 96 % | 89 % | 12.4 / 26.9 cm | 7 % | 52 % |
+| recession_aware (published: upstream gauges live) | 98 % | 91 % | 9.9 / 21.5 cm | 7 % | 40 % |
 
 Persistence is too sure of itself when the river falls: it ends below its own 10 % quantile about twice as often as it
 claims. The recession-aware forecast warns of nearly every fall at the same lead, and its band errs on the safe side.
+Without the upstream gauges it misses twice as many falls within 7 days (111 against 52 of 947) and raises 53 % more
+false alarms (894 against 585): that is what a forecast issued in real time gets without their telemetry (below).
 In the droughts of 2010 and 2023 persistence warned of no fall below 770 cm; the new forecast warned of each one at
 least 9 days ahead (29 days in 2023). The warning probability itself (which chance warns) is still a choice to make
 with these tables: 0.2 detects about 98 % of the falls.
+
+### The upstream gauges, live
+
+ANA publishes a station's historical series months late (for the fixture, Tabatinga's ends on 31 May 2026, Fonte
+Boa's on 30 June and Santo Antônio do Içá's on 31 July): without their telemetry every forecast issued in real time
+is past the end of the upstream histories and goes without them. The backend reads the telemetry of the area file's
+`upstream_gauges` with the area's gauge, and `--telemetry` carries each history on to yesterday.
+
+On the days both have (2016–2026), the daily median of the telemetry is ANA's daily level:
+
+| Station | Shared days | Datum offset, last 60 days | Correlation of the 10-day trends | RMSE of the trends |
+|---|---|---|---|---|
+| 12351000 Fonte Boa | 3450 | +0.8 cm | 0.98 | 1.7 cm/day |
+| 11500000 Santo Antônio do Içá | 2314 | −0.5 cm | 0.96 | 3.3 cm/day |
+| 10100000 Tabatinga | 3778 | 0.0 cm | 0.99 | 1.1 cm/day |
+| 12900001 Tefé | 2517 | 0.0 cm (the telemetry 496 cm lower up to 2024: the old datum) | 0.99 | 1.2 cm/day |
+
+From 2017 to April 2026 (640 issues, 140 falls) the forecast with the upstream gauges read from their telemetry
+scores as with them read from the history: 140 and 139 of the falls warned, and at 7 days a detection of 95 % in both,
+false alarms of 33 against 31 % and a median error of 8.4 against 7.9 cm, against 89 %, 47 % and 10.5 cm without
+them. Over the 2026 dry season, after the histories end (147 daily issues from 1 June to 25 October, the upstream
+gauges read on 137 of them), the live gauges took the misses of a fall below a level within 7 and 14 days from 9 and
+12 to none, the false alarms from 95 and 214 to 64 and 159, and the 10–90 % band at 7 days from 86 to 61 cm. At 30
+days their median was further off (51 against 30 cm): a pause upstream in July and a short rise late in September did
+not reach Tefé as they began.
 
 ## Data
 
@@ -102,7 +131,8 @@ with these tables: 0.2 detects about 98 % of the falls.
 |---|---|
 | Water occurrence | JRC Global Surface Water v1.4, occurrence 1984–2021 (Pekel et al., 2016), the area's `<id>_occurrence.png` |
 | Gauge record | ANA HidroWeb, station 12900001 (Tefé), daily levels, plus the project's own telemetry since 2025 (`fixtures/data/aois/tefe/gauge_history.json`, built by `scripts/fetch_gauge_history.py`) |
-| Upstream gauges | ANA HidroWeb, Solimões stations 12351000 (Fonte Boa), 11500000 (Santo Antônio do Içá) and 10100000 (Tabatinga), daily levels since 1980 (`fixtures/data/aois/tefe/upstream/<code>.json`, same script). Only their trends are read, so their datums do not matter; a jump of more than 1 m between close readings is a datum change and the trends across it are left out |
+| Upstream gauges | ANA HidroWeb, Solimões stations 12351000 (Fonte Boa), 11500000 (Santo Antônio do Içá) and 10100000 (Tabatinga), the area file's `upstream_gauges`, daily levels since 1980 (`fixtures/data/aois/tefe/upstream/<code>.json`, same script). Only their trends are read, so their datums do not matter; a jump of more than 1 m between close readings is a datum change and the trends across it are left out |
+| Telemetry | The backend reads the ANA telemetry of the area's gauge and of its upstream gauges every day (the daily median of each day's readings, `gauge_day`); `python -m worker gauges` writes it (`GET /internal/worker/areas/{aoi}/gauges`) and `--telemetry` carries each history on to the last reading (`domain/gauge_record.py`): only the days after the history's last one, moved onto its datum by the median difference over the last 60 days both have. The fixture's, from 1 October 2025 to 24 November 2026, is `fixtures/data/aois/tefe/gauge_telemetry.json` |
 | Radar truth | The evaluated NISAR passes of the main pipeline (water masks and community statuses) |
 | Sentinel-1 archive | Sentinel-1 RTC (Planetary Computer) since `SCENE_ARCHIVE_FROM`, every date judged on its own by `assess_scene` (community statuses only, no raster kept) |
 
@@ -116,23 +146,30 @@ from 2024-08-14 to 2024-12-31, whose datum is inconsistent, are left out. The cu
 cd worker
 # The record's observations: the classes, the evaluated NISAR passes and the judged Sentinel-1 scenes
 BACKEND_URL=http://localhost:8080 WORKER_TOKEN=... python -m worker observations --area tefe --out observations.json
+# The telemetry the backend keeps of the gauge and the upstream gauges, up to yesterday
+BACKEND_URL=http://localhost:8080 WORKER_TOKEN=... python -m worker gauges --area tefe --out telemetry.json
 python -m worker early-warning \
   --area-file ../server/src/main/resources/areas/tefe.json \
   --occurrence ../server/src/main/resources/areas/tefe_occurrence.png \
   --gauge ../fixtures/data/aois/tefe/gauge_history.json \
   --observations observations.json \
   --upstream ../fixtures/data/aois/tefe/upstream/12351000.json,../fixtures/data/aois/tefe/upstream/11500000.json,../fixtures/data/aois/tefe/upstream/10100000.json \
+  --telemetry telemetry.json \
   --issued-at 2026-09-01 \
   --out ../fixtures/data/aois/tefe/early_warning.json
 # The long hindcast of the level forecast alone, in a minute or two (no river twin)
 python -m worker level-hindcast \
   --gauge ../fixtures/data/aois/tefe/gauge_history.json \
   --upstream ../fixtures/data/aois/tefe/upstream/12351000.json,../fixtures/data/aois/tefe/upstream/11500000.json,../fixtures/data/aois/tefe/upstream/10100000.json \
+  --telemetry telemetry.json \
   --levels 720,870,1000,1270 --out level_hindcast.json
 ```
 
 `--upstream` lists the upstream gauge histories (`python scripts/fetch_gauge_history.py --station <code> --out
-<file>`). `--level-hindcast first,last` sets the issues of the long hindcast (default from 1990 to 30 days before the
+<file>`). ANA publishes those series months late, so a forecast issued today reads the upstream gauges only through
+`--telemetry`: without it the issue day is past the end of their histories and the forecast goes without them, with
+the wider range of the fit without them (`method.level_forecast.upstream_on_issue` says which). The log of each run
+says, per station, how many telemetry days were added and the datum offset found. `--level-hindcast first,last` sets the issues of the long hindcast (default from 1990 to 30 days before the
 last gauge day; `none` leaves it out). `level-hindcast` also scores the recession-aware forecast without the upstream
 gauges, to see what they add.
 
@@ -158,7 +195,8 @@ the server, outside the checkout, set `RIVER_EARLY_WARNING_HOST_DIR=<folder>` in
 Without the variable the backend mounts the empty `early-warning/` folder of the repository and answers 404.
 
 The fixture `fixtures/data/aois/tefe/early_warning.json` was generated by this command with **hand-made passes**
-(`fixtures/data/aois/tefe/early_warning_passes.json`): its hindcast numbers exercise the page, they are not results.
+(`fixtures/data/aois/tefe/early_warning_passes.json`, their ids moved onto the rebuilt communities with
+`docs/communities/tefe-id-map.csv`) and the telemetry of `gauge_telemetry.json`: its hindcast numbers exercise the page, they are not results.
 The results on the real passes are in the pull request that introduced this section.
 
 ## Limits
@@ -171,9 +209,12 @@ The results on the real passes are in the pull request that introduced this sect
   lagging the gauge every dry season) make it narrower than it should be.
 - The river twin assumes the water at a given gauge level is the same every year; sandbanks and channels move.
 - The level forecast learns from the gauges' past: it cannot see a rain event coming, and a fall faster than any on
-  record is still underestimated. ANA's historical series of the upstream gauges ends a few months back (June–July 2026
-  for the fixture): a forecast issued after it goes without them, with the wider range of the fit without them. Using
-  them live needs their telemetry, which the backend does not read yet.
+  record is still underestimated.
+- The upstream gauges are read live from their own telemetry. A station down, or a jump the datum guard catches,
+  leaves the forecast without all of them for up to 10 days, with the wider range of the fit without them: Santo
+  Antônio do Içá's readings fell 195 cm from 21 to 23 August 2026 and then went on falling 10 cm a day (a change of
+  staff, not of river), so the fixture's forecast of 1 September goes without them. A reading wrong by less than 1 m
+  bends their trend. A forecast with the gauges still reading would be the next step.
 - One gauge stands for the whole area; lakes and side channels can lag behind or lead the main river.
 - The hindcast covers one dry season and a few radar passes: its numbers are an illustration, not a skill score.
 

@@ -1,5 +1,5 @@
 """Reads the inputs of the experimental early warning from files (the offline CLI): the area file and its
-communities, the occurrence PNG, the gauge history and the evaluated passes.
+communities, the occurrence PNG, the gauge histories, the backend's telemetry and the evaluated passes.
 
 The area grid is derived from the area file exactly as the backend derives it for the worker's jobs
 (api/worker-api.md, "The area grid"): the jobs carry it, but this offline run has no job.
@@ -129,6 +129,14 @@ def read_gauge(path: Path) -> tuple[dict[date, float], dict]:
     document = json.loads(path.read_text(encoding="utf-8"))
     levels = {date.fromisoformat(d): float(v) for d, v in document["days"]}
     return levels, {k: v for k, v in document.items() if k != "days"}
+
+
+def read_telemetry(path: Path) -> dict[str, dict[date, float]]:
+    """The backend's telemetry of the area's gauge and its upstream gauges (`python -m worker gauges`): levels by day,
+    by station code."""
+    document = json.loads(path.read_text(encoding="utf-8"))
+    stations = [document.get("gauge"), *document.get("upstream", [])]
+    return {str(s["station_code"]): {date.fromisoformat(d): float(v) for d, v in s["days"]} for s in stations if s}
 
 
 def read_passes(path: Path | None, grid: AreaGrid) -> tuple[dict[str, str], list[ObservedPass]]:

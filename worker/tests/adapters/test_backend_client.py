@@ -214,3 +214,40 @@ def test_a_malformed_observations_answer_is_the_backends_fault():
 
     with pytest.raises(BackendUnavailable):
         client(transport).observations("tefe")
+
+
+def test_reads_the_gauges_of_an_area_as_the_early_warnings_telemetry_file():
+    answer = {
+        "areaId": "tefe",
+        "gauge": {"code": "12900001", "name": "Tefé", "days": [{"day": "2026-11-22", "levelCm": 842.5}]},
+        "upstream": [
+            {"code": "12351000", "name": "Fonte Boa", "days": [{"day": "2026-11-22", "levelCm": 1270}]},
+            {"code": "10100000", "name": "Tabatinga", "days": []},
+        ],
+    }
+    transport = FakeTransport({f"GET {API}/areas/tefe/gauges": ok(answer)})
+
+    document = client(transport).gauges("tefe")
+
+    assert document == {
+        "area_id": "tefe",
+        "gauge": {"station_code": "12900001", "name": "Tefé", "days": [["2026-11-22", 842.5]]},
+        "upstream": [
+            {"station_code": "12351000", "name": "Fonte Boa", "days": [["2026-11-22", 1270.0]]},
+            {"station_code": "10100000", "name": "Tabatinga", "days": []},
+        ],
+    }
+    assert transport.requests[0].headers["X-Worker-Token"] == "s3cret"
+
+
+def test_an_area_without_a_gauge_and_a_malformed_gauges_answer():
+    transport = FakeTransport(
+        {
+            f"GET {API}/areas/dry/gauges": ok({"areaId": "dry", "gauge": None, "upstream": []}),
+            f"GET {API}/areas/tefe/gauges": ok({"areaId": "tefe", "gauge": None, "upstream": [{"code": "1"}]}),
+        }
+    )
+
+    assert client(transport).gauges("dry") == {"area_id": "dry", "gauge": None, "upstream": []}
+    with pytest.raises(BackendUnavailable):
+        client(transport).gauges("tefe")

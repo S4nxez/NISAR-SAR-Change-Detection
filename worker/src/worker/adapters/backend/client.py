@@ -109,6 +109,28 @@ class BackendClient:
         except (KeyError, TypeError, AttributeError) as error:
             raise BackendUnavailable(f"the observations answer is malformed: {error!r}") from error
 
+    def gauges(self, area_id: str) -> dict[str, Any]:
+        """Every day the backend keeps of the area's gauge and of its upstream gauges (ANA telemetry, daily medians),
+        as the early warning's telemetry file: {"area_id", "gauge": {"station_code", "name", "days": [[day, cm]]} or
+        null, "upstream": [the same per upstream gauge]}."""
+        body = self._json(self._send("GET", f"{API}/areas/{quote(area_id, safe='')}/gauges"))
+
+        def station(s: dict) -> dict[str, Any]:
+            return {
+                "station_code": str(s["code"]),
+                "name": str(s.get("name") or ""),
+                "days": [[str(d["day"]), float(d["levelCm"])] for d in s["days"]],
+            }
+
+        try:
+            return {
+                "area_id": str(body["areaId"]),
+                "gauge": None if body["gauge"] is None else station(body["gauge"]),
+                "upstream": [station(s) for s in body["upstream"]],
+            }
+        except (KeyError, TypeError, AttributeError, ValueError) as error:
+            raise BackendUnavailable(f"the gauges answer is malformed: {error!r}") from error
+
     # --- RasterSource -----------------------------------------------------------------------------------------
 
     def read(self, ref: RasterRef) -> Raster:
