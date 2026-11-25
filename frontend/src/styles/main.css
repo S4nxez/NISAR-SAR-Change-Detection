@@ -1,6 +1,7 @@
 /* Base and mast. The page is the river seen from orbit: the black water of the lake as its ground, the sediment of the
    Solimões as its one accent (the tab line, the river level, the links). One family, IBM Plex: Sans for the words, Mono
-   for the figures, Condensed for the name and the counts. The masthead is the astronaut's photograph of Tefé. */
+   for the figures, Condensed for the name and the counts. The masthead is Tefé drawn from orbit at night, in these
+   colours. */
 
 :root {
   color-scheme: dark;
@@ -24,9 +25,10 @@
   --display: "IBM Plex Sans Condensed", "IBM Plex Sans", sans-serif;
   --text: "IBM Plex Sans", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, monospace;
-  /* Lake Tefé and the Solimões from the International Space Station, August 2017 (NASA, ISS052-E-39475, public domain),
-     kept with the app: the page doesn't depend on Wikimedia. Used in this file only, where the URL resolves. */
-  --cover: url("../../public/images/lake-tefe-iss.jpg");
+  /* Lake Tefé and the Solimões from orbit at night, a vector drawing in the tokens above: the forest and the várzea in
+     the page's greys, the river in the sediment of --gauge, the lake in black water edged with --water, the lights of
+     Tefé and of the riverside communities. Used in this file only, where the URL resolves. */
+  --cover: url("../../public/images/lake-tefe.svg");
 }
 
 * {
@@ -177,7 +179,7 @@ input {
   left: 16px;
 }
 
-/* Mast: the name, centred on the photograph */
+/* Mast: the name, centred on the drawing */
 
 /* Not clipped: on scrolling, the wordmark travels out of it into the tab bar (src/components/mastScroll.js) */
 .mast {
@@ -186,7 +188,7 @@ input {
   background: #1a2730 var(--cover) center 43% / cover no-repeat;
 }
 
-/* A shade over the photograph, darker at the edges, so the name reads on the brightest of it */
+/* A shade over the drawing, darker at the edges, so the name reads on the river behind it */
 .mast::before {
   content: "";
   position: absolute;
