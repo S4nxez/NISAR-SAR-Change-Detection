@@ -18,6 +18,7 @@ def test_announces_only_the_job_types_whose_algorithms_exist():
 
     assert worker._dispatcher.job_types == {
         JobType.ASSESS_PASS,
+        JobType.ASSESS_SCENE,
         JobType.REEVALUATE_PASS,
         JobType.DETECT_CHANGE,
         JobType.CLASSIFY_COMMUNITIES,

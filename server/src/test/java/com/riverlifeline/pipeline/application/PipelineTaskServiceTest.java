@@ -9,6 +9,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.riverlifeline.pipeline.PipelineFakes.PassRow;
 import com.riverlifeline.pipeline.PipelineTestData;
+import com.riverlifeline.pipeline.domain.model.area.Area;
+import com.riverlifeline.pipeline.domain.model.area.GaugeStation;
 import com.riverlifeline.pipeline.domain.model.job.JobInputs;
 import com.riverlifeline.pipeline.domain.model.job.JobType;
 import com.riverlifeline.pipeline.domain.model.pass.NisarPass;
@@ -20,6 +22,7 @@ import com.riverlifeline.pipeline.domain.model.source.GaugeReading;
 import com.riverlifeline.pipeline.domain.model.source.WeatherDay;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -68,6 +71,32 @@ class PipelineTaskServiceTest {
         h.gaugeCalls.clear();
         h.tasks.refreshGauges();
         assertThat(h.gaugeCalls.get(0)[0]).isEqualTo(LocalDate.parse("2026-11-11"));
+    }
+
+    @Test
+    void theUpstreamGaugesOfAnAreaAreReadLikeItsGauge() {
+        Area area = PipelineTestData.area();
+        h.areas.areas.set(
+                0,
+                new Area(
+                        area.id(),
+                        area.name(),
+                        area.grid(),
+                        area.hub(),
+                        area.river(),
+                        area.communities(),
+                        area.method(),
+                        area.gauge(),
+                        List.of(new GaugeStation("Upstream", "10100000"), new GaugeStation("Again", STATION)),
+                        area.digest()));
+        h.readings.add(new GaugeReading(LocalDate.parse("2026-11-13"), 820));
+
+        h.tasks.refreshGauges();
+
+        // the area's gauge listed again upstream is read once
+        assertThat(h.gaugeStations.stream().distinct()).containsExactly(STATION, "10100000");
+        assertThat(h.gauges.latestDay("10100000")).contains(LocalDate.parse("2026-11-13"));
+        assertThat(h.gauges.latestDay(STATION)).contains(LocalDate.parse("2026-11-13"));
     }
 
     @Test

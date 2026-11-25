@@ -7,6 +7,7 @@ RasterSource.
     PUT  /internal/worker/jobs/{id}/rasters/{name}            raw little-endian array, sent gzipped
     POST /internal/worker/jobs/{id}/result                    {"data": {...}}
     POST /internal/worker/jobs/{id}/failure                   {"reason", "retryable"}
+    GET  /internal/worker/areas/{areaId}/observations         every status of the record (offline CLI only)
 
 All on the backend's internal address, never through the public proxy, and every request carries the shared secret
 in X-Worker-Token: the client never calls any other host.
@@ -82,6 +83,53 @@ class BackendClient:
             f"{API}/jobs/{quote(job_id, safe='')}/failure",
             payload={"reason": reason, "retryable": retryable},
         )
+
+    # --- The early warning's observations (offline CLI, never the job loop) -------------------------------------
+
+    def observations(self, area_id: str) -> dict[str, Any]:
+        """The area's whole-record classes and every NISAR pass and Sentinel-1 scene that judged its communities, as
+        the early warning's observations file: {"area_id", "classes": {id: class}, "passes": [{"pass_id", "date",
+        "sensor", "statuses": {id: status}, "water": null}]}."""
+        body = self._json(self._send("GET", f"{API}/areas/{quote(area_id, safe='')}/observations"))
+        try:
+            return {
+                "area_id": str(body["areaId"]),
+                "classes": {str(k): str(v) for k, v in body["classes"].items()},
+                "passes": [
+                    {
+                        "pass_id": str(o["id"]),
+                        "date": str(o["date"]),
+                        "sensor": str(o["sensor"]),
+                        "statuses": {str(k): str(v) for k, v in o["statuses"].items()},
+                        "water": None,
+                    }
+                    for o in body["observations"]
+                ],
+            }
+        except (KeyError, TypeError, AttributeError) as error:
+            raise BackendUnavailable(f"the observations answer is malformed: {error!r}") from error
+
+    def gauges(self, area_id: str) -> dict[str, Any]:
+        """Every day the backend keeps of the area's gauge and of its upstream gauges (ANA telemetry, daily medians),
+        as the early warning's telemetry file: {"area_id", "gauge": {"station_code", "name", "days": [[day, cm]]} or
+        null, "upstream": [the same per upstream gauge]}."""
+        body = self._json(self._send("GET", f"{API}/areas/{quote(area_id, safe='')}/gauges"))
+
+        def station(s: dict) -> dict[str, Any]:
+            return {
+                "station_code": str(s["code"]),
+                "name": str(s.get("name") or ""),
+                "days": [[str(d["day"]), float(d["levelCm"])] for d in s["days"]],
+            }
+
+        try:
+            return {
+                "area_id": str(body["areaId"]),
+                "gauge": None if body["gauge"] is None else station(body["gauge"]),
+                "upstream": [station(s) for s in body["upstream"]],
+            }
+        except (KeyError, TypeError, AttributeError, ValueError) as error:
+            raise BackendUnavailable(f"the gauges answer is malformed: {error!r}") from error
 
     # --- RasterSource -----------------------------------------------------------------------------------------
 

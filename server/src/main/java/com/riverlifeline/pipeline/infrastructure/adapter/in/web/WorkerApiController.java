@@ -3,10 +3,17 @@ package com.riverlifeline.pipeline.infrastructure.adapter.in.web;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.util.RawValue;
 import com.riverlifeline.pipeline.application.exception.InvalidRequestException;
 import com.riverlifeline.pipeline.application.exception.InvalidResultException;
+import com.riverlifeline.pipeline.application.port.in.EarlyWarningGauges;
+import com.riverlifeline.pipeline.application.port.in.EarlyWarningGauges.AreaGauges;
+import com.riverlifeline.pipeline.application.port.in.EarlyWarningGauges.StationDays;
+import com.riverlifeline.pipeline.application.port.in.EarlyWarningObservations;
+import com.riverlifeline.pipeline.application.port.in.EarlyWarningObservations.AreaObservations;
+import com.riverlifeline.pipeline.application.port.in.EarlyWarningObservations.Observation;
 import com.riverlifeline.pipeline.application.port.in.WorkerJobs;
 import com.riverlifeline.pipeline.application.port.in.WorkerJobs.RasterDownload;
 import com.riverlifeline.pipeline.domain.model.job.LeasedJob;
@@ -17,6 +24,7 @@ import java.io.InputStream;
 import java.util.LinkedHashSet;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.zip.GZIPInputStream;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpHeaders;
@@ -46,10 +54,14 @@ public class WorkerApiController {
     private static final int BUFFER = 64 * 1024;
 
     private final WorkerJobs jobs;
+    private final EarlyWarningObservations observations;
+    private final EarlyWarningGauges gauges;
     private final ObjectMapper json = ContractJson.mapper();
 
-    public WorkerApiController(WorkerJobs jobs) {
+    public WorkerApiController(WorkerJobs jobs, EarlyWarningObservations observations, EarlyWarningGauges gauges) {
         this.jobs = jobs;
+        this.observations = observations;
+        this.gauges = gauges;
     }
 
     @GetMapping("/jobs/next")
@@ -149,6 +161,61 @@ public class WorkerApiController {
         }
         jobs.fail(jobId, reason.asText(), retryable.asBoolean());
         return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * The whole-record classes and every judged status of an area's communities, for the early warning the worker's
+     * CLI builds offline (`python -m worker observations`). Never called by the job loop.
+     */
+    @GetMapping("/areas/{areaId}/observations")
+    public ResponseEntity<String> observations(@PathVariable String areaId) throws JsonProcessingException {
+        Optional<AreaObservations> found = observations.of(areaId);
+        if (found.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        ObjectNode body =
+                json.createObjectNode().put("areaId", found.get().area().value());
+        ObjectNode classes = body.putObject("classes");
+        new TreeMap<>(found.get().classes()).forEach((id, kind) -> classes.put(id, kind.wire()));
+        ArrayNode list = body.putArray("observations");
+        for (Observation o : found.get().observations()) {
+            ObjectNode item = list.addObject()
+                    .put("id", o.id())
+                    .put("sensor", o.sensor())
+                    .put("date", o.date().toString());
+            ObjectNode statuses = item.putObject("statuses");
+            new TreeMap<>(o.statuses()).forEach((id, status) -> statuses.put(id, status.wire()));
+        }
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(json.writeValueAsString(body));
+    }
+
+    /**
+     * Every stored day of an area's gauge and of its upstream gauges (ANA telemetry), for the early warning the
+     * worker's CLI builds offline (`python -m worker gauges`). Never called by the job loop.
+     */
+    @GetMapping("/areas/{areaId}/gauges")
+    public ResponseEntity<String> gauges(@PathVariable String areaId) throws JsonProcessingException {
+        Optional<AreaGauges> found = gauges.of(areaId);
+        if (found.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        ObjectNode body =
+                json.createObjectNode().put("areaId", found.get().area().value());
+        if (found.get().gauge() == null) {
+            body.putNull("gauge");
+        } else {
+            station(body.putObject("gauge"), found.get().gauge());
+        }
+        ArrayNode upstream = body.putArray("upstream");
+        found.get().upstream().forEach(s -> station(upstream.addObject(), s));
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(json.writeValueAsString(body));
+    }
+
+    private static void station(ObjectNode node, StationDays station) {
+        node.put("code", station.station().code()).put("name", station.station().name());
+        ArrayNode days = node.putArray("days");
+        station.days()
+                .forEach(d -> days.addObject().put("day", d.day().toString()).put("levelCm", d.levelCm()));
     }
 
     private JsonNode object(String body) {

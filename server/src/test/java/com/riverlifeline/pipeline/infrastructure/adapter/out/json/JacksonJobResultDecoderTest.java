@@ -14,6 +14,7 @@ import com.riverlifeline.pipeline.domain.model.result.CommunityClass;
 import com.riverlifeline.pipeline.domain.model.result.DroughtForecast;
 import com.riverlifeline.pipeline.domain.model.result.PassAssessment;
 import com.riverlifeline.pipeline.domain.model.result.RouteStatus;
+import com.riverlifeline.pipeline.domain.model.result.SceneAssessment;
 import com.riverlifeline.pipeline.domain.model.result.TrainedDroughtModel;
 import com.riverlifeline.pipeline.infrastructure.ContractSchema;
 import com.riverlifeline.pipeline.infrastructure.json.ContractJson;
@@ -87,6 +88,39 @@ class JacksonJobResultDecoderTest {
                         decoder.decode(JobType.ASSESS_PASS, ASSESSMENT.replace("\"shown\": true", "\"shown\": 1")))
                 .isInstanceOf(InvalidResultException.class)
                 .hasMessage("shown must be a boolean");
+    }
+
+    @Test
+    void aSceneAssessmentIsReadWhole() throws Exception {
+        String scene = """
+                {"areaId": "lake", "date": "2023-10-12", "coverage": 0.62, "waterKm2": 410.5,
+                 "hubLink": {"status": "connected", "bottleneckM": 400, "distanceToWaterM": 0},
+                 "communities": [{"communityId": "a", "status": "isolated", "bottleneckM": null, "distanceToWaterM": 950},
+                                 {"communityId": "b", "status": "no_data", "bottleneckM": null, "distanceToWaterM": null}],
+                 "stats": {"seconds": 41.2}}""";
+        valid(scene);
+
+        SceneAssessment s = (SceneAssessment) decoder.decode(JobType.ASSESS_SCENE, scene);
+
+        assertThat(s.areaId().value()).isEqualTo("lake");
+        assertThat(s.date()).hasToString("2023-10-12");
+        assertThat(s.coverage()).isEqualTo(0.62);
+        assertThat(s.hubLink().status()).isEqualTo(RouteStatus.CONNECTED);
+        assertThat(s.communities())
+                .extracting(c -> c.route().status())
+                .containsExactly(RouteStatus.ISOLATED, RouteStatus.NO_DATA);
+        assertThat(s.seconds()).isEqualTo(41.2);
+        assertThat(s.rasters()).isEmpty();
+        String blind = scene.replace(
+                        "{\"status\": \"connected\", \"bottleneckM\": 400, \"distanceToWaterM\": 0}", "null")
+                .replace(", \"stats\": {\"seconds\": 41.2}", "");
+        valid(blind);
+        assertThat(((SceneAssessment) decoder.decode(JobType.ASSESS_SCENE, blind)).hubLink())
+                .isNull();
+        assertThatThrownBy(() -> decoder.decode(JobType.ASSESS_SCENE, scene.replace("0.62", "1.62")))
+                .isInstanceOf(InvalidResultException.class);
+        assertThatThrownBy(() -> decoder.decode(JobType.ASSESS_SCENE, scene.replace("\"date\": \"2023-10-12\", ", "")))
+                .isInstanceOf(InvalidResultException.class);
     }
 
     @Test

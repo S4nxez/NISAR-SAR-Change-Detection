@@ -12,6 +12,7 @@ class JobType(StrEnum):
     """The work the backend can ask for. The values are the `type` field of the backend's jobs."""
 
     ASSESS_PASS = "assess_pass"
+    ASSESS_SCENE = "assess_scene"
     REEVALUATE_PASS = "reevaluate_pass"
     DETECT_CHANGE = "detect_change"
     CLASSIFY_COMMUNITIES = "classify_communities"

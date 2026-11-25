@@ -27,6 +27,7 @@ import com.riverlifeline.pipeline.domain.model.result.DroughtForecast;
 import com.riverlifeline.pipeline.domain.model.result.PassAssessment;
 import com.riverlifeline.pipeline.domain.model.result.RouteResult;
 import com.riverlifeline.pipeline.domain.model.result.RouteStatus;
+import com.riverlifeline.pipeline.domain.model.result.SceneAssessment;
 import com.riverlifeline.pipeline.domain.service.ResultCheck;
 import java.time.LocalDate;
 import java.util.List;
@@ -38,6 +39,33 @@ class ResultCheckTest {
 
     private static Job job(JobType type, String subject) {
         return new Job(JobId.random(), type, 1, AREA_ID, subject, JobState.LEASED, 1, 3, null, null);
+    }
+
+    private static SceneAssessment scene(AreaId area, String date, List<CommunityRoute> routes) {
+        return new SceneAssessment(area, LocalDate.parse(date), 0.5, 1, null, routes, null);
+    }
+
+    @Test
+    void aSceneAssessmentFitsOnlyItsJobsDateWithEveryCommunityOfTheArea() {
+        String subject = JobSubject.scene(AREA_ID, LocalDate.parse("2023-10-12"));
+        Job job = job(JobType.ASSESS_SCENE, subject);
+        CommunityRoute a = new CommunityRoute("a", new RouteResult(RouteStatus.ISOLATED, null, 900));
+        CommunityRoute b = new CommunityRoute("b", new RouteResult(RouteStatus.NO_DATA, null, null));
+        CommunityRoute stranger = new CommunityRoute("z", new RouteResult(RouteStatus.CONNECTED, 60, 0));
+
+        assertThat(subject).isEqualTo("lake/sentinel1/2023-10-12");
+        assertThat(ResultCheck.problems(job, scene(AREA_ID, "2023-10-12", List.of(a, b)), area()))
+                .isEmpty();
+        assertThat(ResultCheck.problems(job, scene(AREA_ID, "2023-10-24", List.of(a, b)), area()))
+                .contains("areaId/date are not the job's scene");
+        assertThat(ResultCheck.problems(job, scene(new AreaId("other"), "2023-10-12", List.of(a, b)), area()))
+                .contains("areaId/date are not the job's scene");
+        assertThat(ResultCheck.problems(job, scene(AREA_ID, "2023-10-12", List.of(a, stranger)), area()))
+                .contains("community z is not in the area");
+        assertThat(ResultCheck.problems(job, scene(AREA_ID, "2023-10-12", List.of(a)), area()))
+                .contains("a scene has one route per community of the area");
+        assertThat(ResultCheck.problems(job, assessment(PASS, Map.of(ResultRasterName.WATER, classes())), area()))
+                .containsExactly("assess_scene needs a SceneAssessment");
     }
 
     @Test
