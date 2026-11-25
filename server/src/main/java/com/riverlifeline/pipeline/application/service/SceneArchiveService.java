@@ -153,7 +153,8 @@ public final class SceneArchiveService {
         try {
             List<RasterRef> tiles = new ArrayList<>();
             for (Scene scene : candidate.scenes()) {
-                sentinel1.read(scene, area.grid(), inputs).ifPresent(tiles::add);
+                // assess_scene judges the date on the area grid: the scene is read at its pixel
+                sentinel1.read(scene, area.grid(), area.grid().pixelM(), inputs).ifPresent(tiles::add);
             }
             if (tiles.isEmpty()) {
                 scenes.stagingFailed(area.id(), candidate.date(), "no tile reaches the area", null);

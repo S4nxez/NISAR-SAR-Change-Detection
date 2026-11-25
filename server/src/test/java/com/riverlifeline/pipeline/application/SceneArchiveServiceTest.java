@@ -109,6 +109,17 @@ class SceneArchiveServiceTest {
     }
 
     @Test
+    void aSceneIsReadAtTheAreaPixelEvenWhenThePassesReadSentinel1AtFullResolution() {
+        h.areas.areas.set(0, PipelineTestData.area("digest-1", PipelineTestData.fullResolutionSentinel1()));
+        found("2026-10-20");
+        h.archive().discover();
+
+        assertThat(h.archive().stage()).isEqualTo(1);
+
+        assertThat(h.sentinel1.pixels).containsOnly(PipelineTestData.GRID.pixelM());
+    }
+
+    @Test
     void aDateNoTileReachesIsGivenUpAndAFailedReadIsTriedAgainLater() {
         h.sentinel1.scenes.add(new Scene("off_2026-10-20", day("2026-10-20"), "https://pc/off.tif"));
         found("2025-10-04");
