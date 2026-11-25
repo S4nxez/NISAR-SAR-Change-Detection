@@ -41,18 +41,41 @@ final class TestArea {
                 "geometry": {"type": "Point", "coordinates": [-64.90, -3.60]}}]}
             """;
 
+    /**
+     * The communities rebuilt with new ids (tools/area-data): Alvarães kept, Boa Vista and Caiambé merged at Boa
+     * Vista's point, Dry Hill gone and Nova Vida new. {@code osm_ids} are the ids they had, the point kept first.
+     */
+    static final String REBUILT = """
+            {"type": "FeatureCollection", "features": [
+              {"type": "Feature", "properties": {"id": "geo-a", "name": "Alvarães", "place": "town",
+                "osm_ids": ["a"]}, "geometry": {"type": "Point", "coordinates": [-64.81, -3.21]}},
+              {"type": "Feature", "properties": {"id": "geo-bc", "name": "Boa Vista", "place": "village",
+                "osm_ids": ["b", "c"]}, "geometry": {"type": "Point", "coordinates": [-64.70, -3.30]}},
+              {"type": "Feature", "properties": {"id": "geo-n", "name": "Nova Vida", "place": "hamlet",
+                "osm_ids": []}, "geometry": {"type": "Point", "coordinates": [-64.65, -3.45]}}]}
+            """;
+
     static final RasterBox WATER = new RasterBox("w1", 4, 3, "uint8", -65.0, -3.0, 0.01, -0.01);
 
     private TestArea() {}
 
     static AreaFileReader reader() {
-        Map<String, String> files = Map.of("tefe.json", AREA, "tefe_communities.geojson", COMMUNITIES);
+        return reader(COMMUNITIES);
+    }
+
+    static AreaFileReader reader(String communities) {
+        Map<String, String> files = Map.of("tefe.json", AREA, "tefe_communities.geojson", communities);
         return new AreaFileReader(
                 JSON, List.of("tefe.json"), name -> files.get(name).getBytes(StandardCharsets.UTF_8));
     }
 
     static AreaFile area() {
         return reader().find("tefe").orElseThrow();
+    }
+
+    /** The area with its communities rebuilt ({@link #REBUILT}). */
+    static AreaFile rebuilt() {
+        return reader(REBUILT).find("tefe").orElseThrow();
     }
 
     /** An evaluated pass on `day` at 10:02, with the water raster and the given counts (null: not classified). */

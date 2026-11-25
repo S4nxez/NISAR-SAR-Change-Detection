@@ -120,12 +120,28 @@ public final class AreaFileReader {
         for (JsonNode f : required(geojson, "features")) {
             JsonNode p = required(f, "properties");
             JsonNode c = required(required(f, "geometry"), "coordinates");
+            String id = text(p, "id");
             out.add(new AreaFile.CommunityPlace(
-                    text(p, "id"),
+                    id,
                     text(p, "name"),
                     p.path("place").asText("unknown"),
                     new GeoPoint(c.get(0).asDouble(), c.get(1).asDouble()),
-                    point(p.get("access"))));
+                    point(p.get("access")),
+                    formerIds(p.get("osm_ids"), id)));
+        }
+        return out;
+    }
+
+    /** The ids of {@code osm_ids} other than the community's own, in their order; none when it is not a list. */
+    private static List<String> formerIds(JsonNode ids, String own) {
+        List<String> out = new ArrayList<>();
+        if (ids != null && ids.isArray()) {
+            for (JsonNode id : ids) {
+                String former = id.asText("");
+                if (!former.isBlank() && !former.equals(own) && !out.contains(former)) {
+                    out.add(former);
+                }
+            }
         }
         return out;
     }
