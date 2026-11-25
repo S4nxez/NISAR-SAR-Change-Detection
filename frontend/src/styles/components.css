@@ -34,8 +34,7 @@ main {
   animation: panel-drop 0.42s 0.16s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 
-.tab-panel[data-enter] .map-key,
-.tab-panel[data-enter] .image-plate {
+.tab-panel[data-enter] .map-key {
   animation: panel-rise 0.42s 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 
@@ -54,13 +53,6 @@ main {
 }
 
 /* The scene: the day's headline and the map on the left, the community list on the right */
-
-/* The map tab keeps the page's bands and rules. A gutter on the left, as wide as the tab bar's, keeps the map off the
-   window's edge and lines it up with the bar; on the right the community list stays a side panel against the edge,
-   as a panel with its own background would look cut off short of it. */
-#panel-map {
-  padding-left: 28px;
-}
 
 .scene {
   display: grid;
@@ -95,39 +87,8 @@ main {
   font-family: var(--text);
 }
 
-.leaflet-bar {
-  border: 1px solid var(--rule) !important;
-  border-radius: 4px !important;
-  box-shadow: none !important;
-}
-
-.leaflet-bar a {
-  background: var(--deck) !important;
-  color: var(--star) !important;
-  border-color: var(--rule) !important;
-}
-
-.leaflet-bar a:hover {
-  background: var(--deck-2) !important;
-}
-
-/* The zoom sits bottom left, above the image plate */
-.leaflet-bottom.leaflet-left {
-  bottom: 52px;
-}
-
-.leaflet-container .leaflet-control-attribution {
-  background: var(--panel-2);
-  color: var(--dust);
-  font: 9.5px var(--mono);
-}
-
-.leaflet-container .leaflet-control-attribution a {
-  color: var(--star);
-}
-
 /* OpenStreetMap fallback (mapService.js) has no night style: darken its tiles, not the markers or the radar */
-:root[data-theme="dark"] .map-fallback .leaflet-tile-pane {
+.map-fallback .leaflet-tile-pane {
   filter: invert(1) hue-rotate(180deg) brightness(0.72) contrast(0.9) saturate(0.3);
 }
 
@@ -161,8 +122,15 @@ main {
   fill: var(--at-risk);
 }
 
-.glyph-isolated {
+.glyph-isolated,
+.glyph-lost {
   fill: var(--isolated);
+}
+
+/* The inside of a loss still to confirm: white, to show on the radar image even zoomed out */
+.glyph-hole {
+  fill: #ffffff;
+  stroke: none;
 }
 
 .glyph-ring {
@@ -227,15 +195,46 @@ main {
   display: none;
 }
 
+/* The selected community's card, next to it on the map */
+
+.dossier-popup .leaflet-popup-content-wrapper {
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--deck);
+  color: var(--star);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.35);
+}
+
+.dossier-popup .leaflet-popup-content {
+  margin: 14px 16px;
+  font: 13px/1.45 var(--text);
+}
+
+.dossier-popup .leaflet-popup-tip {
+  border: 1px solid var(--rule);
+  background: var(--deck);
+  box-shadow: none;
+}
+
+.dossier-popup a.leaflet-popup-close-button {
+  top: 6px;
+  right: 6px;
+  color: var(--dust);
+}
+
+.dossier-popup a.leaflet-popup-close-button:hover {
+  color: var(--star);
+}
+
 /* Panels on the map */
 
 .map-panel {
   position: absolute;
   z-index: 1000;
   border: 1px solid var(--rule);
-  border-radius: 6px;
+  border-radius: 4px;
+  font: 12px/1.5 var(--text);
   background: var(--panel);
-  font: 11px/1.5 var(--mono);
 }
 
 .layers-panel {
@@ -248,11 +247,11 @@ main {
 }
 
 /* Folded, the panel is just its title */
-.layers-panel:has(.layers-toggle[aria-expanded="false"]) {
+.layers-panel:has(.panel-toggle[aria-expanded="false"]) {
   width: auto;
 }
 
-.layers-toggle {
+.panel-toggle {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -261,20 +260,19 @@ main {
   padding: 11px 14px;
   border: 0;
   background: none;
-  font: 700 11px var(--mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font: 600 12.5px var(--text);
+  letter-spacing: 0.01em;
   text-align: left;
   cursor: pointer;
 }
 
-.layers-toggle::after {
+.panel-toggle::after {
   content: "−";
   color: var(--gauge);
   font-size: 14px;
 }
 
-.layers-toggle[aria-expanded="false"]::after {
+.panel-toggle[aria-expanded="false"]::after {
   content: "+";
 }
 
@@ -296,7 +294,7 @@ main {
   }
 }
 
-.layers-toggle[aria-expanded="false"]::after {
+.panel-toggle[aria-expanded="false"]::after {
   display: inline-block;
   animation: toggle-nudge 6s ease-in-out 2s infinite;
 }
@@ -325,16 +323,15 @@ main {
 
 .control-label {
   padding: 0;
-  font: 400 10.5px var(--mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font: 500 11.5px var(--text);
+  letter-spacing: 0.01em;
   color: var(--dust);
 }
 
 .segmented {
   display: flex;
   border: 1px solid var(--rule);
-  border-radius: 4px;
+  border-radius: 3px;
   overflow: hidden;
 }
 
@@ -345,9 +342,7 @@ main {
   border-left: 1px solid var(--rule);
   background: transparent;
   color: var(--dust);
-  font: 600 10.5px var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 600 12px var(--text);
   cursor: pointer;
 }
 
@@ -415,78 +410,91 @@ main {
   margin-left: auto;
 }
 
+.control-credits {
+  margin: 0;
+  color: var(--dust);
+  font: 10px/1.5 var(--text);
+}
+
 .control-note {
   margin: 0;
   font: 12.5px/1.5 var(--text);
   color: var(--dust);
 }
 
-/* The plate a mission puts under every image it publishes */
-
-.image-plate {
-  position: absolute;
-  left: 14px;
-  bottom: 14px;
-  z-index: 1000;
-  max-width: calc(100% - 340px);
-  margin: 0;
-  padding: 8px 12px;
-  border-left: 2px solid var(--gauge);
-  background: var(--panel-2);
-  color: var(--dust);
-  font: 10.5px/1.5 var(--mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.image-plate b {
-  color: var(--gauge);
-  font-weight: 700;
-}
-
-.image-plate[hidden] {
-  display: none;
-}
-
-/* Map key, bottom right */
+/* The band under the map: what each glyph is, how many communities are in it on the pass on screen, and the rest of
+   the pass in figures. */
 
 .map-key {
-  right: 14px;
-  bottom: 26px;
-  padding: 10px 12px;
+  display: flex;
+  align-items: stretch;
+  border-top: 1px solid var(--rule);
+  background: var(--deck);
 }
 
-.map-key-list {
-  display: grid;
-  grid-template-columns: repeat(2, auto);
-  gap: 6px 16px;
+.key-list {
+  display: flex;
+  flex: 1;
   margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
-.map-key-list li {
+.key-item {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: auto 1fr;
+  align-content: center;
+  align-items: baseline;
+  gap: 2px 8px;
+  padding: 9px 16px;
+  border-left: 1px solid var(--rule-soft);
+}
+
+/* In line with the tab bar's and the headline's text */
+.key-item:first-child {
+  padding-left: 28px;
+  border-left: 0;
+}
+
+.key-item dt {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 7px;
+  color: var(--dust);
+  font: 12.5px/1.3 var(--text);
+  white-space: nowrap;
+}
+
+.key-item dt small {
+  font-size: 11px;
+}
+
+.key-item dt .key-lost {
   display: flex;
   align-items: center;
-  gap: 8px;
-  color: var(--dust);
-  font-size: 10.5px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  gap: 5px;
 }
 
-.key-hub {
-  display: block;
-  width: 9px;
-  height: 9px;
-  margin: 0 1px;
-  border: 1.5px solid var(--night);
-  background: #ffffff;
-  outline: 1px solid var(--rule);
-  transform: rotate(45deg);
+.key-item dd {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.key-value {
+  font: 500 18px/1.2 var(--mono);
+}
+
+.key-change {
+  color: var(--dust);
+  font: 12px/1.3 var(--text);
 }
 
 /* Community list */
+
+/* On a phone it opens the list (one-screen.css); elsewhere the list is always on screen */
+.roster-toggle {
+  display: none;
+}
 
 .roster {
   display: flex;
@@ -494,6 +502,13 @@ main {
   min-height: 0;
   border-left: 1px solid var(--rule);
   background: var(--deck);
+}
+
+.roster-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .roster-head {
@@ -509,7 +524,7 @@ main {
   margin: 0 18px;
   padding: 0 12px;
   border: 1px solid var(--rule);
-  border-radius: 4px;
+  border-radius: 3px;
   background: var(--night);
   color: var(--star);
 }
@@ -526,14 +541,12 @@ main {
 }
 
 .pill {
-  padding: 5px 11px;
+  padding: 5px 10px;
+  border-radius: 3px;
+  font: 600 12px var(--text);
   border: 1px solid var(--rule);
-  border-radius: 999px;
   background: transparent;
   color: var(--dust);
-  font: 600 10px var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
 }
@@ -543,13 +556,14 @@ main {
 }
 
 .pill[aria-pressed="true"] {
-  border-color: var(--star);
+  border-color: var(--gauge);
+  background: color-mix(in srgb, var(--gauge) 16%, transparent);
   color: var(--star);
 }
 
 .roster-list {
   /* Positioned, so the rows' visually hidden labels (absolute) scroll inside the list instead of stretching the
-     page below the footer */
+     page */
   position: relative;
   flex: 1;
   min-height: 0;
@@ -572,13 +586,17 @@ main {
   cursor: pointer;
 }
 
-.site-row:hover,
-.site-row.is-selected {
-  background: var(--deck-2);
+.site-row {
+  transition: background-color 120ms ease-out;
 }
 
+.site-row:hover {
+  background: var(--deck);
+}
+
+/* The one picked, as in the priorities: a lighter row, no bar down its side */
 .site-row.is-selected {
-  box-shadow: inset 3px 0 0 var(--selected);
+  background: var(--deck-2);
 }
 
 .site-main {
@@ -594,7 +612,7 @@ main {
 }
 
 .site-main strong {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .site-main small {
@@ -604,7 +622,7 @@ main {
 
 .site-route {
   text-align: right;
-  font-family: var(--mono);
+  font-family: var(--text);
 }
 
 .site-route b,
@@ -613,13 +631,13 @@ main {
 }
 
 .site-route b {
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 600;
 }
 
 .site-route small {
   color: var(--at-risk);
-  font-size: 10px;
+  font-size: 11.5px;
 }
 
 .list-empty {

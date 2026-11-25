@@ -2,34 +2,25 @@
 
 .headline {
   display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  grid-template-areas:
-    "meta meta"
-    "title sub";
-  align-items: end;
-  gap: 8px 32px;
-  padding: 20px 30px;
+  gap: 6px;
+  padding: 16px 30px;
   border-bottom: 1px solid var(--rule);
 }
 
 .headline-meta {
-  grid-area: meta;
   margin: 0;
 }
 
 .headline-title {
-  grid-area: title;
   margin: 0;
-  font: 700 clamp(22px, 2.4vw, 34px) / 1.15 var(--text);
+  font: 600 clamp(21px, 2.05vw, 30px) / 1.2 var(--text);
+  letter-spacing: -0.005em;
   text-wrap: balance;
 }
 
+/* The count is part of the sentence, in its colour: not a figure set above it */
 .headline-count {
-  font-family: var(--display);
-  font-weight: 400;
-  font-size: 1.75em;
-  line-height: 0.8;
-  vertical-align: -0.06em;
+  font-variant-numeric: tabular-nums;
 }
 
 .headline-count-alert {
@@ -41,7 +32,6 @@
 }
 
 .headline-sub {
-  grid-area: sub;
   max-width: 52ch;
   margin: 0;
   color: var(--dust);
@@ -75,7 +65,7 @@
 
 .log-text {
   fill: var(--faint);
-  font: 10px var(--mono);
+  font: 10.5px var(--mono);
 }
 
 .log-today {
@@ -98,121 +88,64 @@
   gap: 8px;
 }
 
-/* The desk: the pass in figures beside the selected community's dossier */
+/* The dossier: the content of the card of the selected community, on the map. The rules name it so they win over
+   Leaflet's own for what is inside a popup. */
 
-.desk {
-  display: grid;
-  grid-template-columns: 380px minmax(0, 1fr);
-  border-bottom: 1px solid var(--rule);
+.dossier .dossier-name {
+  margin: 0 20px 4px 0;
+  font: 600 18px/1.25 var(--text);
 }
 
-.desk-ledger,
-.desk-dossier {
-  padding: 26px 30px;
-}
-
-.desk-ledger {
-  border-right: 1px solid var(--rule);
-}
-
-.ledger {
-  margin: 14px 0 0;
-}
-
-.ledger-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  gap: 2px 16px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--rule-soft);
-}
-
-.ledger-row dt {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.ledger-row dd {
-  margin: 0;
-}
-
-.ledger-value {
-  font: 600 20px var(--mono);
-  text-align: right;
-}
-
-.ledger-value small {
-  color: var(--dust);
-  font-size: 12px;
-  font-weight: 400;
-}
-
-.ledger-note {
-  grid-column: 1 / -1;
-  color: var(--dust);
-  font-size: 13px;
-}
-
-.ledger-note b {
-  color: var(--star);
-  font-family: var(--mono);
-  font-weight: 600;
-}
-
-.dossier-name {
-  margin: 14px 0 6px;
-  font: 700 26px/1.2 var(--text);
-}
-
-.dossier-copy {
-  max-width: 60ch;
+.dossier .dossier-copy {
   margin: 0;
   color: var(--dust);
 }
 
-.dossier-status {
+.dossier .dossier-status {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   margin: 0;
   font-weight: 700;
 }
 
-.dossier-warning {
-  max-width: 60ch;
-  margin: 12px 0 0;
-  padding-left: 12px;
-  border-left: 2px solid var(--at-risk);
+.dossier .dossier-warning {
+  margin: 10px 0 0;
   color: var(--at-risk);
 }
 
 .dossier-facts {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 16px 28px;
-  margin: 20px 0 0;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+  margin: 14px 0 0;
+}
+
+.dossier-facts .telemetry {
+  font-size: 11px;
+  letter-spacing: 0.01em;
 }
 
 .dossier-facts dd {
-  margin: 4px 0 0;
-  font: 600 14px var(--mono);
+  margin: 2px 0 0;
+  font: 600 13px var(--text);
 }
 
 .history {
-  margin-top: 24px;
+  margin-top: 14px;
 }
 
-.history > .telemetry {
-  margin: 0 0 10px;
+.dossier .history > .telemetry {
+  margin: 0 0 8px;
+  font-size: 11px;
+  letter-spacing: 0.01em;
 }
 
 .history-bars {
   display: flex;
   align-items: flex-end;
-  gap: 7px;
-  height: 110px;
+  gap: 6px;
+  height: 56px;
   margin: 0;
   padding: 0 4px;
   list-style: none;
@@ -223,7 +156,6 @@
   flex: 1;
   max-width: 12px;
   height: var(--h);
-  transform: skewX(var(--skew));
   background: var(--faint);
 }
 
@@ -239,47 +171,19 @@
   background: var(--isolated);
 }
 
+/* Hollow, as its glyph */
+.history-lost {
+  border: 2px solid var(--isolated);
+  background: none;
+}
+
 .history-bar.is-current {
   outline: 2px solid var(--selected);
   outline-offset: 1px;
 }
 
-.history-dates {
+.dossier .history > .history-dates {
   display: flex;
   justify-content: space-between;
-  margin: 8px 0 0;
-}
-
-/* How the radar decides */
-
-.method {
-  padding: 30px;
-  border-bottom: 1px solid var(--rule);
-}
-
-.method-columns {
-  columns: 3;
-  column-gap: 40px;
-  margin-top: 16px;
-  color: var(--dust);
-}
-
-.method-columns p {
-  margin: 0 0 16px;
-  break-inside: avoid;
-}
-
-/* Footer */
-
-.footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 10px 24px;
-  padding: 20px 30px 28px;
-  color: var(--faint);
-}
-
-.footer [hidden] {
-  display: none;
+  margin: 6px 0 0;
 }

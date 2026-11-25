@@ -4,12 +4,9 @@ import assert from "node:assert/strict";
 import { installDom } from "./helpers/browser.js";
 import { easeInOut, easeOut, mastFrame, offsetWithin, setUpMastScroll } from "../src/components/mastScroll.js";
 
-// A masthead 250 px tall: kicker at 64, wordmark 920 x 100 at (260, 90), subtitle at 205; the brand slot is a
-// 160 x 16 box at (1240, 16) in the tab bar
+// A masthead 250 px tall: wordmark 920 x 100 at (260, 90); the brand slot is a 160 x 16 box at (1240, 16) in the tab bar
 const LAYOUT = {
   barTop: 250,
-  kicker: { top: 64 },
-  sub: { top: 205 },
   wordmark: { left: 260, top: 90, width: 920, height: 100 },
   slot: { left: 1240, top: 16, width: 160, height: 16 },
 };
@@ -34,25 +31,8 @@ test("at the top nothing has moved and the small brand is hidden", () => {
   const frame = mastFrame(0, LAYOUT);
 
   assert.equal(frame.progress, 0);
-  assert.deepEqual(frame.kicker, { dy: 0, opacity: 1 });
   assert.deepEqual(frame.wordmark, { dx: 0, dy: 0, scale: 1, opacity: 1 });
-  assert.equal(frame.sub.dy, 0);
   assert.equal(frame.brand.opacity, 0);
-});
-
-test("on the way, the kicker holds its place on screen while it fades", () => {
-  const frame = mastFrame(50, LAYOUT);
-
-  assert.equal(frame.kicker.dy, 50, "moved down as much as the page moved up");
-  assert.ok(frame.kicker.opacity > 0 && frame.kicker.opacity < 1);
-  assert.equal(mastFrame(120, LAYOUT).kicker.opacity, 0, "gone before the wordmark is half way");
-});
-
-test("the subtitle holds its place until the bar reaches it, then goes under the bar", () => {
-  // The bar's top is at 250 - scroll on screen: below the subtitle (205) until scroll 45
-  assert.equal(mastFrame(30, LAYOUT).sub.dy, 30);
-  const covered = mastFrame(100, LAYOUT);
-  assert.equal(LAYOUT.sub.top - 100 + covered.sub.dy, 150, "on screen at the bar's top, behind it");
 });
 
 test("the wordmark shrinks early and lands centred on the brand slot, handing over to the brand", () => {
@@ -82,8 +62,6 @@ test("past the masthead the wordmark stays on the slot, out of sight", () => {
 test("with reduced motion nothing moves; the brand only shows once the bar is at the top", () => {
   const before = mastFrame(200, LAYOUT, { reduced: true });
   assert.deepEqual(before.wordmark, { dx: 0, dy: 0, scale: 1, opacity: 1 });
-  assert.deepEqual(before.kicker, { dy: 0, opacity: 1 });
-  assert.equal(before.sub.dy, 0);
   assert.equal(before.brand.opacity, 0);
   assert.equal(mastFrame(250, LAYOUT, { reduced: true }).brand.opacity, 1);
 });
@@ -115,9 +93,7 @@ test("offsetWithin adds the offsets up to the ancestor, or up to the page", () =
 
 const PAGE = `
   <header class="mast"><div class="mast-title">
-    <p class="mast-kicker">NASA Space Apps 2026</p>
     <h1 class="wordmark"><span class="wordmark-text">River Lifeline</span></h1>
-    <p class="mast-sub">NISAR</p>
   </div></header>
   <div class="tabs"><button class="tabs-brand"><span class="tabs-brand-name">River Lifeline</span></button></div>`;
 
@@ -127,9 +103,7 @@ function laidOutPage() {
   const $ = (selector) => document.querySelector(selector);
   box($(".mast"), { height: 250 });
   box($(".mast-title"), { parent: $(".mast") });
-  box($(".mast-kicker"), { top: 64, parent: $(".mast-title") });
   box($(".wordmark-text"), { left: 260, top: 90, width: 920, height: 100, parent: $(".mast-title") });
-  box($(".mast-sub"), { top: 205, parent: $(".mast-title") });
   box($(".tabs"), { top: 250 });
   box($(".tabs-brand-name"), { left: 1240, top: 16, width: 160, height: 16, parent: $(".tabs") });
   const listeners = {};
@@ -163,8 +137,7 @@ test("on scrolling, the masthead follows the frames and the brand shows once doc
   assert.equal($(".wordmark-text").style.transform, "translate(0.0px, 0.0px) scale(1.0000)");
 
   scrollTo(50);
-  assert.equal($(".mast-kicker").style.transform, "translateY(50.0px)");
-  assert.ok(Number($(".mast-kicker").style.opacity) < 1);
+  assert.match($(".wordmark-text").style.transform, /scale\(0\.\d+\)/);
 
   scrollTo(400);
   assert.equal(brand.style.visibility, "visible");
