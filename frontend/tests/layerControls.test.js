@@ -50,6 +50,15 @@ beforeEach(() => {
   calls = [];
 });
 
+test("the credits of the basemap close the panel, when there are any", () => {
+  render({ credits: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' });
+  assert.equal(container.lastElementChild.textContent, "© OpenStreetMap");
+  assert.ok(container.querySelector(".control-credits a"));
+
+  render();
+  assert.equal(container.querySelector(".control-credits"), null);
+});
+
 test("the basemap is map or satellite, one at a time", () => {
   render({ basemap: "satellite" });
 

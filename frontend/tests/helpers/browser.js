@@ -12,11 +12,15 @@ export function installDom(body = "") {
 
 /**
  * Installs a fake Leaflet `L` and returns what the app did with it: the map's framing and moves, every tile layer
- * (the current one last), every marker, every image overlay and which ones are on the map.
+ * (the current one last), every marker, every image overlay and which ones are on the map, and the popup. A flight
+ * lands at once; with `holdFlights` it does when the test calls `land()`.
  */
 export function installLeaflet({ zoom = 2 } = {}) {
   const recorded = {
     mapHandlers: {},
+    popup: null,
+    size: { x: 1200, y: 600 },
+    holdFlights: false,
     mapContainer: null,
     view: null,
     tiles: [],
@@ -24,15 +28,21 @@ export function installLeaflet({ zoom = 2 } = {}) {
     markers: [],
     images: [],
     panes: {},
-    zoomControl: null,
     flights: [],
     circles: [],
     hub: null,
     invalidated: false,
   };
+  const once = new Map();
+  recorded.land = () => {
+    const arrived = once.get("moveend");
+    once.delete("moveend");
+    arrived?.();
+  };
   const map = {
     setView: (center, viewZoom) => {
       recorded.view = { center, zoom: viewZoom };
+      recorded.land();
       return map;
     },
     fitBounds: (bounds, options) => {
@@ -52,7 +62,15 @@ export function installLeaflet({ zoom = 2 } = {}) {
       recorded.mapHandlers[event] = handler;
       return map;
     },
-    flyTo: (latLng, targetZoom) => recorded.flights.push({ latLng, zoom: targetZoom }),
+    once: (event, handler) => {
+      once.set(event, handler);
+      return map;
+    },
+    flyTo: (latLng, targetZoom) => {
+      recorded.flights.push({ latLng, zoom: targetZoom });
+      if (!recorded.holdFlights) recorded.land();
+    },
+    getSize: () => recorded.size,
     getCenter: () => ({ lat: -3.4, lng: -64.75 }),
     removeLayer: (layer) => {
       layer.removed = true;
@@ -105,15 +123,10 @@ export function installLeaflet({ zoom = 2 } = {}) {
   });
 
   globalThis.L = {
-    map: (container) => {
+    map: (container, options) => {
       recorded.mapContainer = container;
+      recorded.options = options;
       return map;
-    },
-    control: {
-      zoom: (options) => {
-        recorded.zoomControl = options;
-        return { addTo: () => {} };
-      },
     },
     tileLayer: (url, options) => {
       const tiles = layer({
@@ -148,6 +161,40 @@ export function installLeaflet({ zoom = 2 } = {}) {
       return image;
     },
     divIcon: (options) => ({ ...options }),
+    // Open, its content is in the page's #map (if there is a page), as Leaflet puts it in the map's container
+    popup: (options) => {
+      const popup = layer({
+        options: { ...options },
+        latLng: null,
+        content: null,
+        open: false,
+        setLatLng(next) {
+          this.latLng = next;
+          return this;
+        },
+        setContent(content) {
+          this.content = content;
+          return this;
+        },
+        isOpen() {
+          return this.open;
+        },
+        openOn() {
+          this.open = true;
+          globalThis.document?.querySelector("#map")?.append(this.content);
+          return this;
+        },
+        close() {
+          if (!this.open) return this;
+          this.open = false;
+          this.content.remove?.();
+          this.handlers.remove?.();
+          return this;
+        },
+      });
+      recorded.popup = popup;
+      return popup;
+    },
     circle: (latLng, options) => {
       const circle = layer({ latLng, options });
       recorded.circles.push(circle);

@@ -1,57 +1,32 @@
-/* Base, theme and mast. The page reads like a mission control room: night colours, telemetry labels in mono capitals,
-   1px rules between bands. A canopy of leaves hangs over the mast: the forest the rivers run through. */
+/* Base and mast. The page is the river seen from orbit: the black water of the lake as its ground, the sediment of the
+   Solimões as its one accent (the tab line, the river level, the links). One family, IBM Plex: Sans for the words, Mono
+   for the figures, Condensed for the name and the counts. The masthead is the astronaut's photograph of Tefé. */
 
-:root,
-:root[data-theme="dark"] {
+:root {
   color-scheme: dark;
-  --night: #0b1222;
-  --deck: #101a2e;
-  --deck-2: #16233b;
-  --rule: #24324d;
-  --rule-soft: rgb(36 50 77 / 0.65);
-  --star: #e6eaf2;
-  --dust: #8d98b0;
-  --faint: #5d6a86;
-  --connected: #7dd3b0;
-  --at-risk: #f2b544;
-  --isolated: #ff6b5b;
-  --water: #3d8bff;
-  --gauge: #b6c3ff;
-  --on-gauge: #0b1222;
+  --night: #0d1316;
+  --deck: #141c20;
+  --deck-2: #1c272d;
+  --rule: #2a3940;
+  --rule-soft: rgb(42 57 64 / 0.7);
+  --star: #e8ebe6;
+  --dust: #96a4a7;
+  --faint: #62737a;
+  --connected: #74c69d;
+  --at-risk: #e9b44c;
+  --isolated: #ef6f5e;
+  --water: #4c8fd6;
+  --gauge: #d9a680;
+  --on-gauge: #1b130d;
   --selected: #ffffff;
-  --panel: rgb(16 26 46 / 0.92);
-  --panel-2: rgb(11 18 34 / 0.88);
-  --canopy-a: #173a2b;
-  --canopy-b: #10281f;
-  --canopy-vein: #1f4a36;
-  --display: "Saira Stencil One", "Martian Mono", sans-serif;
-  --text: "Atkinson Hyperlegible", system-ui, sans-serif;
-  --mono: "Martian Mono", ui-monospace, monospace;
-}
-
-/* Day: the same room in daylight, on pale leaf paper; status colours darkened to read on it */
-:root[data-theme="light"] {
-  color-scheme: light;
-  --night: #f1f4ec;
-  --deck: #fafbf6;
-  --deck-2: #e4ebdf;
-  --rule: #c7d1c2;
-  --rule-soft: rgb(199 209 194 / 0.7);
-  --star: #13201a;
-  --dust: #4b5c52;
-  --faint: #7d8b83;
-  --connected: #1e8a62;
-  --at-risk: #a86d0f;
-  --isolated: #cf3f35;
-  --water: #1f6fe0;
-  --gauge: #4651b0;
-  --on-gauge: #ffffff;
-  --selected: #13201a;
-  --panel: rgb(250 251 246 / 0.94);
-  --panel-2: rgb(241 244 236 / 0.92);
-  --canopy-a: #a9cdaf;
-  --canopy-b: #8cb996;
-  --canopy-vein: #c3dec6;
+  --panel: rgb(20 28 32 / 0.93);
+  --panel-2: rgb(13 19 22 / 0.9);
+  --display: "IBM Plex Sans Condensed", "IBM Plex Sans", sans-serif;
+  --text: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  /* Lake Tefé and the Solimões from the International Space Station, August 2017 (NASA, ISS052-E-39475, public domain),
+     kept with the app: the page doesn't depend on Wikimedia. Used in this file only, where the URL resolves. */
+  --cover: url("../../public/images/lake-tefe-iss.jpg");
 }
 
 * {
@@ -132,7 +107,8 @@ body {
   margin: 0;
   background: var(--night);
   color: var(--star);
-  font: 15px/1.55 var(--text);
+  font: 15px/1.5 var(--text);
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -152,20 +128,26 @@ a {
   outline-offset: 2px;
 }
 
+/* The parts the browser draws take the page's colours too */
+::selection {
+  background: color-mix(in srgb, var(--gauge) 45%, transparent);
+  color: var(--selected);
+}
+
+input {
+  caret-color: var(--gauge);
+}
+
 .telemetry {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  font-weight: 400;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font: 500 11.5px/1.35 var(--text);
+  letter-spacing: 0.01em;
   color: var(--dust);
 }
 
 .section-title {
   margin: 0;
-  font: 700 13px/1.3 var(--mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font: 600 14.5px/1.3 var(--text);
+  letter-spacing: 0.01em;
   color: var(--star);
 }
 
@@ -195,67 +177,44 @@ a {
   left: 16px;
 }
 
-/* Mast: the name, large and centred under the canopy, then the mission clock */
+/* Mast: the name, centred on the photograph */
 
-/* Not clipped: on scrolling, the wordmark travels out of it into the tab bar (src/components/mastScroll.js). The
-   canopy is an SVG, which clips its own leaves. */
+/* Not clipped: on scrolling, the wordmark travels out of it into the tab bar (src/components/mastScroll.js) */
 .mast {
   position: relative;
   border-bottom: 1px solid var(--rule);
+  background: #1a2730 var(--cover) center 43% / cover no-repeat;
 }
 
-.canopy {
+/* A shade over the photograph, darker at the edges, so the name reads on the brightest of it */
+.mast::before {
+  content: "";
   position: absolute;
-  inset: 0 0 auto;
-  width: 100%;
-  height: 170px;
+  inset: 0;
+  background: linear-gradient(to bottom, rgb(6 11 14 / 0.5), rgb(6 11 14 / 0.3) 45%, rgb(6 11 14 / 0.74));
   pointer-events: none;
-}
-
-.canopy .leaf-a {
-  fill: var(--canopy-a);
-  stroke: var(--canopy-vein);
-  stroke-width: 0.8;
-}
-
-.canopy .leaf-b {
-  fill: var(--canopy-b);
-  stroke: var(--canopy-vein);
-  stroke-width: 0.6;
-}
-
-.canopy .vine {
-  fill: none;
-  stroke: var(--canopy-b);
-  stroke-width: 1.6;
-  stroke-linecap: round;
 }
 
 .mast-title {
   position: relative;
-  padding: 64px 16px 26px;
+  display: grid;
+  place-content: center;
+  min-height: 110px;
+  padding: 0 16px;
   text-align: center;
 }
 
-.mast-kicker,
-.mast-sub {
-  margin: 0;
-}
-
-.mast-sub [data-area-name] {
-  color: var(--star);
-}
-
 .wordmark {
-  margin: 10px 0 12px;
-  font: 400 clamp(52px, 9vw, 116px) / 0.92 var(--display);
-  letter-spacing: 0.04em;
+  margin: 0;
+  color: #ffffff;
+  font: 500 34px/1 var(--display);
+  letter-spacing: 0.22em;
+  /* The tracking after the last letter, given back so the name is centred */
+  text-indent: 0.22em;
   text-transform: uppercase;
-  color: var(--star);
-  text-wrap: balance;
 }
 
-/* The words themselves, the part that travels: above the tab bar it lands on, the kicker passing behind it */
+/* The words themselves, the part that travels: above the tab bar it lands on */
 .wordmark-text {
   position: relative;
   z-index: 1200;
@@ -264,27 +223,27 @@ a {
   will-change: transform, opacity;
 }
 
-.mast-kicker,
-.mast-sub {
-  position: relative;
-  will-change: transform, opacity;
-}
-
 .mast-status {
   display: flex;
   align-items: center;
   gap: 8px;
   margin: 0;
+  white-space: nowrap;
 }
 
-.live-dot {
+.mast-status[hidden] {
+  display: none;
+}
+
+.demo-dot {
+  flex: none;
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--connected);
+  background: var(--at-risk);
 }
 
-/* Mission clock: a compact panel over the map's top left corner. Situation on ‹ day › ▶ */
+/* Mission clock: a compact panel over the map's top left corner. ‹ day › ▶ */
 
 .clock {
   top: 14px;
@@ -292,13 +251,8 @@ a {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 5px 5px 5px 12px;
+  padding: 5px;
   backdrop-filter: blur(6px);
-}
-
-.clock-label {
-  font-size: 9.5px;
-  white-space: nowrap;
 }
 
 .clock-day {
@@ -310,10 +264,10 @@ a {
 .clock-date {
   height: 30px;
   border: 1px solid var(--rule);
-  border-radius: 4px;
+  border-radius: 3px;
+  font: 500 12.5px var(--mono);
   background: var(--deck);
   color: var(--star);
-  font: 600 12px var(--mono);
 }
 
 .clock-step {
@@ -359,11 +313,10 @@ a {
   cursor: default;
 }
 
-/* Night/day switch */
-
-/* Right of the tab bar: the small brand the wordmark turns into, then the night/day switch */
+/* Right of the tab bar: the small brand the wordmark turns into */
 .tabs-end {
   display: flex;
+  grid-column: 3;
   align-items: center;
   justify-content: flex-end;
   gap: 22px;
@@ -385,20 +338,10 @@ a {
 }
 
 .tabs-brand-name {
-  font: 400 17px / 0.92 var(--display);
-  letter-spacing: 0.04em;
+  font: 600 15px/1 var(--display);
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   white-space: nowrap;
-}
-
-.tabs-brand-leaves .leaf-a {
-  fill: var(--connected);
-  fill-opacity: 0.85;
-}
-
-.tabs-brand-leaves .leaf-b {
-  fill: var(--connected);
-  fill-opacity: 0.5;
 }
 
 /* Once the masthead is gone the bar is all that is left of it: a shade under it sets it off from the page */
@@ -406,43 +349,8 @@ a {
   box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
 }
 
-.theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 4px 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-
-.theme-toggle-track {
-  position: relative;
-  width: 36px;
-  height: 20px;
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  background: var(--deck-2);
-}
-
-.theme-toggle-thumb {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--dust);
-  transition: transform 0.15s;
-}
-
-.theme-toggle[aria-checked="true"] .theme-toggle-thumb {
-  transform: translateX(16px);
-  background: var(--gauge);
-}
-
-/* Views: the map of the pass and the forecast, as tabs under the mast, between what every tab shares: the data's
-   status and the night/day switch. Above the clock bar, which slides out from behind it. */
+/* Views: the map of the pass and the forecast, as tabs under the mast, between what every tab shares: the demo data's
+   notice, when it is the demo data, and the brand. */
 
 .tabs {
   position: sticky;
@@ -460,6 +368,7 @@ a {
 
 .tabs-track {
   position: relative;
+  grid-column: 2;
 }
 
 .tabs-list {
@@ -490,13 +399,12 @@ a {
   align-items: center;
   gap: 8px;
   min-height: 48px;
+  font: 600 14px var(--text);
+  letter-spacing: 0.01em;
   padding: 0 20px;
   border: 0;
   background: none;
   color: var(--dust);
-  font: 700 12px var(--mono);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   cursor: pointer;
 }
 
@@ -506,13 +414,4 @@ a {
 
 .tab[aria-selected="true"] {
   color: var(--star);
-}
-
-.tab-tag {
-  padding: 1px 7px;
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  color: var(--faint);
-  font-size: 9px;
-  font-weight: 400;
 }

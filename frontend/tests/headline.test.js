@@ -1,43 +1,27 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { community, installDom } from "./helpers/browser.js";
-import { headlineMeta, headlineSentence, headlineSub, renderHeadline } from "../src/components/headline.js";
+import { headlineMeta, headlineSentence, renderHeadline } from "../src/components/headline.js";
 
 const pass = { id: "p", acquiredOn: "2026-10-23", evaluated: true, coverage: 1 };
 const isolated = (id) => community({ id, latest: { status: "isolated", routeWidthM: null } });
 const atRisk = (id, reason = "narrow_route") => community({ id, latest: { status: "at_risk", reason } });
 const connected = (id) => community({ id, latest: { status: "connected", routeWidthM: 100 } });
 
-test("the meta line names the pass and how many it watched", () => {
-  assert.equal(headlineMeta(pass, 132), "23 Oct 2026 · 132 communities watched");
-  assert.equal(headlineMeta(pass, 1), "23 Oct 2026 · 1 community watched");
+test("the meta line names the pass", () => {
+  assert.equal(headlineMeta(pass), "23 Oct 2026");
+  assert.equal(headlineMeta(pass, "2026-10-23"), "23 Oct 2026");
 });
 
 test("a day with no pass of its own says which pass it shows, and how far it is", () => {
-  assert.equal(
-    headlineMeta(pass, 132, "2026-10-30"),
-    "23 Oct 2026 · 132 communities watched · latest pass before 30 Oct, 7 days earlier",
-  );
-  assert.equal(
-    headlineMeta(pass, 132, "2026-10-22"),
-    "23 Oct 2026 · 132 communities watched · no full pass before 22 Oct: first one 1 day later",
-  );
+  assert.equal(headlineMeta(pass, "2026-10-30"), "23 Oct 2026 · latest pass before 30 Oct, 7 days earlier");
+  assert.equal(headlineMeta(pass, "2026-10-22"), "23 Oct 2026 · no full pass before 22 Oct: first one 1 day later");
 });
 
 test("the sentence agrees with its count, and none is said as a good thing", () => {
   assert.deepEqual(headlineSentence(9, "Tefé"), { count: 9, text: "communities have lost the water route to Tefé." });
   assert.deepEqual(headlineSentence(1, "Tefé"), { count: 1, text: "community has lost the water route to Tefé." });
   assert.equal(headlineSentence(0, "Tefé").text, "communities have lost their water route to Tefé.");
-});
-
-test("the line under it counts the narrow routes and the routes lost for the first time", () => {
-  assert.equal(
-    headlineSub([atRisk("a"), atRisk("b", "no_route_unconfirmed"), connected("c")], 60),
-    "2 more can only reach it through channels narrower than 60 m, 1 of them with no route on this pass for the first time.",
-  );
-  assert.equal(headlineSub([atRisk("a")], 60), "1 more can only reach it through channels narrower than 60 m.");
-  assert.equal(headlineSub([connected("c")], 60), "Every other watched community has a route at least 60 m wide.");
-  assert.equal(headlineSub([connected("c")], null), "Every other watched community still has a wide water route.");
 });
 
 test("renders the count apart, in the alert colour when communities are cut off", () => {
@@ -47,7 +31,7 @@ test("renders the count apart, in the alert colour when communities are cut off"
     pass,
     communities: [isolated("a"), isolated("b"), atRisk("c"), connected("d")],
     hubName: "Tefé",
-    thresholdM: 60,
+    day: "2026-10-23",
   });
 
   const count = container.querySelector(".headline-count");
@@ -57,6 +41,17 @@ test("renders the count apart, in the alert colour when communities are cut off"
     container.querySelector(".headline-title").textContent,
     /2 communities have lost the water route to Tefé\./,
   );
+});
+
+test("it is just the sentence, unless the day asked for has no pass of its own", () => {
+  const container = installDom('<div id="h"></div>').querySelector("#h");
+  const communities = [isolated("a"), atRisk("b")];
+
+  renderHeadline(container, { pass, communities, hubName: "Tefé", day: "2026-10-23" });
+  assert.equal(container.textContent.trim(), "1 community has lost the water route to Tefé.");
+
+  renderHeadline(container, { pass, communities, hubName: "Tefé", day: "2026-10-30" });
+  assert.match(container.querySelector(".headline-meta").textContent, /latest pass before 30 Oct/);
 });
 
 test("a partial pass and no pass at all are said plainly", () => {
@@ -72,7 +67,7 @@ test("a partial pass and no pass at all are said plainly", () => {
 test("names from the data are escaped", () => {
   const container = installDom('<div id="h"></div>').querySelector("#h");
 
-  renderHeadline(container, { pass, communities: [connected("a")], hubName: "<i>x</i>", thresholdM: 60 });
+  renderHeadline(container, { pass, communities: [connected("a")], hubName: "<i>x</i>" });
 
   assert.equal(container.querySelector("i"), null);
 });

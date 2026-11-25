@@ -1,0 +1,27 @@
+{
+  "area_file": "../../../server/src/main/resources/areas/tefe.json",
+  "osm_snapshot": "../sources/tefe_osm_places.geojson",
+  "report": "../../../docs/communities/tefe-rebuild.md",
+  "id_map": "../../../docs/communities/tefe-id-map.csv",
+  "audit": {
+    "link_m": 300.0,
+    "near_m": 500.0,
+    "search_m": 3000.0,
+    "min_dwellings": 3,
+    "min_unlisted": 10,
+    "name_match": 0.85,
+    "duplicate_m": 1000.0
+  },
+  "rebuild": {
+    "name_match": 0.85,
+    "near_m": 500.0,
+    "min_new": 10,
+    "min_buildings": 5,
+    "building_radius_m": 300.0,
+    "min_confidence": 0.7,
+    "village_dwellings": 50,
+    "duplicate_m": 1000.0,
+    "reuse_m": 300.0
+  },
+  "decisions": []
+}

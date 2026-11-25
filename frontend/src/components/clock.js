@@ -1,5 +1,5 @@
 // The mission clock: which pass a day shows, the complete passes either side of one, when NISAR is due back over the
-// area, and the "Situation on ‹ day › · Play record" controls. Passes are in the view model's order, oldest first.
+// area, and the "‹ day › · Play record" controls. Passes are in the view model's order, oldest first.
 import { addDays, daysBetween, escapeHtml, formatDay } from "../format.js";
 
 // NISAR repeats its ground track every 12 days: a track that covered the area comes back after multiples of it
@@ -86,8 +86,7 @@ export function renderClock(container, { passes, passId, day, today, playing }, 
   const hasBefore = neighbourPass(passes, passId, -1) !== null;
   const hasAfter = neighbourPass(passes, passId, 1) !== null;
   container.innerHTML = `
-    <span class="clock-label telemetry" id="clock-label">Situation on</span>
-    <div class="clock-day" role="group" aria-labelledby="clock-label">
+    <div class="clock-day" role="group" aria-label="Situation on">
       <button type="button" class="clock-step" data-step="-1" aria-label="Previous pass"${hasBefore ? "" : " disabled"}>‹</button>
       <select class="clock-date" aria-label="Day to show">${options}</select>
       <button type="button" class="clock-step" data-step="1" aria-label="Next pass"${hasAfter ? "" : " disabled"}>›</button>
