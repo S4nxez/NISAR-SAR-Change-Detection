@@ -236,8 +236,8 @@ def _judge(
 
     hub_link, communities, held_ids = None, (), ()
     if evaluated:
-        hub = _hub(area)
-        targets = [to_pixel(grid, *_water_access(c.lon, c.lat, c.access)) for c in area.communities]
+        hub = hub_of(area)
+        targets = [to_pixel(grid, *water_access(c.lon, c.lat, c.access)) for c in area.communities]
 
         def routes_over(usable: np.ndarray, points: list[tuple[int, int]], access_m: float, seen=valid):
             return connectivity(
@@ -327,12 +327,12 @@ def _half_resolution(db: np.ndarray, grid: AreaGrid) -> Raster:
     return db_raster(block_mean(db, 2), origin, XY(grid.step.x * 2, grid.step.y * 2), grid.crs)
 
 
-def _water_access(lon: float, lat: float, access) -> tuple[float, float]:
+def water_access(lon: float, lat: float, access) -> tuple[float, float]:
     """Routes and distances are measured from where people reach the water, when it is known."""
     return (access.lon, access.lat) if access is not None else (lon, lat)
 
 
-def _hub(area: AreaSpec) -> Hub:
+def hub_of(area: AreaSpec) -> Hub:
     hub: Target = area.hub
-    row, col = to_pixel(area.grid, *_water_access(hub.lon, hub.lat, hub.access))
+    row, col = to_pixel(area.grid, *water_access(hub.lon, hub.lat, hub.access))
     return Hub(row, col, hub.radius_m)

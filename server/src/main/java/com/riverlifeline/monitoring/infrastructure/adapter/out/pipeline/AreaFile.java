@@ -110,6 +110,14 @@ public record AreaFile(
         }
     }
 
-    /** A place of the communities file (OpenStreetMap). */
-    public record CommunityPlace(String id, String name, String place, GeoPoint location, GeoPoint access) {}
+    /**
+     * A place of the communities file. {@code formerIds} are the ids it had on the list it was rebuilt from, the point
+     * kept first (its {@code osm_ids}, tools/area-data): the results stored before the rebuild are theirs.
+     */
+    public record CommunityPlace(
+            String id, String name, String place, GeoPoint location, GeoPoint access, List<String> formerIds) {
+        public CommunityPlace {
+            formerIds = formerIds == null ? List.of() : List.copyOf(formerIds);
+        }
+    }
 }

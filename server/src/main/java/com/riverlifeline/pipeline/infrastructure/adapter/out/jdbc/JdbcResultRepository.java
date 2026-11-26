@@ -9,10 +9,13 @@ import com.riverlifeline.pipeline.domain.model.area.AreaId;
 import com.riverlifeline.pipeline.domain.model.raster.RasterId;
 import com.riverlifeline.pipeline.domain.model.result.ChangeResult;
 import com.riverlifeline.pipeline.domain.model.result.Classification;
+import com.riverlifeline.pipeline.domain.model.result.CommunityClass;
 import com.riverlifeline.pipeline.domain.model.result.DroughtForecast;
 import com.riverlifeline.pipeline.domain.model.result.TrainedDroughtModel;
 import com.riverlifeline.pipeline.domain.model.source.DroughtModel;
 import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Optional;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -81,6 +84,18 @@ public class JdbcResultRepository implements ResultRepository {
                     VALUES (:area, :pass, :connected, :atRisk, :isolated, :noData, :unconfirmed, :now)
                     """, counts);
         }
+    }
+
+    @Override
+    public Map<String, CommunityClass> classes(AreaId area) {
+        Map<String, CommunityClass> classes = new LinkedHashMap<>();
+        jdbc.query(
+                "SELECT community_id, class FROM community_class WHERE area_id = :area ORDER BY community_id",
+                new MapSqlParameterSource("area", area.value()),
+                rs -> {
+                    classes.put(rs.getString("community_id"), CommunityClass.fromWire(rs.getString("class")));
+                });
+        return classes;
     }
 
     @Override

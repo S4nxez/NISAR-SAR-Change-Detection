@@ -14,6 +14,7 @@ import com.riverlifeline.pipeline.application.port.out.RasterRepository.StoredRa
 import com.riverlifeline.pipeline.application.port.out.RasterStore;
 import com.riverlifeline.pipeline.application.port.out.RasterStore.StoredBody;
 import com.riverlifeline.pipeline.application.port.out.ResultRepository;
+import com.riverlifeline.pipeline.application.port.out.SceneRepository;
 import com.riverlifeline.pipeline.application.port.out.Transactions;
 import com.riverlifeline.pipeline.domain.model.area.Area;
 import com.riverlifeline.pipeline.domain.model.job.Job;
@@ -28,6 +29,7 @@ import com.riverlifeline.pipeline.domain.model.result.Classification;
 import com.riverlifeline.pipeline.domain.model.result.DroughtForecast;
 import com.riverlifeline.pipeline.domain.model.result.JobResult;
 import com.riverlifeline.pipeline.domain.model.result.PassAssessment;
+import com.riverlifeline.pipeline.domain.model.result.SceneAssessment;
 import com.riverlifeline.pipeline.domain.model.result.TrainedDroughtModel;
 import com.riverlifeline.pipeline.domain.service.ResultCheck;
 import java.io.IOException;
@@ -55,6 +57,7 @@ public final class WorkerJobService implements WorkerJobs {
     private final RasterStore store;
     private final AreaCatalog areas;
     private final PassRepository passes;
+    private final SceneRepository scenes;
     private final ResultRepository results;
     private final JobResultDecoder decoder;
     private final FollowUps followUps;
@@ -69,6 +72,7 @@ public final class WorkerJobService implements WorkerJobs {
             RasterStore store,
             AreaCatalog areas,
             PassRepository passes,
+            SceneRepository scenes,
             ResultRepository results,
             JobResultDecoder decoder,
             FollowUps followUps,
@@ -81,6 +85,7 @@ public final class WorkerJobService implements WorkerJobs {
         this.store = Objects.requireNonNull(store, "store");
         this.areas = Objects.requireNonNull(areas, "areas");
         this.passes = Objects.requireNonNull(passes, "passes");
+        this.scenes = Objects.requireNonNull(scenes, "scenes");
         this.results = Objects.requireNonNull(results, "results");
         this.decoder = Objects.requireNonNull(decoder, "decoder");
         this.followUps = Objects.requireNonNull(followUps, "followUps");
@@ -181,6 +186,7 @@ public final class WorkerJobService implements WorkerJobs {
                     passes.saveUnevaluated(area.id(), pass.passId(), pass.coverage(), area.digest(), job.lease(), now);
                 }
             }
+            case SceneAssessment scene -> scenes.saveAssessment(area.id(), scene, area.digest(), job.lease(), now);
             case ChangeResult change ->
                 results.saveChange(area.id(), change, uploaded.get(ResultRasterName.CHANGE), now);
             case Classification classification -> results.saveClassification(classification, now);

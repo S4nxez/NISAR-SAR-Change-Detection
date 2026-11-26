@@ -119,9 +119,15 @@ public class AreaFiles implements AreaCatalog {
         if (a.hasNonNull("occurrence")) {
             occurrenceFiles.put(id, text(a, "occurrence"));
         }
-        GaugeStation gauge = a.hasNonNull("gauge")
-                ? new GaugeStation(a.get("gauge").path("name").asText(""), text(a.get("gauge"), "ana_code"))
-                : null;
+        GaugeStation gauge = a.hasNonNull("gauge") ? gauge(a.get("gauge")) : null;
+        List<GaugeStation> upstream = new ArrayList<>();
+        if (a.hasNonNull("upstream_gauges")) {
+            JsonNode list = a.get("upstream_gauges");
+            if (!list.isArray()) {
+                throw new IllegalArgumentException("upstream_gauges must be a list");
+            }
+            list.forEach(g -> upstream.add(gauge(g)));
+        }
         return new Area(
                 id,
                 text(a, "name"),
@@ -131,6 +137,7 @@ public class AreaFiles implements AreaCatalog {
                 communities,
                 method(a),
                 gauge,
+                upstream,
                 digest(areaBytes, communityBytes));
     }
 
@@ -205,6 +212,10 @@ public class AreaFiles implements AreaCatalog {
                         num(c, "min_fraction"),
                         c.path("min_patch_m2").asDouble(0),
                         c.path("max_gap_m").asDouble(0));
+    }
+
+    private static GaugeStation gauge(JsonNode g) {
+        return new GaugeStation(g.path("name").asText(""), text(g, "ana_code"));
     }
 
     private static Target target(JsonNode t) {

@@ -58,6 +58,13 @@ public class JacksonJobInputsEncoder implements JobInputsEncoder {
                     date.tiles().forEach(t -> tiles.add(ref(t)));
                 }
             }
+            case JobInputs.AssessScene a -> {
+                node.set("area", area(a.area()));
+                ObjectNode scene =
+                        node.putObject("scene").put("date", a.scene().date().toString());
+                ArrayNode tiles = scene.putArray("tiles");
+                a.scene().tiles().forEach(t -> tiles.add(ref(t)));
+            }
             case JobInputs.ReevaluatePass r -> {
                 node.set("area", area(r.area()));
                 node.set("pass", pass(r.pass()));

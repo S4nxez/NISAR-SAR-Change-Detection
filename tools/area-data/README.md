@@ -76,7 +76,7 @@ Each community has these properties besides `id`, `name`, `place` and the pier `
 | `evidence` | Sources that know it: `census`, `osm`, `satellite`, `decision` |
 | `location_source` | Where its point comes from: `census` (middle of its dwellings), `satellite`, `osm`, `decision` |
 | `dwellings` | Census dwellings of its locality (empty houses included: size, not population) |
-| `census_locality`, `other_names`, `osm_ids` | The names and OSM points it comes from |
+| `census_locality`, `other_names`, `osm_ids` | The names and OSM points it comes from. `osm_ids` are the ids it had on the OSM list, the point kept first: the backend serves it the results stored under them until its passes are re-evaluated, and the benchmark matches its verdicts by them |
 | `satellite_buildings` | Buildings within 300 m in Open Buildings |
 | `decisions`, `renamed_from`, `moved_from` | Only when a decision changed it: its reasons, and its name or point before |
 

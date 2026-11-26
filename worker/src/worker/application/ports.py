@@ -9,6 +9,7 @@ from worker.domain.early_warning import LevelQuantiles, Threshold
 from worker.domain.jobs import Job, JobResult, JobType
 from worker.domain.passes import AssessPassInputs, ChangeMap, PassAssessment, ReevaluatePassInputs
 from worker.domain.rasters import Raster, RasterRef
+from worker.domain.scenes import AssessSceneInputs, SceneAssessment
 
 # --- Talking to the backend: the worker's only connection to the outside -------------------------------------------
 
@@ -45,6 +46,12 @@ class PassAnalyzer(Protocol):
 
     def reevaluate(self, inputs: ReevaluatePassInputs, rasters: RasterSource) -> PassAssessment:
         """Judges a pass again from its stored masks, without radar."""
+        ...
+
+
+class SceneAnalyzer(Protocol):
+    def assess(self, inputs: AssessSceneInputs, rasters: RasterSource) -> SceneAssessment:
+        """Judges one Sentinel-1 date on its own: its water and the route of every community to the hub."""
         ...
 
 
@@ -88,6 +95,9 @@ class RiverModel(Protocol):
 
 
 class LevelForecaster(Protocol):
+    """A forecast of the gauge level; `name` tells it apart in the long hindcast."""
+
+    name: str
     levels: dict[date, float]
 
     def level_on(self, issued: date, max_back_days: int = 3) -> tuple[date, float]: ...
