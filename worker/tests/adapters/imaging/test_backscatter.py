@@ -6,6 +6,7 @@ from worker.adapters.imaging.backscatter import (
     block_mean,
     box_filter,
     box_sum,
+    fill_gaps,
     linear_to_db,
     mask_fill,
     resample_into,
@@ -128,3 +129,28 @@ def test_a_finer_raster_is_averaged_onto_the_grid_ignoring_no_data():
     assert out[0, 0] == pytest.approx((1 + 6 + 7) / 3)
     assert out[1, 1] == pytest.approx((14 + 15 + 20 + 21) / 4)
     assert np.isnan(out[:, 3:]).all()  # no source pixel east of x = 3000 m
+
+
+def test_a_gap_between_pixels_with_data_is_filled_and_the_edge_of_the_data_is_not():
+    values = np.full((5, 6), 4.0, np.float32)
+    values[:, 4:] = np.nan  # outside the source
+    values[2, 1] = np.nan  # a gap: data left and right
+    values[1, 2] = 8.0
+
+    out = fill_gaps(values.copy())
+
+    assert out[2, 1] == pytest.approx((4.0 * 7 + 8.0) / 8)
+    assert np.isnan(out[:, 4:]).all()
+
+
+def test_a_source_pixel_larger_than_the_grid_leaves_no_line_of_gaps():
+    # source pixels of 1050 m on a grid of 1000 m: without the fill, one grid row and column in about twenty gets no
+    # source centre at all
+    grid = AreaGrid("EPSG:4326", 60, 60, XY(0.005, 0.595), XY(0.01, -0.01), 1000.0, (0.0, 0.0, 0.6, 0.6))
+    values = np.ones((56, 56), np.float32)
+
+    out = average_onto(values, XY(525.0, 59475.0), XY(1050.0, -1050.0), grid, unscaled)
+
+    inside = out[1:57, 1:57]
+    assert np.isfinite(inside).all() and np.allclose(inside, 1.0)
+    assert np.isnan(out[:, 59]).all()  # beyond the source

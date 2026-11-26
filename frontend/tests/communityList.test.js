@@ -51,9 +51,16 @@ test("a change since the last pass shows under the route, in the row", () => {
 });
 
 test("a route lost on this pass only is flagged before any other change", () => {
-  const lost = community({ changed: true, previousStatus: "connected", latest: { reason: "no_route_unconfirmed" } });
+  const lost = community({
+    changed: true,
+    previousStatus: "connected",
+    latest: { status: "at_risk", reason: "no_route_unconfirmed" },
+  });
 
   assert.equal(changeNote(lost), "route lost, to confirm");
+  renderCommunityList(container, { communities: [lost], selectedId: null, classesM: CLASSES }, () => {});
+  assert.ok(container.querySelector(".glyph-lost"));
+  assert.equal(container.querySelector(".visually-hidden").textContent, "Lost, to confirm");
   assert.equal(changeNote(community({ changed: false })), "");
 });
 

@@ -6,6 +6,7 @@ from typing import Any
 from worker.domain.connectivity import Classification, CommunityClass
 from worker.domain.passes import CommunityRoute, PassAssessment, RouteResult, Sentinel1Agreement
 from worker.domain.rasters import RasterMeta
+from worker.domain.scenes import SceneAssessment
 
 
 def raster_meta(meta: RasterMeta) -> dict[str, Any]:
@@ -107,4 +108,19 @@ def classification(result: Classification) -> dict[str, Any]:
             }
             for item in result.passes
         ],
+    }
+
+
+def scene_assessment(area_id: str, assessment: SceneAssessment) -> dict[str, Any]:
+    stats: dict[str, Any] = {}
+    if assessment.seconds is not None:
+        stats["seconds"] = assessment.seconds
+    return {
+        "areaId": area_id,
+        "date": assessment.date.isoformat(),
+        "coverage": assessment.coverage,
+        "waterKm2": assessment.water_km2,
+        "hubLink": route(assessment.hub_link) if assessment.hub_link else None,
+        "communities": [community_route(item) for item in assessment.communities],
+        "stats": stats,
     }

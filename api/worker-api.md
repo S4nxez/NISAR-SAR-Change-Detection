@@ -14,7 +14,7 @@ The machine-readable spec is [`worker-api.yaml`](worker-api.yaml) (OpenAPI 3.1).
 |---|---|
 | NISAR pass search and granule choice | **backend**: it creates one `assess_pass` job per new pass |
 | NISAR GCOV window read, Earthdata token | **backend**: serves each granule's window as a raw raster |
-| Sentinel-1 search and read (STAC, access token, COG) | **backend**: lists the candidate dates and serves the tiles as raw rasters |
+| Sentinel-1 search and read (STAC, access token, COG) | **backend**: lists the candidate dates and serves the tiles as raw rasters; for the early warning it also searches the whole archive and creates one `assess_scene` job per date |
 | River gauge (ANA telemetry) | **backend**: stores the daily series, puts the days a job needs in it |
 | Communities and water occurrence | **backend**: keeps the area files, sends communities in the job and occurrence as a raster |
 | Area files (`<id>.json`, `<id>_communities.geojson`, `<id>_occurrence.png`) | **backend**: `server/src/main/resources/areas/` |
@@ -28,7 +28,9 @@ The machine-readable spec is [`worker-api.yaml`](worker-api.yaml) (OpenAPI 3.1).
 
 1. **One way in, one way out.** The worker calls `GET /internal/worker/jobs/next`, downloads the rasters the job
    references (`href`), uploads the rasters of its result, then posts the result or the failure. No other endpoint,
-   no other host. `href`s are backend paths; the worker refuses absolute URLs to other hosts (the token goes with
+   no other host. The exceptions are outside the job loop: the early warning's offline CLI reads an area's
+   observations (`GET /internal/worker/areas/{areaId}/observations`) and its gauges' telemetry
+   (`GET /internal/worker/areas/{areaId}/gauges`), below. `href`s are backend paths; the worker refuses absolute URLs to other hosts (the token goes with
    every request).
 2. **Self-contained jobs.** A job carries every value its use case needs (area, method parameters, communities, gauge
    days, earlier results, model). The worker never asks for "the area" or "the weather" on its own and never needs to
@@ -99,6 +101,7 @@ it from the area file: for a `circle`, the bbox is the square around it; `width 
 | `type` | What the worker does | Inputs (all in the job) | Result |
 |---|---|---|---|
 | `assess_pass` | Reads one NISAR pass onto the area grid (fill mask, dB, speckle filter per granule, resampling), trims the swath edge, maps water and water under vegetation, picks the usable Sentinel-1 dates and classifies them, applies the low-water rule, measures every community's route to the hub | `area`, `pass`, `granules` (HH and, if dual-pol, HV windows, linear power, product CRS), `gauge` days, `occurrence`, `sentinel1Candidates` (VV tiles per date, linear power) | `PassAssessment` + rasters `water`, `radar` (filtered HH, dB, half resolution) and, when a scene was used, `sentinel1` and `sentinel1_vv` (the darkest filtered VV of the scenes used, dB, half resolution) |
+| `assess_scene` | Judges one Sentinel-1 date of the archive on its own, for the early warning's thresholds: the date's VV tiles onto the area grid, refined Lee, water below `method.sentinel1.waterDb` (and the weak one where it touches it), the swath edge trimmed, every community's route to the hub. No low-water rule (C band already reads a drained bed as land) and no vegetated water. Judged wherever the scene has data | `area` (with `method.sentinel1`), `scene` (`Sentinel1Date`: the VV tiles of the date, linear power) | `SceneAssessment` (`date`, `coverage`, `waterKm2`, `hubLink`, `communities`), no raster |
 | `reevaluate_pass` | Same judgement from the stored masks, without radar: after a change to the method parameters or the communities | `area`, `pass`, stored `water`, stored `sentinel1` and its dates, `gauge`, `occurrence` | `PassAssessment` + raster `water` |
 | `detect_change` | Water lost and gained between two shown passes of the same track, where both have data | `grid`, both `water` rasters | `ChangeResult` + raster `change` |
 | `classify_communities` | Whole-record classes (`monitored`, `unresolved`, `inland`, `no_data`), per-pass counts over monitored communities and unconfirmed isolations | `accessRadiusM`, community ids, every evaluated pass's routes in time order | `Classification` |
@@ -116,8 +119,27 @@ route could run through a gap).
   `assess_pass` job for each pass it has no result for.
 - After an `assess_pass` or `reevaluate_pass` result: `detect_change` against the previous shown pass of the same
   track (and from it to the next one, when a pass arrived out of order), then `classify_communities` for the area.
-- After a change to an area file: one `reevaluate_pass` per stored pass, then `classify_communities`.
+- After a change to an area file: one `reevaluate_pass` per stored pass, then `classify_communities`. Until they have
+  run, `/api/v1` serves a community rebuilt with a new id the results stored under its former ids (its `osm_ids`,
+  the point kept first: `tools/area-data`), with each pass's counts taken from those statuses.
 - Per region, on its own schedule: `train_drought_model`, then `forecast_drought` jobs.
+- When the Sentinel-1 archive is on (`SCENE_ARCHIVE_FROM`): once a day, search the archive over each area with a
+  Sentinel-1 method since that day and record every date; every few minutes, create an `assess_scene` job for the
+  newest date never judged (then for one judged with an earlier version of the area files), one at a time. A scene's
+  statuses never enter the main record: no follow-up job.
+
+### The early warning's observations
+
+`GET /internal/worker/areas/{areaId}/observations` (same token) answers the area's whole-record classes and every
+judged status of its communities, oldest first: each evaluated NISAR pass (`sensor: nisar`, its pass id) and each
+judged Sentinel-1 date (`sensor: sentinel1`, id `sentinel1-<date>`), with the statuses it judged (never `no_data`).
+The worker's offline CLI reads it (`python -m worker observations`) to build the early warning
+([`docs/early-warning.md`](../docs/early-warning.md)); the job loop never calls it.
+
+`GET /internal/worker/areas/{areaId}/gauges` (same token) answers every day the backend keeps of the area's gauge and
+of the gauges of its area file's `upstream_gauges`: the daily median of each station's ANA telemetry, read by the
+backend's recurring gauge refresh like the area's own gauge. The CLI reads it (`python -m worker gauges`) to carry the
+long gauge histories, which ANA publishes months late, on to the last reading; the job loop never calls it.
 
 A pass result is applied to the record only when it arrives for the job's current lease, so a pass is never counted
 twice.
@@ -179,6 +201,16 @@ Raspberry Pi, so inputs are streamed to disk, never held whole in memory, never 
 - **Why not the alternatives.** MySQL BLOBs: inputs exceed the default `max_allowed_packet` (64 MB) and every raster
   would go through the InnoDB buffer pool, the binary log and the backups of a Pi. MinIO: one more container on a
   single host for no gain today.
+
+### Migration `V8__sentinel1_scene_archive.sql`
+
+| Table | Key | What it holds |
+|---|---|---|
+| `sentinel1_scene` | area, date | The STAC items of the date (JSON, replaced until the date is judged), staging attempts, error and next try, the assessment (`coverage`, `water_km2`, `hub_status`, `stats_seconds`), the digest of the area files it was judged with and the lease that wrote it |
+| `scene_route` | area, date, community | status, `bottleneck_m`, `distance_to_water_m` |
+
+A date's tiles are staged like a pass's inputs (role `input`, deleted once its job is done) and no raster of its result
+is kept, so the archive costs a few rows per date.
 
 ### Migration `V5__worker_jobs_and_pass_results.sql`
 
@@ -276,6 +308,8 @@ The backend's side lives in the bounded context `com.riverlifeline.pipeline` of 
 | Gauge | 6 h | ANA telemetry from the last stored day (or 15 days before the first pass), daily medians stored |
 | Staging | 5 min | newest passes first, within `staged-jobs`; a failed staging is tried again after 45 min, 1.5 h, 3 h… up to 24 h; a pass no granule reaches is given up |
 | Forecasts | 1 day | a `forecast_drought` for every region with a trained model, with Open-Meteo days up to yesterday |
+| Sentinel-1 archive search | 1 day | with `SCENE_ARCHIVE_FROM`: the archive over each area with a Sentinel-1 method, year by year since that day, new dates recorded |
+| Sentinel-1 archive staging | 5 min | newest unjudged date first (then the ones judged with older area files), within `scene-archive.staged-jobs` (1); a failed staging is tried again like a pass's; a date no tile reaches is given up |
 | Leases | 1 min | a lease that ran out puts its job back in the queue, or fails it after `max-attempts` (3) |
 | Sweep | 15 min | deletes raster bodies nothing references |
 
@@ -293,6 +327,7 @@ source of drought history is chosen yet.
 | `RIVER_RASTER_DIR` | raster bodies (`/var/lib/river-lifeline/rasters` in the container, on the `rasters` volume) |
 | `PIPELINE_ENABLED` | `false` leaves the whole pipeline out |
 | `PIPELINE_SCHEDULE` | `false` stops the recurring work; the worker API still answers |
+| `SCENE_ARCHIVE_FROM` | first day of the Sentinel-1 archive judged for the early warning (ISO date, e.g. `2015-01-01`); empty (the default) leaves the archive off |
 
 Other knobs are `river.pipeline.*` in `application.properties` (lease, attempts, staged jobs, intervals, addresses
 of the sources).

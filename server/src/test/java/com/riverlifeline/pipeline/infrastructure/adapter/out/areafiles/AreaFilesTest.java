@@ -26,10 +26,15 @@ class AreaFilesTest {
 
         assertThat(tefe.grid().width()).isEqualTo(5499);
         assertThat(tefe.grid().height()).isEqualTo(5527);
-        assertThat(tefe.communities()).hasSize(204);
-        assertThat(tefe.communities()).allMatch(c -> c.id().startsWith("osm"));
+        // Built by tools/area-data from the 2022 census, satellite buildings and OpenStreetMap
+        assertThat(tefe.communities()).hasSize(209);
+        assertThat(tefe.communities()).allMatch(c -> c.id().matches("geo-[0-9b-hjkmnp-z]{8}(-\\d+)?"));
+        assertThat(tefe.communities()).extracting(c -> c.id()).doesNotHaveDuplicates();
         assertThat(tefe.hub().name()).isEqualTo("Tefé");
         assertThat(tefe.gauge().code()).isEqualTo("12900001");
+        // Fonte Boa, Santo Antônio do Içá and Tabatinga, up the Solimões: the early warning's forecast reads them
+        assertThat(tefe.upstreamGauges()).extracting(g -> g.code()).containsExactly("12351000", "11500000", "10100000");
+        assertThat(tefe.gaugeStations()).extracting(g -> g.code()).startsWith("12900001");
         assertThat(tefe.method().safeWidthM()).isEqualTo(60);
         assertThat(tefe.method().speckle().filter()).isEqualTo("refined_lee");
         assertThat(tefe.method().speckle().windowM()).isEqualTo(60);
@@ -71,15 +76,23 @@ class AreaFilesTest {
                          "access_radius_m": 1000, "min_coverage": 0.8, "min_coverage_shown": 0.05, "water_db": -16,
                          "widths_m": [40], "safe_width_m": 60}""",
                 "bad.json", "{\"id\": \"bad\"}",
+                "badgauge.json", """
+                        {"id": "badgauge", "name": "B", "bbox": [10, 20, 10.1, 20.1], "step_deg": 0.01,
+                         "hub": {"name": "H", "lon": 10.05, "lat": 20.05, "radius_m": 500},
+                         "river": {"name": "R", "lon": 10.02, "lat": 20.02, "radius_m": 500},
+                         "access_radius_m": 1000, "min_coverage": 0.8, "water_db": -16,
+                         "widths_m": [40], "safe_width_m": 60, "upstream_gauges": [{"name": "U"}]}""",
                 "renamed.json", "{\"id\": \"other\"}");
         AreaFiles files = new AreaFiles(
                 ContractJson.mapper(),
-                List.of("bad.json", "good.json", "renamed.json"),
+                List.of("bad.json", "badgauge.json", "good.json", "renamed.json"),
                 name -> folder.get(name).getBytes(StandardCharsets.UTF_8));
 
         assertThat(files.all()).extracting(a -> a.id().value()).containsExactly("good");
         Area good = files.all().get(0);
         assertThat(good.gauge()).isNull();
+        assertThat(good.upstreamGauges()).isEmpty();
+        assertThat(good.gaugeStations()).isEmpty();
         assertThat(good.communities()).isEmpty();
         assertThat(good.hub().access().lon()).isEqualTo(10.06);
         assertThat(good.method().validFloorDb()).isEqualTo(-40);

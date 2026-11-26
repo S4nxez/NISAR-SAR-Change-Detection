@@ -4,10 +4,12 @@ import com.riverlifeline.pipeline.domain.model.area.AreaId;
 import com.riverlifeline.pipeline.domain.model.raster.RasterId;
 import com.riverlifeline.pipeline.domain.model.result.ChangeResult;
 import com.riverlifeline.pipeline.domain.model.result.Classification;
+import com.riverlifeline.pipeline.domain.model.result.CommunityClass;
 import com.riverlifeline.pipeline.domain.model.result.DroughtForecast;
 import com.riverlifeline.pipeline.domain.model.result.TrainedDroughtModel;
 import com.riverlifeline.pipeline.domain.model.source.DroughtModel;
 import java.time.Instant;
+import java.util.Map;
 import java.util.Optional;
 
 /** The results that are not a pass assessment. */
@@ -17,6 +19,9 @@ public interface ResultRepository {
 
     /** Replaces the area's whole-record classes and per-pass counts. */
     void saveClassification(Classification classification, Instant now);
+
+    /** The area's whole-record classes by community id; empty before the first classification. */
+    Map<String, CommunityClass> classes(AreaId area);
 
     void saveDroughtModel(TrainedDroughtModel trained, Instant now);
 

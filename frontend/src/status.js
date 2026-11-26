@@ -11,6 +11,18 @@ export const STATUSES = {
 /** The statuses, most serious first. */
 export const STATUS_ORDER = Object.keys(STATUSES).sort((a, b) => STATUSES[a].severity - STATUSES[b].severity);
 
+/** The mark of a route lost on this pass only: at risk until the next pass confirms it, but told apart on screen. */
+export const LOST_MARK = "lost";
+
+/**
+ * Everything drawn as a status: the statuses, and the loss still to confirm. That one is counted as at risk, as the
+ * API does, but it found no route: it looks like isolated, hollow.
+ */
+export const MARKS = {
+  ...STATUSES,
+  [LOST_MARK]: { label: "Lost, to confirm", shape: "frame", color: STATUSES.isolated.color, severity: 0.5 },
+};
+
 export const KIND_LABELS = {
   hub: "Hub",
   town: "Town",
@@ -25,10 +37,20 @@ export function statusOf(community) {
   return community.latest?.status ?? "no_data";
 }
 
-/** A route lost on this pass only: shown and counted as at risk until the next pass confirms it. */
-export function isUnconfirmedLoss(community) {
-  return community.latest?.reason === "no_route_unconfirmed";
+/** How an assessment is drawn: its status, or a loss still to confirm. */
+export function markOfAssessment(assessment) {
+  if (assessment?.status === "at_risk" && assessment.reason === "no_route_unconfirmed") return LOST_MARK;
+  return STATUSES[assessment?.status] ? assessment.status : "no_data";
 }
+
+/** How a community is drawn: as its latest assessment. */
+export const markOf = (community) => markOfAssessment(community.latest);
+
+/** A route lost on this pass only: counted as at risk until the next pass confirms it. */
+export const isUnconfirmedLoss = (community) => markOf(community) === LOST_MARK;
+
+/** Whether an assessment found a route to the hub. A loss still to confirm counts as at risk, but found none. */
+export const foundRoute = (assessment) => ["connected", "at_risk"].includes(markOfAssessment(assessment));
 
 /**
  * The most serious first (isolated, at risk, connected, no data), then the narrowest route, then by name. A missing

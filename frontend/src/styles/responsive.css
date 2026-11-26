@@ -4,25 +4,29 @@
   .scene {
     grid-template-columns: minmax(0, 1fr) 300px;
   }
-  .method-columns {
-    columns: 2;
-  }
 }
 
 @media (max-width: 900px) {
-  /* The mast stacks: the name, then the clock on its own full-width row */
+  /* The tab bar stacks: the brand and the switch, then the tabs on their own full-width row */
   .mast-title {
     padding: 52px 16px 20px;
   }
-  .mast-bar {
+  .tabs {
     grid-template-columns: 1fr auto;
-    padding: 12px 16px;
+    row-gap: 0;
+    padding: 8px 16px 0;
   }
-  .clock {
+  .tabs-track {
     grid-column: 1 / -1;
     grid-row: 2;
-    flex-wrap: wrap;
-    justify-content: center;
+    justify-self: center;
+  }
+  .tabs-end {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .tab {
+    padding: 0 14px;
   }
 
   /* One column: headline, map, its panels below it (no longer floating), then the list */
@@ -34,12 +38,7 @@
     display: block;
   }
   .headline {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "meta"
-      "title"
-      "sub";
-    padding: 18px 16px;
+    padding: 14px 16px;
   }
   .map-stage {
     display: flex;
@@ -51,13 +50,22 @@
     height: 58vh;
     min-height: 340px;
   }
-  .layers-panel,
-  .image-plate,
-  .map-key {
+  .clock,
+  .layers-panel {
     position: static;
     width: auto;
     max-width: none;
     max-height: none;
+  }
+  /* The clock, then the layers, above the map */
+  .clock {
+    order: -2;
+    justify-content: center;
+    padding: 8px 16px;
+    border-width: 0 0 1px;
+    border-radius: 0;
+    background: var(--deck);
+    backdrop-filter: none;
   }
   .layers-panel {
     order: -1;
@@ -66,25 +74,11 @@
     border-radius: 0;
     background: var(--deck);
   }
-  .layers-panel:has(.layers-toggle[aria-expanded="false"]) {
+  .layers-panel:has(.panel-toggle[aria-expanded="false"]) {
     width: auto;
   }
   .layer-controls {
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  }
-  .image-plate {
-    margin: 0;
-  }
-  .map-key {
-    margin: 0;
-    border-width: 1px 0 0;
-    border-radius: 0;
-  }
-  .map-key-list {
-    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  }
-  .leaflet-bottom.leaflet-left {
-    bottom: 0;
   }
   .roster {
     border-left: 0;
@@ -105,42 +99,9 @@
     padding-inline: 16px;
   }
 
-  .method {
-    padding: 24px 16px;
-  }
   .log-head {
     flex-direction: column;
     align-items: flex-start;
-  }
-  .desk {
-    grid-template-columns: 1fr;
-  }
-  .desk-ledger,
-  .desk-dossier {
-    padding: 24px 16px;
-  }
-  .desk-ledger {
-    border-right: 0;
-    border-bottom: 1px solid var(--rule);
-  }
-  .method-columns {
-    columns: 1;
-  }
-  .footer {
-    flex-direction: column;
-    padding: 18px 16px 24px;
-  }
-}
-
-@media (max-width: 480px) {
-  .mast-title {
-    padding-top: 44px;
-  }
-  .canopy {
-    height: 130px;
-  }
-  .clock-play {
-    flex-basis: 100%;
   }
 }
 

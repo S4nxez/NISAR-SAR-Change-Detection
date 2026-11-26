@@ -1,5 +1,5 @@
 // The mission clock: which pass a day shows, the complete passes either side of one, when NISAR is due back over the
-// area, and the "Situation on ‹ day › · Play record" controls. Passes are in the view model's order, oldest first.
+// area, and the "‹ day › · Play record" controls. Passes are in the view model's order, oldest first.
 import { addDays, daysBetween, escapeHtml, formatDay } from "../format.js";
 
 // NISAR repeats its ground track every 12 days: a track that covered the area comes back after multiples of it
@@ -64,6 +64,12 @@ export function expectedPasses(passes, today, repeatDays = NISAR_REPEAT_DAYS) {
  * The clock controls. `state`: `passes`, `passId`, `day` (the date field), `today` and `playing`. Handlers:
  * `onDay(day)`, `onStep(-1 | 1)` and `onPlay()`.
  */
+// Play record and pause, drawn in the button's colour
+const PLAY_ICON =
+  '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg>';
+const PAUSE_ICON =
+  '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 1.5h2.5v9H2.5zM7 1.5h2.5v9H7z" fill="currentColor"/></svg>';
+
 export function renderClock(container, { passes, passId, day, today, playing }, handlers) {
   const evaluated = selectablePasses(passes);
   const shown = evaluated.find((pass) => pass.id === passId)?.acquiredOn ?? day ?? today;
@@ -76,16 +82,16 @@ export function renderClock(container, { passes, passId, day, today, playing }, 
         `<option value="${escapeHtml(pass.acquiredOn)}"${pass.acquiredOn === shown ? " selected" : ""}>${escapeHtml(formatDay(pass.acquiredOn))}</option>`,
     )
     .join("");
+  const playLabel = playing ? "Pause" : "Play record";
   const hasBefore = neighbourPass(passes, passId, -1) !== null;
   const hasAfter = neighbourPass(passes, passId, 1) !== null;
   container.innerHTML = `
-    <span class="clock-label telemetry" id="clock-label">Situation on</span>
-    <div class="clock-day" role="group" aria-labelledby="clock-label">
+    <div class="clock-day" role="group" aria-label="Situation on">
       <button type="button" class="clock-step" data-step="-1" aria-label="Previous pass"${hasBefore ? "" : " disabled"}>‹</button>
       <select class="clock-date" aria-label="Day to show">${options}</select>
       <button type="button" class="clock-step" data-step="1" aria-label="Next pass"${hasAfter ? "" : " disabled"}>›</button>
     </div>
-    <button type="button" class="clock-play" aria-pressed="${playing}"${evaluated.length > 1 ? "" : " disabled"}>${playing ? "Pause" : "Play record"}</button>`;
+    <button type="button" class="clock-play" aria-pressed="${playing}" aria-label="${playLabel}" title="${playLabel}"${evaluated.length > 1 ? "" : " disabled"}>${playing ? PAUSE_ICON : PLAY_ICON}</button>`;
 
   container
     .querySelectorAll("[data-step]")

@@ -15,6 +15,7 @@ import com.riverlifeline.pipeline.application.service.OccurrenceService;
 import com.riverlifeline.pipeline.application.service.PipelineSettings;
 import com.riverlifeline.pipeline.application.service.PipelineTaskService;
 import com.riverlifeline.pipeline.application.service.RasterWriting;
+import com.riverlifeline.pipeline.application.service.SceneArchiveService;
 import com.riverlifeline.pipeline.application.service.StagingService;
 import com.riverlifeline.pipeline.application.service.WorkerJobService;
 import com.riverlifeline.pipeline.domain.model.area.AreaGrid;
@@ -53,6 +54,7 @@ public class PipelineHarness {
     public final PipelineFakes.Store store = new PipelineFakes.Store();
     public final PipelineFakes.Rasters rasters = new PipelineFakes.Rasters();
     public final PipelineFakes.Passes passes = new PipelineFakes.Passes();
+    public final PipelineFakes.Scenes scenes = new PipelineFakes.Scenes();
     public final PipelineFakes.Results results = new PipelineFakes.Results();
     public final PipelineFakes.Gauges gauges = new PipelineFakes.Gauges();
     public final PipelineFakes.Encoder encoder = new PipelineFakes.Encoder();
@@ -64,9 +66,12 @@ public class PipelineHarness {
     public final List<GranuleRef> found = new ArrayList<>();
     public final List<GaugeReading> readings = new ArrayList<>();
     public final List<LocalDate[]> gaugeCalls = new ArrayList<>();
+    public final List<String> gaugeStations = new ArrayList<>();
     public final List<WeatherDay> weatherDays = new ArrayList<>();
     public final PipelineSettings settings =
             new PipelineSettings(Duration.ofMinutes(15), 2, 2, Duration.ofHours(24), 30, Duration.ofMinutes(15));
+    public SceneArchiveService.Settings archiveSettings =
+            new SceneArchiveService.Settings(LocalDate.parse("2024-06-01"), 1);
 
     public final OccurrenceService occurrence;
     public final JobFactory factory;
@@ -80,17 +85,19 @@ public class PipelineHarness {
         rasters.jobs = jobs;
         passes.rasters = rasters;
         passes.jobs = jobs;
+        scenes.jobs = jobs;
         occurrence = new OccurrenceService(
                 occurrenceSource, rasters, new RasterWriting(store, rasters, clock, RasterRole.OCCURRENCE));
         factory = new JobFactory(jobs, encoder, passes, gauges, occurrence, settings, clock);
         followUps = new FollowUps(passes, factory);
-        housekeeping = new Housekeeping(jobs, passes, rasters, store, settings, clock);
+        housekeeping = new Housekeeping(jobs, passes, scenes, rasters, store, settings, clock);
         worker = new WorkerJobService(
                 jobs,
                 rasters,
                 store,
                 areas,
                 passes,
+                scenes,
                 results,
                 decoder,
                 followUps,
@@ -112,6 +119,7 @@ public class PipelineHarness {
         PassSearch search = bbox -> List.copyOf(found);
         GaugeSource gaugeSource = (station, from, to) -> {
             gaugeCalls.add(new LocalDate[] {from, to});
+            gaugeStations.add(station);
             return readings.stream()
                     .filter(r -> !r.day().isBefore(from) && !r.day().isAfter(to))
                     .toList();
@@ -120,7 +128,32 @@ public class PipelineHarness {
                 .filter(d -> !d.day().isBefore(from) && !d.day().isAfter(to))
                 .toList();
         tasks = new PipelineTaskService(
-                areas, search, passes, gaugeSource, gauges, weather, results, factory, staging, housekeeping, clock);
+                areas,
+                search,
+                passes,
+                gaugeSource,
+                gauges,
+                weather,
+                results,
+                factory,
+                staging,
+                archive(),
+                housekeeping,
+                clock);
+    }
+
+    /** The archive's service with the harness's ports and {@link #archiveSettings} as they are now. */
+    public SceneArchiveService archive() {
+        return new SceneArchiveService(
+                areas,
+                scenes,
+                jobs,
+                sentinel1,
+                factory,
+                new RasterWriting(store, rasters, clock, RasterRole.INPUT),
+                settings,
+                archiveSettings,
+                clock);
     }
 
     /** NISAR windows: a small float32 window per granule, HV on dual-polarisation ones; some granules miss. */
@@ -156,9 +189,10 @@ public class PipelineHarness {
         }
     }
 
-    /** Sentinel-1 scenes on given dates; a scene whose id starts with "off" misses the area. */
+    /** Sentinel-1 scenes on given dates; a scene whose id starts with "off" misses the area, a broken one fails. */
     public static class FakeSentinel1 implements Sentinel1Scenes {
         public final List<Scene> scenes = new ArrayList<>();
+        public final Set<String> broken = new HashSet<>();
         public final List<LocalDate[]> searches = new ArrayList<>();
         public RuntimeException fail;
 
@@ -177,6 +211,9 @@ public class PipelineHarness {
         public Optional<RasterRef> read(Scene scene, AreaGrid grid, RasterSink sink) throws IOException {
             if (scene.id().startsWith("off")) {
                 return Optional.empty();
+            }
+            if (broken.contains(scene.id())) {
+                throw new IOException("the tile of " + scene.id() + " could not be read");
             }
             RasterMeta meta = new RasterMeta(
                     2,

@@ -37,7 +37,8 @@ def test_layers_only_depend_inwards(layer):
 
 
 def test_the_domain_has_no_third_party_dependencies():
-    allowed = {"dataclasses", "datetime", "enum", "pathlib", "typing", "worker", "__future__"}
+    # The standard library's plain building blocks only (math: the arithmetic of observed_thresholds)
+    allowed = {"dataclasses", "datetime", "enum", "math", "pathlib", "typing", "worker", "__future__"}
     for module in (PACKAGE / "domain").rglob("*.py"):
         for node in ast.walk(ast.parse(module.read_text())):
             if isinstance(node, ast.ImportFrom) and node.module:

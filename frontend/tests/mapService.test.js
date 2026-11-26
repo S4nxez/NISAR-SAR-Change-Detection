@@ -2,17 +2,19 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { community, installLeaflet } from "./helpers/browser.js";
 import {
+  BASEMAP_CREDITS,
   SATELLITE_URL,
   createMap,
   imagesAreSharp,
   markerSize,
-  tileUrl,
+  TILE_URL,
   tooltipFor,
 } from "../src/services/mapService.js";
 
 const leaflet = installLeaflet({ zoom: 9 });
 const selected = [];
 const imageErrors = [];
+let closedCards = 0;
 const area = {
   id: "tefe",
   name: "Tefé",
@@ -48,8 +50,8 @@ const controls = await createMap({
   hub,
   communities,
   onSelect: (id) => selected.push(id),
-  theme: "light",
   onImageError: (id) => imageErrors.push(id),
+  onCardClose: () => (closedCards += 1),
 });
 const communityMarkers = [...leaflet.markers];
 const hubMarker = leaflet.hub;
@@ -82,8 +84,9 @@ test("draws the map in #map, framed on the area's bounds once laid out, wheel zo
   assert.equal(leaflet.invalidated, true);
 });
 
-test("keeps the zoom buttons bottom left, above the image plate", () => {
-  assert.deepEqual(leaflet.zoomControl, { position: "bottomleft" });
+test("has no zoom buttons: the wheel, a pinch and the keyboard zoom it", () => {
+  assert.equal(leaflet.options.zoomControl, false);
+  assert.equal(leaflet.options.scrollWheelZoom, true);
 });
 
 test("the radar images get their own pane, between the basemap and the markers", () => {
@@ -99,26 +102,17 @@ test("the watched area is drawn as a sensor footprint: its circle, dashed, never
   assert.equal(circle.options.interactive, false);
 });
 
-test("starts on the CARTO day map (Voyager) with the API key, keeping its attribution", () => {
+test("starts on CARTO's night map (Dark Matter) with the API key, keeping its attribution", () => {
   const [tiles] = leaflet.tiles;
-  assert.equal(tiles.url, tileUrl("light"));
-  assert.match(tiles.url, /^https:\/\/\{s\}\.basemaps\.cartocdn\.com\/rastertiles\/voyager\/.*\.png\?key=cb1_\w+$/);
+  assert.equal(tiles.url, TILE_URL);
+  assert.match(tiles.url, /^https:\/\/\{s\}\.basemaps\.cartocdn\.com\/dark_all\/.*\.png\?key=cb1_\w+$/);
   assert.match(tiles.options.attribution, /OpenStreetMap.*CARTO/);
 });
 
-test("tileUrl gives Dark Matter for the dark theme and the day map for anything else", () => {
-  assert.match(tileUrl("dark"), /basemaps\.cartocdn\.com\/dark_all\/.*\?key=cb1_/);
-  assert.equal(tileUrl("sepia"), tileUrl("light"));
-});
-
-test("setTheme switches the basemap between day and night", () => {
-  const [tiles] = leaflet.tiles;
-
-  controls.setTheme("dark");
-  assert.equal(tiles.url, tileUrl("dark"));
-
-  controls.setTheme("light");
-  assert.equal(tiles.url, tileUrl("light"));
+test("no attribution bar over the map: the credits are given for the layers panel to show", () => {
+  assert.equal(leaflet.options.attributionControl, false);
+  assert.match(BASEMAP_CREDITS.map, /openstreetmap\.org\/copyright.*carto\.com/);
+  assert.match(BASEMAP_CREDITS.satellite, /EOX/);
 });
 
 test("the hub is a white diamond above everything, named as where routes are traced to", () => {
@@ -153,6 +147,10 @@ test("a community's tooltip names it, its status and its route's narrowest point
     tooltipFor(community({ name: "<i>x</i>", latest: { routeWidthM: null } })),
     "<b>&lt;i&gt;x&lt;/i&gt;</b> · At risk",
   );
+  assert.equal(
+    tooltipFor(community({ name: "x", latest: { reason: "no_route_unconfirmed", routeWidthM: null } })),
+    "<b>x</b> · Lost, to confirm",
+  );
 });
 
 test("clicking a community marker reports it", () => {
@@ -161,11 +159,10 @@ test("clicking a community marker reports it", () => {
   assert.deepEqual(selected, ["alvaraes"]);
 });
 
-test("selectCommunity rings it, raises it, flies to it at zoom 12 or more and opens its tooltip", () => {
+test("selectCommunity rings it, raises it and flies to it at zoom 12 or more", () => {
   controls.selectCommunity("uarini");
 
   assert.deepEqual(leaflet.flights.at(-1), { latLng: [-2.99, -65.113], zoom: 12 });
-  assert.equal(communityMarkers[1].tooltipOpen, true);
   assert.match(communityMarkers[1].options.icon.className, /is-selected/);
   assert.ok(communityMarkers[1].options.zIndexOffset > communityMarkers[0].options.zIndexOffset);
 
@@ -184,6 +181,109 @@ test("selectCommunity ignores unknown ids, the hub included", () => {
   controls.selectCommunity("atlantis");
 
   assert.equal(leaflet.flights.length, flights);
+});
+
+test("showCard opens the community's card next to it, clear of the panels, and redraws it in place", () => {
+  const content = { remove() {} };
+  controls.showCard("alvaraes", content);
+
+  const { popup } = leaflet;
+  assert.equal(popup.open, true);
+  assert.deepEqual(popup.latLng, [-3.221, -64.804]);
+  assert.equal(popup.content, content);
+  assert.equal(popup.options.className, "dossier-popup");
+  // Below the clock and the layers, and never taller than the map
+  assert.ok(popup.options.autoPanPaddingTopLeft[1] >= 60);
+  assert.ok(popup.options.maxHeight < leaflet.size.y);
+
+  const other = { remove() {} };
+  controls.showCard("uarini", other);
+  assert.deepEqual(popup.latLng, [-2.99, -65.113]);
+  assert.equal(popup.content, other);
+  assert.equal(closedCards, 0);
+});
+
+test("on a phone the card is as wide as the map allows, and keeps clear of its edges only", () => {
+  const wide = leaflet.size;
+  leaflet.size = { x: 340, y: 250 };
+  leaflet.mapHandlers.resize();
+
+  const { options } = leaflet.popup;
+  assert.equal(options.maxWidth, 260);
+  assert.equal(options.autoPanPaddingTopLeft[1], options.autoPanPaddingTopLeft[0]);
+  assert.ok(options.maxHeight >= 140);
+
+  // In a hidden tab the map has no size: the card stays as it is
+  leaflet.size = { x: 0, y: 0 };
+  leaflet.mapHandlers.resize();
+  assert.equal(options.maxWidth, 260);
+  leaflet.size = wide;
+  leaflet.mapHandlers.resize();
+  assert.equal(options.maxWidth, 320);
+});
+
+test("closing the card on the map is reported, once the click that closed it is over", async () => {
+  controls.showCard("uarini", { remove() {} });
+  leaflet.popup.close();
+  assert.equal(closedCards, 0);
+  await Promise.resolve();
+  assert.equal(closedCards, 1);
+
+  // Hiding it from the page is not the user closing it
+  controls.showCard("uarini", { remove() {} });
+  controls.hideCard();
+  await Promise.resolve();
+  assert.equal(leaflet.popup.open, false);
+  assert.equal(closedCards, 1);
+});
+
+test("a click on another marker closes the open card and opens its own, without reporting a close", async () => {
+  controls.showCard("uarini", { remove() {} });
+  // As Leaflet does it: the click closes the popup, then reaches the marker, and the page shows its card
+  leaflet.popup.close();
+  controls.showCard("nogueira", { remove() {} });
+  await Promise.resolve();
+
+  assert.equal(closedCards, 1);
+  assert.equal(leaflet.popup.open, true);
+  assert.deepEqual(leaflet.popup.latLng, [-3.295, -64.86]);
+  controls.hideCard();
+});
+
+test("the card waits for the map to arrive, unless the user picks on the map meanwhile", () => {
+  leaflet.holdFlights = true;
+  controls.selectCommunity("uarini");
+  controls.showCard("uarini", { remove() {} });
+  assert.equal(leaflet.popup.open, false);
+  leaflet.land();
+  assert.equal(leaflet.popup.open, true);
+  controls.hideCard();
+
+  controls.selectCommunity("uarini");
+  controls.selectCommunity("nogueira", { fly: false });
+  controls.showCard("nogueira", { remove() {} });
+  assert.equal(leaflet.popup.open, true);
+  assert.deepEqual(leaflet.popup.latLng, [-3.295, -64.86]);
+  leaflet.holdFlights = false;
+  leaflet.land();
+  controls.hideCard();
+});
+
+test("a card whose community is filtered out closes and is reported; an unknown community has none", () => {
+  const before = closedCards;
+  controls.showCard("uarini", { remove() {} });
+  controls.setVisibleIds(["uarini", "nogueira"]);
+  assert.equal(leaflet.popup.open, true);
+
+  controls.setVisibleIds(["nogueira"]);
+  assert.equal(leaflet.popup.open, false);
+  assert.equal(closedCards, before + 1);
+
+  controls.showCard("uarini", { remove() {} });
+  assert.equal(leaflet.popup.open, false, "still filtered out");
+  controls.setVisibleIds(null);
+  controls.showCard("atlantis", { remove() {} });
+  assert.equal(leaflet.popup.open, false);
 });
 
 test("setVisibleIds shows only those communities, and all of them back with null", () => {
@@ -249,8 +349,7 @@ test("images turn crisp once one of their pixels covers a screen pixel", () => {
   leaflet.zoomTo(9);
 });
 
-test("the satellite basemap replaces the map tiles, and the map comes back in the current theme", () => {
-  controls.setTheme("dark");
+test("the satellite basemap replaces the map tiles, and the night map comes back", () => {
   controls.setBasemap("satellite");
   const satellite = leaflet.tiles.at(-1);
   assert.equal(satellite.url, SATELLITE_URL);
@@ -259,8 +358,7 @@ test("the satellite basemap replaces the map tiles, and the map comes back in th
 
   controls.setBasemap("map");
   assert.equal(satellite.removed, true);
-  assert.equal(leaflet.tiles.at(-1).url, tileUrl("dark"));
-  controls.setTheme("light");
+  assert.equal(leaflet.tiles.at(-1).url, TILE_URL);
 });
 
 test("setCommunities redraws the markers for another pass", () => {
@@ -275,7 +373,7 @@ test("setCommunities redraws the markers for another pass", () => {
 });
 
 // Swaps the map's tiles for good, so it comes after the basemap tests
-test("when CARTO refuses a tile it falls back to OpenStreetMap once, which the dark theme then darkens with CSS", () => {
+test("when CARTO refuses a tile it falls back to OpenStreetMap once, which CSS darkens to the page's night", () => {
   const carto = leaflet.tiles.at(-1);
   const warn = console.warn;
   console.warn = () => {};
@@ -291,9 +389,6 @@ test("when CARTO refuses a tile it falls back to OpenStreetMap once, which the d
   assert.equal(osm.url, "https://tile.openstreetmap.org/{z}/{x}/{y}.png");
   assert.match(osm.options.attribution, /OpenStreetMap/);
   assert.ok(leaflet.containerClasses.has("map-fallback"));
-
-  controls.setTheme("dark");
-  assert.equal(osm.url, "https://tile.openstreetmap.org/{z}/{x}/{y}.png");
 
   // The satellite photo needs no darkening; back on the map, OpenStreetMap is still the one used
   controls.setBasemap("satellite");
@@ -344,4 +439,14 @@ test("without bounds the map frames every place, and a single place by its centr
     onSelect: () => {},
   });
   assert.deepEqual(lone.view, { center: [-3.295, -64.86], zoom: 9 });
+});
+
+test("refreshSize has Leaflet measure the map again, after its tab was hidden", async () => {
+  const fresh = installLeaflet();
+  const map = await createMap({ area, hub, communities, onSelect: () => {} });
+  fresh.invalidated = false;
+
+  map.refreshSize();
+
+  assert.equal(fresh.invalidated, true);
 });

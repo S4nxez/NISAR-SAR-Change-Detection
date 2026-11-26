@@ -11,6 +11,12 @@ public interface PipelineTasks {
     /** Reads the inputs of the next passes to assess and queues their jobs, within the staging budget. */
     void stageAssessments();
 
+    /** Searches the Sentinel-1 archive over every area and records the dates not seen before. */
+    void discoverScenes();
+
+    /** Reads the tiles of the next archive dates to judge and queues their jobs, within the archive's budget. */
+    void stageScenes();
+
     /** Queues a re-evaluation of every pass judged with an earlier version of its area file. */
     void queueReevaluations();
 

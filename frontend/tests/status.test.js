@@ -2,12 +2,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { community } from "./helpers/browser.js";
 import {
+  MARKS,
   STATUSES,
   STATUS_ORDER,
   bySeverity,
   countByStatus,
   isUnconfirmedLoss,
   latestKnown,
+  markOf,
   statusOf,
 } from "../src/status.js";
 
@@ -43,6 +45,19 @@ test("a route lost on this pass only is an unconfirmed loss", () => {
   assert.equal(isUnconfirmedLoss(community({ latest: { status: "at_risk", reason: "no_route_unconfirmed" } })), true);
   assert.equal(isUnconfirmedLoss(community({ latest: { status: "at_risk", reason: "narrow_route" } })), false);
   assert.equal(isUnconfirmedLoss(community({ latest: null })), false);
+});
+
+test("a loss still to confirm is drawn as its own mark, told apart from at risk and from isolated", () => {
+  const lost = community({ latest: { status: "at_risk", reason: "no_route_unconfirmed" } });
+  assert.equal(statusOf(lost), "at_risk");
+  assert.equal(markOf(lost), "lost");
+  assert.equal(markOf(community({ latest: { status: "at_risk", reason: "narrow_route" } })), "at_risk");
+  assert.equal(markOf(community({ latest: { status: "isolated", reason: "no_route_confirmed" } })), "isolated");
+  assert.equal(markOf(community({ latest: null })), "no_data");
+
+  const shapes = Object.values(MARKS).map((mark) => mark.shape);
+  assert.equal(new Set(shapes).size, shapes.length);
+  assert.ok(MARKS.isolated.severity < MARKS.lost.severity && MARKS.lost.severity < MARKS.at_risk.severity);
 });
 
 test("counts the communities in each status", () => {

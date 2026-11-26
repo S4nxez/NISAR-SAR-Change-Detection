@@ -67,16 +67,16 @@ def request(**changes) -> EarlyWarningRequest:
     return EarlyWarningRequest(**fields)
 
 
-def build(req=None):
-    river, forecaster = FakeRiver(), FakeForecaster()
+def build(req=None, forecaster=None, baselines=None):
+    river, forecaster = FakeRiver(), forecaster or FakeForecaster()
     clock = lambda: datetime(2026, 11, 15, 12, tzinfo=UTC)  # noqa: E731
-    return BuildEarlyWarning(river, forecaster, clock).execute(req or request()), river, forecaster
+    return BuildEarlyWarning(river, forecaster, clock, baselines).execute(req or request()), river, forecaster
 
 
 def test_the_document_has_the_shape_of_the_contract():
     doc, _, _ = build()
 
-    assert doc["schema_version"] == "1.0.0" and doc["experimental"] is True
+    assert doc["schema_version"] == "1.2.0" and doc["experimental"] is True
     assert doc["aoi_id"] == "tefe" and doc["issued_at"] == "2026-09-01"
     assert doc["generated_at"] == "2026-11-15T12:00:00Z"
     assert doc["gauge"] == {"station_code": "12900001", "datum_note": "current datum"}
@@ -135,3 +135,131 @@ def test_without_classes_every_judged_community_is_monitored():
     doc, _, _ = build(request(classes={}))
 
     assert {c["community_id"] for c in doc["communities"] if c["warnings"]} == {"near", "far"}
+
+
+def test_without_observations_the_levels_are_the_twins_with_a_range_around_them():
+    doc, _, _ = build(request(passes=()))
+
+    near = next(c for c in doc["communities"] if c["community_id"] == "near")
+    assert (near["at_risk_below_cm"], near["isolated_below_cm"]) == (950.0, 850.0)
+    assert near["twin"] == {"at_risk_below_cm": 950.0, "isolated_below_cm": 850.0}
+    low, high = near["isolated_below_range_cm"]
+    assert low < 850.0 < high
+    assert near["observations"] == {"nisar": 0, "sentinel1": 0}
+    thresholds = doc["method"]["thresholds"]
+    assert thresholds["prior"] == "river_twin" and thresholds["prior_sd_cm"] == 100.0
+    assert thresholds["observations"] == {"nisar": 0, "sentinel1": 0}
+
+
+def scenes(*days_and_statuses, sensor="sentinel1"):
+    return tuple(ObservedPass(f"{sensor}-{day}", day, statuses, sensor=sensor) for day, statuses in days_and_statuses)
+
+
+def test_observations_before_the_issue_move_the_levels_away_from_the_twin():
+    # The twin cuts "far" off below 500 cm; NISAR saw it connected at 950 cm (p1, Aug 20), then cut off at 940, 925
+    # and 910 cm (Aug 22, 25, 28)
+    days = [date(2026, 8, 22) + timedelta(days=3 * k) for k in range(3)]
+    seen = scenes(*((day, {"far": "isolated"}) for day in days), sensor="nisar")
+    doc, _, _ = build(request(passes=(*request().passes, *seen), prior_sd_cm=200.0))
+
+    far = next(c for c in doc["communities"] if c["community_id"] == "far")
+    assert 940.0 <= far["isolated_below_cm"] < 950.0
+    assert far["twin"]["isolated_below_cm"] == 500.0
+    assert far["observations"] == {"nisar": 4, "sentinel1": 0}  # p2 (Sep 10) is after the issue: not counted
+    assert far["warnings"][0]["p_isolated"] > 0.9
+    assert doc["method"]["thresholds"]["prior_sd_learnt"] is False
+
+
+def test_a_few_sentinel1_scenes_weigh_less_than_a_twin_far_from_them():
+    days = [date(2026, 8, 22) + timedelta(days=3 * k) for k in range(3)]
+    s1 = scenes(*((day, {"far": "isolated"}) for day in days))
+    nisar = scenes(*((day, {"far": "isolated"}) for day in days), sensor="nisar")
+
+    def far_cutoff(extra):
+        doc, _, _ = build(request(passes=(*request().passes, *extra), prior_sd_cm=200.0))
+        return next(c for c in doc["communities"] if c["community_id"] == "far")["isolated_below_cm"]
+
+    assert far_cutoff(()) < far_cutoff(s1) < far_cutoff(nisar)
+
+
+def test_a_hindcast_issue_never_sees_the_observations_made_after_it():
+    # Seen cut off at 945, 940 and 935 cm on Aug 21-23 (before the Sep 1 issue, after the Aug 1 and Aug 15 ones)
+    late = scenes(*((date(2026, 8, 21 + k), {"far": "isolated"}) for k in range(3)), sensor="nisar")
+    doc, _, _ = build(request(passes=(*request().passes, *late), prior_sd_cm=200.0))
+
+    alone, _, _ = build(request(prior_sd_cm=200.0))
+
+    predicted, twin_only = doc["hindcast"]["predicted_cutoffs"], alone["hindcast"]["predicted_cutoffs"]
+    assert predicted["2026-08-01"] == twin_only["2026-08-01"]
+    assert predicted["2026-08-15"] == twin_only["2026-08-15"]
+    assert predicted["2026-09-01"]["far"] == "2026-09-02"  # 885 cm on Sep 2, under the 935 cm it was seen cut off at
+    assert twin_only["2026-09-01"]["far"] > "2026-11-01"  # the twin alone: below 500 cm, in November
+
+
+def test_only_the_nisar_passes_are_the_hindcast_truth():
+    s1_isolated = scenes((date(2026, 9, 5), {"far": "isolated"}))
+    doc, _, _ = build(request(passes=(*request().passes, *s1_isolated)))
+
+    assert [c["community_id"] for c in doc["hindcast"]["communities"]] == ["near"]
+    assert doc["hindcast"]["summary"]["passes"] == 2
+
+
+def test_the_levels_are_checked_on_observations_they_were_not_fitted_on():
+    s1 = scenes((date(2026, 9, 12), {"near": "isolated", "far": "connected"}))
+    doc, _, _ = build(request(passes=(*request().passes, *s1)))
+
+    held = doc["validation"]["threshold_confusion"]
+    assert sum(sum(row.values()) for row in held["observed_vs_predicted"].values()) == 6
+    assert set(held["agreement_by_sensor"]) == {"nisar", "sentinel1"}
+    assert doc["validation"]["status_confusion"]["agreement_by_sensor"]["sentinel1"] == 1.0
+    assert [p["sensor"] for p in doc["validation"]["passes"]] == ["nisar", "nisar", "sentinel1"]
+
+
+class TailedForecaster(FakeForecaster):
+    """Gives the 5 and 95 % quantiles too, and says which upstream gauges it reads."""
+
+    name = "tailed"
+    upstream_stations = ("12351000",)
+
+    def uses_upstream(self, issued):
+        return False
+
+    def forecast(self, issued, horizon_days):
+        return [
+            LevelQuantiles(q.day, q.p10_cm, q.p50_cm, q.p90_cm, p05_cm=q.p10_cm - 20, p95_cm=q.p90_cm + 20)
+            for q in super().forecast(issued, horizon_days)
+        ]
+
+
+def test_the_level_forecast_gives_its_tails_and_names_its_model():
+    doc, _, _ = build(forecaster=TailedForecaster())
+
+    first = doc["level_forecast"][0]
+    assert first["p05_cm"] == first["p10_cm"] - 20 and first["p95_cm"] == first["p90_cm"] + 20
+    assert doc["method"]["level_forecast"] == {
+        "model": "tailed",
+        "upstream_stations": ["12351000"],
+        "upstream_on_issue": False,
+    }
+    plain, _, _ = build()
+    assert "p05_cm" not in plain["level_forecast"][0]
+    assert plain["method"]["level_forecast"] == {"model": "FakeForecaster"}
+
+
+def test_without_a_window_there_is_no_long_hindcast():
+    doc, _, _ = build()
+
+    assert doc["level_hindcast"] is None
+
+
+def test_the_long_hindcast_scores_the_forecast_and_its_baselines_on_the_communities_cutoff_levels():
+    window = request(level_hindcast=(date(2026, 7, 5), date(2026, 8, 20)), level_hindcast_every_days=5)
+
+    doc, _, _ = build(window, forecaster=TailedForecaster(), baselines={"persistence": FakeForecaster()})
+
+    hindcast = doc["level_hindcast"]
+    cutoffs = sorted(c["isolated_below_cm"] for c in doc["communities"] if c["isolated_below_cm"] is not None)
+    assert hindcast["levels_cm"] == cutoffs
+    assert set(hindcast["models"]) == {"tailed", "persistence"}
+    assert hindcast["issues"] == {"first": "2026-07-05", "last": "2026-08-20", "every_days": 5, "count": 10}
+    assert hindcast["models"]["tailed"]["issues"] == 10

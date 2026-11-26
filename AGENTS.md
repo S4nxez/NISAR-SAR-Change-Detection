@@ -13,21 +13,31 @@ comments. No Spanish or any other language, even when you are being instructed i
 - A change to behavior comes with unit tests in the same pull request: new code gets new tests, changed code gets
   updated tests, and a bug fix gets a test that fails without the fix.
 - CI enforces it on pull requests (`scripts/check-tests-changed.sh`): changes to `server/src/main/java` require changes
-  to `server/src/test/java`, changes to `frontend/src/**/*.js` require changes to `frontend/tests`, and changes to
-  `worker/src` require changes to `worker/tests`.
+  to `server/src/test/java`, changes to `frontend/src/**/*.js` require changes to `frontend/tests`, changes to
+  `worker/src` require changes to `worker/tests`, and changes to `tools/area-data/src` require changes to
+  `tools/area-data/tests`.
+  `worker/src` require changes to `worker/tests`, and changes to `tools/benchmark/src` require changes to
+  `tools/benchmark/tests`.
 - Backend: JUnit 5, Mockito and AssertJ in `server/src/test/java`, mirroring the main packages. Unit tests never need a
   database. Run `mvn -f server/pom.xml test`.
 - Frontend: `node:test` and jsdom in `frontend/tests/*.test.js`. Browser globals (Leaflet's `L`, `fetch`) are
   faked. Run `npm --prefix frontend test`.
 - Worker: pytest in `worker/tests`, with the in-memory fakes of `worker/tests/fakes.py` for the ports. Run `pytest` in
   `worker/` (setup in `worker/README.md`).
+- Area data tool (`tools/area-data/`, offline checks of the area files against the census, not part of the running
+  system): pytest in `tools/area-data/tests`, no network. Run `pytest` in `tools/area-data/`.
+- Benchmark tool (`tools/benchmark/`, the offline accuracy exam of the worker, not part of the running system): pytest
+  in `tools/benchmark/tests`, no network and no cache of real data. Run `pytest` in `tools/benchmark/` (setup in its
+  `README.md`). A change to the method (`worker/src/worker/adapters/imaging`, the area files) is judged by running the
+  exam before and after it (`docs/river-monitor-benchmark.md`).
 - Deployment tools: the shell tests `tools/ci/test-rollback.sh` and `tools/ci/test-preview.sh` (fake `podman`, no
   container runs) cover `tools/ci/rollback.sh` and `tools/ci/preview.sh`. Run them after changing those scripts.
 - All tests pass before you push.
 
 ## Formatting
 
-Prettier formats `frontend/`, Spotless with palantir-java-format formats `server/`, Ruff formats and lints `worker/`.
+Prettier formats `frontend/`, Spotless with palantir-java-format formats `server/`, Ruff formats and lints `worker/` and `tools/area-data/`.
+Prettier formats `frontend/`, Spotless with palantir-java-format formats `server/`, Ruff formats and lints `worker/` and `tools/benchmark/`.
 The pre-commit hook applies them (enable it once per clone with `npm --prefix frontend install`). Don't reformat code unrelated to your change.
 
 ## Architecture

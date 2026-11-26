@@ -24,6 +24,8 @@ require() {
 require Backend '^server/src/main/java/' '^server/src/test/java/'
 require Frontend '^frontend/src/.*\.js$' '^frontend/tests/'
 require Worker '^worker/src/.*\.py$' '^worker/tests/'
+require 'Area data tool' '^tools/area-data/src/.*\.py$' '^tools/area-data/tests/'
+require 'Benchmark tool' '^tools/benchmark/src/.*\.py$' '^tools/benchmark/tests/'
 
 if [[ "$failed" -eq 0 ]]; then echo "OK: code changes come with test changes"; fi
 exit "$failed"

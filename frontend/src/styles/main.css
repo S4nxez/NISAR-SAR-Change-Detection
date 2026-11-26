@@ -1,61 +1,103 @@
-/* Base, theme and mast. The page reads like a mission control room: night colours, telemetry labels in mono capitals,
-   1px rules between bands. A canopy of leaves hangs over the mast: the forest the rivers run through. */
+/* Base and mast. The page is the river seen from orbit: the black water of the lake as its ground, the sediment of the
+   Solimões as its one accent (the tab line, the river level, the links). One family, IBM Plex: Sans for the words, Mono
+   for the figures, Condensed for the name and the counts. The masthead is Tefé drawn from orbit at night, in these
+   colours. */
 
-:root,
-:root[data-theme="dark"] {
+:root {
   color-scheme: dark;
-  --night: #0b1222;
-  --deck: #101a2e;
-  --deck-2: #16233b;
-  --rule: #24324d;
-  --rule-soft: rgb(36 50 77 / 0.65);
-  --star: #e6eaf2;
-  --dust: #8d98b0;
-  --faint: #5d6a86;
-  --connected: #7dd3b0;
-  --at-risk: #f2b544;
-  --isolated: #ff6b5b;
-  --water: #3d8bff;
-  --gauge: #b6c3ff;
-  --on-gauge: #0b1222;
+  --night: #0d1316;
+  --deck: #141c20;
+  --deck-2: #1c272d;
+  --rule: #2a3940;
+  --rule-soft: rgb(42 57 64 / 0.7);
+  --star: #e8ebe6;
+  --dust: #96a4a7;
+  --faint: #62737a;
+  --connected: #74c69d;
+  --at-risk: #e9b44c;
+  --isolated: #ef6f5e;
+  --water: #4c8fd6;
+  --gauge: #d9a680;
+  --on-gauge: #1b130d;
   --selected: #ffffff;
-  --panel: rgb(16 26 46 / 0.92);
-  --panel-2: rgb(11 18 34 / 0.88);
-  --canopy-a: #173a2b;
-  --canopy-b: #10281f;
-  --canopy-vein: #1f4a36;
-  --display: "Saira Stencil One", "Martian Mono", sans-serif;
-  --text: "Atkinson Hyperlegible", system-ui, sans-serif;
-  --mono: "Martian Mono", ui-monospace, monospace;
-}
-
-/* Day: the same room in daylight, on pale leaf paper; status colours darkened to read on it */
-:root[data-theme="light"] {
-  color-scheme: light;
-  --night: #f1f4ec;
-  --deck: #fafbf6;
-  --deck-2: #e4ebdf;
-  --rule: #c7d1c2;
-  --rule-soft: rgb(199 209 194 / 0.7);
-  --star: #13201a;
-  --dust: #4b5c52;
-  --faint: #7d8b83;
-  --connected: #1e8a62;
-  --at-risk: #a86d0f;
-  --isolated: #cf3f35;
-  --water: #1f6fe0;
-  --gauge: #4651b0;
-  --on-gauge: #ffffff;
-  --selected: #13201a;
-  --panel: rgb(250 251 246 / 0.94);
-  --panel-2: rgb(241 244 236 / 0.92);
-  --canopy-a: #a9cdaf;
-  --canopy-b: #8cb996;
-  --canopy-vein: #c3dec6;
+  --panel: rgb(20 28 32 / 0.93);
+  --panel-2: rgb(13 19 22 / 0.9);
+  --display: "IBM Plex Sans Condensed", "IBM Plex Sans", sans-serif;
+  --text: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  /* Lake Tefé and the Solimões from orbit at night, a vector drawing in the tokens above: the forest and the várzea in
+     the page's greys, the river in the sediment of --gauge, the lake in black water edged with --water, the lights of
+     Tefé and of the riverside communities. Used in this file only, where the URL resolves. */
+  --cover: url("../../public/images/lake-tefe.svg");
 }
 
 * {
   box-sizing: border-box;
+}
+
+/* When the forecast expects a cut-off, in the map's own colours and with their meaning: red when the route is about
+   to go, amber while it is close, softening as it recedes, grey when far off and green when it holds. Built on the
+   theme's tokens, so each theme gets its own shades. The red is the map's with a quarter of the page's grey in it: a
+   whole list of it at full strength glares, where the map only shows it as small glyphs. */
+:root {
+  --when-week: color-mix(in srgb, var(--isolated) 75%, var(--dust));
+  --when-fortnight: var(--at-risk);
+  --when-month: color-mix(in srgb, var(--at-risk) 55%, var(--faint));
+  --when-later: var(--dust);
+  --when-none: var(--connected);
+}
+
+/* Scrollbars: a thin pill in the gauge's colour (the same as the tab line) on no track at all, so the page and its
+   lists scroll like instruments of the room rather than the system's grey bars. Brighter over the area it scrolls. */
+
+:root {
+  --scroll-thumb: color-mix(in srgb, var(--gauge) 30%, transparent);
+  --scroll-thumb-hover: color-mix(in srgb, var(--gauge) 70%, transparent);
+}
+
+/* Chromium and Safari: full control of the shape. The transparent border insets the pill from the edge. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+  background: transparent;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: var(--scroll-thumb) padding-box;
+}
+
+:not(html):hover::-webkit-scrollbar-thumb {
+  background-color: var(--scroll-thumb-hover);
+}
+
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  border-width: 2px;
+  background-color: var(--gauge);
+}
+
+/* Firefox, which has no ::-webkit-scrollbar: the standard properties. Only there, since Chromium ignores the
+   pseudo-elements above on any element that sets them. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-thumb) transparent;
+  }
+
+  :not(html):hover {
+    scrollbar-color: var(--scroll-thumb-hover) transparent;
+  }
 }
 
 html {
@@ -67,7 +109,8 @@ body {
   margin: 0;
   background: var(--night);
   color: var(--star);
-  font: 15px/1.55 var(--text);
+  font: 15px/1.5 var(--text);
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -87,20 +130,26 @@ a {
   outline-offset: 2px;
 }
 
+/* The parts the browser draws take the page's colours too */
+::selection {
+  background: color-mix(in srgb, var(--gauge) 45%, transparent);
+  color: var(--selected);
+}
+
+input {
+  caret-color: var(--gauge);
+}
+
 .telemetry {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  font-weight: 400;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font: 500 11.5px/1.35 var(--text);
+  letter-spacing: 0.01em;
   color: var(--dust);
 }
 
 .section-title {
   margin: 0;
-  font: 700 13px/1.3 var(--mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font: 600 14.5px/1.3 var(--text);
+  letter-spacing: 0.01em;
   color: var(--star);
 }
 
@@ -130,75 +179,50 @@ a {
   left: 16px;
 }
 
-/* Mast: the name, large and centred under the canopy, then the mission clock */
+/* Mast: the name, centred on the drawing */
 
+/* Not clipped: on scrolling, the wordmark travels out of it into the tab bar (src/components/mastScroll.js) */
 .mast {
   position: relative;
-  overflow: hidden;
   border-bottom: 1px solid var(--rule);
+  background: #1a2730 var(--cover) center 43% / cover no-repeat;
 }
 
-.canopy {
+/* A shade over the drawing, darker at the edges, so the name reads on the river behind it */
+.mast::before {
+  content: "";
   position: absolute;
-  inset: 0 0 auto;
-  width: 100%;
-  height: 170px;
+  inset: 0;
+  background: linear-gradient(to bottom, rgb(6 11 14 / 0.5), rgb(6 11 14 / 0.3) 45%, rgb(6 11 14 / 0.74));
   pointer-events: none;
-}
-
-.canopy .leaf-a {
-  fill: var(--canopy-a);
-  stroke: var(--canopy-vein);
-  stroke-width: 0.8;
-}
-
-.canopy .leaf-b {
-  fill: var(--canopy-b);
-  stroke: var(--canopy-vein);
-  stroke-width: 0.6;
-}
-
-.canopy .vine {
-  fill: none;
-  stroke: var(--canopy-b);
-  stroke-width: 1.6;
-  stroke-linecap: round;
 }
 
 .mast-title {
   position: relative;
-  padding: 64px 16px 26px;
+  display: grid;
+  place-content: center;
+  min-height: 110px;
+  padding: 0 16px;
   text-align: center;
 }
 
-.mast-kicker,
-.mast-sub {
-  margin: 0;
-}
-
-.mast-sub [data-area-name] {
-  color: var(--star);
-}
-
 .wordmark {
-  margin: 10px 0 12px;
-  font: 400 clamp(52px, 9vw, 116px) / 0.92 var(--display);
-  letter-spacing: 0.04em;
+  margin: 0;
+  color: #ffffff;
+  font: 500 34px/1 var(--display);
+  letter-spacing: 0.22em;
+  /* The tracking after the last letter, given back so the name is centred */
+  text-indent: 0.22em;
   text-transform: uppercase;
-  color: var(--star);
-  text-wrap: balance;
 }
 
-.mast-bar {
+/* The words themselves, the part that travels: above the tab bar it lands on */
+.wordmark-text {
   position: relative;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 16px;
-  min-height: 64px;
-  padding: 12px 28px;
-  border-top: 1px solid var(--rule);
-  background: var(--deck);
+  z-index: 1200;
+  display: inline-block;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
 }
 
 .mast-status {
@@ -206,40 +230,50 @@ a {
   align-items: center;
   gap: 8px;
   margin: 0;
+  white-space: nowrap;
 }
 
-.live-dot {
+.mast-status[hidden] {
+  display: none;
+}
+
+.demo-dot {
+  flex: none;
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--connected);
+  background: var(--at-risk);
 }
 
-/* Mission clock: Situation on ‹ day › · Play record */
+/* Mission clock: a compact panel over the map's top left corner. ‹ day › ▶ */
 
 .clock {
+  top: 14px;
+  left: 14px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  padding: 5px;
+  backdrop-filter: blur(6px);
 }
 
 .clock-day {
   display: flex;
-  gap: 4px;
+  gap: 2px;
 }
 
 .clock-step,
 .clock-date {
-  height: 36px;
+  height: 30px;
   border: 1px solid var(--rule);
-  border-radius: 4px;
+  border-radius: 3px;
+  font: 500 12.5px var(--mono);
   background: var(--deck);
   color: var(--star);
-  font: 600 13px var(--mono);
 }
 
 .clock-step {
-  width: 36px;
+  width: 28px;
   cursor: pointer;
 }
 
@@ -253,20 +287,20 @@ a {
 }
 
 .clock-date {
-  padding: 0 10px;
+  padding: 0 8px;
   color-scheme: inherit;
 }
 
 .clock-play {
-  height: 36px;
-  padding: 0 16px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
   border: 1px solid var(--gauge);
-  border-radius: 4px;
+  border-radius: 50%;
   background: transparent;
   color: var(--gauge);
-  font: 600 11px var(--mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   cursor: pointer;
 }
 
@@ -281,40 +315,105 @@ a {
   cursor: default;
 }
 
-/* Night/day switch */
+/* Right of the tab bar: the small brand the wordmark turns into */
+.tabs-end {
+  display: flex;
+  grid-column: 3;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 22px;
+  min-width: 0;
+}
 
-.theme-toggle {
-  justify-self: end;
+/* Shown by src/components/mastScroll.js once the wordmark has landed; laid out from the start, so it can be measured */
+.tabs-brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 4px 0;
+  gap: 8px;
+  padding: 0;
   border: 0;
   background: none;
+  color: var(--star);
+  opacity: 0;
+  visibility: hidden;
   cursor: pointer;
 }
 
-.theme-toggle-track {
+.tabs-brand-name {
+  font: 600 15px/1 var(--display);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Once the masthead is gone the bar is all that is left of it: a shade under it sets it off from the page */
+.mast-docked .tabs {
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
+}
+
+/* Views: the map of the pass and the forecast, as tabs under the mast, between what every tab shares: the demo data's
+   notice, when it is the demo data, and the brand. */
+
+.tabs {
+  position: sticky;
+  top: 0;
+  z-index: 1100;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 0 28px;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  background: var(--deck);
+}
+
+.tabs-track {
   position: relative;
-  width: 36px;
-  height: 20px;
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  background: var(--deck-2);
+  grid-column: 2;
 }
 
-.theme-toggle-thumb {
+.tabs-list {
+  display: flex;
+  gap: 4px;
+}
+
+/* The line under the tab on screen: moved and resized to the picked tab by src/components/tabs.js */
+.tab-indicator {
   position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--dust);
-  transition: transform 0.15s;
+  bottom: -1px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--gauge);
+  pointer-events: none;
 }
 
-.theme-toggle[aria-checked="true"] .theme-toggle-thumb {
-  transform: translateX(16px);
-  background: var(--gauge);
+.tabs-track.is-ready .tab-indicator {
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  font: 600 14px var(--text);
+  letter-spacing: 0.01em;
+  padding: 0 20px;
+  border: 0;
+  background: none;
+  color: var(--dust);
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--star);
+}
+
+.tab[aria-selected="true"] {
+  color: var(--star);
 }

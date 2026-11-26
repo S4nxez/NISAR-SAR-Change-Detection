@@ -1,116 +1,559 @@
 {
  "type": "FeatureCollection",
- "attribution": "© OpenStreetMap contributors (ODbL)",
+ "attribution": "IBGE CNEFE 2022; Google Open Buildings v3 (CC BY 4.0, ODbL); © OpenStreetMap contributors (ODbL)",
+ "generator": {
+  "tool": "tools/area-data",
+  "command": "area-data build tefe",
+  "config": "tools/area-data/areas/tefe.json",
+  "config_sha256": "bf219de48790493ebab2bd8b85a7631bcb74014e3dd65b756bb2c021583842b7",
+  "inputs": [
+   {
+    "file": "tools/area-data/sources/tefe_osm_places.geojson",
+    "sha256": "3b63ce62da176b41e30ec9a26fa1c86600eedb588cade82609278d327e67f530",
+    "note": "OpenStreetMap as of 2026-11-21T22:32:06Z"
+   },
+   {
+    "file": "cnefe_1300029_ALVARAES.zip",
+    "sha256": "3146a3e179150f0b8a0a92bef81683b21d43913c16edc1fd8fe3032cfe35db94",
+    "note": "IBGE CNEFE 2022"
+   },
+   {
+    "file": "cnefe_1302801_MARAA.zip",
+    "sha256": "b79965440c3e576787519c779d88c5e19ff574d90da3a63785bab2dab13b74c0",
+    "note": "IBGE CNEFE 2022"
+   },
+   {
+    "file": "cnefe_1304203_TEFE.zip",
+    "sha256": "38da42ebd61237a7f3036801256096498e8fa352c61fe8a2be8db5f969fe6bc3",
+    "note": "IBGE CNEFE 2022"
+   },
+   {
+    "file": "cnefe_1304260_UARINI.zip",
+    "sha256": "c6c95436a7788cde28070c08b95ef78a81ed68bf06b752ce1c8247190af5e747",
+    "note": "IBGE CNEFE 2022"
+   },
+   {
+    "file": "ibge_municipalities_br.geojson",
+    "sha256": "5efffedf8772dc8654322affafac4e3e8b001839e7c2af5cab4eb1094dcd6240",
+    "note": "IBGE municipal mesh"
+   },
+   {
+    "file": "open_buildings_921_buildings.csv.gz",
+    "sha256": "59c5b189fbb83c10686f63a4526d1ee76f9d8bea3114922b49b0e0a413f2ee51",
+    "note": "Google Open Buildings v3"
+   },
+   {
+    "file": "open_buildings_tiles.geojson",
+    "sha256": "f63227f3da41a40381d16b5bf6a9a1101a3a462650a69ff3049c6d775e6f1e77",
+    "note": "Google Open Buildings v3, tile index"
+   }
+  ]
+ },
  "features": [
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3924302370",
+    "id": "geo-6x6jtnw1",
     "name": "Abacatal",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 2,
+    "census_locality": "ABACATAL",
+    "other_names": [],
+    "osm_ids": [
+     "osm3924302370"
+    ],
+    "satellite_buildings": 2
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.460272,
-     -3.217305
+     -64.459223,
+     -3.21604
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3924302371",
-    "name": "Acaizau",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.453694,
-     -3.229998
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3986858839",
+    "id": "geo-6x65krs3",
     "name": "Acapu",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 11,
+    "census_locality": "COMUNIDADE RIBEIRINHA ACAPU",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986858839"
+    ],
+    "satellite_buildings": 7
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.494315,
-     -3.604484
+     -64.494652,
+     -3.605972
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3924302372",
+    "id": "geo-6x6jctm1",
     "name": "Acarazinho",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 9,
+    "census_locality": "ACARAZINHO",
+    "other_names": [],
+    "osm_ids": [
+     "osm3924302372"
+    ],
+    "satellite_buildings": 17
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.613936,
-     -3.179406
+     -64.61439,
+     -3.178952
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986858840",
+    "id": "geo-6x3uq70h",
     "name": "Agrovila Flora Agrícola",
-    "place": "village"
+    "place": "village",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 94,
+    "census_locality": "RUA IRMAO FALCO",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986858840"
+    ],
+    "satellite_buildings": 205
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.76457,
-     -3.454225
+     -64.764139,
+     -3.454382
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986858841",
+    "id": "geo-6x6h1qc5",
     "name": "Agrovila da Emade",
-    "place": "village"
+    "place": "village",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 13,
+    "census_locality": "ESTRADA DA EMADE",
+    "other_names": [
+     "Estrada da Emade"
+    ],
+    "osm_ids": [
+     "osm3986858841"
+    ],
+    "satellite_buildings": 66
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.631086,
-     -3.479355
+     -64.630913,
+     -3.478027
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984711996",
+    "id": "geo-6x6h9mjd",
+    "name": "Aldeia Indígena Barreira da Missão do Meio",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 44,
+    "census_locality": "ALDEIA INDIGENA BARREIRA DA MISSAO DO MEIO",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 49
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.62485,
+     -3.399876
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x6h9m8d",
+    "name": "Aldeia Indígena Betel",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 41,
+    "census_locality": "ALDEIA INDIGENA BETEL",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 78
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.631647,
+     -3.397007
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x6hc5yk",
+    "name": "Aldeia Indígena Kanata Aeitu",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 12,
+    "census_locality": "ALDEIA INDIGENA KANATA AEITU",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 8
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.634895,
+     -3.362379
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x3un91s",
+    "name": "Aldeia Indígena Nova Aliança",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 12,
+    "census_locality": "ALDEIA INDIGENA NOVA ALIANCA",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 1
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.751186,
+     -3.509356
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x3urggf",
+    "name": "Aldeia Indígena Nova Esperança",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 11,
+    "census_locality": "ALDEIA INDIGENA NOVA ESPERANCA",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 22
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.693295,
+     -3.450636
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x3yppk3",
+    "name": "Aldeia Indígena Nova Macedônia",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 25,
+    "census_locality": "ALDEIA INDIGENA NOVA MACEDONIA",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 28
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.725431,
+     -3.123936
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x3gyqrv",
+    "name": "Aldeia Indígena Novo Destino",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 14,
+    "census_locality": "ALDEIA INDIGENA NOVO DESTINO",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 3
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.753488,
+     -3.524258
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x3unkst",
+    "name": "Aldeia Indígena Pataua",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 14,
+    "census_locality": "ALDEIA INDIGENA PATAUA",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 10
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.75806,
+     -3.489914
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x6hj7d4",
+    "name": "Aldeia Indígena São José do Jenipaua",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 21,
+    "census_locality": "ALDEIA INDIGENA SAO JOSE DO JENIPAUA",
+    "other_names": [
+     "Senipauá",
+     "Genipaua"
+    ],
+    "osm_ids": [
+     "osm3675584335",
+     "osm3986860572"
+    ],
+    "satellite_buildings": 32
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.453744,
+     -3.49597
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x3vgu71",
+    "name": "Aldeia Indígena São José do Mari",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 12,
+    "census_locality": "ALDEIA INDIGENA SAO JOSE DO MARI",
+    "other_names": [
+     "Igarape do Mari"
+    ],
+    "osm_ids": [
+     "osm3984833623"
+    ],
+    "satellite_buildings": 17
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.869823,
+     -3.184325
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x6h9njr",
+    "name": "Aldeia Indígena da Barreirinha de Cima",
+    "place": "village",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 60,
+    "census_locality": "ALDEIA INDIGENA DA BARREIRINHA DE CIMA",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 77
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.636313,
+     -3.39356
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x6hkd9q",
+    "name": "Aldeia Vila Nova",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 11,
+    "census_locality": "ALDEIA VILA NOVA",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 34
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.487835,
+     -3.456808
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x3yjjv3",
     "name": "Alencar",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 40,
+    "census_locality": "VILA ALENCAR",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984711996"
+    ],
+    "satellite_buildings": 33
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.810892,
-     -3.132673
+     -64.811854,
+     -3.132194
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm415524054",
+    "id": "geo-6x3vtp52",
     "name": "Alvarães",
     "place": "town",
     "population": 15866,
@@ -118,1077 +561,2103 @@
      -64.80443,
      -3.210979
     ],
-    "access_source": "port: Porto de Alvaraes"
+    "access_source": "port: Porto de Alvaraes",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 2309,
+    "census_locality": "BAIRRO SANTA LUZIA",
+    "other_names": [],
+    "osm_ids": [
+     "osm415524054"
+    ],
+    "satellite_buildings": 745
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.814833,
-     -3.215579
+     -64.814642,
+     -3.213475
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986858842",
+    "id": "geo-6x3uhh3w",
     "name": "Ananas",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 3,
+    "census_locality": "ANANAS",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986858842"
+    ],
+    "satellite_buildings": 4
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.858238,
-     -3.491723
+     -64.861144,
+     -3.491212
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986858843",
+    "id": "geo-6x6h0p9c",
     "name": "Andiroba",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 42,
+    "census_locality": "ANDIROBA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986858843"
+    ],
+    "satellite_buildings": 86
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.685528,
-     -3.474404
+     -64.684995,
+     -3.474238
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833606",
+    "id": "geo-6x3eumgr",
     "name": "Arara",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm"
+    ],
+    "location_source": "census",
+    "dwellings": 8,
+    "census_locality": "ARARA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984833606"
+    ],
+    "satellite_buildings": 0
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -65.198798,
-     -3.526727
+     -65.199305,
+     -3.526758
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833607",
+    "id": "geo-6x3u6zq5",
     "name": "Arraia",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 28,
+    "census_locality": "ARRAIA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984833607"
+    ],
+    "satellite_buildings": 43
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.909072,
-     -3.430635
+     -64.909877,
+     -3.431266
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833608",
+    "id": "geo-6x3y7171",
     "name": "Assunção",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 69,
+    "census_locality": "ALDEIA INDIGENA ASSUNCAO",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984833608"
+    ],
+    "satellite_buildings": 51
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.904092,
-     -3.112975
+     -64.902784,
+     -3.113065
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3924265055",
+    "id": "geo-6x6m89h3",
     "name": "Baca Lauriano",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 1,
+    "census_locality": "BOCA DO LAURIANO",
+    "other_names": [
+     "Boca do Lauriano"
+    ],
+    "osm_ids": [
+     "osm3924265055"
+    ],
+    "satellite_buildings": 1
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.306631,
-     -3.244591
+     -64.30789,
+     -3.246214
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986858845",
+    "id": "geo-6x3utxgb",
     "name": "Bacuri",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 7,
+    "census_locality": "COMUNIDADE BACURI",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986858845"
+    ],
+    "satellite_buildings": 11
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.789991,
-     -3.390497
+     -64.79188,
+     -3.385102
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3675578758",
+    "id": "geo-6x655xuz",
     "name": "Barreirinha",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 26,
+    "census_locality": "COMUNIDADE BARREIRINHA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986858847"
+    ],
+    "satellite_buildings": 30
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.559986,
-     -3.676801
+     -64.527087,
+     -3.647596
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986858847",
-    "name": "Barreirinha",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.526692,
-     -3.648779
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3984833609",
+    "id": "geo-6x3vm384",
     "name": "Bau",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 7,
+    "census_locality": "COMUNIDADE INDIGENA COMUNIDADE DO BAU",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984833609"
+    ],
+    "satellite_buildings": 24
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.806502,
-     -3.288825
+     -64.808028,
+     -3.287219
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3924267758",
+    "id": "geo-6x3znwwk",
     "name": "Belo Horizonte",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "osm"
+    ],
+    "location_source": "census",
+    "dwellings": 3,
+    "census_locality": "SITIO NOVO HORIZONTE",
+    "other_names": [],
+    "osm_ids": [
+     "osm3924267758"
+    ],
+    "satellite_buildings": 0
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.744334,
-     -2.951596
+     -64.744702,
+     -2.95176
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833610",
+    "id": "geo-6x3snutg",
     "name": "Betel",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 5,
+    "census_locality": "BETEL",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984833610"
+    ],
+    "satellite_buildings": 5
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -65.086148,
-     -3.49035
+     -65.086026,
+     -3.490267
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986858849",
+    "id": "geo-6x65z71y",
     "name": "Bibiana",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 15,
+    "census_locality": "BIBIANA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986858849"
+    ],
+    "satellite_buildings": 15
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.365559,
-     -3.542085
+     -64.36618,
+     -3.541968
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986858851",
+    "id": "geo-6x3vr8hd",
     "name": "Boa Vista",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 10,
+    "census_locality": "BOA VISTA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986858851"
+    ],
+    "satellite_buildings": 5
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.70269,
-     -3.298148
+     -64.703008,
+     -3.295484
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm8595241926",
+    "id": "geo-6x6h28e8",
     "name": "Boa Vontade",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 91,
+    "census_locality": "COMUNIDADE BOA VONTADE",
+    "other_names": [],
+    "osm_ids": [
+     "osm8595241926"
+    ],
+    "satellite_buildings": 142
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.659913,
-     -3.468842
+     -64.66055,
+     -3.468874
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986858853",
+    "id": "geo-6x6hcjd7",
+    "name": "Boara",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 21,
+    "census_locality": "BOARA",
+    "other_names": [
+     "Boara do Meio"
+    ],
+    "osm_ids": [
+     "osm9829129139"
+    ],
+    "satellite_buildings": 51
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.640448,
+     -3.352991
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x6hcjch",
     "name": "Boara de Cima",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 15,
+    "census_locality": "ALDEIA INDIGENA BOARA DE CIMA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986858853"
+    ],
+    "satellite_buildings": 41
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.642408,
-     -3.350558
+     -64.642011,
+     -3.351365
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm9829129139",
-    "name": "Boara do Meio",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.639326,
-     -3.353599
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3986858854",
+    "id": "geo-6x6hchu2",
     "name": "Boarazinho",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 15,
+    "census_locality": "ALDEIA INDIGENA BOARAZINHO",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986858854"
+    ],
+    "satellite_buildings": 26
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.636,
-     -3.35927
+     -64.637448,
+     -3.357541
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3924302373",
+    "id": "geo-6x6n5f77",
     "name": "Boca do Atapi",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm"
+    ],
+    "location_source": "census",
+    "dwellings": 1,
+    "census_locality": "BOCA DO ATAPI",
+    "other_names": [],
+    "osm_ids": [
+     "osm3924302373"
+    ],
+    "satellite_buildings": 0
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.518302,
-     -3.149358
+     -64.518061,
+     -3.151145
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984711997",
+    "id": "geo-6x3ym8dv",
     "name": "Boca do Mamiraua",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 30,
+    "census_locality": "BOCA DO MAMIRAUA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984711997"
+    ],
+    "satellite_buildings": 41
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.792745,
-     -3.117463
+     -64.793524,
+     -3.11642
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3924302374",
+    "id": "geo-6x6jd5zw",
     "name": "Bom Jardim",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 10,
+    "census_locality": "BOM JARDIM",
+    "other_names": [],
+    "osm_ids": [
+     "osm3924302374"
+    ],
+    "satellite_buildings": 21
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.589385,
-     -3.229582
+     -64.588981,
+     -3.230218
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986858856",
+    "id": "geo-6x6h9d5q",
     "name": "Bom Jesus",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 4,
+    "census_locality": "COMUNIDADE BOM JESUS",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986858856"
+    ],
+    "satellite_buildings": 10
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.616965,
-     -3.416265
+     -64.616889,
+     -3.415655
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984711998",
+    "id": "geo-6x3tucme",
     "name": "Buiu",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 2,
+    "census_locality": "BUIU",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984711998"
+    ],
+    "satellite_buildings": 25
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -65.173906,
-     -3.200391
+     -65.174257,
+     -3.200551
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm2661355762",
-    "name": "Buna",
-    "place": "village"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -65.018332,
-     -3.047954
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3924302375",
-    "name": "Caburinim de Baixo",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.684379,
-     -3.234966
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3924302376",
+    "id": "geo-6x3yjcgh",
     "name": "Caburinim de Cima",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 26,
+    "census_locality": "CABURINIM DE CIMA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3924302376"
+    ],
+    "satellite_buildings": 29
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.775253,
-     -3.159215
+     -64.7821,
+     -3.153622
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860558",
-    "name": "Cacai",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.534993,
-     -3.633685
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm416652595",
+    "id": "geo-6x65ykbe",
     "name": "Caiambé",
-    "place": "village"
+    "place": "village",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 585,
+    "census_locality": "CAIAMBE",
+    "other_names": [],
+    "osm_ids": [
+     "osm416652595"
+    ],
+    "satellite_buildings": 583
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.411316,
-     -3.531347
+     -64.411836,
+     -3.532911
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860560",
+    "id": "geo-6x65731w",
     "name": "Cairara",
-    "place": "village"
+    "place": "village",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 58,
+    "census_locality": "COMUNIDADE CAIRARA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860560"
+    ],
+    "satellite_buildings": 49
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.542795,
-     -3.640728
+     -64.542473,
+     -3.640827
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833612",
+    "id": "geo-6x3f8hgn",
     "name": "Campo Novo",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm"
+    ],
+    "location_source": "census",
+    "dwellings": 16,
+    "census_locality": "CAMPO NOVO",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984833612"
+    ],
+    "satellite_buildings": 0
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -65.03464,
-     -3.752195
+     -65.034642,
+     -3.752117
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833613",
+    "id": "geo-6x3vscwj",
     "name": "Campo do Edmundo",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 3,
+    "census_locality": "JARAUA",
+    "other_names": [
+     "Jaraua"
+    ],
+    "osm_ids": [
+     "osm3984833613"
+    ],
+    "satellite_buildings": 11
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.822431,
-     -3.240557
+     -64.821781,
+     -3.242726
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860562",
+    "id": "geo-6x3ut224",
     "name": "Canaman",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 17,
+    "census_locality": "ICANAMA",
+    "other_names": [
+     "Icanama"
+    ],
+    "osm_ids": [
+     "osm3986860562"
+    ],
+    "satellite_buildings": 25
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.80751,
-     -3.426036
+     -64.808049,
+     -3.425987
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833614",
+    "id": "geo-6x3y6s86",
     "name": "Canaria",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 90,
+    "census_locality": "ALDEIA INDIGENA CANARIA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984833614"
+    ],
+    "satellite_buildings": 29
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.928063,
-     -3.095961
+     -64.928745,
+     -3.094921
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833615",
+    "id": "geo-6x3vw9pj",
     "name": "Capucho",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm"
+    ],
+    "location_source": "census",
+    "dwellings": 6,
+    "census_locality": "COMUNIDADE DO CAPUCHO",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984833615"
+    ],
+    "satellite_buildings": 0
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.737135,
-     -3.227142
+     -64.743724,
+     -3.245443
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3924302377",
+    "id": "geo-6x6n5d1g",
     "name": "Cardoso",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 1,
+    "census_locality": "SITIO DO CARDOSO",
+    "other_names": [],
+    "osm_ids": [
+     "osm3924302377"
+    ],
+    "satellite_buildings": 5
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.531021,
-     -3.155437
+     -64.531194,
+     -3.152484
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833616",
+    "id": "geo-6x3g8ywc",
     "name": "Caru",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 9,
+    "census_locality": "COMUNIDADE DO CARU",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984833616"
+    ],
+    "satellite_buildings": 22
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.997692,
-     -3.568358
+     -64.996691,
+     -3.567568
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833617",
+    "id": "geo-6x3vubp8",
     "name": "Castanheirinha",
     "place": "hamlet",
     "access": [
      -64.824113,
      -3.204331
     ],
-    "access_source": "ferry terminal"
+    "access_source": "ferry terminal",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 47,
+    "census_locality": "COMUNIDADE SAO JOSE CASTANHEIRINHA",
+    "other_names": [
+     "São José Castanheirinha"
+    ],
+    "osm_ids": [
+     "osm3984833617"
+    ],
+    "satellite_buildings": 68
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.825152,
-     -3.20629
+     -64.819772,
+     -3.207926
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984712000",
-    "name": "Cauaçu de Baixo",
-    "place": "hamlet"
+    "id": "geo-6x3tucms",
+    "name": "Cate Espera",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 17,
+    "census_locality": "COMUNIDADE CATE ESPERA",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 25
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -65.000893,
-     -3.038228
+     -65.174072,
+     -3.200426
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984712003",
+    "id": "geo-6x3y7st7",
+    "name": "Cauaçu",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 11,
+    "census_locality": "CAUACU",
+    "other_names": [
+     "Jaquiri"
+    ],
+    "osm_ids": [
+     "osm3984712016"
+    ],
+    "satellite_buildings": 17
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.878027,
+     -3.094785
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x3y8mp6",
     "name": "Coadi",
-    "place": "hamlet"
+    "place": "village",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 36,
+    "census_locality": "COMUNIDADE COADI",
+    "other_names": [
+     "Buna"
+    ],
+    "osm_ids": [
+     "osm2661355762"
+    ],
+    "satellite_buildings": 48
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.998161,
-     -3.070345
+     -65.018079,
+     -3.048196
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm9755637967",
+    "id": "geo-6x6jfjdt",
+    "name": "Comunidade Indígena São João do Copea",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 11,
+    "census_locality": "COMUNIDADE INDIGENA SAO JOAO DO COPEA",
+    "other_names": [
+     "São João"
+    ],
+    "osm_ids": [
+     "osm3924302395"
+    ],
+    "satellite_buildings": 17
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.596053,
+     -3.176785
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x6j0xwt",
     "name": "Comunidade São Francisco do Aratamã",
-    "place": "isolated_dwelling"
+    "place": "isolated_dwelling",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 15,
+    "census_locality": "COMUNIDADE SAO FRANCISCO DO ARATAMA",
+    "other_names": [],
+    "osm_ids": [
+     "osm9755637967"
+    ],
+    "satellite_buildings": 23
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.656565,
-     -3.297922
+     -64.656266,
+     -3.297779
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3924267772",
-    "name": "Cupuacu",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.6956,
-     -2.98229
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3986860565",
+    "id": "geo-6x6heczx",
     "name": "Curubaru",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 3,
+    "census_locality": "CURUBARU",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860565"
+    ],
+    "satellite_buildings": 9
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.510709,
-     -3.416161
+     -64.512325,
+     -3.416757
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3675578774",
-    "name": "Demarcação",
-    "place": "hamlet"
+    "id": "geo-6x6hke06",
+    "name": "Deus e Pai",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 15,
+    "census_locality": "DEUS E PAI",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 29
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.714253,
-     -3.851123
+     -64.489174,
+     -3.454799
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833618",
+    "id": "geo-6x3ue4f6",
     "name": "Divino Espito do Catuiri",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 9,
+    "census_locality": "DIVINO ESPIRITO SANTO DO CATUIRI",
+    "other_names": [
+     "Divino Espirito Santo do Catuiri"
+    ],
+    "osm_ids": [
+     "osm3984833618"
+    ],
+    "satellite_buildings": 15
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.903428,
-     -3.412077
+     -64.903881,
+     -3.412115
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860568",
+    "id": "geo-6x3ukxpz",
     "name": "Divino Estirito Santo",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "low",
+    "evidence": [
+     "osm",
+     "satellite"
+    ],
+    "location_source": "satellite",
+    "dwellings": null,
+    "census_locality": null,
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860568"
+    ],
+    "satellite_buildings": 5
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.830727,
-     -3.432309
+     -64.830374,
+     -3.432001
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833619",
+    "id": "geo-6x6h25re",
+    "name": "Estrada da Emade",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 23,
+    "census_locality": "ESTRADA DA EMADE",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 13
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.677196,
+     -3.453291
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x6h2h23",
+    "name": "Estrada da Emade",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 17,
+    "census_locality": "ESTRADA DA EMADE",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 10
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.68714,
+     -3.447997
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x3ux13z",
+    "name": "Estrada do Emade",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 29,
+    "census_locality": "ESTRADA DO EMADE",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 70
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.728944,
+     -3.419614
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x3vqwbn",
     "name": "Fazendinha",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 3,
+    "census_locality": "SITIO FAZENDINHA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984833619"
+    ],
+    "satellite_buildings": 11
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.752853,
-     -3.25636
+     -64.753117,
+     -3.257622
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860569",
+    "id": "geo-6x3usb5w",
     "name": "Fe Em Deus",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 4,
+    "census_locality": "TUREZINHO",
+    "other_names": [
+     "Turezinho"
+    ],
+    "osm_ids": [
+     "osm3986860569"
+    ],
+    "satellite_buildings": 6
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.825487,
-     -3.427415
+     -64.825195,
+     -3.4267
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860570",
+    "id": "geo-6x65sf0f",
     "name": "Feliciana",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 40,
+    "census_locality": "COMUNIDADE RIBEIRINHA FELICIANA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860570"
+    ],
+    "satellite_buildings": 61
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.477548,
-     -3.59164
+     -64.47769,
+     -3.59202
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860571",
+    "id": "geo-6x64cwgf",
     "name": "Felicicidade",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 12,
+    "census_locality": "COMUNIDADE RIBEIRINHA FELICIDADE",
+    "other_names": [
+     "Felicidade"
+    ],
+    "osm_ids": [
+     "osm3986860571"
+    ],
+    "satellite_buildings": 5
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.6167,
-     -3.697634
+     -64.616397,
+     -3.6978
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833620",
+    "id": "geo-6x3u0799",
     "name": "Felicidade",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm"
+    ],
+    "location_source": "census",
+    "dwellings": 8,
+    "census_locality": "COMUNIDADE FELICIDADE",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984833620"
+    ],
+    "satellite_buildings": 0
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -65.02615,
-     -3.495843
+     -65.025901,
+     -3.496105
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3924302378",
+    "id": "geo-6x6jt7jd",
     "name": "Filadelfia",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 13,
+    "census_locality": "COMUNIDADE FILADELFIA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3924302378"
+    ],
+    "satellite_buildings": 20
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.448447,
-     -3.235361
+     -64.449053,
+     -3.235119
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984712006",
-    "name": "Fonte da Luz",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.970453,
-     -3.087607
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3984833621",
+    "id": "geo-6x3y3w50",
     "name": "Fonte de Luz",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 17,
+    "census_locality": "COMUNIDADE FONTE DE LUZ",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984833621",
+     "osm3984712006"
+    ],
+    "satellite_buildings": 24
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.968785,
-     -3.087205
+     -64.968867,
+     -3.087079
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860572",
-    "name": "Genipaua",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.455308,
-     -3.495217
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3924302379",
-    "name": "Girassol",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.449538,
-     -3.21497
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3986860573",
+    "id": "geo-6x6j0d12",
     "name": "Gloria",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 33,
+    "census_locality": "SANTA MARIA DO GLORIA",
+    "other_names": [
+     "Santa Maria do Glória"
+    ],
+    "osm_ids": [
+     "osm3986860573"
+    ],
+    "satellite_buildings": 36
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.660191,
-     -3.331533
+     -64.663683,
+     -3.32872
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860574",
+    "id": "geo-6x65kkj0",
     "name": "Igarape Açu",
-    "place": "village"
+    "place": "village",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 83,
+    "census_locality": "SAO JOSE DO IGARAPE ACU",
+    "other_names": [
+     "São José do Igarapé Açu"
+    ],
+    "osm_ids": [
+     "osm3986860574"
+    ],
+    "satellite_buildings": 74
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.492419,
-     -3.625954
+     -64.493566,
+     -3.625453
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833622",
+    "id": "geo-6x3vgbgf",
     "name": "Igarape Grande",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 14,
+    "census_locality": "IGARAPE GRANDE ALDEIA INDIGENA LARANJAL",
+    "other_names": [
+     "Igarapé Grande Aldeia Indígena Laranjal"
+    ],
+    "osm_ids": [
+     "osm3984833622"
+    ],
+    "satellite_buildings": 19
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.869018,
-     -3.203938
+     -64.868968,
+     -3.203489
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm10300290342",
-    "name": "Igarape do Grilo",
-    "place": "locality"
+    "id": "geo-6x3ve42r",
+    "name": "Igarapé Grande",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 11,
+    "census_locality": "IGARAPE GRANDE",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 5
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.778984,
-     -3.298994
+     -64.906576,
+     -3.238307
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833623",
-    "name": "Igarape do Mari",
-    "place": "hamlet"
+    "id": "geo-6x3y8cw6",
+    "name": "Inga",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 36,
+    "census_locality": "COMUNIDADE INGA",
+    "other_names": [
+     "Coadi"
+    ],
+    "osm_ids": [
+     "osm3984712003"
+    ],
+    "satellite_buildings": 38
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.870135,
-     -3.184352
+     -64.997231,
+     -3.067485
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833624",
+    "id": "geo-6x3uuzht",
     "name": "Itapiranema",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 3,
+    "census_locality": "COMUNIDADE RIBEIRINHA SAO JOAO DO ITAPIRANEMA",
+    "other_names": [
+     "São João do Itapiranema"
+    ],
+    "osm_ids": [
+     "osm3984833624"
+    ],
+    "satellite_buildings": 4
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.824815,
-     -3.34434
+     -64.82396,
+     -3.344472
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984712015",
+    "id": "geo-6x3tefn9",
     "name": "Itauba",
-    "place": "isolated_dwelling"
+    "place": "isolated_dwelling",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm"
+    ],
+    "location_source": "census",
+    "dwellings": 1,
+    "census_locality": "ITAUBA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984712015"
+    ],
+    "satellite_buildings": 0
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -65.217068,
-     -3.240683
+     -65.216879,
+     -3.240697
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860575",
+    "id": "geo-6x672qf3",
     "name": "Itauba",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 2,
+    "census_locality": "ITAUBA SITIO BOM JESUS",
+    "other_names": [
+     "Itauba Sitio Bom Jesus"
+    ],
+    "osm_ids": [
+     "osm3986860575"
+    ],
+    "satellite_buildings": 5
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.326994,
-     -3.610269
+     -64.321757,
+     -3.610082
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm416757413",
-    "name": "Jaguarí",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.866942,
-     -3.09488
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3984712016",
-    "name": "Jaquiri",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.878074,
-     -3.094801
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3984833625",
+    "id": "geo-6x3sphep",
     "name": "Jataua",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 5,
+    "census_locality": "JATAUA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984833625"
+    ],
+    "satellite_buildings": 6
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -65.078193,
-     -3.489592
+     -65.078767,
+     -3.489646
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833626",
+    "id": "geo-6x3u0ex9",
     "name": "Jauarituba",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 24,
+    "census_locality": "JAUARITUBA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984833626"
+    ],
+    "satellite_buildings": 14
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -65.006015,
-     -3.495895
+     -65.006566,
+     -3.496158
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833627",
+    "id": "geo-6x3eu1uw",
     "name": "Julia",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "osm"
+    ],
+    "location_source": "census",
+    "dwellings": 3,
+    "census_locality": "COMUNIDADE NOVO ISRRAEL",
+    "other_names": [
+     "Novo Isrrael"
+    ],
+    "osm_ids": [
+     "osm3984833627"
+    ],
+    "satellite_buildings": 0
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -65.208327,
-     -3.548688
+     -65.20866,
+     -3.548895
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833628",
+    "id": "geo-6x3y5t66",
     "name": "Juruama",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 49,
+    "census_locality": "COMUNIDADE JURUAMA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984833628"
+    ],
+    "satellite_buildings": 19
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.880392,
-     -3.135865
+     -64.881953,
+     -3.134741
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3924302380",
-    "name": "Juruari",
-    "place": "hamlet"
+    "id": "geo-6x3yqyuk",
+    "name": "Jurupari",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 22,
+    "census_locality": "COMUNIDADE JURUPARI",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 23
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.740664,
-     -3.127577
+     -64.736261,
+     -3.082214
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860576",
+    "id": "geo-6x678d7e",
+    "name": "Jutica",
+    "place": "village",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 60,
+    "census_locality": "JUTICA",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 88
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.309117,
+     -3.590485
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x6h0t48",
+    "name": "Km 11",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 11,
+    "census_locality": "KM 11",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 7
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.662,
+     -3.48811
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x6h1p4w",
+    "name": "Km 13",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 30,
+    "census_locality": "KM 13",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 27
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.639964,
+     -3.476036
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x6h31qq",
+    "name": "Km 15",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 35,
+    "census_locality": "KM 15",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 36
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.634814,
+     -3.46368
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x6h370v",
+    "name": "Km 16",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 16,
+    "census_locality": "KM 16",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 47
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.63145,
+     -3.454174
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x6h3k6t",
+    "name": "Km 17",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 18,
+    "census_locality": "KM 17",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 30
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.628837,
+     -3.447374
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x6h9kzh",
     "name": "Kokama",
-    "place": "village"
+    "place": "village",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "osm",
+    "dwellings": null,
+    "census_locality": "ALDEIA INDIGENA KOKAMA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860576"
+    ],
+    "satellite_buildings": 33
    },
    "geometry": {
     "type": "Point",
@@ -1201,1885 +2670,3399 @@
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833629",
+    "id": "geo-6x3vtfw8",
     "name": "Laranjal",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.777644,
-     -3.23884
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3924302381",
-    "name": "Liocadio",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.47052,
-     -3.183371
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3986860578",
-    "name": "Macedo",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.433733,
-     -3.527056
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3675578808",
-    "name": "Mamuriá",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.323827,
-     -3.573514
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3924302382",
-    "name": "Mangueal",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.453051,
-     -3.207542
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3984833630",
-    "name": "Manixi",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.759323,
-     -3.232612
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3986860579",
-    "name": "Marajo",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.462163,
-     -3.581202
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3984833631",
-    "name": "Marajá",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.830035,
-     -3.179117
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3986860580",
-    "name": "Marajó",
-    "place": "village"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.307091,
-     -3.591771
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3986860581",
-    "name": "Marajó",
-    "place": "village"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.319233,
-     -3.603378
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3986860582",
-    "name": "Maranata",
-    "place": "village"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.73732,
-     -3.433561
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3986860583",
-    "name": "Maranhao",
     "place": "hamlet",
-    "access": [
-     -64.533418,
-     -3.388586
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
     ],
-    "access_source": "pier"
+    "location_source": "census",
+    "dwellings": 52,
+    "census_locality": "ALDEIA INDIGENA LARANJAL",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984833629"
+    ],
+    "satellite_buildings": 47
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.533682,
-     -3.388683
+     -64.777169,
+     -3.238171
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860584",
+    "id": "geo-6x65vvch",
+    "name": "Macedo",
+    "place": "hamlet",
+    "confidence": "low",
+    "evidence": [
+     "osm",
+     "satellite"
+    ],
+    "location_source": "satellite",
+    "dwellings": null,
+    "census_locality": null,
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860578"
+    ],
+    "satellite_buildings": 9
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.433366,
+     -3.527141
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x678m8c",
+    "name": "Mamuriá",
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 12,
+    "census_locality": "MAMURIA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3675578808"
+    ],
+    "satellite_buildings": 20
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.323806,
+     -3.5731
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x3vw75k",
+    "name": "Manixi",
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 3,
+    "census_locality": "COMUNIDADE MANIXI",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984833630"
+    ],
+    "satellite_buildings": 3
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.759715,
+     -3.234707
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x3vuv3m",
+    "name": "Marajá",
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 148,
+    "census_locality": "ALDEIA INDIGENA MARAJAI",
+    "other_names": [
+     "Aldeia Indígena Marajai"
+    ],
+    "osm_ids": [
+     "osm3984833631"
+    ],
+    "satellite_buildings": 176
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.828283,
+     -3.178273
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x672rgu",
+    "name": "Marajó",
+    "place": "village",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 81,
+    "census_locality": "MARAJO",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860581",
+     "osm3986860580"
+    ],
+    "satellite_buildings": 122
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.31964,
+     -3.604065
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x3uqyfd",
+    "name": "Maranata",
+    "place": "village",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 136,
+    "census_locality": "MARANATA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860582"
+    ],
+    "satellite_buildings": 206
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.738974,
+     -3.4342
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x3uwcnp",
+    "name": "Maranata",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 14,
+    "census_locality": "MARANATA",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 71
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.73416,
+     -3.420964
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x3f34qj",
     "name": "Mari Mari",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm"
+    ],
+    "location_source": "census",
+    "dwellings": 4,
+    "census_locality": "MARI MARI",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860584"
+    ],
+    "satellite_buildings": 0
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.986582,
-     -3.809615
+     -64.986842,
+     -3.810001
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860585",
+    "id": "geo-6x65z5dk",
     "name": "Meu Paraiso",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 3,
+    "census_locality": "SITIO MEU PARAISO",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860585"
+    ],
+    "satellite_buildings": 5
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.37422,
-     -3.541134
+     -64.376583,
+     -3.539652
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860586",
-    "name": "Mirini",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.507645,
-     -3.442328
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3984833632",
+    "id": "geo-6x3umyup",
     "name": "Miriti",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 9,
+    "census_locality": "SAO FRANCISCO DO MIRITI",
+    "other_names": [
+     "São Francisco do Miriti"
+    ],
+    "osm_ids": [
+     "osm3986860587"
+    ],
+    "satellite_buildings": 15
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.921495,
-     -3.221148
+     -64.78085,
+     -3.433317
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860587",
+    "id": "geo-6x3vdtt6",
     "name": "Miriti",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 6,
+    "census_locality": "MIRITI DO IGARAPE GRANDE",
+    "other_names": [
+     "Miriti do Igarapé Grande"
+    ],
+    "osm_ids": [
+     "osm3984833632"
+    ],
+    "satellite_buildings": 3
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.780408,
-     -3.433324
+     -64.921779,
+     -3.221319
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860588",
+    "id": "geo-6x655p8b",
     "name": "Miriti",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 37,
+    "census_locality": "COMUNIDADE RIBEIRINHA MIRITI",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860588"
+    ],
+    "satellite_buildings": 18
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.554726,
-     -3.649693
+     -64.554437,
+     -3.650048
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860589",
+    "id": "geo-6x6hbdjc",
     "name": "Missão",
-    "place": "village"
+    "place": "village",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 37,
+    "census_locality": "COMUNIDADE MISSAO",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860589"
+    ],
+    "satellite_buildings": 40
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.656762,
-     -3.373084
+     -64.657449,
+     -3.372495
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3924302383",
-    "name": "Monte Sinai",
-    "place": "hamlet"
+    "id": "geo-6x3u6059",
+    "name": "Monte Morea",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 12,
+    "census_locality": "MONTE MOREA",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 13
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.553773,
-     -3.167959
+     -64.946067,
+     -3.471469
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860591",
+    "id": "geo-6x65t0jv",
     "name": "Moura",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 8,
+    "census_locality": "MOURA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860591"
+    ],
+    "satellite_buildings": 9
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.459655,
-     -3.603438
+     -64.459749,
+     -3.602569
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860593",
+    "id": "geo-6x3frzsb",
     "name": "Muguba",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 1,
+    "census_locality": "COMUNIDADE RIBEIRINHA MUNGUBA",
+    "other_names": [
+     "Munguba"
+    ],
+    "osm_ids": [
+     "osm3986860593"
+    ],
+    "satellite_buildings": 3
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.691388,
-     -3.781498
+     -64.691887,
+     -3.782034
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860595",
+    "id": "geo-6x3fcrg2",
     "name": "Muquental",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm"
+    ],
+    "location_source": "census",
+    "dwellings": 20,
+    "census_locality": "MUQUENTAL",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860595"
+    ],
+    "satellite_buildings": 0
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.976785,
-     -3.693755
+     -64.979527,
+     -3.69269
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860596",
+    "id": "geo-6x3gfynz",
     "name": "Mutum",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 2,
+    "census_locality": "MUTUM",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860596"
+    ],
+    "satellite_buildings": 1
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.908782,
-     -3.52417
+     -64.908675,
+     -3.525298
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833635",
+    "id": "geo-6x3vu0zh",
     "name": "Méria",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 24,
+    "census_locality": "ALDEIA INDIGENA MERIA",
+    "other_names": [
+     "Méria II"
+    ],
+    "osm_ids": [
+     "osm3984833635",
+     "osm3984833634"
+    ],
+    "satellite_buildings": 30
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.85586,
-     -3.202352
+     -64.853476,
+     -3.203054
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833634",
-    "name": "Méria II",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.851644,
-     -3.204658
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm416757398",
-    "name": "Nazaré",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.534144,
-     -3.173435
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3984833636",
+    "id": "geo-6x3vjz78",
     "name": "Nogueira",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 214,
+    "census_locality": "VILA DE NOGUEIRA",
+    "other_names": [
+     "Igarape do Grilo"
+    ],
+    "osm_ids": [
+     "osm3984833636",
+     "osm10300290342"
+    ],
+    "satellite_buildings": 273
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.783162,
-     -3.300002
+     -64.781404,
+     -3.299924
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860598",
+    "id": "geo-6x6j0h2k",
     "name": "Nossa Senhora Perpetuo Socorro",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 55,
+    "census_locality": "NOSSA SENHORA DO PERPETUO SOCORRO",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860598"
+    ],
+    "satellite_buildings": 39
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.687833,
-     -3.315358
+     -64.687042,
+     -3.315731
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860600",
+    "id": "geo-6x3y8mm5",
+    "name": "Nossa Senhora de Fátima",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 17,
+    "census_locality": "COMUNIDADE NOSSA SENHORA DE FATIMA",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 33
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -65.020932,
+     -3.046757
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x3umxne",
     "name": "Nova Esperança",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 7,
+    "census_locality": "NOVA ESPERANCA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860600"
+    ],
+    "satellite_buildings": 10
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.787894,
-     -3.432498
+     -64.788321,
+     -3.432626
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm8583554431",
+    "id": "geo-6x6h9seb",
     "name": "Nova Esperança",
-    "place": "isolated_dwelling"
+    "place": "village",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 64,
+    "census_locality": "COMUNIDADE NOVA ESPERANCA",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 104
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.875166,
-     -3.480048
+     -64.616091,
+     -3.402926
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860599",
+    "id": "geo-6x6hfg65",
     "name": "Nova Esperança do Arauiri",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 13,
+    "census_locality": "NOVA ESPERANCA DO ARAUIRI",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860599"
+    ],
+    "satellite_buildings": 14
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.563096,
-     -3.365522
+     -64.563738,
+     -3.365286
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860601",
+    "id": "geo-6x654uqq",
     "name": "Nova Ineja",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 1,
+    "census_locality": "COMUNIDADE RIBEIRINHA NOVA INVEJA",
+    "other_names": [
+     "Nova Inveja"
+    ],
+    "osm_ids": [
+     "osm3986860601"
+    ],
+    "satellite_buildings": 3
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.555954,
-     -3.666415
+     -64.557734,
+     -3.666875
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860602",
+    "id": "geo-6x3ut32y",
     "name": "Nova Jerusalem",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 31,
+    "census_locality": "NOVA JERUSALEM",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860602"
+    ],
+    "satellite_buildings": 46
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.806678,
-     -3.41882
+     -64.807245,
+     -3.419766
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3924267794",
+    "id": "geo-6x6h34b8",
+    "name": "Nova Jerusalém",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 43,
+    "census_locality": "NOVA JERUSALEM",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 54
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.642552,
+     -3.456506
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x6h7u9u",
+    "name": "Nova Sião",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 28,
+    "census_locality": "NOVA SIAO",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 12
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.520034,
+     -3.446127
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x6hkjds",
+    "name": "Nova Sião",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 28,
+    "census_locality": "NOVA SIAO",
+    "other_names": [
+     "Mirini"
+    ],
+    "osm_ids": [
+     "osm3986860586"
+    ],
+    "satellite_buildings": 22
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.507978,
+     -3.440694
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x3zmz35",
     "name": "Novo Amparo",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm"
+    ],
+    "location_source": "census",
+    "dwellings": 3,
+    "census_locality": "NOVO AMPARO",
+    "other_names": [],
+    "osm_ids": [
+     "osm3924267794"
+    ],
+    "satellite_buildings": 0
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.786532,
-     -2.904738
+     -64.784958,
+     -2.903875
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm8632395939",
+    "id": "geo-6x6h3150",
+    "name": "Novo Paraiso",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 29,
+    "census_locality": "NOVO PARAISO",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 58
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.639158,
+     -3.466178
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x6hgtet",
     "name": "Novo Porto",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "low",
+    "evidence": [
+     "osm",
+     "satellite"
+    ],
+    "location_source": "satellite",
+    "dwellings": null,
+    "census_locality": null,
+    "other_names": [],
+    "osm_ids": [
+     "osm8632395939"
+    ],
+    "satellite_buildings": 5
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.528538,
-     -3.352858
+     -64.528769,
+     -3.352632
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833637",
+    "id": "geo-6x3vtrh0",
     "name": "Olaria",
     "place": "hamlet",
     "access": [
      -64.802572,
      -3.210796
     ],
-    "access_source": "ferry terminal"
+    "access_source": "ferry terminal",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 7,
+    "census_locality": "OLARIA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984833637"
+    ],
+    "satellite_buildings": 35
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.801766,
-     -3.2137
+     -64.802658,
+     -3.213495
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860603",
-    "name": "Pacamun",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.647651,
-     -3.73079
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3984833638",
+    "id": "geo-6x3vuxfr",
     "name": "Parauari",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 2,
+    "census_locality": "PARAUARI",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984833638"
+    ],
+    "satellite_buildings": 4
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.83752,
-     -3.162965
+     -64.838026,
+     -3.164143
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3675578818",
-    "name": "Paraíso",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.436414,
-     -3.589186
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3984833639",
+    "id": "geo-6x3sn5cg",
     "name": "Pataua",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 6,
+    "census_locality": "COMUNIDADE CUQUI",
+    "other_names": [
+     "Cuqui"
+    ],
+    "osm_ids": [
+     "osm3984833639"
+    ],
+    "satellite_buildings": 8
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -65.124502,
-     -3.494303
+     -65.124335,
+     -3.494425
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3924302384",
-    "name": "Pau Rosa",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.761651,
-     -3.062964
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3986860604",
+    "id": "geo-6x6h0uwy",
     "name": "Pavão",
-    "place": "village"
+    "place": "village",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 3,
+    "census_locality": "RAMAL DO PAVAO",
+    "other_names": [
+     "Ramal do Pavão"
+    ],
+    "osm_ids": [
+     "osm3986860604"
+    ],
+    "satellite_buildings": 3
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.636642,
-     -3.491575
+     -64.645005,
+     -3.489852
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860605",
+    "id": "geo-6x3f1nb2",
     "name": "Paxiubinha",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm"
+    ],
+    "location_source": "census",
+    "dwellings": 10,
+    "census_locality": "PAXIUBINHA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860605"
+    ],
+    "satellite_buildings": 0
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.993733,
-     -3.830098
+     -64.994573,
+     -3.830081
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860606",
+    "id": "geo-6x3f924d",
     "name": "Peixe Boi",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm"
+    ],
+    "location_source": "census",
+    "dwellings": 1,
+    "census_locality": "PEIXE BOI",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860606"
+    ],
+    "satellite_buildings": 0
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.97899,
-     -3.778487
+     -64.980675,
+     -3.778825
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833640",
+    "id": "geo-6x3vtsgz",
     "name": "Perseverança",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 18,
+    "census_locality": "PERSEVERANCA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984833640"
+    ],
+    "satellite_buildings": 36
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.791708,
-     -3.224024
+     -64.792203,
+     -3.224625
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3924267797",
-    "name": "Picanço",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.343973,
-     -3.277699
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3675578822",
+    "id": "geo-6x3g6kxg",
     "name": "Piraruaia",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 3,
+    "census_locality": "SAO FRANCISCO PIRARUAIA",
+    "other_names": [
+     "São Francisco Piraruaia"
+    ],
+    "osm_ids": [
+     "osm3675578822"
+    ],
+    "satellite_buildings": 5
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.935363,
-     -3.623853
+     -64.9293,
+     -3.622107
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860608",
-    "name": "Pixima",
-    "place": "hamlet"
+    "id": "geo-6x3gct5s",
+    "name": "Ponta da Castanha",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 24,
+    "census_locality": "COMUNIDADE PONTA DA CASTANHA",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 21
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.778762,
-     -3.451377
+     -64.968108,
+     -3.53133
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3924302385",
+    "id": "geo-6x6jt396",
     "name": "Porto Alegre",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 11,
+    "census_locality": "PORTO ALEGRE",
+    "other_names": [],
+    "osm_ids": [
+     "osm3924302385"
+    ],
+    "satellite_buildings": 15
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.454076,
-     -3.244578
+     -64.454876,
+     -3.243225
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3924302386",
+    "id": "geo-6x6j2t93",
     "name": "Porto Natal",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 1,
+    "census_locality": "COMUNIDADE PORTO NATAL",
+    "other_names": [],
+    "osm_ids": [
+     "osm3924302386"
+    ],
+    "satellite_buildings": 1
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.663496,
-     -3.264688
+     -64.663494,
+     -3.265501
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm416757403",
-    "name": "Porto São Francisco",
-    "place": "hamlet"
+    "id": "geo-6x3vqvmj",
+    "name": "Porto Nazaré",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 35,
+    "census_locality": "PORTO NAZARE",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 26
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.47796,
-     -3.454148
+     -64.73527,
+     -3.266148
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860610",
+    "id": "geo-6x6hbeby",
     "name": "Porto Vale",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 7,
+    "census_locality": "PORTO VALE",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860610"
+    ],
+    "satellite_buildings": 14
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.66401,
-     -3.361234
+     -64.664443,
+     -3.36207
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860611",
+    "id": "geo-6x67828s",
     "name": "Prainha",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 4,
+    "census_locality": "PRAINHA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860611"
+    ],
+    "satellite_buildings": 12
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.323941,
-     -3.59797
+     -64.324089,
+     -3.600033
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860612",
+    "id": "geo-6x3f2jur",
     "name": "Preciosa",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm"
+    ],
+    "location_source": "census",
+    "dwellings": 19,
+    "census_locality": "PRECIOSA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860612"
+    ],
+    "satellite_buildings": 0
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -65.032963,
-     -3.790205
+     -65.032885,
+     -3.790322
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984712023",
+    "id": "geo-6x3yuzpu",
     "name": "Promessa",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "low",
+    "evidence": [
+     "osm",
+     "satellite"
+    ],
+    "location_source": "satellite",
+    "dwellings": null,
+    "census_locality": null,
+    "other_names": [],
+    "osm_ids": [
+     "osm3984712023"
+    ],
+    "satellite_buildings": 17
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.820281,
-     -2.993542
+     -64.819433,
+     -2.993083
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984712024",
+    "id": "geo-6x3wzb3b",
     "name": "Punã",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 129,
+    "census_locality": "PUNA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984712024"
+    ],
+    "satellite_buildings": 201
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -65.048445,
-     -3.030176
+     -65.047629,
+     -3.030812
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3924302387",
-    "name": "Renascer",
-    "place": "hamlet"
+    "id": "geo-6x3uw6nk",
+    "name": "Ramal do Bacuri",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 42,
+    "census_locality": "RAMAL DO BACURI",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 34
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.461335,
-     -3.223657
+     -64.755502,
+     -3.415989
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3924302388",
-    "name": "Rio Grande",
-    "place": "hamlet"
+    "id": "geo-6x3uwf6e",
+    "name": "Ramal do Bacuri",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 21,
+    "census_locality": "RAMAL DO BACURI",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 51
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.728712,
-     -3.197041
+     -64.738757,
+     -3.414797
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833642",
+    "id": "geo-6x6576rm",
+    "name": "Sacai",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 28,
+    "census_locality": "COMUNIDADE RIBEIRINHA SACAI",
+    "other_names": [
+     "Cacai"
+    ],
+    "osm_ids": [
+     "osm3986860558"
+    ],
+    "satellite_buildings": 19
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.534441,
+     -3.634164
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x3sn14v",
     "name": "Saia",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm"
+    ],
+    "location_source": "census",
+    "dwellings": 9,
+    "census_locality": "COMUNIDADE SAIA DE BAIXO",
+    "other_names": [
+     "Saia de Baixo"
+    ],
+    "osm_ids": [
+     "osm3984833642"
+    ],
+    "satellite_buildings": 0
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -65.124275,
-     -3.507852
+     -65.123092,
+     -3.509183
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860614",
+    "id": "geo-6x3vrcnx",
     "name": "Santa Clara",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 32,
+    "census_locality": "SANTA CLARA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860614"
+    ],
+    "satellite_buildings": 33
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.689293,
-     -3.28839
+     -64.689535,
+     -3.289041
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860615",
+    "id": "geo-6x6j0pdu",
     "name": "Santa Cruz",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 17,
+    "census_locality": "SANTA CRUZ",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860615"
+    ],
+    "satellite_buildings": 29
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.683626,
-     -3.297953
+     -64.683722,
+     -3.297808
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833643",
+    "id": "geo-6x3vwcn8",
     "name": "Santa Elena",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 8,
+    "census_locality": "COMUNIDADE BOA VISTA DO CAPUCHO",
+    "other_names": [
+     "Boa Vista do Capucho"
+    ],
+    "osm_ids": [
+     "osm3984833643"
+    ],
+    "satellite_buildings": 11
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.733637,
-     -3.24712
+     -64.733464,
+     -3.246449
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833644",
+    "id": "geo-6x3uehu3",
     "name": "Santa Luzia do Catuiri",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 40,
+    "census_locality": "SANTA LUZIA DO CATUIRI",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984833644"
+    ],
+    "satellite_buildings": 58
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.901553,
-     -3.40045
+     -64.901077,
+     -3.401388
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860619",
+    "id": "geo-6x3uy25x",
+    "name": "Santa Luzia do Curupira",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 11,
+    "census_locality": "SANTA LUZIA DO CURUPIRA",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 16
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.759517,
+     -3.382423
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x6j0jps",
     "name": "Santa Maria",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 3,
+    "census_locality": "SANTA CRUZ",
+    "other_names": [
+     "Santa Cruz"
+    ],
+    "osm_ids": [
+     "osm3986860619"
+    ],
+    "satellite_buildings": 7
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.677253,
-     -3.311404
+     -64.676917,
+     -3.311607
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3924302389",
+    "id": "geo-6x6n599w",
+    "name": "Santa Marta do Atapi",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 11,
+    "census_locality": "SANTA MARTA DO ATAPI",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 9
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.531303,
+     -3.154736
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x6jdnww",
     "name": "Santa Rosa do Repartimento",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 12,
+    "census_locality": "SANTA ROSA DO REPARTIMENTO",
+    "other_names": [],
+    "osm_ids": [
+     "osm3924302389"
+    ],
+    "satellite_buildings": 26
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.590845,
-     -3.215803
+     -64.590547,
+     -3.215117
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3924302390",
-    "name": "Santa Tereza do Rio Cubua",
-    "place": "hamlet"
+    "id": "geo-6x6n1frh",
+    "name": "Santa Tereza",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 30,
+    "census_locality": "COMUNIDADE SANTA TEREZA",
+    "other_names": [
+     "Santa Tereza do Rio Cubua"
+    ],
+    "osm_ids": [
+     "osm3924302390"
+    ],
+    "satellite_buildings": 26
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.599935,
-     -3.151621
+     -64.600955,
+     -3.150896
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833646",
+    "id": "geo-6x3vqwt7",
     "name": "Santa Terezinha_",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 6,
+    "census_locality": "COMUNIDADE STA TEREZINHA",
+    "other_names": [
+     "Sta Terezinha"
+    ],
+    "osm_ids": [
+     "osm3984833646"
+    ],
+    "satellite_buildings": 9
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.745953,
-     -3.260691
+     -64.746136,
+     -3.259532
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860622",
+    "id": "geo-6x6hdhq6",
     "name": "Santo Isidoro",
-    "place": "village"
+    "place": "village",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 93,
+    "census_locality": "SANTO ISIDORO",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860622"
+    ],
+    "satellite_buildings": 116
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.591027,
-     -3.403518
+     -64.591024,
+     -3.403957
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833647",
+    "id": "geo-6x3vrgbq",
     "name": "Sao Joaquim do Içe",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 1,
+    "census_locality": "SAO JOAQUIM DO ICE",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984833647"
+    ],
+    "satellite_buildings": 1
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.703334,
-     -3.268705
+     -64.697804,
+     -3.27426
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3924302391",
+    "id": "geo-6x6n6nv4",
     "name": "Sao Raimundo do Rio Cubua",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 9,
+    "census_locality": "SAO RAIMUNDO",
+    "other_names": [
+     "São Raimundo"
+    ],
+    "osm_ids": [
+     "osm3924302391"
+    ],
+    "satellite_buildings": 3
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.591924,
-     -3.083287
+     -64.592554,
+     -3.082544
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3675584335",
-    "name": "Senipauá",
-    "place": "hamlet"
+    "id": "geo-6x3fc049",
+    "name": "Sapia",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census"
+    ],
+    "location_source": "census",
+    "dwellings": 13,
+    "census_locality": "SAPIA",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 0
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.452116,
-     -3.497205
+     -64.991555,
+     -3.735041
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860623",
+    "id": "geo-6x3g6k5p",
+    "name": "Sapia",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 37,
+    "census_locality": "SAPIA",
+    "other_names": [
+     "São Francisco"
+    ],
+    "osm_ids": [
+     "osm3986860633"
+    ],
+    "satellite_buildings": 52
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.935772,
+     -3.624179
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x3umx4c",
     "name": "Seu Ivan",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 7,
+    "census_locality": "SAO FRANCISCO DO CARAPANA",
+    "other_names": [
+     "São Francisco do Carapana"
+    ],
+    "osm_ids": [
+     "osm3986860623"
+    ],
+    "satellite_buildings": 7
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.793326,
-     -3.433791
+     -64.793371,
+     -3.433043
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3924267813",
-    "name": "Sitio Luiz",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.681607,
-     -2.99161
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3986860624",
+    "id": "geo-6x3umv3q",
     "name": "Sitio Novo",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 6,
+    "census_locality": "LUZ DO SOL",
+    "other_names": [
+     "Luz do Sol"
+    ],
+    "osm_ids": [
+     "osm3986860624"
+    ],
+    "satellite_buildings": 10
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.784215,
-     -3.441935
+     -64.784345,
+     -3.441718
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860626",
+    "id": "geo-6x64bgq0",
+    "name": "Sivirino",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 19,
+    "census_locality": "COMUNIDADE SIVIRINO",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 17
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.646192,
+     -3.717417
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x6hhs8j",
     "name": "Surucucu",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 11,
+    "census_locality": "SURUCUCU",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860626"
+    ],
+    "satellite_buildings": 7
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.490102,
-     -3.489725
+     -64.489658,
+     -3.490024
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm8583188413",
+    "id": "geo-6x3uv86s",
     "name": "São Antonio do Ipapucu",
-    "place": "isolated_dwelling"
+    "place": "isolated_dwelling",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 5,
+    "census_locality": "RIO TEFE",
+    "other_names": [],
+    "osm_ids": [
+     "osm8583188413"
+    ],
+    "satellite_buildings": 4
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.792996,
-     -3.382203
+     -64.79379,
+     -3.381583
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860627",
+    "id": "geo-6x3ut7h9",
     "name": "São Benedito",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 19,
+    "census_locality": "COMUNIDADE SAO BENEDITO",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860627"
+    ],
+    "satellite_buildings": 38
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.80216,
-     -3.410059
+     -64.802022,
+     -3.41093
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860629",
+    "id": "geo-6x6h9r7q",
     "name": "São Conrado",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 8,
+    "census_locality": "COMUNIDADE SAO CONRADO",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860629"
+    ],
+    "satellite_buildings": 11
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.627244,
-     -3.386614
+     -64.627927,
+     -3.386776
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm416757401",
+    "id": "geo-6x6j36y5",
     "name": "São Francisco",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 22,
+    "census_locality": "SAO FRANCISCO",
+    "other_names": [],
+    "osm_ids": [
+     "osm3924302392"
+    ],
+    "satellite_buildings": 41
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.444105,
-     -3.511668
+     -64.624156,
+     -3.28017
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3675584336",
-    "name": "São Francisco",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.427815,
-     -3.523771
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3924302392",
-    "name": "São Francisco",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.621254,
-     -3.281401
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3986860633",
-    "name": "São Francisco",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.936626,
-     -3.624811
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3984833648",
+    "id": "geo-6x3u1pk2",
     "name": "São Francisco do Bauana",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 39,
+    "census_locality": "SAO FRANCISCO DO BAUANA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984833648"
+    ],
+    "satellite_buildings": 30
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.989157,
-     -3.47479
+     -64.989053,
+     -3.475667
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3924267817",
+    "id": "geo-6x6j36vg",
+    "name": "São Francisco do Capivara",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 18,
+    "census_locality": "SAO FRANCISCO DO CAPIVARA",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 40
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.624349,
+     -3.280183
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x3znv71",
     "name": "São Francisco do Mapitirini",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm"
+    ],
+    "location_source": "census",
+    "dwellings": 1,
+    "census_locality": "SAO FRANCISCO DO MAPITIRINI",
+    "other_names": [],
+    "osm_ids": [
+     "osm3924267817"
+    ],
+    "satellite_buildings": 0
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.738404,
-     -2.95951
+     -64.738238,
+     -2.959194
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860632",
+    "id": "geo-6x6j24jz",
     "name": "São Francisco do Piranhal",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 6,
+    "census_locality": "COMUNIDADE DO PIRANHAL",
+    "other_names": [
+     "Piranhal"
+    ],
+    "osm_ids": [
+     "osm3986860632"
+    ],
+    "satellite_buildings": 6
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.679698,
-     -3.284106
+     -64.679467,
+     -3.283656
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833650",
+    "id": "geo-6x3vrh6u",
     "name": "São Jorge",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 5,
+    "census_locality": "COMUNIDADE SAO JORGE",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984833650"
+    ],
+    "satellite_buildings": 7
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.737032,
-     -3.2659
+     -64.727561,
+     -3.27181
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860634",
+    "id": "geo-6x6hbrhw",
     "name": "São Jorge",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 15,
+    "census_locality": "SAO JORGE",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860634"
+    ],
+    "satellite_buildings": 26
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.668895,
-     -3.344692
+     -64.670312,
+     -3.344218
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3924302393",
+    "id": "geo-6x3ys66k",
     "name": "São Jose",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "low",
+    "evidence": [
+     "osm",
+     "satellite"
+    ],
+    "location_source": "satellite",
+    "dwellings": null,
+    "census_locality": null,
+    "other_names": [],
+    "osm_ids": [
+     "osm3984712031"
+    ],
+    "satellite_buildings": 11
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.590023,
-     -3.257661
+     -64.849069,
+     -3.063039
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984712031",
+    "id": "geo-6x6j6pnd",
     "name": "São Jose",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 12,
+    "census_locality": "SAO JOSE",
+    "other_names": [],
+    "osm_ids": [
+     "osm3924302393"
+    ],
+    "satellite_buildings": 13
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.849178,
-     -3.063362
+     -64.590385,
+     -3.257005
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833653",
-    "name": "São Jose",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.830482,
-     -3.169413
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3986860635",
+    "id": "geo-6x3czht2",
     "name": "São Jose do Macaco",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 6,
+    "census_locality": "SAO JOSE DO MACACO",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860635"
+    ],
+    "satellite_buildings": 1
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.723958,
-     -3.886411
+     -64.723975,
+     -3.886265
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860636",
+    "id": "geo-6x3ut9nd",
     "name": "São Jose do Madureira",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 5,
+    "census_locality": "SAO JOSE DO MADUREIRA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860636"
+    ],
+    "satellite_buildings": 9
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.788877,
-     -3.421707
+     -64.788428,
+     -3.42175
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833652",
+    "id": "geo-6x3g0p27",
     "name": "São Jose do Tuiuca",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 28,
+    "census_locality": "SAO JOSE DO TUIUCA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984833652"
+    ],
+    "satellite_buildings": 15
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -65.03895,
-     -3.651337
+     -65.038562,
+     -3.650997
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3924302395",
-    "name": "São João",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.596152,
-     -3.176516
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3986860639",
-    "name": "São João",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.544363,
-     -3.395787
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3986860637",
+    "id": "geo-6x6hjd0k",
     "name": "São João Curia",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "low",
+    "evidence": [
+     "osm",
+     "satellite"
+    ],
+    "location_source": "satellite",
+    "dwellings": null,
+    "census_locality": null,
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860637"
+    ],
+    "satellite_buildings": 9
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.445114,
-     -3.503785
+     -64.44517,
+     -3.503796
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3924302394",
+    "id": "geo-6x6j3c8m",
     "name": "São João do Capivara",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 9,
+    "census_locality": "SAO JOAO DO CAPIVARA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3924302394"
+    ],
+    "satellite_buildings": 17
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.608952,
-     -3.286642
+     -64.609971,
+     -3.286661
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833654",
+    "id": "geo-6x3spwu6",
     "name": "São João do Miriti",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm"
+    ],
+    "location_source": "census",
+    "dwellings": 38,
+    "census_locality": "SAO JOAO DO MIRITI",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984833654"
+    ],
+    "satellite_buildings": 0
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -65.054923,
-     -3.477442
+     -65.054918,
+     -3.478059
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833655",
+    "id": "geo-6x3g8zx3",
     "name": "São João do Mulato",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 18,
+    "census_locality": "SAO JOAO DO MULATO",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984833655"
+    ],
+    "satellite_buildings": 21
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.99627,
-     -3.562318
+     -64.995921,
+     -3.562104
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860640",
+    "id": "geo-6x6hfnx2",
     "name": "São Luis do Macari",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 6,
+    "census_locality": "SAO LUIS DO MACARI",
+    "other_names": [],
+    "osm_ids": [
+     "osm10654589227"
+    ],
+    "satellite_buildings": 8
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.595619,
-     -3.33099
+     -64.589554,
+     -3.348063
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm10654589227",
+    "id": "geo-6x6j41dd",
     "name": "São Luis do Macari",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 14,
+    "census_locality": "SAO LUIS DO MACARI",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860640"
+    ],
+    "satellite_buildings": 24
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.590705,
-     -3.347451
+     -64.596079,
+     -3.331249
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860641",
+    "id": "geo-6x6hbx1g",
     "name": "São Pedro",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 6,
+    "census_locality": "SAO PEDRO",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860641"
+    ],
+    "satellite_buildings": 9
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.66194,
-     -3.346865
+     -64.663097,
+     -3.344813
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984833656",
+    "id": "geo-6x3vr718",
     "name": "São Rafael",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 1,
+    "census_locality": "COMUNIDADE SAO RAFAEL",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984833656"
+    ],
+    "satellite_buildings": 5
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.720762,
-     -3.277157
+     -64.718337,
+     -3.279339
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3924267828",
+    "id": "geo-6x3zj2q5",
     "name": "São Raimundo",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 2,
+    "census_locality": "SAO RAIMUNDO",
+    "other_names": [],
+    "osm_ids": [
+     "osm3924267828"
+    ],
+    "satellite_buildings": 9
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.802661,
-     -2.98779
+     -64.799778,
+     -2.986243
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984835457",
+    "id": "geo-6x3u63gp",
     "name": "São Raimundo de Baixo",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 18,
+    "census_locality": "SAO RAIMUNDO DE BAIXO",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984835457"
+    ],
+    "satellite_buildings": 15
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.937024,
-     -3.461015
+     -64.936019,
+     -3.460818
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860642",
+    "id": "geo-6x3u4p6p",
+    "name": "São Raimundo de Cima",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 15,
+    "census_locality": "SAO RAIMUNDO DE CIMA",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 11
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.948231,
+     -3.474489
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x3fc3dn",
     "name": "São Raimundo do Sapia",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm"
+    ],
+    "location_source": "census",
+    "dwellings": 13,
+    "census_locality": "SAO RAIMUNDO DO SAPIA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860642"
+    ],
+    "satellite_buildings": 0
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.980643,
-     -3.72642
+     -64.981146,
+     -3.726007
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3924267831",
-    "name": "São Sebastião",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.670142,
-     -2.98638
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3986860644",
+    "id": "geo-6x3ukqkp",
     "name": "São Sebastião do Ture",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 22,
+    "census_locality": "COMUNIDADE SAO SEBASTIAO DO TURE",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860644"
+    ],
+    "satellite_buildings": 23
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.845645,
-     -3.436534
+     -64.846725,
+     -3.435995
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984835459",
+    "id": "geo-6x3snsnv",
     "name": "São Sebatião do Bauana",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 12,
+    "census_locality": "SAO SEBATIAO DO BAUANA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984835459"
+    ],
+    "satellite_buildings": 14
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -65.09543,
-     -3.492738
+     -65.095631,
+     -3.492626
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984835460",
+    "id": "geo-6x3ue1bd",
     "name": "São Sebatião do Catuiri",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 19,
+    "census_locality": "SAO SEBASTIAO DO CATUIRI DE CIMA",
+    "other_names": [
+     "São Sebastião do Catuiri de Cima"
+    ],
+    "osm_ids": [
+     "osm3984835460"
+    ],
+    "satellite_buildings": 17
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.905928,
-     -3.418022
+     -64.906475,
+     -3.417762
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3924267833",
+    "id": "geo-6x3ywh8p",
     "name": "Tapieira",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 9,
+    "census_locality": "COMUNIDADE TAPIEIRA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3924267833"
+    ],
+    "satellite_buildings": 25
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.774303,
-     -3.049726
+     -64.775066,
+     -3.050182
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860646",
+    "id": "geo-6x3g3c95",
     "name": "Tauary",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 25,
+    "census_locality": "TAUARY",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860646"
+    ],
+    "satellite_buildings": 23
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.962142,
-     -3.640463
+     -64.960469,
+     -3.638666
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984835462",
+    "id": "geo-6x3spsk8",
     "name": "Tiririca",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm"
+    ],
+    "location_source": "census",
+    "dwellings": 7,
+    "census_locality": "TIRIRICA MONTE DAS OLIVEIRA",
+    "other_names": [
+     "Tiririca Monte das Oliveira"
+    ],
+    "osm_ids": [
+     "osm3984835462"
+    ],
+    "satellite_buildings": 0
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -65.05449,
-     -3.492618
+     -65.054712,
+     -3.492258
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860647",
+    "id": "geo-6x3fxgn3",
     "name": "Tucumã",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 1,
+    "census_locality": "TUCUMA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860647"
+    ],
+    "satellite_buildings": 6
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.69006,
-     -3.761918
+     -64.689582,
+     -3.762579
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984712038",
+    "id": "geo-6x6hkjx5",
+    "name": "Tuiuca",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 17,
+    "census_locality": "TUIUCA",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 8
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.501912,
+     -3.440875
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x3y3r7c",
     "name": "Tupa Supe",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 5,
+    "census_locality": "ALDEIA INDIGENA TUPA SUPE",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984712038"
+    ],
+    "satellite_buildings": 12
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.978447,
-     -3.080485
+     -64.978898,
+     -3.080024
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860648",
-    "name": "Uirapuru",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.440555,
-     -3.552369
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3924302396",
+    "id": "geo-6x6jthrq",
     "name": "Urcui",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm"
+    ],
+    "location_source": "census",
+    "dwellings": 2,
+    "census_locality": "SITIO URUCUI",
+    "other_names": [],
+    "osm_ids": [
+     "osm3924302396"
+    ],
+    "satellite_buildings": 0
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.459302,
-     -3.225785
+     -64.457761,
+     -3.227462
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860650",
+    "id": "geo-6x6hbk4c",
+    "name": "Vila Basto",
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 23,
+    "census_locality": "VILA BASTO",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 46
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.672688,
+     -3.361504
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "geo-6x6j04th",
     "name": "Vila Nova",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 35,
+    "census_locality": "VILA NOVA",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860650"
+    ],
+    "satellite_buildings": 30
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.680874,
-     -3.324578
+     -64.680571,
+     -3.325369
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3984835463",
+    "id": "geo-6x3u15v8",
     "name": "Vila Sião",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 39,
+    "census_locality": "VILA SIAO",
+    "other_names": [],
+    "osm_ids": [
+     "osm3984835463"
+    ],
+    "satellite_buildings": 39
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.987907,
-     -3.497335
+     -64.987312,
+     -3.494865
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860651",
+    "id": "geo-6x6hbdbt",
     "name": "Vila Valente",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 10,
+    "census_locality": "VILA VALENTE",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860651"
+    ],
+    "satellite_buildings": 12
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.671887,
-     -3.363904
+     -64.664792,
+     -3.367657
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860652",
+    "id": "geo-6x3ut4sg",
     "name": "Vista Alegre",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "low",
+    "evidence": [
+     "osm",
+     "satellite"
+    ],
+    "location_source": "satellite",
+    "dwellings": null,
+    "census_locality": null,
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860653"
+    ],
+    "satellite_buildings": 6
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.807326,
-     -3.40912
+     -64.812797,
+     -3.413367
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860653",
+    "id": "geo-6x3uwbvp",
     "name": "Vista Alegre",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "medium",
+    "evidence": [
+     "census",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 24,
+    "census_locality": "VISTA ALEGRE",
+    "other_names": [],
+    "osm_ids": [],
+    "satellite_buildings": 63
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.813482,
-     -3.412605
+     -64.735228,
+     -3.422275
     ]
    }
   },
   {
    "type": "Feature",
    "properties": {
-    "id": "osm3986860654",
+    "id": "geo-6x64cwg0",
     "name": "Ze Belo",
-    "place": "hamlet"
+    "place": "hamlet",
+    "confidence": "high",
+    "evidence": [
+     "census",
+     "osm",
+     "satellite"
+    ],
+    "location_source": "census",
+    "dwellings": 2,
+    "census_locality": "COMUNIDADE RIBEIRINHA ZE BELO",
+    "other_names": [],
+    "osm_ids": [
+     "osm3986860654"
+    ],
+    "satellite_buildings": 5
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -64.605133,
-     -3.684921
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "osm3675584358",
-    "name": "Zé Belo",
-    "place": "hamlet"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -64.683648,
-     -3.759831
+     -64.617404,
+     -3.69825
     ]
    }
   }

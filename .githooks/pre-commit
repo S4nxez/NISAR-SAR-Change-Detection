@@ -3,6 +3,7 @@
 #   frontend/  -> Prettier (frontend/package.json)
 #   server/    -> Spotless + palantir-java-format (server/pom.xml)
 #   worker/    -> Ruff format + import sorting (worker/pyproject.toml)
+#   tools/benchmark/ -> the same (tools/benchmark/pyproject.toml)
 # Enabled once per clone by `npm --prefix frontend install` (or `git config core.hooksPath .githooks`).
 # Skip it for one commit with `git commit --no-verify`; CI still rejects unformatted code.
 set -eu
@@ -12,11 +13,12 @@ staged() { git diff --cached --name-only --diff-filter=ACMR -- "$@"; }
 front=$(staged 'frontend/*.js' 'frontend/*.css' 'frontend/*.html' 'frontend/*.json' 'frontend/*.md')
 java=$(staged 'server/*.java')
 python=$(staged 'worker/*.py')
-[ -n "$front$java$python" ] || exit 0
+benchmark=$(staged 'tools/benchmark/*.py')
+[ -n "$front$java$python$benchmark" ] || exit 0
 
 # Formatted files are staged whole: a file that also has unstaged changes would sneak them into the commit
 # shellcheck disable=SC2086 # file names without spaces, split on purpose
-partial=$(git diff --name-only -- $front $java $python)
+partial=$(git diff --name-only -- $front $java $python $benchmark)
 if [ -n "$partial" ]; then
   echo "pre-commit: these files have unstaged changes, stage them fully (git add) or stash them first:" >&2
   echo "$partial" | sed 's/^/  /' >&2
@@ -42,7 +44,7 @@ if [ -n "$java" ]; then
   git add -- $java
 fi
 
-if [ -n "$python" ]; then
+if [ -n "$python$benchmark" ]; then
   # The worker's virtualenv (worker/README.md), on Unix or Windows, else a ruff on the PATH
   for candidate in worker/.venv/bin/ruff worker/.venv/Scripts/ruff.exe; do
     [ -x "$candidate" ] && ruff="$PWD/$candidate" && break
@@ -53,9 +55,13 @@ if [ -n "$python" ]; then
       exit 1
     fi
   fi
+  # Each package with its own Ruff settings (pyproject.toml)
+  for package in worker tools/benchmark; do
+    files=$(printf '%s\n%s\n' "$python" "$benchmark" | sed -n "s|^$package/||p" | tr '\n' ' ')
+    [ -n "$files" ] || continue
+    # shellcheck disable=SC2086
+    (cd "$package" && "$ruff" check --quiet --select I --fix $files && "$ruff" format --quiet $files)
+  done
   # shellcheck disable=SC2086
-  (cd worker && files=$(echo "$python" | sed 's|^worker/||') && "$ruff" check --quiet --select I --fix $files &&
-    "$ruff" format --quiet $files)
-  # shellcheck disable=SC2086
-  git add -- $python
+  git add -- $python $benchmark
 fi
