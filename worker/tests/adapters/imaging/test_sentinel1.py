@@ -233,11 +233,11 @@ def test_the_fine_grid_splits_every_area_pixel():
     assert sentinel1.fine_grid(GRID, None) == (GRID, 1)
 
 
-def test_water_fraction_of_each_area_pixel():
+def test_block_fraction_of_each_area_pixel():
     water = np.array([[1, 1, 1, 0], [1, 0, 0, 0]], bool)
     seen = np.array([[1, 1, 1, 1], [1, 1, 0, 0]], bool)
 
-    assert sentinel1.water_fraction(water, seen, 2).tolist() == [[0.75, 0.5]]
+    assert sentinel1.block_fraction(water, seen, 2).tolist() == [[0.75, 0.5]]
 
 
 def test_at_full_resolution_sentinel1_keeps_a_channel_the_20_m_average_loses():
@@ -289,3 +289,47 @@ def test_channels_average_only_the_closest_dates():
 
     assert alone.channels[5:195, 150:152].all()
     assert not both.channels.any()  # averaged with the bright date the channel reads about -10 dB
+
+
+FINE_LAND = replace(FULL_RESOLUTION, channels=None, land_min_fraction=0.5)
+
+
+def mud_bank(href: str) -> tuple[RasterRef, Raster]:
+    """10 m tile: a mud bank (-9 dB) on the 10 m columns [0, 301), water east of it: area column 149 is all mud, 150
+    half mud, 151 all water."""
+    return fine_tile(href, (301, 600), land_db=-9.0)
+
+
+def test_at_20_m_an_area_pixel_half_mud_is_land():
+    scene = mud_bank("s1")
+    coarse = replace(FULL_RESOLUTION, channels=None)
+
+    view = sentinel1.pass_view([scenes("2026-10-25", scene)], coarse, source(scene), GRID, factory)
+
+    assert view.land[5:195, 140:151].all()  # averaged to 20 m, the half mud pixel reads about -12 dB: land
+    assert view.water[5:195, 152:160].all()
+
+
+def test_land_is_classed_on_the_fine_grid_with_land_min_fraction():
+    scene = mud_bank("s1")
+    strict = replace(FINE_LAND, land_min_fraction=0.75)
+
+    half = sentinel1.pass_view([scenes("2026-10-25", scene)], FINE_LAND, source(scene), GRID, factory)
+    most = sentinel1.pass_view([scenes("2026-10-25", scene)], strict, source(scene), GRID, factory)
+
+    assert half.land[5:195, 140:151].all() and not half.land[:, 151:].any()
+    assert most.land[5:195, 140:150].all() and not most.land[:, 150:].any()  # half mud is not land at 0.75
+    assert half.channels is None
+    assert not (most.water & most.land).any()
+    assert most.seen[5:195, 5:295].all()
+
+
+def test_fine_land_is_land_only_where_every_date_is_bright():
+    bank = mud_bank("bank")
+    calm = fine_tile("calm", (0, 600))  # another date: water everywhere
+
+    view = sentinel1.pass_view(
+        [scenes("2026-10-25", bank), scenes("2026-10-27", calm)], FINE_LAND, source(bank, calm), GRID, factory
+    )
+
+    assert not view.land.any()

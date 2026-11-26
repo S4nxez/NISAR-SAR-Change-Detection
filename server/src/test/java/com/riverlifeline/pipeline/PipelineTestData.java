@@ -61,7 +61,10 @@ public final class PipelineTestData {
         return area(digest, new Method.Sentinel1Method(4, 30, -18, -16.0, -16));
     }
 
-    /** The Sentinel-1 rule of an area that stages the scenes at 10 m and adds the channels only Sentinel-1 sees. */
+    /**
+     * The Sentinel-1 rule of an area that stages the scenes at 10 m, adds the channels only Sentinel-1 sees and classes
+     * land there.
+     */
     public static Method.Sentinel1Method fullResolutionSentinel1() {
         return new Method.Sentinel1Method(
                 4,
@@ -71,7 +74,8 @@ public final class PipelineTestData {
                 -16,
                 10.0,
                 new Method.Sentinel1Channels(
-                        2, "none", 4.4, -18, -16.0, new Method.AdaptiveThreshold(-22, -15, 2000, 5), 0.5, 2000, 20));
+                        2, "none", 4.4, -18, -16.0, new Method.AdaptiveThreshold(-22, -15, 2000, 5), 0.5, 2000, 20),
+                0.5);
     }
 
     public static Area area(String digest, Method.Sentinel1Method sentinel1) {

@@ -132,6 +132,9 @@ class Sentinel1Method:
     # Pixel of the scenes the backend stages (None: the area's)
     pixel_m: float | None = None
     channels: Sentinel1Channels | None = None
+    # Land (the mud of the low-water rule) classed on the grid of the staged scenes: an area pixel is land when at least
+    # this share of the fine pixels Sentinel-1 saw in it are land (None: land is classed on the area grid)
+    land_min_fraction: float | None = None
 
 
 @dataclass(frozen=True)

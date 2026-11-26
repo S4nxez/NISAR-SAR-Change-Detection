@@ -58,7 +58,9 @@ public record Method(
 
     /**
      * The Sentinel-1 scenes near a pass. {@code pixelM}: the pixel the scenes are staged at (null: the area's);
-     * {@code channels}: the rule that adds the channels Sentinel-1 sees at that resolution to NISAR's water (null: off).
+     * {@code channels}: the rule that adds the channels Sentinel-1 sees at that resolution to NISAR's water (null: off);
+     * {@code landMinFraction}: land (the mud of the low-water rule) is classed at that resolution, an area pixel being
+     * land when at least this share of it is (null: land is classed on the area grid).
      */
     public record Sentinel1Method(
             int maxDays,
@@ -67,7 +69,8 @@ public record Method(
             Double weakDb,
             double landDb,
             Double pixelM,
-            Sentinel1Channels channels) {
+            Sentinel1Channels channels,
+            Double landMinFraction) {
         public Sentinel1Method {
             if (maxDays < 0) {
                 throw new IllegalArgumentException("sentinel1.max_days must not be negative: " + maxDays);
@@ -75,10 +78,13 @@ public record Method(
             if (pixelM != null && !(pixelM > 0)) {
                 throw new IllegalArgumentException("sentinel1.pixel_m must be positive: " + pixelM);
             }
+            if (landMinFraction != null && !(landMinFraction > 0 && landMinFraction <= 1)) {
+                throw new IllegalArgumentException("sentinel1.land_min_fraction must be in (0, 1]: " + landMinFraction);
+            }
         }
 
         public Sentinel1Method(int maxDays, double levelToleranceCm, double waterDb, Double weakDb, double landDb) {
-            this(maxDays, levelToleranceCm, waterDb, weakDb, landDb, null, null);
+            this(maxDays, levelToleranceCm, waterDb, weakDb, landDb, null, null, null);
         }
 
         /** The pixel to stage the scenes at on a grid of {@code gridPixelM}. */

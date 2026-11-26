@@ -17,6 +17,14 @@ of it, and the `maxDates` closest dates are averaged (more looks), filtered and 
 average lets bright land outweigh water: a pixel half water reads about -11 dB and is land, so a channel narrower than
 about two pixels is lost. Classed at 10 m, its pixels survive; an area pixel is a channel pixel when at least
 `minFraction` of its fine pixels are water.
+
+With `landMinFraction`, land (the mud of the low-water rule) is classed on that fine grid too: every date is filtered
+there (refined Lee with the looks of one 10 m pixel), the darkest of them is classed, and an area pixel is land when at
+least `landMinFraction` of the fine pixels Sentinel-1 saw in it are land. Mud is as bright as land, so in the 20 m
+average it outweighs water the same way: an area pixel a quarter mud reads about -12.6 dB and is land, and the edge of
+a channel beside a mud bank, or a narrow channel between two bars, turns to mud. Classed at 10 m, the edge of a bank is
+placed to half an area pixel. Such a land pixel is no longer Sentinel-1 water; water and the pixels seen stay those of
+the 20 m view.
 """
 
 import logging
@@ -41,6 +49,8 @@ log = logging.getLogger(__name__)
 # Equivalent looks of a filtered scene: 4.4 looks of the GRD product, about 4 pixels of 10 m averaged per 20 m pixel,
 # not independent
 LOOKS = 6.0
+# Equivalent looks of one 10 m pixel of the GRD product
+FINE_LOOKS = 4.4
 
 # Product CRS -> area CRS: a function from x/y arrays to lon/lat arrays
 TransformFactory = Callable[[str, str], Transform]
@@ -101,31 +111,50 @@ def pass_view(
     """What Sentinel-1 saw around a pass: the darkest filtered VV of the usable scenes on each pixel, classified; None
     without a usable scene. Wind roughens open water in C band (a lake reads about -15.5 dB on a windy day, -20 dB on a
     calm one) for a day or two, while a drained bed stays bright on every date: so a pixel is land only when every
-    scene that saw it is bright."""
+    scene that saw it is bright. With `land_min_fraction`, land is classed so on the fine grid (land_pixels)."""
     if not dates:
         return None
     vv = np.full((grid.height, grid.width), np.nan, np.float32)
-    channels = None
-    if method.channels is None:
+    channels = fine_land = None
+    if method.channels is None and method.land_min_fraction is None:
         for scenes in dates:
             vv = np.fmin(vv, refined_lee(mosaic_date(scenes, rasters, grid, transform_factory), LOOKS))
     else:
         fine, factor = fine_grid(grid, method.pixel_m)
-        total = np.zeros((fine.height, fine.width), np.float32)
-        count = np.zeros((fine.height, fine.width), np.uint8)
+        if method.channels is not None:
+            total = np.zeros((fine.height, fine.width), np.float32)
+            count = np.zeros((fine.height, fine.width), np.uint8)
+        darkest = np.full((fine.height, fine.width), np.nan, np.float32)
         used = 0
         for k, scenes in enumerate(dates):
             linear = mosaic_fine(scenes, rasters, fine, transform_factory)
             vv = np.fmin(vv, refined_lee(linear_to_db(block_mean(linear, factor)), LOOKS))
-            if k < method.channels.max_dates:
+            if method.land_min_fraction is not None:
+                darkest = np.fmin(darkest, refined_lee(linear_to_db(linear), FINE_LOOKS))
+            if method.channels is not None and k < method.channels.max_dates:
                 ok = np.isfinite(linear)
                 total[ok] += linear[ok]
                 count[ok] += 1
                 used += 1
             del linear
-        channels = channel_pixels(total, count, used, method.channels, method.land_db, fine, factor)
+        if method.channels is not None:
+            channels = channel_pixels(total, count, used, method.channels, method.land_db, fine, factor)
+        if method.land_min_fraction is not None:
+            fine_land = land_pixels(darkest, method, fine, factor)
+        del darkest
     water, land, seen = classify(vv, method, grid.pixel_m)
+    if fine_land is not None:
+        land = fine_land & seen
+        water &= ~land
     return Sentinel1View(tuple(d.date for d in dates), water, land, seen, vv, channels)
+
+
+def land_pixels(darkest: np.ndarray, method: Sentinel1Method, fine: AreaGrid, factor: int) -> np.ndarray:
+    """The area pixels at least `method.land_min_fraction` of whose seen fine pixels are land in `darkest`, the darkest
+    filtered VV (dB) of the dates on the fine grid."""
+    _, land, seen = classify(darkest, method, fine.pixel_m)
+    log.info("Sentinel-1 land: %.1f km2 on the %.0f m grid", land.sum() * fine.pixel_km2, fine.pixel_m)
+    return block_fraction(land, seen, factor) >= method.land_min_fraction
 
 
 def fine_grid(grid: AreaGrid, pixel_m: float | None) -> tuple[AreaGrid, int]:
@@ -207,13 +236,13 @@ def channel_pixels(
         water.sum() * fine.pixel_km2,
         fine.pixel_m,
     )
-    return water_fraction(water, seen, factor) >= rule.min_fraction
+    return block_fraction(water, seen, factor) >= rule.min_fraction
 
 
-def water_fraction(water: np.ndarray, seen: np.ndarray, factor: int) -> np.ndarray:
-    """Share of the seen fine pixels of each area pixel (a factor x factor block) that are water; 0 where none is."""
-    h, w = water.shape[0] // factor, water.shape[1] // factor
-    wet = water[: h * factor, : w * factor].reshape(h, factor, w, factor).sum(axis=(1, 3))
+def block_fraction(hit: np.ndarray, seen: np.ndarray, factor: int) -> np.ndarray:
+    """Share of the seen fine pixels of each area pixel (a factor x factor block) that are `hit`; 0 where none is."""
+    h, w = hit.shape[0] // factor, hit.shape[1] // factor
+    wet = hit[: h * factor, : w * factor].reshape(h, factor, w, factor).sum(axis=(1, 3))
     looked = seen[: h * factor, : w * factor].reshape(h, factor, w, factor).sum(axis=(1, 3))
     return np.where(looked > 0, wet / np.maximum(looked, 1), 0.0)
 

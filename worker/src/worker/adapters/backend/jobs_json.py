@@ -214,6 +214,7 @@ def _sentinel1_method(item: Json) -> Sentinel1Method:
         land_db=_number(item["landDb"]),
         pixel_m=_optional(item.get("pixelM"), _number),
         channels=_optional(item.get("channels"), _sentinel1_channels),
+        land_min_fraction=_optional(item.get("landMinFraction"), _number),
     )
 
 

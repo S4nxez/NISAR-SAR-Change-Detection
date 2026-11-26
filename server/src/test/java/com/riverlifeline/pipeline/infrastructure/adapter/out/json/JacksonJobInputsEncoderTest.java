@@ -90,6 +90,7 @@ class JacksonJobInputsEncoderTest {
         assertThat(node.at("/sentinel1Candidates/0/tiles/0/nodata").asInt()).isEqualTo(-32768);
         assertThat(node.at("/area/method/sentinel1/pixelM").isNull()).isTrue();
         assertThat(node.at("/area/method/sentinel1/channels").isNull()).isTrue();
+        assertThat(node.at("/area/method/sentinel1/landMinFraction").isNull()).isTrue();
     }
 
     @Test
@@ -105,6 +106,7 @@ class JacksonJobInputsEncoderTest {
         JsonNode s1 = encode(inputs, "AssessPassInputs").at("/area/method/sentinel1");
 
         assertThat(s1.get("pixelM").asDouble()).isEqualTo(10);
+        assertThat(s1.get("landMinFraction").asDouble()).isEqualTo(0.5);
         JsonNode channels = s1.get("channels");
         assertThat(channels.get("maxDates").asInt()).isEqualTo(2);
         assertThat(channels.get("speckleFilter").asText()).isEqualTo("none");

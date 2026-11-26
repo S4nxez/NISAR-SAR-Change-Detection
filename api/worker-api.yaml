@@ -450,6 +450,14 @@ components:
                   type: [number, "null"]
                   exclusiveMinimum: 0
                   description: "pixel_m: the pixel the backend stages the scenes at (absent or null: the area's)"
+                landMinFraction:
+                  type: [number, "null"]
+                  exclusiveMinimum: 0
+                  maximum: 1
+                  description: >-
+                    land_min_fraction: land (the mud of the low-water rule) is classed at pixelM, an area pixel being
+                    land when at least this share of the fine pixels Sentinel-1 saw in it are; absent or null: land
+                    is classed on the area grid
                 channels:
                   description: >-
                     channels: the open water Sentinel-1 sees at pixelM that NISAR misses joins the water (classes 4

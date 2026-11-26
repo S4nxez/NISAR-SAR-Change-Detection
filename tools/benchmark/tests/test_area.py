@@ -112,3 +112,10 @@ def test_the_method_reads_the_sentinel1_channels_rule():
     assert s1.pixel_m == 10
     assert (s1.channels.max_dates, s1.channels.speckle_filter, s1.channels.weak_db) == (2, "none", -16)
     assert (s1.channels.min_patch_m2, s1.channels.max_gap_m, s1.channels.water_db_adaptive) == (0, 0, None)
+
+
+def test_the_method_reads_the_sentinel1_land_min_fraction():
+    s1 = {"max_days": 4, "water_db": -18, "land_db": -16, "pixel_m": 10}
+
+    assert areas.method_of(area_file(sentinel1={**s1, "land_min_fraction": 0.5})).sentinel1.land_min_fraction == 0.5
+    assert areas.method_of(area_file(sentinel1=s1)).sentinel1.land_min_fraction is None

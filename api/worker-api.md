@@ -257,7 +257,7 @@ no native HDF5 library, nothing to install on the Pi's ARM image.
   a `vv` asset, signed with the anonymous SAS token (cached for its lifetime). A small COG reader of our own reads the
   header and IFDs, the GeoKeys (EPSG), tie point and pixel scale (a corner origin moves half a pixel to the centre),
   picks the coarsest overview whose pixel is no larger than `sentinel1.pixelM` (the area's pixel without it; 10 m, the
-  full resolution, with the `channels` rule), and fetches only the tiles over the window,
+  full resolution, with the `channels` rule and `landMinFraction`), and fetches only the tiles over the window,
   merging adjacent ranges. Decoders: none or Deflate (`java.util.zip`), with no predictor, the horizontal one or the
   floating point one (what Planetary Computer uses); anything else fails staging with a clear error. Values pass
   through untouched (linear power, `nodata` -32768). A scene whose tiles over the window are all empty is left out.

@@ -183,6 +183,7 @@ def method_of(a: dict) -> Method:
             float(s1["land_db"]),
             _optional(s1.get("pixel_m"), float),
             _optional(s1.get("channels"), _channels),
+            _optional(s1.get("land_min_fraction"), float),
         ),
     )
 

@@ -237,6 +237,7 @@ public class JacksonJobInputsEncoder implements JobInputsEncoder {
                     .put("weakDb", m.sentinel1().weakDb())
                     .put("landDb", m.sentinel1().landDb())
                     .put("pixelM", m.sentinel1().pixelM())
+                    .put("landMinFraction", m.sentinel1().landMinFraction())
                     .set("channels", channels(m.sentinel1().channels()));
         }
         return node;

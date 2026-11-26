@@ -186,7 +186,8 @@ public class AreaFiles implements AreaCatalog {
                                 optional(s1, "weak_db"),
                                 num(s1, "land_db"),
                                 optional(s1, "pixel_m"),
-                                channels(s1.get("channels"))));
+                                channels(s1.get("channels")),
+                                optional(s1, "land_min_fraction")));
     }
 
     private static Method.AdaptiveThreshold adaptive(JsonNode adaptive) {

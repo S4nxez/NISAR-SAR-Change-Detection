@@ -158,3 +158,12 @@ def test_reads_the_sentinel1_channels_rule():
     assert channels.speckle_filter == "none"
     assert channels.water_db_adaptive.range_db == (-22, -15)
     assert (channels.min_fraction, channels.min_patch_m2, channels.max_gap_m) == (0.5, 2000, 20)
+
+
+def test_reads_the_sentinel1_land_min_fraction():
+    body = job("assess_pass")
+    assert parse_job(body).inputs.area.method.sentinel1.land_min_fraction is None
+
+    body["inputs"]["area"]["method"]["sentinel1"].update(pixelM=10, landMinFraction=0.5)
+
+    assert parse_job(body).inputs.area.method.sentinel1.land_min_fraction == 0.5

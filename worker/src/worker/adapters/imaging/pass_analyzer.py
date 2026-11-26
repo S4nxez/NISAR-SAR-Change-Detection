@@ -71,7 +71,8 @@ class RadarPassAnalyzer:
          pass's, the darkest filtered VV of them on each pixel, classed as water, land or undecided; with
          `sentinel1.channels`, the channels it sees at its full resolution that touch NISAR's open water are added to
          the open water (classes 4, and 5 where NISAR has no data), outside water under vegetation. A route
-         is connected only when it reaches `safeWidthM` without them; otherwise it is at most at risk.
+         is connected only when it reaches `safeWidthM` without them; otherwise it is at most at risk. With
+         `sentinel1.landMinFraction`, land (the mud of the low-water rule) is classed at that resolution too.
     Then, for both job types: the low-water rule (`lowWater`: at low water, seasonal beds Sentinel-1 sees as mud leave
     the routes and the ones nobody judged make a route at most at risk), coverage, and the route of every community
     (from its water access when it has one) and of the main river to the hub by channel width.
