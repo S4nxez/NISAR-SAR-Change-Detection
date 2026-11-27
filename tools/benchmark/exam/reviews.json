@@ -1,5 +1,5 @@
 {
- "description": "Verdicts of people who checked a disagreement of the exam (docs/river-monitor-benchmark.md, Manual review). verdict: nisar (the method was right), reference (the reference was right), undecidable. cause: optional, one of the causes of the exam report. community_ids: ids of the current community list (geo-...). legacy_ids: the ids the verdict was written with (OpenStreetMap nodes, osm<node>); a community matches by its id or by any id of its osm_ids property, so the verdicts count on both lists. not_in_current_list: communities of the place that the rebuilt list (census and satellite imagery) dropped; their verdict only counts where the legacy ids are still in use.",
+ "description": "Verdicts of people who checked a disagreement of the exam (docs/river-monitor-benchmark.md, Manual review). verdict: nisar (the method was right), reference (the reference was right), undecidable. cause: optional, one of the causes of the exam report. community_ids: ids of the current community list (geo-...). legacy_ids: the ids the verdict was written with (OpenStreetMap nodes, osm<node>), empty when the communities are new in the rebuilt list; a community matches by its id or by any id of its osm_ids property, so the verdicts count on both lists. not_in_current_list: communities of the place that the rebuilt list (census and satellite imagery) dropped; their verdict only counts where the legacy ids are still in use.",
  "reviews": [
   {
    "passes": [
@@ -154,6 +154,65 @@
    "not_in_current_list": [
     "Nova Esperança"
    ]
+  },
+  {
+   "passes": [
+    "2026-10-11_t161A"
+   ],
+   "community_ids": [
+    "geo-6x3ut224"
+   ],
+   "legacy_ids": [
+    "osm3986860562"
+   ],
+   "verdict": "reference",
+   "reviewer": "j-novillo",
+   "date": "2026-11-23",
+   "note": "No water on the link on Sentinel-1 (10 m) of 13 Oct and Sentinel-2 all cloud, so the route the method shows towards Canaman does not exist on this pass. On 31 Aug the same link is water over 100 m wide on Sentinel-1 of 31 Aug and 2 Sep (verdict above)."
+  },
+  {
+   "passes": [
+    "2026-08-19_t097D"
+   ],
+   "community_ids": [
+    "geo-6x3fc049"
+   ],
+   "legacy_ids": [],
+   "verdict": "reference",
+   "cause": "threshold",
+   "reviewer": "j-novillo",
+   "date": "2026-11-23",
+   "note": "No route on Sentinel-1 or Sentinel-2. The Tefé river is a clear route but lies more than 1 km from São Raimundo do Sapiá."
+  },
+  {
+   "passes": [
+    "2026-08-31_t097D"
+   ],
+   "community_ids": [
+    "geo-6x3yuzpu"
+   ],
+   "legacy_ids": [
+    "osm3984712023"
+   ],
+   "verdict": "nisar",
+   "cause": "narrow_channel",
+   "reviewer": "j-novillo",
+   "date": "2026-11-23",
+   "note": "Promessa is less than 1 km from a river almost 1 km wide (Caquetá); a lake next to the community joins the river through a channel barely visible on Sentinel-2. The nearest Sentinel-1 scene shows the same, so the community is connected."
+  },
+  {
+   "passes": [
+    "2026-08-31_t097D"
+   ],
+   "community_ids": [
+    "geo-6x3fc049"
+   ],
+   "legacy_ids": [],
+   "verdict": "nisar",
+   "cause": "cloud_edge",
+   "reviewer": "j-novillo",
+   "date": "2026-11-23",
+   "note": "Near São José do Tuiuca a cloud cuts the Tefé river on Sentinel-2; Sentinel-1 shows the river continuous and wide enough at that point."
   }
  ]
 }

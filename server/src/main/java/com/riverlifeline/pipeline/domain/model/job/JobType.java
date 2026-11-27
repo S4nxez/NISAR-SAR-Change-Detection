@@ -3,6 +3,7 @@ package com.riverlifeline.pipeline.domain.model.job;
 /** The kinds of job the worker runs (contract {@code JobType}). */
 public enum JobType {
     ASSESS_PASS("assess_pass"),
+    ASSESS_SCENE("assess_scene"),
     REEVALUATE_PASS("reevaluate_pass"),
     DETECT_CHANGE("detect_change"),
     CLASSIFY_COMMUNITIES("classify_communities"),

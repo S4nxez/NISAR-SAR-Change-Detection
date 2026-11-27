@@ -15,17 +15,16 @@ import {
 } from "./helpers/browser.js";
 
 const PAGE = `
-  <h1 class="wordmark">River Lifeline</h1><span data-area-name>Somewhere</span><span data-hub-name></span>
-  <span data-gauge-name></span><span data-gauge-source></span>
-  <span id="data-mode"></span><div id="clock"></div>
-  <button id="theme-toggle" type="button" role="switch" aria-checked="true"></button>
+  <h1 class="wordmark">River Lifeline</h1>
+  <p id="demo-notice" hidden>Demo data</p><div id="clock"></div>
   <div id="headline"></div>
   <div id="map"></div>
   <button id="layers-toggle" aria-controls="layer-controls" aria-expanded="true">Layers</button>
-  <div id="layer-controls"></div><p id="image-plate" hidden></p><div id="map-key"></div>
+  <div id="layer-controls"></div><div id="map-key"></div>
+  <div class="scene"><button id="roster-toggle" aria-expanded="false">List</button></div>
   <span id="list-count"></span><input id="list-search" /><div id="list-filters"></div><div id="community-list"></div>
   <div id="list-download" hidden><a data-format="csv"></a><a data-format="geojson"></a></div>
-    <div id="ledger"></div><div id="dossier"></div><span id="record-updated" hidden></span>`;
+  `;
 
 const API = "./api/v1/aois/tefe";
 const OVERVIEW = apiOverview([
@@ -124,25 +123,19 @@ async function startLive(options) {
 test("shows the live monitor: the day's sentence, the communities most in need first, the pass in figures", async () => {
   const { document } = await startApp(liveApi);
 
-  assert.equal(document.querySelector("#data-mode").textContent, "Live record");
+  assert.equal(document.querySelector("#demo-notice").hidden, true);
   assert.equal(document.querySelector(".headline-count").textContent, "2");
-  assert.match(document.querySelector("#headline").textContent, /9 Sep 2026 · 4 communities watched/);
   assert.match(document.querySelector("#headline").textContent, /communities have lost the water route to Tefé\./);
   assert.deepEqual(names(document), ["Nogueira", "Uarini", "Caiambé", "Alvarães"]);
   assert.equal(document.querySelector("#list-count").textContent, "4 of 4");
-  assert.match(document.querySelector("#ledger").textContent, /Isolated\s*2\s*\/ 4\s*\+2 since 28 Aug/);
-  assert.match(document.querySelector("#image-plate").textContent, /NISAR · L-band HH · Track 97 ↓ descending/);
-  assert.match(document.querySelector("#record-updated").textContent, /Record updated 2026-11-15 04:54 UTC/);
+  assert.match(document.querySelector("#map-key").textContent, /Isolated\s*2\s*\+2\s*At risk/);
+  assert.match(document.querySelector("#map-key").textContent, /River level at Tefé-Missões/);
+  assert.equal(document.querySelector(".key-change").title, "Since the pass of 28 Aug");
 });
 
-test("names the area, the hub and the gauge from the API wherever the page says them", async () => {
+test("the page is named after the area", async () => {
   const { document } = await startApp(liveApi);
-
-  assert.equal(document.querySelector("[data-area-name]").textContent, "Tefé");
-  assert.equal(document.querySelector("[data-gauge-name]").textContent, "Tefé-Missões");
-  assert.equal(document.querySelector("[data-gauge-source]").textContent, "ANA, Tefé-Missões");
   assert.equal(document.title, "River Lifeline | Tefé");
-  assert.match(document.querySelector("#map-key").textContent, /Tefé, the hub/);
 });
 
 test("the day's download points at the backend's export of the pass on screen", async () => {
@@ -155,13 +148,14 @@ test("the day's download points at the backend's export of the pass on screen", 
   );
 });
 
-test("nothing is picked at first; picking a community shows its dossier and history and keeps it in the URL", async () => {
+test("nothing is picked at first; picking a community opens its card on the map and keeps it in the URL", async () => {
   const { document, map, requests } = await startLive();
-  assert.match(document.querySelector("#dossier").textContent, /Pick a community/);
+  assert.equal(map.popup.open, false);
+  assert.equal(document.querySelector(".dossier"), null);
 
   document.querySelectorAll("#community-list button")[3].click();
 
-  assert.equal(document.querySelector(".dossier-name").textContent, "Alvarães");
+  assert.equal(document.querySelector("#map .dossier-name").textContent, "Alvarães");
   assert.match(document.querySelector(".dossier-status").textContent, /Connected on 9 Sep 2026/);
   await waitFor(() => document.querySelectorAll(".history-bar").length === 2);
   assert.ok(requests.includes(`${API}/communities/alvaraes`));
@@ -170,18 +164,67 @@ test("nothing is picked at first; picking a community shows its dossier and hist
   assert.ok(map.markers.some((marker) => /is-selected/.test(marker.options.icon.className)));
 });
 
+test("a click on the map's marker opens its card, and closing the card leaves nothing picked", async () => {
+  const { document, map } = await startLive();
+  const uarini = map.markers.findLast((marker) => /Uarini/.test(marker.tooltip));
+  uarini.handlers.click();
+  assert.equal(document.querySelector("#map .dossier-name").textContent, "Uarini");
+  assert.equal(map.flights.length, 0);
+  await waitFor(() => document.querySelectorAll(".history-bar").length === 2);
+
+  map.popup.close();
+  await waitFor(() => window.location.hash === "#d=2026-09-09");
+  assert.equal(document.querySelector(".dossier"), null);
+  assert.equal(document.querySelector("#community-list .is-selected"), null);
+  assert.doesNotMatch(uarini.options.icon.className, /is-selected/);
+});
+
+test("filtering the picked community out closes its card", async () => {
+  const { document, map } = await startLive();
+  document.querySelectorAll("#community-list button")[3].click();
+  assert.equal(map.popup.open, true);
+
+  document.querySelector('[data-filter="isolated"]').click();
+
+  assert.equal(map.popup.open, false);
+  assert.equal(window.location.hash, "#d=2026-09-09");
+});
+
+test("the tab on screen is on the body, for the map's one-screen layout", async () => {
+  const { document } = await startApp(liveApi);
+  assert.equal(document.body.dataset.view, "map");
+});
+
+test("on a phone the list is a drawer: it opens and folds, and picking a community folds it", async () => {
+  const { document } = await startLive();
+  const toggle = document.querySelector("#roster-toggle");
+  const scene = document.querySelector(".scene");
+  assert.equal(scene.classList.contains("is-list-open"), false);
+
+  toggle.click();
+  assert.equal(scene.classList.contains("is-list-open"), true);
+  assert.equal(toggle.getAttribute("aria-expanded"), "true");
+  toggle.click();
+  assert.equal(scene.classList.contains("is-list-open"), false);
+
+  toggle.click();
+  document.querySelectorAll("#community-list button")[0].click();
+  assert.equal(scene.classList.contains("is-list-open"), false);
+  assert.equal(toggle.getAttribute("aria-expanded"), "false");
+});
+
 test("the clock steps to another pass: its statuses, figures and images, keeping the selection", async () => {
   const { document, map, requests } = await startLive();
   document.querySelectorAll("#community-list button")[0].click();
 
   document.querySelector('.clock-step[data-step="-1"]').click();
-  await waitFor(() => /28 Aug 2026/.test(document.querySelector("#headline").textContent));
+  await waitFor(() => document.querySelector(".key-change").title === "");
 
   assert.ok(requests.includes(`${API}/passes/nisar-2026-08-28/communities`));
   assert.equal(document.querySelector(".headline-count").textContent, "0");
   assert.equal(document.querySelector(".dossier-name").textContent, "Nogueira");
   assert.match(document.querySelector(".dossier-status").textContent, /At risk on 28 Aug 2026/);
-  assert.match(document.querySelector("#ledger").textContent, /first pass on record/);
+  assert.equal(document.querySelector(".key-change").textContent, "", "the first pass has nothing to compare with");
   // Drawn most in need first: the widest connected route comes last
   assert.equal(map.markers.at(-1).tooltip, "<b>Alvarães</b> · Connected<br>Narrowest point 200–400 m");
   // That pass only serves its radar: the water overlay goes, the radar is the new pass's
@@ -199,7 +242,7 @@ test("the page opens on the latest complete pass and the clock offers only the c
     apiPassItem("2026-09-09", { layerIds: ["radar_hh", "water"] }),
   ];
   const { document } = await startApp((url) => (url === `${API}/passes` ? { items } : liveApi(url)));
-  await waitFor(() => /28 Aug 2026/.test(document.querySelector("#headline").textContent));
+  await waitFor(() => window.location.hash === "#d=2026-08-28");
 
   const field = document.querySelector(".clock-date");
   assert.deepEqual(
@@ -221,11 +264,11 @@ test("play record runs from the first pass to the last, one every 1.3 s, then st
   t.mock.timers.enable({ apis: ["setInterval"] });
 
   document.querySelector(".clock-play").click();
-  await waitFor(() => /28 Aug 2026/.test(document.querySelector("#headline").textContent));
+  await waitFor(() => document.querySelector(".key-change").title === "");
   assert.equal(document.querySelector(".clock-play").getAttribute("aria-label"), "Pause");
 
   t.mock.timers.tick(1300);
-  await waitFor(() => /9 Sep 2026/.test(document.querySelector("#headline").textContent));
+  await waitFor(() => document.querySelector(".key-change").title === "Since the pass of 28 Aug");
   assert.equal(document.querySelector(".clock-play").getAttribute("aria-label"), "Play record");
 });
 
@@ -294,6 +337,18 @@ test("an image the API fails to serve is flagged in the panel", async () => {
   assert.match(document.querySelector('[data-overlay="water"]').parentElement.textContent, /unavailable/);
 });
 
+test("the layers panel credits the basemap on screen", async () => {
+  const { document, map } = await startLive();
+  const credits = () => document.querySelector("#layer-controls .control-credits").textContent;
+  assert.equal(map.options.attributionControl, false);
+  assert.match(credits(), /OpenStreetMap.*CARTO/);
+  assert.match(credits(), /NISAR L2 GCOV.*Places: © OpenStreetMap contributors.*River level: ANA, Tefé-Missões/);
+  assert.match(credits(), /Masthead: Lake Tefé from the International Space Station, NASA/);
+
+  document.querySelector('[data-basemap="satellite"]').click();
+  assert.match(credits(), /EOX.*Places: © OpenStreetMap contributors/);
+});
+
 test("the layers panel starts folded, so the map shows first, and unfolds and folds", async () => {
   const { document } = await startApp(liveApi);
   const toggle = document.querySelector("#layers-toggle");
@@ -306,26 +361,11 @@ test("the layers panel starts folded, so the map shows first, and unfolds and fo
   assert.equal(document.querySelector("#layer-controls").hidden, true);
 });
 
-test("the night switch turns the page and the basemap to day, and back", async () => {
-  const { document, map } = await startLive();
-  const toggle = document.querySelector("#theme-toggle");
-  document.documentElement.dataset.theme = "dark";
-
-  toggle.click();
-  assert.equal(document.documentElement.dataset.theme, "light");
-  assert.equal(toggle.getAttribute("aria-checked"), "false");
-  assert.match(map.tiles[0].url, /\/rastertiles\/voyager\//);
-
-  toggle.click();
-  assert.equal(document.documentElement.dataset.theme, "dark");
-  assert.match(map.tiles[0].url, /\/dark_all\//);
-});
-
 test("falls back to the demo data when the API is unreachable, and its passes still switch", async (t) => {
   t.mock.method(console, "info", () => {});
   const { document, requests } = await startApp(down);
 
-  assert.equal(document.querySelector("#data-mode").textContent, "Demo data");
+  assert.equal(document.querySelector("#demo-notice").hidden, false);
   assert.equal(document.querySelector("#list-count").textContent, "4 of 4");
   assert.equal(document.querySelector("#list-download").hidden, true);
   assert.match(document.querySelector("#layer-controls").textContent, /Demo data/);
@@ -333,7 +373,7 @@ test("falls back to the demo data when the API is unreachable, and its passes st
   assert.ok(requests.every((url) => !url.includes("/communities/")));
 
   document.querySelector('.clock-step[data-step="-1"]').click();
-  await waitFor(() => /28 Aug 2026/.test(document.querySelector("#headline").textContent));
+  await waitFor(() => document.querySelector(".key-change").title === "Since the pass of 16 Aug");
 });
 
 test("tells the user when the map cannot load", async (t) => {

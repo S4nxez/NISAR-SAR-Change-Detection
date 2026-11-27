@@ -116,6 +116,23 @@ class JacksonJobInputsEncoderTest {
     }
 
     @Test
+    void assessSceneInputsFollowTheContract() throws Exception {
+        JobInputs.AssessScene inputs = new JobInputs.AssessScene(
+                area(),
+                new JobInputs.Sentinel1Date(
+                        LocalDate.parse("2023-10-12"),
+                        List.of(window(NoData.value(-32768)), window(NoData.value(-32768)))));
+
+        JsonNode node = encode(inputs, "AssessSceneInputs");
+
+        assertThat(node.at("/area/method/sentinel1/waterDb").asDouble()).isEqualTo(-18);
+        assertThat(node.at("/scene/date").asText()).isEqualTo("2023-10-12");
+        assertThat(node.at("/scene/tiles")).hasSize(2);
+        assertThat(node.at("/scene/tiles/0/href").asText()).startsWith("/internal/worker/rasters/");
+        assertThat(inputs.rasters()).hasSize(2);
+    }
+
+    @Test
     void theOtherInputTypesFollowTheContract() throws Exception {
         RasterRef water = new RasterRef(RasterId.random(), classes());
         PassId since = new PassId("2026-10-11_t161A");

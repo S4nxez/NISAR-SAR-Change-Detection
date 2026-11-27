@@ -11,6 +11,8 @@ import com.riverlifeline.pipeline.application.port.out.RasterRepository;
 import com.riverlifeline.pipeline.application.port.out.RasterSink;
 import com.riverlifeline.pipeline.application.port.out.RasterStore;
 import com.riverlifeline.pipeline.application.port.out.ResultRepository;
+import com.riverlifeline.pipeline.application.port.out.SceneRepository;
+import com.riverlifeline.pipeline.application.port.out.Sentinel1Scenes.Scene;
 import com.riverlifeline.pipeline.application.port.out.Transactions;
 import com.riverlifeline.pipeline.domain.model.area.Area;
 import com.riverlifeline.pipeline.domain.model.area.AreaId;
@@ -18,6 +20,7 @@ import com.riverlifeline.pipeline.domain.model.job.Job;
 import com.riverlifeline.pipeline.domain.model.job.JobInputs;
 import com.riverlifeline.pipeline.domain.model.job.JobInputs.PassRoutes;
 import com.riverlifeline.pipeline.domain.model.job.JobState;
+import com.riverlifeline.pipeline.domain.model.job.JobSubject;
 import com.riverlifeline.pipeline.domain.model.job.JobType;
 import com.riverlifeline.pipeline.domain.model.job.LeaseId;
 import com.riverlifeline.pipeline.domain.model.job.LeasedJob;
@@ -30,9 +33,11 @@ import com.riverlifeline.pipeline.domain.model.raster.RasterRole;
 import com.riverlifeline.pipeline.domain.model.raster.ResultRasterName;
 import com.riverlifeline.pipeline.domain.model.result.ChangeResult;
 import com.riverlifeline.pipeline.domain.model.result.Classification;
+import com.riverlifeline.pipeline.domain.model.result.CommunityClass;
 import com.riverlifeline.pipeline.domain.model.result.DroughtForecast;
 import com.riverlifeline.pipeline.domain.model.result.JobResult;
 import com.riverlifeline.pipeline.domain.model.result.PassAssessment;
+import com.riverlifeline.pipeline.domain.model.result.SceneAssessment;
 import com.riverlifeline.pipeline.domain.model.result.TrainedDroughtModel;
 import com.riverlifeline.pipeline.domain.model.source.DroughtModel;
 import com.riverlifeline.pipeline.domain.model.source.GaugeDay;
@@ -494,6 +499,87 @@ public final class PipelineFakes {
         }
     }
 
+    public static final class SceneRow {
+        public final AreaId area;
+        public final LocalDate date;
+        public List<Scene> scenes;
+        public SceneAssessment assessment;
+        public String digest;
+        public int stagingAttempts;
+        public Instant stagingAfter;
+        public boolean givenUp;
+        public String stagingError;
+
+        SceneRow(AreaId area, LocalDate date, List<Scene> scenes) {
+            this.area = area;
+            this.date = date;
+            this.scenes = List.copyOf(scenes);
+        }
+    }
+
+    /** The archive as {@code JdbcSceneRepository} keeps it. */
+    public static final class Scenes implements SceneRepository {
+        public final Map<String, SceneRow> rows = new TreeMap<>();
+        public Jobs jobs;
+
+        public SceneRow row(AreaId area, LocalDate date) {
+            return rows.get(area + "/" + date);
+        }
+
+        @Override
+        public void saveDiscovered(AreaId area, LocalDate date, List<Scene> scenes, Instant now) {
+            SceneRow row = rows.computeIfAbsent(area + "/" + date, k -> new SceneRow(area, date, scenes));
+            if (row.assessment == null) {
+                row.scenes = List.copyOf(scenes);
+            }
+        }
+
+        @Override
+        public Optional<SceneCandidate> nextToStage(AreaId area, String digest, Instant now) {
+            return rows.values().stream()
+                    .filter(r -> r.area.equals(area)
+                            && !r.givenUp
+                            && (r.assessment == null || !digest.equals(r.digest))
+                            && (r.stagingAfter == null || !r.stagingAfter.isAfter(now))
+                            && jobs.jobs.stream()
+                                    .noneMatch(j -> j.job.type() == JobType.ASSESS_SCENE
+                                            && j.job.subject().equals(JobSubject.scene(r.area, r.date))
+                                            && (j.job.state() == JobState.PENDING || j.job.state() == JobState.LEASED)))
+                    .min(Comparator.comparing((SceneRow r) -> r.assessment != null)
+                            .thenComparing(r -> r.date, Comparator.reverseOrder()))
+                    .map(r -> new SceneCandidate(r.area, r.date, r.scenes, r.stagingAttempts));
+        }
+
+        @Override
+        public void stagingFailed(AreaId area, LocalDate date, String error, Instant retryAfter) {
+            SceneRow row = row(area, date);
+            row.stagingAttempts++;
+            row.stagingError = error;
+            row.stagingAfter = retryAfter;
+            row.givenUp = retryAfter == null;
+        }
+
+        @Override
+        public void saveAssessment(AreaId area, SceneAssessment assessment, String digest, LeaseId lease, Instant now) {
+            SceneRow row = row(area, assessment.date());
+            if (row == null) {
+                throw new IllegalStateException("No Sentinel-1 scene of " + assessment.date() + " in " + area);
+            }
+            row.assessment = assessment;
+            row.digest = digest;
+            row.stagingError = null;
+        }
+
+        @Override
+        public List<SceneRoutes> assessedRoutes(AreaId area) {
+            return rows.values().stream()
+                    .filter(r -> r.area.equals(area) && r.assessment != null)
+                    .sorted(Comparator.comparing((SceneRow r) -> r.date))
+                    .map(r -> new SceneRoutes(r.date, r.assessment.communities()))
+                    .toList();
+        }
+    }
+
     public static final class Results implements ResultRepository {
         public final List<ChangeResult> changes = new ArrayList<>();
         public final List<Classification> classifications = new ArrayList<>();
@@ -508,6 +594,16 @@ public final class PipelineFakes {
         @Override
         public void saveClassification(Classification classification, Instant now) {
             classifications.add(classification);
+        }
+
+        @Override
+        public Map<String, CommunityClass> classes(AreaId area) {
+            for (int i = classifications.size() - 1; i >= 0; i--) {
+                if (classifications.get(i).areaId().equals(area)) {
+                    return classifications.get(i).classes();
+                }
+            }
+            return Map.of();
         }
 
         @Override

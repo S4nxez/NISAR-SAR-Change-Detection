@@ -1,5 +1,5 @@
 """Reads the inputs of the experimental early warning from files (the offline CLI): the area file and its
-communities, the occurrence PNG, the gauge history and the evaluated passes.
+communities, the occurrence PNG, the gauge histories, the backend's telemetry and the evaluated passes.
 
 The area grid is derived from the area file exactly as the backend derives it for the worker's jobs
 (api/worker-api.md, "The area grid"): the jobs carry it, but this offline run has no job.
@@ -24,6 +24,7 @@ from worker.domain.area import (
     Speckle,
     Target,
 )
+from worker.domain.observed_thresholds import SENSORS
 from worker.domain.rasters import XY
 
 M_PER_DEG_LON_EQUATOR = 111_320.0
@@ -130,10 +131,19 @@ def read_gauge(path: Path) -> tuple[dict[date, float], dict]:
     return levels, {k: v for k, v in document.items() if k != "days"}
 
 
+def read_telemetry(path: Path) -> dict[str, dict[date, float]]:
+    """The backend's telemetry of the area's gauge and its upstream gauges (`python -m worker gauges`): levels by day,
+    by station code."""
+    document = json.loads(path.read_text(encoding="utf-8"))
+    stations = [document.get("gauge"), *document.get("upstream", [])]
+    return {str(s["station_code"]): {date.fromisoformat(d): float(v) for d, v in s["days"]} for s in stations if s}
+
+
 def read_passes(path: Path | None, grid: AreaGrid) -> tuple[dict[str, str], list[ObservedPass]]:
-    """The whole-record classes and the evaluated passes:
-    {"classes": {id: class}, "passes": [{"pass_id", "date", "statuses": {id: status}, "water": "x.npy" | null}]}.
-    A water file holds the pass's water classes on the area grid (uint8: 1-2 open water, 255 no data)."""
+    """The whole-record classes and the observations, NISAR passes and Sentinel-1 scenes:
+    {"classes": {id: class}, "passes": [{"pass_id", "date", "sensor": "nisar" | "sentinel1" (default nisar),
+    "statuses": {id: status}, "water": "x.npy" | null}]}. A water file holds the pass's water classes on the area grid
+    (uint8: 1-2 open water, 255 no data)."""
     if path is None:
         return {}, []
     document = json.loads(path.read_text(encoding="utf-8"))
@@ -146,5 +156,9 @@ def read_passes(path: Path | None, grid: AreaGrid) -> tuple[dict[str, str], list
             if codes.shape != (grid.height, grid.width):
                 raise ValueError(f"water of {p['pass_id']} is {codes.shape}, not the area grid")
             water, valid = np.isin(codes, (1, 2)), codes != 255
-        passes.append(ObservedPass(p["pass_id"], date.fromisoformat(p["date"]), dict(p["statuses"]), water, valid))
+        sensor = p.get("sensor") or "nisar"
+        if sensor not in SENSORS:
+            raise ValueError(f"{p['pass_id']}: unknown sensor {sensor!r}; known: {', '.join(SENSORS)}")
+        day = date.fromisoformat(p["date"])
+        passes.append(ObservedPass(p["pass_id"], day, dict(p["statuses"]), water, valid, sensor))
     return dict(document.get("classes", {})), passes

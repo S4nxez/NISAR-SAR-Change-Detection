@@ -1,60 +1,10 @@
-// The desk under the pass log: "On this pass" (ledger.js) and the community dossier (dossier.js).
+// The dossier: what the card of the selected community says (dossier.js).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { assessment, community, installDom } from "./helpers/browser.js";
-import { renderLedger } from "../src/components/ledger.js";
 import { barHeight, renderDossier } from "../src/components/dossier.js";
 
 const CLASSES = [40, 60, 100, 200, 400];
-const communities = [
-  community({ id: "a", latest: { status: "isolated", routeWidthM: null } }),
-  community({ id: "b", latest: { status: "at_risk", routeWidthM: 40 } }),
-  community({ id: "c", latest: { status: "connected", routeWidthM: 100 } }),
-];
-const pass = { id: "p2", acquiredOn: "2026-10-23", riverLevelCm: 797, counts: { changed: 2 } };
-const previous = {
-  id: "p1",
-  acquiredOn: "2026-10-11",
-  riverLevelCm: 929,
-  counts: { isolated: 0, atRisk: 1, connected: 2 },
-};
-
-test("the ledger counts each status against the communities watched, with its change since the last pass", () => {
-  const container = installDom('<div id="l"></div>').querySelector("#l");
-
-  renderLedger(container, { pass, previous, communities, gaugeName: "Tefé-Missões" });
-
-  const rows = [...container.querySelectorAll(".ledger-row")].map((row) => row.textContent.replace(/\s+/g, " ").trim());
-  assert.deepEqual(rows, [
-    "Isolated 1 / 3 +1 since 11 Oct",
-    "At risk 1 / 3 no change",
-    "Connected 1 / 3 −1 since 11 Oct",
-    "Changed status 2 communities whose status moved since the last pass",
-    "River at Tefé-Missões 797 cm −132 cm since 11 Oct",
-  ]);
-});
-
-test("the first pass has nothing to compare with, and a pass without a level leaves the river out", () => {
-  const container = installDom('<div id="l"></div>').querySelector("#l");
-
-  renderLedger(container, {
-    pass: { ...pass, riverLevelCm: null, counts: null },
-    previous: null,
-    communities,
-    gaugeName: null,
-  });
-
-  assert.match(container.textContent, /first pass on record/);
-  assert.doesNotMatch(container.textContent, /River at/);
-});
-
-test("the dossier asks for a pick before one is made", () => {
-  const container = installDom('<div id="d"></div>').querySelector("#d");
-
-  renderDossier(container, { community: null });
-
-  assert.match(container.textContent, /Pick a community/);
-});
 
 test("the dossier gives the status, the route and when it was last linked to the hub", () => {
   const container = installDom('<div id="d"></div>').querySelector("#d");
@@ -73,15 +23,10 @@ test("the dossier gives the status, the route and when it was last linked to the
       assessment("2026-10-30", "isolated", null, "no_route_confirmed"),
     ],
   };
-  const passes = [
-    { id: "nisar-2026-10-11", orbitDirection: "ascending" },
-    { id: "nisar-2026-10-30", orbitDirection: "descending" },
-  ];
 
   renderDossier(container, {
     community: isolated,
     history,
-    passes,
     passId: "nisar-2026-10-30",
     hubName: "Tefé",
     classesM: CLASSES,
@@ -104,9 +49,43 @@ test("the dossier gives the status, the route and when it was last linked to the
   const bars = [...container.querySelectorAll(".history-bar")];
   assert.equal(bars.length, 3);
   assert.ok(bars[2].classList.contains("is-current"));
-  assert.match(bars[0].getAttribute("style"), /--skew:-10deg/);
-  assert.match(bars[2].getAttribute("style"), /--skew:10deg/);
+  // Upright bars: only their height changes
+  assert.deepEqual(
+    bars.map((bar) => bar.getAttribute("style")),
+    ["--h:66%", "--h:16%", "--h:10%"],
+  );
   assert.match(container.querySelector(".history-dates").textContent, /11 Oct 2026.*30 Oct 2026/);
+});
+
+test("a pass that lost the route doesn't count as linked, even while the loss waits to be confirmed", () => {
+  const container = installDom('<div id="d"></div>').querySelector("#d");
+  const lastLinked = () =>
+    [...container.querySelectorAll(".dossier-facts div")].find((fact) => /Last linked/.test(fact.textContent))
+      .lastElementChild.textContent;
+  const assessments = [
+    assessment("2026-10-11", "at_risk", 0, "narrow_route"),
+    assessment("2026-10-23", "at_risk", null, "no_route_unconfirmed"),
+    assessment("2026-10-30", "isolated", null, "no_route_confirmed"),
+  ];
+  const on = (day, status, reason) =>
+    renderDossier(container, {
+      community: community({ latest: { acquiredOn: day, status, reason, routeWidthM: null } }),
+      history: { monitored: true, assessments },
+      hubName: "Tefé",
+      classesM: CLASSES,
+    });
+
+  on("2026-10-30", "isolated", "no_route_confirmed");
+  assert.equal(lastLinked(), "11 Oct 2026");
+  on("2026-10-23", "at_risk", "no_route_unconfirmed");
+  assert.equal(lastLinked(), "11 Oct 2026");
+  assert.equal(container.querySelector(".dossier-status").textContent, "No route on 23 Oct 2026, to confirm");
+  assert.deepEqual(
+    [...container.querySelectorAll(".history-bar")].map((bar) => bar.classList[1]),
+    ["history-at_risk", "history-lost", "history-isolated"],
+  );
+  on("2026-10-11", "at_risk", "narrow_route");
+  assert.equal(lastLinked(), "on this pass");
 });
 
 test("a route lost on one pass only is flagged as waiting for the next", () => {
@@ -116,7 +95,23 @@ test("a route lost on one pass only is flagged as waiting for the next", () => {
   renderDossier(container, { community: lost, history: null, hubName: "Tefé", classesM: CLASSES });
 
   assert.match(container.textContent, /It counts as isolated if the next pass agrees\./);
+  assert.ok(container.querySelector(".dossier-status .glyph-lost"));
   assert.match(container.textContent, /Narrowest point of the route\s*no route/);
+});
+
+test("a community the forecast covers has the way to its forecast; one it doesn't, none", () => {
+  const container = installDom('<div id="d"></div>').querySelector("#d");
+  const place = community({ id: "uarini", latest: { status: "connected", routeWidthM: 100 } });
+  const draw = (forecast) =>
+    renderDossier(container, { community: place, history: null, hubName: "Tefé", classesM: CLASSES, forecast });
+
+  draw(true);
+  const button = container.querySelector("[data-forecast]");
+  assert.equal(button.dataset.forecast, "uarini");
+  assert.equal(button.textContent, "See its forecast");
+
+  draw(false);
+  assert.equal(container.querySelector("[data-forecast]"), null);
 });
 
 test("a place left out of the monitor explains why instead", () => {

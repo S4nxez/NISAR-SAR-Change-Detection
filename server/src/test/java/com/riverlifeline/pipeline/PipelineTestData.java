@@ -96,6 +96,7 @@ public final class PipelineTestData {
                                 "b", "Beta", "hamlet", new GeoPoint(-64.749, -3.399), new GeoPoint(-64.7491, -3.3991))),
                 method(sentinel1),
                 new GaugeStation("Gauge", STATION),
+                List.of(),
                 digest);
     }
 

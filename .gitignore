@@ -63,3 +63,7 @@ __pycache__/
 .dev/
 .coverage
 *.pyc
+
+### tools/area-data: downloaded sources and generated reports ###
+tools/area-data/.cache/
+tools/area-data/out/

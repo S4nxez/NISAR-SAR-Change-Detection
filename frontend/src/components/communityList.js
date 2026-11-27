@@ -1,6 +1,6 @@
 // The community list beside the map: a search, one filter at a time, and a row per community, most in need first.
 import { escapeHtml, widthClassLabel } from "../format.js";
-import { KIND_LABELS, STATUSES, isUnconfirmedLoss, statusOf } from "../status.js";
+import { KIND_LABELS, MARKS, STATUSES, isUnconfirmedLoss, markOf, statusOf } from "../status.js";
 import { glyph } from "./glyph.js";
 
 export const FILTERS = [
@@ -65,12 +65,12 @@ export function renderCommunityList(container, { communities, selectedId, classe
     button.dataset.id = community.id;
     button.setAttribute("aria-pressed", String(selected));
     const note = changeNote(community);
-    button.innerHTML = `${glyph(status, 14)}
+    button.innerHTML = `${glyph(markOf(community), 14)}
       <span class="site-main"><strong>${escapeHtml(community.name)}</strong><small>${escapeHtml(KIND_LABELS[community.kind] ?? "Community")}</small></span>
       <span class="site-route"><b>${escapeHtml(widthClassLabel(community.latest?.routeWidthM ?? null, status, classesM, community.latest?.reason))}</b>${
         note ? `<small>${escapeHtml(note)}</small>` : ""
       }</span>
-      <span class="visually-hidden">${STATUSES[status].label}</span>`;
+      <span class="visually-hidden">${MARKS[markOf(community)].label}</span>`;
     button.addEventListener("click", () => onSelect(community.id));
     container.append(button);
   }
