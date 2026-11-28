@@ -47,7 +47,25 @@ case "${1:-} ${2:-}" in
       || unsupported
     if [[ -z "${FAKE_NO_CADDY:-}" ]]; then echo caddy-dev; fi ;;
   "ps -a")
-    [[ "$ARGS" == "ps -a"*"--filter label=nisar.preview.pr"* ]] || unsupported ;;
+    # Preview containers: "<pr> <name>" lines of the previews file
+    case "$ARGS" in
+      "ps -a --filter label=nisar.preview.pr --format {{index .Labels \"nisar.preview.pr\"}}")
+        while read -r pr _; do echo "$pr"; done < "$S/previews" ;;
+      "ps -a --no-trunc --filter label=nisar.preview.pr="*" --format {{.Names}} {{.State}} {{.ImageID}}")
+        want="${ARGS#*label=nisar.preview.pr=}"; want="${want%% *}"
+        while read -r pr name; do if [[ "$pr" == "$want" ]]; then echo "$name running id-$name"; fi; done < "$S/previews" ;;
+      "ps -a --no-trunc --filter label=nisar.preview.pr --format "*) ;;
+      *) unsupported ;;
+    esac ;;
+  "rm --force")
+    [[ "$3" == --volumes ]] || unsupported
+    grep -v " $4\$" "$S/previews" > "$S/previews.new" || true
+    mv "$S/previews.new" "$S/previews"
+    echo "podman $ARGS" >> "$S/calls" ;;
+  "rmi "*)
+    grep -vxF "$2" "$S/images" > "$S/images.new" || true
+    mv "$S/images.new" "$S/images"
+    echo "podman $ARGS" >> "$S/calls" ;;
   "exec caddy-dev")
     [[ "$ARGS" == "exec caddy-dev printenv NISAR_PR_PREVIEWS" ]] || unsupported
     echo true ;;
@@ -91,7 +109,7 @@ S="$TMP/state"
 # fresh [VOLUME...]: no preview yet, the pr-15 images are in the registry and the volumes exist on the Pi
 fresh() {
   rm -rf "$S" && mkdir -p "$S"
-  : > "$S/images" && : > "$S/containers" && : > "$S/calls"
+  : > "$S/images" && : > "$S/containers" && : > "$S/calls" && : > "$S/previews"
   printf '%s\n' "$@" > "$S/volumes"
 }
 
@@ -154,6 +172,39 @@ run deploy 15
 check "deploy fails and starts nothing when the develop stack's checkout has no fixtures" \
   eval 'rc_is 1 && says "has no fixtures/data" && says "deploy develop first" && nothing_started'
 mkdir -p "$DEVELOP/fixtures/data"
+
+echo "--- previews of closed pull requests"
+# preview N: a running preview of pull request N, with its local images
+preview() {
+  local c
+  for c in mysql backend frontend; do echo "$1 nisar-pr-$1-$c" >> "$S/previews"; done
+  printf '%s\n' "$BACK:pr-$1" "$FRONT:pr-$1" >> "$S/images"
+}
+removed() { grep -q "^podman rm --force --volumes nisar-pr-$1-backend\$" "$S/calls" && grep -qxF "podman rmi $BACK:pr-$1" "$S/calls"; }
+kept() { ! grep -q "nisar-pr-$1-" "$S/calls"; }
+
+fresh "${PROJECT}_mysql_data"
+preview 13; preview 41; preview 52
+run deploy 15 OPEN_PRS="15 52"
+check "deploy removes the previews of pull requests that are no longer open, then deploys" \
+  eval 'rc_is 0 && removed 13 && removed 41 && kept 52 && says "#13 is no longer open" && started nisar-pr-15-backend >/dev/null'
+
+fresh "${PROJECT}_mysql_data"
+preview 13; preview 41; preview 52
+run deploy 15
+check "without OPEN_PRS deploy removes nothing and keeps the limit" \
+  eval 'rc_is 1 && kept 13 && kept 41 && says "3 PR previews already run (pull requests 13 41 52)" && nothing_started'
+
+fresh "${PROJECT}_mysql_data"
+preview 13
+run deploy 15 OPEN_PRS="52"
+check "an OPEN_PRS without the pull request deployed is not trusted: nothing is removed" \
+  eval 'rc_is 0 && kept 13'
+
+fresh
+run deploy 15 OPEN_PRS="15;rm"
+check "deploy rejects an OPEN_PRS that is not numbers" \
+  eval 'rc_is 2 && says "OPEN_PRS must be pull request numbers" && nothing_started'
 
 echo "--- develop stack"
 fresh
