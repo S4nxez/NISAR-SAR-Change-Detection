@@ -151,9 +151,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      actions: write
       contents: read
       pull-requests: write
     steps:
+      # Before anything that can fail: the caches are cleaned up even if the Pi cannot be reached
+      # The base branch's tools/ci, not the pull request's: a pull request branched before the script existed lacks it
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+          path: base
+          sparse-checkout: tools/ci
+          persist-credentials: false
+
+      # Nothing reads the caches of a closed pull request again (each pull request restores those of develop or main)
+      - name: Delete the Actions caches of closed pull requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: base/tools/ci/delete-pr-caches.sh
+
       # The pull request's last commit (its branch may be deleted, the commit stays): the preview.sh that deployed it
       - uses: actions/checkout@v4
         with:
