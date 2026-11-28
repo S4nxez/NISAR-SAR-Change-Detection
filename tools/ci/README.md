@@ -231,6 +231,9 @@ Every pull request into `develop` from a branch of this repository gets a previe
 
 Closing the pull request (merged or not) runs `preview.sh remove <N>`: it removes the three containers, the preview's data and its
 `pr-<N>` images on the Pi, and the comment says so. Reopening it deploys it again. A newer push cancels the run of an older one.
+If that remove never runs (GitHub starts no `pull_request` workflow for a pull request closed while it has conflicts) or fails,
+the next deployment of any preview cleans it up: PR preview passes the open pull requests (`OPEN_PRS`) and `preview.sh deploy`
+first removes the previews of every other pull request.
 
 How a preview relates to the other stacks:
 

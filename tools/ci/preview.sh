@@ -18,6 +18,10 @@
 #   MAX_PREVIEWS  previews that may run at once, this one included (default: 3): each one is a MySQL and a backend
 #   MIN_FREE_MB   deploy refuses with less free space for podman's images (default: 2048, as Deploy for develop)
 #   PREVIEW_PULL  false: deploy runs the local pr-<N> images instead of pulling them (testing by hand)
+#   OPEN_PRS      the open pull requests, space-separated (PR preview passes them): deploy first removes the previews
+#                 of any other pull request, left behind when their remove did not run (GitHub runs no pull_request
+#                 workflow for a pull request closed with conflicts) or failed. Unset, or without N (a wrong list),
+#                 nothing is removed
 #
 # Each preview has its own MySQL: the migrations use the NisarSar database by name (USE NisarSar), so previews can't
 # share the develop stack's MySQL without writing into develop's data. Previews never touch production: they only
@@ -129,6 +133,7 @@ cmd_deploy() {
   [[ -d "$data_dir" ]] \
     || fail "The develop stack's checkout has no fixtures/data ($data_dir): Deploy copies it there, deploy develop first (tools/ci/README.md)"
 
+  prune_closed
   # Room for it: the other previews, and the disk production uses too
   others="$(podman ps -a --filter "label=$LABEL" --format "{{index .Labels \"$LABEL\"}}" | grep -vxF "$PR" | sort -u | paste -sd ' ' || true)"
   if [[ -n "$others" ]] && (( $(wc -w <<<"$others") >= MAX_PREVIEWS )); then
@@ -214,6 +219,18 @@ remove_containers() {
   done <<<"$rows"
 }
 
+# prune_closed: remove the previews of pull requests not in OPEN_PRS (see the usage)
+prune_closed() {
+  local n
+  [[ -n "${OPEN_PRS:-}" && " $OPEN_PRS " == *" $PR "* ]] || return 0
+  for n in $(podman ps -a --filter "label=$LABEL" --format "{{index .Labels \"$LABEL\"}}" | sort -un); do
+    if [[ " $OPEN_PRS " != *" $n "* ]]; then
+      echo "Pull request #$n is no longer open: removing its preview"
+      (PR="$n" TAG="pr-$n" cmd_remove) || fail "Could not remove the preview of closed pull request #$n"
+    fi
+  done
+}
+
 cmd_remove() {
   local service ref
   remove_containers
@@ -236,6 +253,7 @@ PREVIEW_PULL="${PREVIEW_PULL:-true}"
 MYSQL_IMAGE=docker.io/library/mysql:8
 MYSQL_TIMEOUT=120
 [[ "$MAX_PREVIEWS" =~ ^[1-9][0-9]*$ ]] || usage_error "MAX_PREVIEWS must be a positive number, got '$MAX_PREVIEWS'"
+[[ "${OPEN_PRS:-}" =~ ^[0-9\ ]*$ ]] || usage_error "OPEN_PRS must be pull request numbers separated by spaces, got '$OPEN_PRS'"
 [[ "$MIN_FREE_MB" =~ ^[0-9]+$ ]] || usage_error "MIN_FREE_MB must be a number, got '$MIN_FREE_MB'"
 [[ -f "$DEPLOY_DIR/podman-compose.yml" ]] || usage_error "DEPLOY_DIR=$DEPLOY_DIR has no podman-compose.yml (the develop stack's checkout)"
 # As podman-compose labels the containers: absolute path, symlinks resolved
