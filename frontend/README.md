@@ -3,7 +3,7 @@
 Vanilla JavaScript page (ES modules, no build step) that shows which riverside communities around Tefé can still
 reach the town by water, on every NISAR pass, with the Sentinel-1 image of the pass to compare against.
 
-It looks like the river seen from orbit: the astronaut's photograph of Lake Tefé on the masthead, the black water of
+It looks like the river seen from orbit: Lake Tefé drawn at night on the masthead, the black water of
 the lake as the page and the sediment of the Solimões as its one accent, in IBM Plex (Sans for the words, Mono for the
 figures, Condensed for the name and the counts). Night only: there is no day theme. The day's result is written as a
 sentence. Everything is drawn with SVG and CSS: no chart or UI library, only Leaflet for the map.
@@ -31,7 +31,7 @@ population, distance to water...) is simply not shown.
 
 ## The page
 
-- **Mast:** the name, centred on the photograph of Lake Tefé from the ISS. Over the map, the mission clock: "‹ day ›" (a day shows the
+- **Mast:** the name, centred on the drawing of Lake Tefé and the Solimões from orbit. Over the map, the mission clock: "‹ day ›" (a day shows the
   latest evaluated pass on or before it) and Play record (one pass every 1.3 s). The day and the selected community
   live in the URL hash (`#d=2026-10-23&c=<id>`), so a link opens the same view.
 - **Scene:** the day's sentence above the map, and the community list beside it (search, filters, download). The
@@ -92,8 +92,9 @@ Locally, `docker compose -f compose.dev.yml up -d` at the repository root serves
 http://localhost:5500 with `/api` proxied to the backend (see `docs/devops.md`). Tests: `npm test`.
 
 The map tiles (CARTO), Leaflet and the fonts (Google Fonts: IBM Plex Sans, Sans Condensed and Mono) load from CDNs.
-The masthead's photograph ships with the app, `public/images/lake-tefe-iss.jpg`: NASA ISS052-E-39475, public domain,
-its 1920 px copy from Wikimedia Commons.
+The masthead ships with the app, `public/images/lake-tefe.svg`: a vector drawing of Lake Tefé and the Solimões at
+night in the page's colours (the tokens of `src/styles/main.css`), after the course of the river on NASA's photograph
+ISS052-E-39475.
 
 The CARTO basemaps API key is a constant in `src/services/mapService.js`: it is public by design (every tile URL
 carries it), so it is protected on CARTO's side instead, restricted to our domains, to basemaps and to a quota.

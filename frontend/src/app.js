@@ -552,7 +552,6 @@ function credits() {
     "Radar: NISAR L2 GCOV (NASA/ISRO), ASF DAAC",
     "Places: © OpenStreetMap contributors",
     gauge && `River level: ${escapeHtml(gauge)}`,
-    "Masthead: Lake Tefé from the International Space Station, NASA (ISS052-E-39475)",
   ]
     .filter(Boolean)
     .join("<br />");

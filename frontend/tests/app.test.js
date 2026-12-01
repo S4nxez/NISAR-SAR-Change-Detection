@@ -343,7 +343,8 @@ test("the layers panel credits the basemap on screen", async () => {
   assert.equal(map.options.attributionControl, false);
   assert.match(credits(), /OpenStreetMap.*CARTO/);
   assert.match(credits(), /NISAR L2 GCOV.*Places: © OpenStreetMap contributors.*River level: ANA, Tefé-Missões/);
-  assert.match(credits(), /Masthead: Lake Tefé from the International Space Station, NASA/);
+  // The masthead is the app's own drawing: nothing to credit
+  assert.doesNotMatch(credits(), /Masthead/);
 
   document.querySelector('[data-basemap="satellite"]').click();
   assert.match(credits(), /EOX.*Places: © OpenStreetMap contributors/);
