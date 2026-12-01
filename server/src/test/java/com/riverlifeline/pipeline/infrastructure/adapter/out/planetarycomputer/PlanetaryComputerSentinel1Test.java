@@ -99,8 +99,8 @@ class PlanetaryComputerSentinel1Test {
         CapturingSink sink = new CapturingSink();
         Scene scene = new Scene("s1a", LocalDate.parse("2026-10-20"), server.url("/tile.tif"));
 
-        Optional<RasterRef> ref = sentinel1.read(scene, grid, sink);
-        sentinel1.read(scene, grid, new CapturingSink());
+        Optional<RasterRef> ref = sentinel1.read(scene, grid, grid.pixelM(), sink);
+        sentinel1.read(scene, grid, grid.pixelM(), new CapturingSink());
 
         assertThat(ref).isPresent();
         var meta = ref.get().meta();
@@ -120,12 +120,28 @@ class PlanetaryComputerSentinel1Test {
     }
 
     @Test
+    void atTenMetresTheTileIsReadAtFullResolution() throws Exception {
+        AreaGrid grid = PipelineTestData.GRID;
+        CapturingSink sink = new CapturingSink();
+        Scene scene = new Scene("s1a", LocalDate.parse("2026-10-20"), server.url("/tile.tif"));
+
+        Optional<RasterRef> ref = sentinel1.read(scene, grid, 10, sink);
+
+        var meta = ref.orElseThrow().meta();
+        assertThat(meta.step().x()).isEqualTo(10);
+        assertThat(meta.width()).isBetween(200, 260);
+        float[][] values = sink.floats(ref.get());
+        assertThat(values[3][5] - values[3][4]).isCloseTo(1f, org.assertj.core.api.Assertions.within(1e-3f));
+    }
+
+    @Test
     void aSceneThatMissesTheAreaGivesNothing() throws Exception {
         AreaGrid far = AreaGrid.of(null, new com.riverlifeline.pipeline.domain.model.area.Circle(-60, -3.4, 1), 0.0009);
 
         assertThat(sentinel1.read(
                         new Scene("x", LocalDate.parse("2026-10-20"), server.url("/tile.tif")),
                         far,
+                        far.pixelM(),
                         new CapturingSink()))
                 .isEmpty();
     }

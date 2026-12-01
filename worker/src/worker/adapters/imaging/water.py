@@ -32,10 +32,18 @@ class Hub:
     radius_m: float
 
 
-def water_mask(db: np.ndarray, water_db: float, weak_db: float | None, pixel_m: float) -> tuple[np.ndarray, np.ndarray]:
+def water_mask(
+    db: np.ndarray,
+    water_db: float,
+    weak_db: float | None,
+    pixel_m: float,
+    min_water_m2: float = MIN_WATER_M2,
+    min_hole_m2: float = MIN_HOLE_M2,
+) -> tuple[np.ndarray, np.ndarray]:
     """(water, valid). Water is the filtered backscatter below `water_db`. With `weak_db` (hysteresis), pixels below it
     also count when they touch that water: wind roughens stretches of rivers and lakes, which then return a little more
-    echo and would otherwise cut the river in two. Specks are dropped and small holes inside water are filled."""
+    echo and would otherwise cut the river in two. Specks under `min_water_m2` are dropped and holes inside water under
+    `min_hole_m2` are filled (0: none)."""
     valid = np.isfinite(db)
     with np.errstate(invalid="ignore"):
         water = valid & (db < water_db)
@@ -46,12 +54,14 @@ def water_mask(db: np.ndarray, water_db: float, weak_db: float | None, pixel_m: 
     pixel_m2 = pixel_m * pixel_m
     labels, n = ndimage.label(water)
     if n:
-        water &= np.bincount(labels.ravel())[labels] >= round(MIN_WATER_M2 / pixel_m2)
-    holes, n = ndimage.label(~water & valid)
-    if n:
-        small = np.bincount(holes.ravel()) < round(MIN_HOLE_M2 / pixel_m2)
-        small[0] = False
-        water |= small[holes]
+        water &= np.bincount(labels.ravel())[labels] >= round(min_water_m2 / pixel_m2)
+    del labels
+    if min_hole_m2 > 0:
+        holes, n = ndimage.label(~water & valid)
+        if n:
+            small = np.bincount(holes.ravel()) < round(min_hole_m2 / pixel_m2)
+            small[0] = False
+            water |= small[holes]
     return water, valid
 
 
@@ -144,6 +154,45 @@ def vegetated_water(
     if n:
         flagged &= np.bincount(labels.ravel())[labels] >= min_water_px(pixel_m)
     return flagged
+
+
+def bridge_gaps(water: np.ndarray, bridgeable: np.ndarray, max_gap_px: int) -> np.ndarray:
+    """`water` with its gaps of up to `max_gap_px` pixels closed where the pixels are `bridgeable`: a pixel is bridged
+    when water lies within `max_gap_px` of it on two opposite sides (left and right, above and below, or along a
+    diagonal). Speckle and a moored boat break a narrow channel in two without closing it, while a pixel seen as land
+    is a real cut."""
+    if max_gap_px < 1 or not water.any():
+        return water
+    height, width = water.shape
+    pad = max_gap_px
+    padded = np.pad(water, pad)
+
+    def water_within(dr: int, dc: int) -> np.ndarray:
+        near = np.zeros_like(water)
+        for k in range(1, max_gap_px + 1):
+            r0, c0 = pad + dr * k, pad + dc * k
+            near |= padded[r0 : r0 + height, c0 : c0 + width]
+        return near
+
+    between = np.zeros_like(water)
+    for dr, dc in ((0, 1), (1, 0), (1, 1), (1, -1)):
+        between |= water_within(dr, dc) & water_within(-dr, -dc)
+    return water | (between & bridgeable)
+
+
+def sentinel1_channels(water: np.ndarray, vegetated: np.ndarray | None, channels: np.ndarray) -> np.ndarray:
+    """The open water Sentinel-1 adds to NISAR's: its channel pixels (Sentinel1View.channels) that NISAR does not see
+    as open water nor as water under vegetation (where NISAR is trusted), in patches that touch NISAR's open water
+    (corner contacts count). A patch away from NISAR's water is more likely a smooth field or a wind shadow than a
+    channel NISAR missed. Where NISAR has no data, the patch only has to touch NISAR water at the edge of the gap."""
+    candidates = channels & ~water
+    if vegetated is not None:
+        candidates &= ~vegetated
+    if not candidates.any() or not water.any():
+        return np.zeros(water.shape, bool)
+    labels, _ = ndimage.label(candidates | water, structure=EIGHT_NEIGHBOURS)
+    touching = np.unique(labels[water])
+    return candidates & np.isin(labels, touching[touching > 0])
 
 
 def disk(radius_px: float) -> np.ndarray:
@@ -292,6 +341,21 @@ def hold_unverified(results: list[RouteResult], strict: list[RouteResult]) -> tu
     return out, held
 
 
+def hold_sentinel1(results: list[RouteResult], nisar_only: list[RouteResult]) -> list[RouteResult]:
+    """Routes connected only with the water Sentinel-1 adds are at risk. NISAR and Sentinel-1 are located
+    independently and each rounds a channel to whole 20 m pixels, so where both see a 30 m channel their union can be
+    three pixels wide, which the width levels read as 60 m. A route is connected only when it reaches the safe width
+    without that water (`nisar_only`, judged on NISAR's water and data). Its width becomes the one NISAR alone gives
+    it, 0 (under the narrowest level) when NISAR alone does not link it."""
+    out = []
+    for route, without in zip(results, nisar_only, strict=True):
+        if route.status == RouteStatus.CONNECTED and without.status != RouteStatus.CONNECTED:
+            width = without.bottleneck_m if without.bottleneck_m is not None else 0
+            route = RouteResult(RouteStatus.AT_RISK, width, route.distance_to_water_m)
+        out.append(route)
+    return out
+
+
 def seasonal_ground(occurrence: np.ndarray, low_pct: float, high_pct: float) -> np.ndarray:
     """Pixels whose water occurrence is known and in [low_pct, high_pct): ground that is water only part of the year,
     such as the bed of a lake or side channel that drains at low water. Ground below low_pct was rarely water in
@@ -302,13 +366,17 @@ def seasonal_ground(occurrence: np.ndarray, low_pct: float, high_pct: float) -> 
 @dataclass(frozen=True)
 class Sentinel1View:
     """What Sentinel-1 saw around a pass, on the area grid: the scene dates used (closest first), its classes and,
-    when the scenes were read for this pass, the darkest filtered VV (dB, NaN where no scene saw the pixel)."""
+    when the scenes were read for this pass, the darkest filtered VV (dB, NaN where no scene saw the pixel) and the
+    channels it sees at its full resolution."""
 
     dates: tuple
     water: np.ndarray
     land: np.ndarray
     seen: np.ndarray
     vv: np.ndarray | None = None
+    # Area pixels Sentinel-1 sees as channel water at its full resolution (area.method.sentinel1.channels); None
+    # when the area has no such rule or the view was decoded from a stored raster
+    channels: np.ndarray | None = None
 
 
 def low_water_route(

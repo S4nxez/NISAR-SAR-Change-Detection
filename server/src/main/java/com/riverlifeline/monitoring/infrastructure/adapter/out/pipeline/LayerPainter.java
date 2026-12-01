@@ -26,6 +26,8 @@ public final class LayerPainter {
     static final int WATER_WIDE = 1;
     static final int WATER_NARROW = 2;
     static final int WATER_VEGETATED = 3;
+    static final int WATER_SENTINEL1 = 4;
+    static final int WATER_SENTINEL1_IN_GAP = 5;
     static final int NO_DATA = 255;
     static final int CHANGE_LOST = 1;
     static final int CHANGE_GAINED = 2;
@@ -41,11 +43,17 @@ public final class LayerPainter {
         BufferedImage image = switch (layer) {
             case RADAR_HH, SENTINEL1_VV -> radar(box, body);
             case WATER ->
-                classes(box, body, palette(new int[][] {{}, {61, 139, 255}, {255, 176, 32}}), code -> switch (code) {
-                    case WATER_WIDE -> 1;
-                    case WATER_NARROW -> 2;
-                    default -> 0;
-                });
+                classes(
+                        box,
+                        body,
+                        palette(new int[][] {{}, {61, 139, 255}, {255, 176, 32}, {196, 120, 255}}),
+                        code -> switch (code) {
+                            case WATER_WIDE -> 1;
+                            case WATER_NARROW -> 2;
+                            // channels only Sentinel-1 sees, where NISAR saw land or had no data
+                            case WATER_SENTINEL1, WATER_SENTINEL1_IN_GAP -> 3;
+                            default -> 0;
+                        });
             case FLOODED_VEGETATION ->
                 classes(box, body, palette(new int[][] {{}, {48, 164, 108}}), code -> code == WATER_VEGETATED ? 1 : 0);
             case CHANGE ->

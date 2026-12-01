@@ -107,13 +107,16 @@ def read_tile(url: str, bbox, pixel_m: float) -> dict | None:
     return {"epsg": epsg, "x0": x0 + c0 * t.a, "y0": y0 + r0 * t.e, "dx": t.a, "dy": t.e, "vv": vv}
 
 
-def tile_path(area_id: str, cache_dir: str, scene_id: str) -> str:
-    return os.path.join(tiles_dir(area_id, cache_dir), scene_id + ".npz")
+def tile_path(area_id: str, cache_dir: str, scene_id: str, pixel_m: float = 20.0) -> str:
+    """Where a scene's window read for `pixel_m` is cached: `<scene>.npz` for the area's 20 m pixel (the files cached
+    before other pixels were read), `<scene>_<pixel>m.npz` otherwise (10 m: `sentinel1.pixel_m`)."""
+    suffix = "" if round(pixel_m) == 20 else f"_{round(pixel_m)}m"
+    return os.path.join(tiles_dir(area_id, cache_dir), f"{scene_id}{suffix}.npz")
 
 
 def cached_tile(area_id: str, cache_dir: str, scene: dict, bbox, pixel_m: float, token, read=read_tile):
     """A scene's window through the cache (None, stored too, when it has no data over the area)."""
-    path = tile_path(area_id, cache_dir, scene["id"])
+    path = tile_path(area_id, cache_dir, scene["id"], pixel_m)
     if not os.path.exists(path):
         log.info("Sentinel-1: reading %s", scene["id"])
         tile = read(signed(scene["href"], token()), bbox, pixel_m)

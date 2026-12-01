@@ -45,6 +45,8 @@ class AreaFilesTest {
         assertThat(tefe.method().speckle().windowM()).isEqualTo(60);
         assertThat(tefe.method().waterDbAdaptive()).isNull();
         assertThat(tefe.method().sentinel1().maxDays()).isEqualTo(4);
+        assertThat(tefe.method().sentinel1().pixelM()).isEqualTo(10);
+        assertThat(tefe.method().sentinel1().channels().minFraction()).isEqualTo(0.5);
         assertThat(tefe.method().lowWater().seasonalPctHigh()).isEqualTo(90);
         assertThat(tefe.digest()).matches("[0-9a-f]{64}");
         assertThat(files.occurrencePng(tefe.id())).isPresent();
@@ -133,5 +135,34 @@ class AreaFilesTest {
                         org.assertj.core.groups.Tuple.tuple(
                                 120.0, List.of(new LandLink("hub", 3.5), new LandLink("geo-b", 7.25))),
                         org.assertj.core.groups.Tuple.tuple(null, List.of()));
+    }
+
+    @Test
+    void theSentinel1ChannelsRuleIsRead() {
+        Map<String, String> folder = Map.of("s1.json", """
+                {"id": "s1", "name": "S1", "bbox": [10, 20, 10.1, 20.1], "step_deg": 0.01,
+                 "hub": {"name": "H", "lon": 10.05, "lat": 20.05, "radius_m": 500},
+                 "river": {"name": "R", "lon": 10.02, "lat": 20.02, "radius_m": 500},
+                 "access_radius_m": 1000, "min_coverage": 0.8, "min_coverage_shown": 0.05, "water_db": -16,
+                 "widths_m": [40], "safe_width_m": 60,
+                 "sentinel1": {"max_days": 4, "water_db": -18, "land_db": -16, "pixel_m": 10,
+                   "channels": {"max_dates": 2, "looks": 4.4, "water_db": -18, "weak_db": -16, "min_fraction": 0.5,
+                                "min_patch_m2": 2000, "max_gap_m": 20,
+                                "water_db_adaptive": {"range_db": [-22, -15], "tile_m": 2000, "min_tiles": 5}}}}""");
+        AreaFiles files = new AreaFiles(
+                ContractJson.mapper(),
+                List.of("s1.json"),
+                name -> folder.get(name).getBytes(StandardCharsets.UTF_8));
+
+        var s1 = files.all().get(0).method().sentinel1();
+
+        assertThat(s1.pixelM()).isEqualTo(10);
+        assertThat(s1.stagingPixelM(1000)).isEqualTo(10);
+        assertThat(s1.channels().maxDates()).isEqualTo(2);
+        assertThat(s1.channels().speckleFilter()).isEqualTo("none");
+        assertThat(s1.channels().weakDb()).isEqualTo(-16);
+        assertThat(s1.channels().waterDbAdaptive().rangeDbLow()).isEqualTo(-22);
+        assertThat(s1.channels().minFraction()).isEqualTo(0.5);
+        assertThat(s1.channels().maxGapM()).isEqualTo(20);
     }
 }

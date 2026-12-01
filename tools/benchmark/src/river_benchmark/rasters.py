@@ -43,12 +43,15 @@ class MemoryRasters:
 
 
 def water_layers(raster: Raster) -> dict[str, np.ndarray]:
-    """water (open water, wide or narrow), valid and vegetated masks of a `water` result raster."""
+    """water (open water: wide, narrow or only seen by Sentinel-1), valid, vegetated and sentinel1 (the open water only
+    Sentinel-1 sees) masks of a `water` result raster."""
     codes = to_array(raster)
+    sentinel1 = np.isin(codes, (WaterClass.SENTINEL1, WaterClass.SENTINEL1_IN_GAP))
     return {
-        "water": np.isin(codes, (WaterClass.WIDE, WaterClass.NARROW)),
+        "water": np.isin(codes, (WaterClass.WIDE, WaterClass.NARROW)) | sentinel1,
         "valid": codes != WaterClass.NO_DATA,
         "vegetated": codes == WaterClass.VEGETATED,
+        "sentinel1": sentinel1,
     }
 
 

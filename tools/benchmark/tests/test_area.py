@@ -93,3 +93,22 @@ def test_the_real_area_file_loads():
 
 def test_distance_is_about_a_kilometre_per_hundredth_of_a_degree_of_latitude():
     assert areas.distance_m(0, 0, 0, 0.01) == pytest.approx(1105.7, abs=0.5)
+
+
+def test_the_method_reads_the_sentinel1_channels_rule():
+    method = areas.method_of(
+        area_file(
+            sentinel1={
+                "max_days": 4,
+                "water_db": -18,
+                "land_db": -16,
+                "pixel_m": 10,
+                "channels": {"max_dates": 2, "looks": 4.4, "water_db": -18, "weak_db": -16, "min_fraction": 0.5},
+            }
+        )
+    )
+
+    s1 = method.sentinel1
+    assert s1.pixel_m == 10
+    assert (s1.channels.max_dates, s1.channels.speckle_filter, s1.channels.weak_db) == (2, "none", -16)
+    assert (s1.channels.min_patch_m2, s1.channels.max_gap_m, s1.channels.water_db_adaptive) == (0, 0, None)

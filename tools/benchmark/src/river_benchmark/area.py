@@ -23,6 +23,7 @@ from worker.domain.area import (
     LonLat,
     LowWater,
     Method,
+    Sentinel1Channels,
     Sentinel1Method,
     Speckle,
     Target,
@@ -151,13 +152,7 @@ def method_of(a: dict) -> Method:
         edge_margin_m=float(a.get("edge_margin_m", 0)),
         water_db=float(a["water_db"]),
         water_db_weak=_optional(a.get("water_db_weak"), float),
-        water_db_adaptive=None
-        if adaptive is None
-        else AdaptiveThreshold(
-            (float(adaptive["range_db"][0]), float(adaptive["range_db"][1])),
-            float(adaptive["tile_m"]),
-            int(adaptive["min_tiles"]),
-        ),
+        water_db_adaptive=_adaptive(adaptive),
         speckle=Speckle(
             a.get("speckle_filter", "refined_lee"),
             _optional(a.get("speckle_looks"), float),
@@ -186,7 +181,32 @@ def method_of(a: dict) -> Method:
             float(s1["water_db"]),
             _optional(s1.get("weak_db"), float),
             float(s1["land_db"]),
+            _optional(s1.get("pixel_m"), float),
+            _optional(s1.get("channels"), _channels),
         ),
+    )
+
+
+def _adaptive(a: dict | None) -> AdaptiveThreshold | None:
+    if a is None:
+        return None
+    return AdaptiveThreshold(
+        (float(a["range_db"][0]), float(a["range_db"][1])), float(a["tile_m"]), int(a["min_tiles"])
+    )
+
+
+def _channels(c: dict) -> Sentinel1Channels:
+    """The Sentinel-1 channels rule (AreaFiles.channels)."""
+    return Sentinel1Channels(
+        max_dates=int(c["max_dates"]),
+        speckle_filter=c.get("speckle_filter", "none"),
+        looks=float(c["looks"]),
+        water_db=float(c["water_db"]),
+        weak_db=_optional(c.get("weak_db"), float),
+        water_db_adaptive=_adaptive(c.get("water_db_adaptive")),
+        min_fraction=float(c["min_fraction"]),
+        min_patch_m2=float(c.get("min_patch_m2", 0)),
+        max_gap_m=float(c.get("max_gap_m", 0)),
     )
 
 
