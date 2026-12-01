@@ -44,6 +44,17 @@ class LayerPainterTest {
     }
 
     @Test
+    void waterShowsTheChannelsOnlySentinel1SeesInTheirOwnColour() throws IOException {
+        BufferedImage image = paint(LayerId.WATER, CLASSES, new byte[] {4, 5, 3, 1}, null);
+
+        assertThat(rgb(image, 0, 0)).isEqualTo(0xC478FF);
+        assertThat(rgb(image, 1, 0)).isEqualTo(0xC478FF);
+        assertThat(alpha(image, 1, 0)).isEqualTo(255);
+        assertThat(alpha(image, 2, 0)).isZero();
+        assertThat(rgb(image, 3, 0)).isEqualTo(0x3D8BFF);
+    }
+
+    @Test
     void vegetationShowsOnlyWaterUnderVegetation() throws IOException {
         BufferedImage image = paint(LayerId.FLOODED_VEGETATION, CLASSES, new byte[] {0, 1, 3, 3}, null);
 

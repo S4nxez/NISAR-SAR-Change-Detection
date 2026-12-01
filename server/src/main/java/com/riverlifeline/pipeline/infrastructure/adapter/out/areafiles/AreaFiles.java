@@ -156,13 +156,7 @@ public class AreaFiles implements AreaCatalog {
                 a.path("edge_margin_m").asDouble(0),
                 num(a, "water_db"),
                 optional(a, "water_db_weak"),
-                adaptive == null || adaptive.isNull()
-                        ? null
-                        : new Method.AdaptiveThreshold(
-                                required(adaptive, "range_db").get(0).asDouble(),
-                                required(adaptive, "range_db").get(1).asDouble(),
-                                num(adaptive, "tile_m"),
-                                (int) num(adaptive, "min_tiles")),
+                adaptive(adaptive),
                 new Method.Speckle(
                         a.path("speckle_filter").asText("refined_lee"),
                         optional(a, "speckle_looks"),
@@ -190,7 +184,34 @@ public class AreaFiles implements AreaCatalog {
                                 s1.path("level_tolerance_cm").asDouble(0),
                                 num(s1, "water_db"),
                                 optional(s1, "weak_db"),
-                                num(s1, "land_db")));
+                                num(s1, "land_db"),
+                                optional(s1, "pixel_m"),
+                                channels(s1.get("channels"))));
+    }
+
+    private static Method.AdaptiveThreshold adaptive(JsonNode adaptive) {
+        return adaptive == null || adaptive.isNull()
+                ? null
+                : new Method.AdaptiveThreshold(
+                        required(adaptive, "range_db").get(0).asDouble(),
+                        required(adaptive, "range_db").get(1).asDouble(),
+                        num(adaptive, "tile_m"),
+                        (int) num(adaptive, "min_tiles"));
+    }
+
+    private static Method.Sentinel1Channels channels(JsonNode c) {
+        return c == null || c.isNull()
+                ? null
+                : new Method.Sentinel1Channels(
+                        (int) num(c, "max_dates"),
+                        c.path("speckle_filter").asText("none"),
+                        num(c, "looks"),
+                        num(c, "water_db"),
+                        optional(c, "weak_db"),
+                        adaptive(c.get("water_db_adaptive")),
+                        num(c, "min_fraction"),
+                        c.path("min_patch_m2").asDouble(0),
+                        c.path("max_gap_m").asDouble(0));
     }
 
     private static GaugeStation gauge(JsonNode g) {

@@ -64,7 +64,7 @@ $null = Start-Job -ArgumentList $frontUrl -ScriptBlock {
     $deadline = (Get-Date).AddMinutes(4)
     while ((Get-Date) -lt $deadline) {
         try {
-            $response = Invoke-WebRequest -UseBasicParsing -TimeoutSec 5 "$url/api/communities"
+            $response = Invoke-WebRequest -UseBasicParsing -TimeoutSec 5 "$url/api/v1/health"
             if ($response.StatusCode -eq 200) { Start-Process $url; return }
         } catch { }
         Start-Sleep -Seconds 2

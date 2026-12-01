@@ -52,7 +52,7 @@ shared secret in the `X-Worker-Token` header.
 | Job type | Use case | Algorithm |
 |---|---|---|
 | `assess_pass`, `reevaluate_pass` | `AssessPass`, `ReevaluatePass` | `RadarPassAnalyzer` (`adapters/imaging/`), see below |
-| `detect_change` | `DetectChange` | `NumpyChangeMapper`: open water (classes 1 and 2) lost and gained where both passes have data |
+| `detect_change` | `DetectChange` | `NumpyChangeMapper`: NISAR's open water (classes 1 and 2) lost and gained where both passes have NISAR data (class 4 counts as land, class 5 as no data) |
 | `classify_communities` | `ClassifyCommunities` | `domain/connectivity.py`: pure Python. Inland: never water within the access radius; unresolved: never linked through a channel at least the narrowest width level; monitored: the rest with data |
 | `assess_scene` | `AssessScene` | `Sentinel1SceneAnalyzer` (`adapters/imaging/scene_analyzer.py`): one Sentinel-1 date of the archive judged on its own (VV, refined Lee, water, routes), an observation for the early warning's thresholds |
 | `train_drought_model`, `forecast_drought` | `TrainDroughtModel`, `ForecastDrought` | `BaselineDroughtModel`: **not implemented yet** |
@@ -69,14 +69,22 @@ shared secret in the `X-Worker-Token` header.
    route.
 3. **Sentinel-1** (`sentinel1.py`): the scene dates within `maxDays` whose river level is within `levelToleranceCm`
    of the pass's; each date's tiles averaged onto the grid and filtered with refined Lee; the darkest of them on each
-   pixel, classed as water, land or undecided; agreement with NISAR.
+   pixel, classed as water, land or undecided; agreement with NISAR. With `sentinel1.channels` (scenes staged at
+   `pixelM` 10 m), each date is also put on a grid that splits every area pixel 2 x 2: the 20 m view is its block
+   mean, and the `maxDates` closest dates are averaged, filtered (`speckleFilter`) and classed there, so a channel
+   one or two area pixels wide, which a 20 m average turns into land, survives. Its pixels (at least `minFraction` of
+   an area pixel) that touch NISAR's open water join the open water: class 4, or 5 where NISAR has no data. They are
+   routes, but a route is connected only when it reaches `safeWidthM` without them (NISAR and Sentinel-1 each round a
+   30 m channel to whole pixels, and their union can read 60 m); otherwise it is at most at risk. Water under
+   vegetation stays NISAR's.
 4. **Low water** (`water.py`): at a river level up to `gaugeMaxCm`, on seasonal ground (`seasonalPct` of the water
    occurrence), beds Sentinel-1 sees as mud leave the routes, and broad beds no scene judged make a route at most at
    risk (`unverifiedRoute`).
 5. **Routes**: from each community's water access to the hub, by channel width, judged against `safeWidthM` and
    `accessRadiusM`; a route that could run through a gap is no data.
 
-`reevaluate_pass` runs steps 4 and 5 from the stored `water` (open water 1-2, vegetation 3) and `sentinel1` rasters;
+`reevaluate_pass` runs steps 4 and 5 from the stored `water` (open water 1-2, vegetation 3, Sentinel-1 channels 4-5,
+dropped when the area no longer has the rule) and `sentinel1` rasters;
 it reports the method's fixed thresholds, since the stored water was already cut with the pass's own.
 
 The worker only announces the job types whose algorithm exists (`entrypoints/cli.py`), so the backend keeps the others

@@ -309,7 +309,8 @@ components:
       type: string
       enum: [water, radar, sentinel1, sentinel1_vv, change]
       description: |
-        water      class, area grid: 0 dry, 1 wide water, 2 narrow water, 3 water under vegetation, 255 no data
+        water      class, area grid: 0 dry, 1 wide water, 2 narrow water, 3 water under vegetation, 4 water only
+                   Sentinel-1 sees (NISAR saw land), 5 water only Sentinel-1 sees (NISAR has no data), 255 no data
         radar      db, float32, NaN no data: filtered HH averaged over 2 × 2 area pixels (odd last row/column dropped)
         sentinel1_vv  db, float32, NaN no data: the darkest filtered VV of the Sentinel-1 scenes used, same layout as radar
         sentinel1  class, area grid: 0 undecided, 1 water, 2 land, 255 not seen
@@ -445,6 +446,41 @@ components:
                 waterDb: { type: number }
                 weakDb: { type: [number, "null"] }
                 landDb: { type: number }
+                pixelM:
+                  type: [number, "null"]
+                  exclusiveMinimum: 0
+                  description: "pixel_m: the pixel the backend stages the scenes at (absent or null: the area's)"
+                channels:
+                  description: >-
+                    channels: the open water Sentinel-1 sees at pixelM that NISAR misses joins the water (classes 4
+                    and 5) where it touches NISAR's open water; absent or null: off
+                  oneOf:
+                    - type: "null"
+                    - type: object
+                      required: [maxDates, speckleFilter, looks, waterDb, weakDb, waterDbAdaptive, minFraction,
+                                 minPatchM2, maxGapM]
+                      properties:
+                        maxDates: { type: integer, minimum: 1, description: "closest usable dates averaged" }
+                        speckleFilter: { type: string, enum: [refined_lee, none] }
+                        looks: { type: number, exclusiveMinimum: 0, description: "looks of one date (refined_lee)" }
+                        waterDb: { type: number }
+                        weakDb: { type: [number, "null"] }
+                        waterDbAdaptive:
+                          oneOf:
+                            - type: "null"
+                            - type: object
+                              required: [rangeDb, tileM, minTiles]
+                              properties:
+                                rangeDb: { type: array, items: { type: number }, minItems: 2, maxItems: 2 }
+                                tileM: { type: number }
+                                minTiles: { type: integer }
+                        minFraction:
+                          type: number
+                          exclusiveMinimum: 0
+                          maximum: 1
+                          description: "share of an area pixel's fine pixels that must be water"
+                        minPatchM2: { type: number, minimum: 0 }
+                        maxGapM: { type: number, minimum: 0, description: "gaps bridged where not seen as land" }
 
     AreaSpec:
       type: object

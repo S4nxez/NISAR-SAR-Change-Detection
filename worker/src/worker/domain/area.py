@@ -102,12 +102,36 @@ class LowWater:
 
 
 @dataclass(frozen=True)
+class Sentinel1Channels:
+    """Open water Sentinel-1 sees at its full resolution and NISAR misses: channels a little too narrow for NISAR's
+    20 m. The `max_dates` usable scenes closest to the pass are averaged (in linear power, `looks` each), filtered
+    (`speckle_filter`: refined_lee, or none: the average of the dates is the only smoothing) and classed on a grid
+    `pixel_m` fine (water below `water_db`, or below `weak_db` touching it; measured on the mixed tiles
+    with `water_db_adaptive`); patches under `min_patch_m2` are dropped and gaps up to `max_gap_m` that Sentinel-1 does
+    not see as land are bridged. An area pixel is a channel pixel when at least `min_fraction` of its fine pixels are
+    water."""
+
+    max_dates: int
+    speckle_filter: str  # refined_lee or none
+    looks: float
+    water_db: float
+    weak_db: float | None
+    water_db_adaptive: AdaptiveThreshold | None
+    min_fraction: float
+    min_patch_m2: float
+    max_gap_m: float
+
+
+@dataclass(frozen=True)
 class Sentinel1Method:
     max_days: int
     level_tolerance_cm: float
     water_db: float
     weak_db: float | None
     land_db: float
+    # Pixel of the scenes the backend stages (None: the area's)
+    pixel_m: float | None = None
+    channels: Sentinel1Channels | None = None
 
 
 @dataclass(frozen=True)

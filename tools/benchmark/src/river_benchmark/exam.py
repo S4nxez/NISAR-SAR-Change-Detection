@@ -114,7 +114,9 @@ def save_images(a: PassAssessment, folder: str) -> None:
     os.makedirs(folder, exist_ok=True)
     codes = to_array(a.rasters["water"])
     palette = {WaterClass.DRY: (40, 60, 30, 255), WaterClass.WIDE: (30, 90, 220, 255),
-               WaterClass.NARROW: (120, 200, 255, 255), WaterClass.VEGETATED: (60, 200, 60, 255)}  # fmt: skip
+               WaterClass.NARROW: (120, 200, 255, 255), WaterClass.VEGETATED: (60, 200, 60, 255),
+               WaterClass.SENTINEL1: (196, 120, 255, 255),
+               WaterClass.SENTINEL1_IN_GAP: (196, 120, 255, 255)}  # fmt: skip
     rgba = np.zeros((*codes.shape, 4), np.uint8)
     for code, colour in palette.items():
         rgba[codes == code] = colour
