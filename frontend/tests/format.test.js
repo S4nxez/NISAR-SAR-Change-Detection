@@ -10,7 +10,6 @@ import {
   formatMonthTick,
   formatNumber,
   formatShortDay,
-  formatUtcTime,
   widthClassLabel,
 } from "../src/format.js";
 
@@ -20,11 +19,6 @@ test("formats ISO days without time zone shifts, long and short", () => {
   assert.equal(formatDay("2026-09-09"), "9 Sep 2026");
   assert.equal(formatDay("2026-12-31"), "31 Dec 2026");
   assert.equal(formatShortDay("2026-10-23"), "23 Oct");
-});
-
-test("reads the UTC time of a timestamp", () => {
-  assert.equal(formatUtcTime("2026-10-30T22:41:00Z"), "22:41 UTC");
-  assert.equal(formatUtcTime(null), null);
 });
 
 test("names the months of a time axis, with the year when one starts", () => {

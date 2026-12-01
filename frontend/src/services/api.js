@@ -168,26 +168,6 @@ export function imageryOf(passDetail, catalog) {
     });
 }
 
-/**
- * The caption of a pass's radar image, as missions publish theirs: from its `image_card`, falling back on the pass
- * itself. Null without a pass.
- */
-export function plateOf(detail) {
-  if (!detail) return null;
-  const card = detail.image_card ?? {};
-  return {
-    platform: detail.platform ?? "NISAR",
-    band: card.band ?? detail.band ?? null,
-    polarizations: card.polarizations ?? detail.polarizations ?? [],
-    track: card.track ?? detail.track ?? null,
-    orbitDirection: card.orbit_direction ?? detail.orbit_direction ?? null,
-    acquiredAt: card.acquired_at ?? detail.acquired_at ?? null,
-    pixelSizeM: card.pixel_size_m ?? detail.pixel_size_m ?? null,
-    coverage: detail.coverage_fraction ?? null,
-    product: card.product ?? null,
-  };
-}
-
 function overviewOf(aoi, summary, collection, meta, passList, latestDetail) {
   const area = areaOf(aoi);
   const hub = { id: aoi.id, name: aoi.destination?.name ?? aoi.name, kind: "hub", ...latLng(aoi.destination.location) };
@@ -201,8 +181,6 @@ function overviewOf(aoi, summary, collection, meta, passList, latestDetail) {
     layerCatalog,
     communities: communitiesOf(collection),
     imagery: imageryOf(latestDetail, layerCatalog),
-    plate: plateOf(latestDetail),
-    recordUpdatedAt: summary.catalog_generated_at ?? null,
   };
 }
 
@@ -231,8 +209,8 @@ export async function loadOverview(aoiId = aoiFromUrl()) {
 }
 
 /**
- * One pass: its communities, its imagery (named from `layerCatalog`) and the caption of its radar image. Null when its
- * communities can't be loaded; a pass whose imagery fails still loads, without images.
+ * One pass: its communities and its imagery (named from `layerCatalog`). Null when its communities can't be loaded; a
+ * pass whose imagery fails still loads, without images.
  */
 export async function loadPass(passId, live, layerCatalog = [], aoiId = aoiFromUrl()) {
   if (!live) return demoPass(passId);
@@ -242,7 +220,6 @@ export async function loadPass(passId, live, layerCatalog = [], aoiId = aoiFromU
     return {
       communities: communitiesOf(collection),
       imagery: imageryOf(detail, layerCatalog),
-      plate: plateOf(detail),
     };
   } catch (error) {
     console.info(`Pass ${passId} unavailable.`, error);

@@ -17,12 +17,6 @@ export function formatShortDay(isoDate) {
   return `${day} ${MONTHS[month - 1]}`;
 }
 
-/** "2026-10-30T22:41:00Z" -> "22:41 UTC"; null without a time. */
-export function formatUtcTime(timestamp) {
-  const match = /T(\d{2}):(\d{2})/.exec(timestamp ?? "");
-  return match ? `${match[1]}:${match[2]} UTC` : null;
-}
-
 /** The month label of a time axis: "Mar", or "Jan 2027" when a year starts. */
 export function formatMonthTick(isoDate) {
   const [year, month] = isoDate.split("-").map(Number);

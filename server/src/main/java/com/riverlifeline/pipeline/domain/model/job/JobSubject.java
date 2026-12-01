@@ -15,6 +15,11 @@ public final class JobSubject {
         return area + "/" + pass;
     }
 
+    /** One Sentinel-1 date of an area's archive. */
+    public static String scene(AreaId area, LocalDate date) {
+        return area + "/sentinel1/" + date;
+    }
+
     public static String change(AreaId area, PassId pass, PassId since) {
         return area + "/" + pass + "/" + since;
     }

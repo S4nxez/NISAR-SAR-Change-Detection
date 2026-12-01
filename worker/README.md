@@ -54,6 +54,7 @@ shared secret in the `X-Worker-Token` header.
 | `assess_pass`, `reevaluate_pass` | `AssessPass`, `ReevaluatePass` | `RadarPassAnalyzer` (`adapters/imaging/`), see below |
 | `detect_change` | `DetectChange` | `NumpyChangeMapper`: open water (classes 1 and 2) lost and gained where both passes have data |
 | `classify_communities` | `ClassifyCommunities` | `domain/connectivity.py`: pure Python. From the radar's routes and, for the communities never seen near water, what the maps say (`communityAccess`): `road`, `unresolved` (unseen channel), `dependent` (status from its anchors) or `inland`; seen near water: `unresolved` (narrow channel) or `monitored`. Rules in [`docs/community-classes.md`](../docs/community-classes.md) |
+| `assess_scene` | `AssessScene` | `Sentinel1SceneAnalyzer` (`adapters/imaging/scene_analyzer.py`): one Sentinel-1 date of the archive judged on its own (VV, refined Lee, water, routes), an observation for the early warning's thresholds |
 | `train_drought_model`, `forecast_drought` | `TrainDroughtModel`, `ForecastDrought` | `BaselineDroughtModel`: **not implemented yet** |
 
 ### How a pass is judged (`adapters/imaging/`)
@@ -91,6 +92,11 @@ pytest                                   # unit tests
 ruff format . && ruff check .            # formatting and lint (the pre-commit hook runs them too)
 WORKER_TOKEN=dev BACKEND_URL=http://localhost:8080 python -m worker
 ```
+
+Offline commands build the experimental early warning (`docs/early-warning.md`): `python -m worker observations`
+reads the record's observations from the backend, `python -m worker gauges` the telemetry it keeps of the area's gauge
+and its upstream gauges, `python -m worker early-warning` writes `early_warning.json`, and
+`python -m worker level-hindcast` scores the level forecast alone over decades of the gauge record.
 
 Settings: `WORKER_TOKEN` (required), `BACKEND_URL`, `POLL_INTERVAL_SECONDS` (5). Nothing is written to disk.
 

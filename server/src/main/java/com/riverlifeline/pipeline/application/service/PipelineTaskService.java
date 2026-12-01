@@ -10,6 +10,7 @@ import com.riverlifeline.pipeline.application.port.out.PassSearch;
 import com.riverlifeline.pipeline.application.port.out.ResultRepository;
 import com.riverlifeline.pipeline.application.port.out.WeatherSource;
 import com.riverlifeline.pipeline.domain.model.area.Area;
+import com.riverlifeline.pipeline.domain.model.area.GaugeStation;
 import com.riverlifeline.pipeline.domain.model.pass.NisarPass;
 import com.riverlifeline.pipeline.domain.model.source.DroughtModel;
 import com.riverlifeline.pipeline.domain.model.source.GaugeDay;
@@ -44,6 +45,7 @@ public final class PipelineTaskService implements PipelineTasks {
     private final ResultRepository results;
     private final JobFactory factory;
     private final StagingService staging;
+    private final SceneArchiveService archive;
     private final Housekeeping housekeeping;
     private final Clock clock;
 
@@ -57,6 +59,7 @@ public final class PipelineTaskService implements PipelineTasks {
             ResultRepository results,
             JobFactory factory,
             StagingService staging,
+            SceneArchiveService archive,
             Housekeeping housekeeping,
             Clock clock) {
         this.areas = Objects.requireNonNull(areas, "areas");
@@ -68,6 +71,7 @@ public final class PipelineTaskService implements PipelineTasks {
         this.results = Objects.requireNonNull(results, "results");
         this.factory = Objects.requireNonNull(factory, "factory");
         this.staging = Objects.requireNonNull(staging, "staging");
+        this.archive = Objects.requireNonNull(archive, "archive");
         this.housekeeping = Objects.requireNonNull(housekeeping, "housekeeping");
         this.clock = Objects.requireNonNull(clock, "clock");
     }
@@ -90,33 +94,50 @@ public final class PipelineTaskService implements PipelineTasks {
     public void refreshGauges() {
         LocalDate today = LocalDate.now(clock.withZone(ZoneOffset.UTC));
         for (Area area : areas.all()) {
-            if (area.gauge() == null) {
-                continue;
+            for (GaugeStation station : area.gaugeStations()) {
+                refresh(area, station.code(), today);
             }
-            String station = area.gauge().code();
-            try {
-                LocalDate from = gauges.latestDay(station)
-                        .map(d -> d.minusDays(2))
-                        .or(() -> passes.earliestDate(area.id()).map(d -> d.minusDays(GAUGE_LOOKBACK_DAYS)))
-                        .orElse(today.minusDays(GAUGE_FIRST_DAYS));
-                int stored = 0;
-                for (LocalDate start = from; !start.isAfter(today); start = start.plusDays(GAUGE_CHUNK_DAYS)) {
-                    LocalDate end = start.plusDays(GAUGE_CHUNK_DAYS - 1L);
-                    List<GaugeDay> days =
-                            DailyMedian.of(gaugeSource.readings(station, start, end.isAfter(today) ? today : end));
-                    gauges.save(station, days);
-                    stored += days.size();
-                }
-                log.info("Gauge {} of {}: {} days refreshed since {}", station, area.id(), stored, from);
-            } catch (Exception e) {
-                log.warn("Gauge {} of {} not refreshed: {}", station, area.id(), e.toString());
+        }
+    }
+
+    /**
+     * Reads a station's telemetry since two days before its last stored day; a station with none since before the
+     * area's first pass, or for the last year. The area's gauge and its upstream gauges are read alike: the early
+     * warning's forecast reads the upstream ones' trends (docs/early-warning.md).
+     */
+    private void refresh(Area area, String station, LocalDate today) {
+        try {
+            LocalDate from = gauges.latestDay(station)
+                    .map(d -> d.minusDays(2))
+                    .or(() -> passes.earliestDate(area.id()).map(d -> d.minusDays(GAUGE_LOOKBACK_DAYS)))
+                    .orElse(today.minusDays(GAUGE_FIRST_DAYS));
+            int stored = 0;
+            for (LocalDate start = from; !start.isAfter(today); start = start.plusDays(GAUGE_CHUNK_DAYS)) {
+                LocalDate end = start.plusDays(GAUGE_CHUNK_DAYS - 1L);
+                List<GaugeDay> days =
+                        DailyMedian.of(gaugeSource.readings(station, start, end.isAfter(today) ? today : end));
+                gauges.save(station, days);
+                stored += days.size();
             }
+            log.info("Gauge {} of {}: {} days refreshed since {}", station, area.id(), stored, from);
+        } catch (Exception e) {
+            log.warn("Gauge {} of {} not refreshed: {}", station, area.id(), e.toString());
         }
     }
 
     @Override
     public void stageAssessments() {
         staging.stageAssessments();
+    }
+
+    @Override
+    public void discoverScenes() {
+        archive.discover();
+    }
+
+    @Override
+    public void stageScenes() {
+        archive.stage();
     }
 
     @Override

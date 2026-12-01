@@ -62,6 +62,8 @@ import java.util.Set;
  *       from the hub, and {@code unresolved} is never navigable (only channels narrower than the radar resolves) or
  *       on an unseen channel (a mapped waterway the radar never saw). Before the first classification every
  *       community counts as monitored.
+ *   <li>A community rebuilt with a new id keeps the results stored under its former ids (the first of them with one)
+ *       until the worker stores its own: the passes re-evaluated and the area classified again after the rebuild.
  *   <li>The layer images are rendered from the stored rasters ({@link RasterLayerImageRepository}): their path names
  *       the raster and the layer, their bounds are the raster's outer edges.
  * </ul>
@@ -85,14 +87,17 @@ public final class PipelineMapper {
             AreaFile area,
             List<PassRow> passes,
             List<AssessmentRow> assessments,
-            Map<String, ClassRow> classes,
+            Map<String, ClassRow> storedClasses,
             List<GaugeRow> gauge,
             ObjectMapper json) {
+        Map<String, ClassRow> classes = byCurrentId(area, storedClasses);
         Set<String> monitored = monitoredIds(area, classes);
         Set<String> dependent = idsOf(classes, "dependent");
-        Map<String, List<AssessmentRow>> byPass = new HashMap<>();
+        boolean classesAsStored = classes.size() == storedClasses.size()
+                && classes.keySet().stream().allMatch(storedClasses::containsKey);
+        Map<String, List<AssessmentRow>> stored = new HashMap<>();
         assessments.forEach(row ->
-                byPass.computeIfAbsent(row.passId(), k -> new ArrayList<>()).add(row));
+                stored.computeIfAbsent(row.passId(), k -> new ArrayList<>()).add(row));
 
         Map<PassId, PassStatuses> statuses = new LinkedHashMap<>();
         Map<String, CommunityAssessment> previous = new HashMap<>();
@@ -103,21 +108,32 @@ public final class PipelineMapper {
             Instant acquiredAt = acquiredAt(row);
             List<CommunityAssessment> judged = new ArrayList<>();
             int changed = 0;
+            // The stored counts are over the communities the classification and the routes were stored for
+            boolean countsHold = classesAsStored;
             if (row.evaluated()) {
                 Set<String> unconfirmed = row.counts() == null
                         ? Set.of()
                         : new HashSet<>(row.counts().unconfirmed());
-                Map<String, String> derived =
-                        row.counts() == null ? Map.of() : row.counts().dependents();
-                for (AssessmentRow assessment : byPass.getOrDefault(row.passId(), List.of())) {
-                    String cid = assessment.communityId();
+                // Like the routes, by current id; the entry keeps the id the status was stored under
+                Map<String, Map.Entry<String, String>> derived = row.counts() == null
+                        ? Map.of()
+                        : byCurrentId(area, entriesById(row.counts().dependents()));
+                List<AssessmentRow> passRows = stored.getOrDefault(row.passId(), List.of());
+                Map<String, AssessmentRow> current = currentRows(area, passRows);
+                countsHold &= current.size() == passRows.size()
+                        && current.entrySet().stream()
+                                .allMatch(e -> e.getKey().equals(e.getValue().communityId()));
+                for (Map.Entry<String, AssessmentRow> entry : current.entrySet()) {
+                    String cid = entry.getKey();
+                    AssessmentRow assessment = entry.getValue();
                     if (dependent.contains(cid) && derived.containsKey(cid)) {
                         continue;
                     }
                     CommunityAssessment before = previous.get(cid);
                     CommunityAssessment now = assessment(
+                            cid,
                             assessment,
-                            monitored.contains(cid) && unconfirmed.contains(cid),
+                            monitored.contains(cid) && unconfirmed.contains(assessment.communityId()),
                             before,
                             previousPass.get(cid));
                     judged.add(now);
@@ -127,13 +143,18 @@ public final class PipelineMapper {
                     previous.put(cid, now);
                     previousPass.put(cid, id);
                 }
-                for (Map.Entry<String, String> entry : derived.entrySet()) {
+                for (Map.Entry<String, Map.Entry<String, String>> entry : derived.entrySet()) {
                     String cid = entry.getKey();
+                    Map.Entry<String, String> derivedRow = entry.getValue();
                     if (!dependent.contains(cid)) {
                         continue;
                     }
                     CommunityAssessment now = dependentAssessment(
-                            cid, entry.getValue(), unconfirmed.contains(cid), previous.get(cid), previousPass.get(cid));
+                            cid,
+                            derivedRow.getValue(),
+                            unconfirmed.contains(derivedRow.getKey()),
+                            previous.get(cid),
+                            previousPass.get(cid));
                     judged.add(now);
                     if (now.changed()) {
                         changed++;
@@ -143,7 +164,7 @@ public final class PipelineMapper {
                 }
             }
             statuses.put(id, new PassStatuses(id, acquiredAt, row.evaluated(), judged));
-            catalogPasses.add(pass(row, id, acquiredAt, counts(row, monitored, judged, changed), json));
+            catalogPasses.add(pass(row, id, acquiredAt, counts(row, countsHold, monitored, judged, changed), json));
         }
 
         Instant generatedAt = passes.stream()
@@ -204,8 +225,51 @@ public final class PipelineMapper {
                         (int) Math.round(m.edgeMarginM())));
     }
 
-    /** Every community of the area file, with its whole-record class and, if dependent, its anchors. */
+    /**
+     * The stored value of each community of the area by its id: the one stored under its id, else under the first of
+     * its former ids that has one. Values stored under no community of the area are left out.
+     */
+    static <T> Map<String, T> byCurrentId(AreaFile area, Map<String, T> stored) {
+        Map<String, T> current = new LinkedHashMap<>();
+        for (AreaFile.CommunityPlace place : area.communities()) {
+            T value = stored.get(place.id());
+            for (int i = 0; value == null && i < place.formerIds().size(); i++) {
+                value = stored.get(place.formerIds().get(i));
+            }
+            if (value != null) {
+                current.put(place.id(), value);
+            }
+        }
+        return current;
+    }
+
+    /** Each community's route on one pass, by its current id; the row keeps the id it was stored under. */
+    static Map<String, AssessmentRow> currentRows(AreaFile area, List<AssessmentRow> pass) {
+        Map<String, AssessmentRow> stored = new HashMap<>();
+        pass.forEach(row -> stored.put(row.communityId(), row));
+        return byCurrentId(area, stored);
+    }
+
+    private static Map<String, Map.Entry<String, String>> entriesById(Map<String, String> stored) {
+        Map<String, Map.Entry<String, String>> entries = new HashMap<>();
+        stored.entrySet().forEach(entry -> entries.put(entry.getKey(), entry));
+        return entries;
+    }
+
+    /** The current id of each community by its id and its former ids. */
+    private static Map<String, String> currentIds(AreaFile area) {
+        Map<String, String> ids = new HashMap<>();
+        area.communities().forEach(place -> ids.put(place.id(), place.id()));
+        area.communities().forEach(place -> place.formerIds().forEach(former -> ids.putIfAbsent(former, place.id())));
+        return ids;
+    }
+
+    /**
+     * Every community of the area file, with its whole-record class ({@code classes} by its current id) and, if
+     * dependent, its anchors (by their current ids; the ones no longer in the area are left out).
+     */
     static List<Community> communities(AreaFile area, Map<String, ClassRow> classes) {
+        Map<String, String> currentIds = currentIds(area);
         Set<String> monitored = monitoredIds(area, classes);
         return area.communities().stream()
                 .map(place -> {
@@ -224,6 +288,9 @@ public final class PipelineMapper {
                             null,
                             row != null && "dependent".equals(row.communityClass())
                                     ? row.anchors().stream()
+                                            .map(currentIds::get)
+                                            .filter(Objects::nonNull)
+                                            .distinct()
                                             .map(CommunityId::of)
                                             .toList()
                                     : List.of());
@@ -349,13 +416,16 @@ public final class PipelineMapper {
                 raster.height());
     }
 
-    /** Counts over monitored communities: as the classification stored them, else over the pass's own statuses. */
+    /**
+     * Counts over monitored communities: as the classification stored them when they hold for the area's communities
+     * ({@code stored}), else over the pass's own statuses.
+     */
     private static StatusCounts counts(
-            PassRow row, Set<String> monitored, List<CommunityAssessment> judged, int changed) {
+            PassRow row, boolean stored, Set<String> monitored, List<CommunityAssessment> judged, int changed) {
         if (!row.evaluated()) {
             return StatusCounts.notEvaluated(monitored.size());
         }
-        if (row.counts() != null) {
+        if (stored && row.counts() != null) {
             var c = row.counts();
             return new StatusCounts(monitored.size(), c.connected(), c.atRisk(), c.isolated(), c.noData(), changed);
         }
@@ -397,12 +467,16 @@ public final class PipelineMapper {
     // --- statuses ---------------------------------------------------------------------------------------------------
 
     /**
-     * A community's status on a pass, with the reason the public API shows. {@code unconfirmed} marks a monitored
-     * community isolated on this pass but not on its previous one with data: it is at risk until a second pass
-     * confirms the isolation.
+     * The status of {@code communityId} on a pass from its stored route, with the reason the public API shows.
+     * {@code unconfirmed} marks a monitored community isolated on this pass but not on its previous one with data: it
+     * is at risk until a second pass confirms the isolation.
      */
     static CommunityAssessment assessment(
-            AssessmentRow row, boolean unconfirmed, CommunityAssessment previous, PassId previousPassId) {
+            String communityId,
+            AssessmentRow row,
+            boolean unconfirmed,
+            CommunityAssessment previous,
+            PassId previousPassId) {
         Status status;
         Reason reason;
         switch (row.status()) {
@@ -426,7 +500,7 @@ public final class PipelineMapper {
         }
         Status before = previous == null ? null : previous.status();
         return new CommunityAssessment(
-                CommunityId.of(row.communityId()),
+                CommunityId.of(communityId),
                 status,
                 reason,
                 status == Status.NO_DATA ? null : row.bottleneckM(),

@@ -3,12 +3,16 @@ package com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.riverlifeline.monitoring.application.service.CommunityQueryService;
 import com.riverlifeline.monitoring.domain.exception.AoiNotFoundException;
 import com.riverlifeline.monitoring.domain.exception.CatalogUnavailableException;
 import com.riverlifeline.monitoring.domain.model.aoi.AoiId;
+import com.riverlifeline.monitoring.domain.model.community.CommunityFilter;
 import com.riverlifeline.monitoring.domain.model.community.CommunityId;
+import com.riverlifeline.monitoring.domain.model.community.CommunitySort;
 import com.riverlifeline.monitoring.domain.model.pass.Pass;
 import com.riverlifeline.monitoring.domain.model.pass.PassId;
+import com.riverlifeline.monitoring.domain.model.pass.PassSelector;
 import com.riverlifeline.monitoring.domain.model.status.Status;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.PipelineRows.AssessmentRow;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.PipelineRows.ClassRow;
@@ -20,6 +24,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -31,6 +36,7 @@ class PipelineMonitoringRepositoryTest {
     static class Tables implements PipelineReader {
         final List<PassRow> passes = new ArrayList<>();
         final List<AssessmentRow> assessments = new ArrayList<>();
+        final Map<String, ClassRow> classes = new HashMap<>();
         int reads;
         boolean broken;
 
@@ -50,7 +56,7 @@ class PipelineMonitoringRepositoryTest {
 
         @Override
         public Map<String, ClassRow> communityClasses(String areaId) {
-            return Map.of();
+            return Map.copyOf(classes);
         }
 
         @Override
@@ -99,6 +105,27 @@ class PipelineMonitoringRepositoryTest {
                 .isEqualTo(Status.CONNECTED);
         assertThat(repository.findAll(TEFE)).hasSize(4);
         assertThat(repository.find(TEFE).orElseThrow().readings()).hasSize(1);
+    }
+
+    @Test
+    void theLatestPassListsTheRebuiltCommunitiesWithTheResultsStoredBeforeTheRebuild() {
+        // the communities file was rebuilt with new ids and the passes have not been re-evaluated yet
+        tables.passes.add(TestArea.pass("p1", "2026-10-23", true, null));
+        tables.assessments.add(new AssessmentRow("p1", "a", "connected", 100, 0, false));
+        tables.assessments.add(new AssessmentRow("p1", "b", "isolated", null, 300, false));
+        tables.classes.putAll(
+                PipelineMapperTest.rows(Map.of("a", "monitored", "b", "monitored", "c", "monitored", "d", "inland")));
+        PipelineMonitoringRepository rebuilt = new PipelineMonitoringRepository(
+                TestArea.reader(TestArea.REBUILT), tables, TestArea.JSON, clock, Duration.ofSeconds(60));
+        CommunityQueryService queries = new CommunityQueryService(rebuilt, rebuilt, rebuilt);
+
+        var listed = queries.listOnPass("tefe", PassSelector.LATEST, CommunityFilter.ALL, CommunitySort.NAME);
+
+        assertThat(listed.communities())
+                .extracting(c -> c.community().id().value(), c -> c.assessment().status())
+                .containsExactly(
+                        org.assertj.core.groups.Tuple.tuple("geo-a", Status.CONNECTED),
+                        org.assertj.core.groups.Tuple.tuple("geo-bc", Status.ISOLATED));
     }
 
     @Test

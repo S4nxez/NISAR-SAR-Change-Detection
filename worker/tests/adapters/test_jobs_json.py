@@ -10,12 +10,14 @@ from worker.domain.errors import InvalidJob
 from worker.domain.jobs import JobType
 from worker.domain.passes import AssessPassInputs, DetectChangeInputs, ReevaluatePassInputs, RouteStatus
 from worker.domain.rasters import XY, DType, Unit
+from worker.domain.scenes import AssessSceneInputs
 
 
 @pytest.mark.parametrize(
     ("job_type", "kind"),
     [
         ("assess_pass", AssessPassInputs),
+        ("assess_scene", AssessSceneInputs),
         ("reevaluate_pass", ReevaluatePassInputs),
         ("detect_change", DetectChangeInputs),
         ("classify_communities", ClassifyCommunitiesInputs),
@@ -119,6 +121,26 @@ def test_a_malformed_job_is_invalid(breaks):
 def test_a_forecast_needs_a_positive_horizon():
     body = job("forecast_drought")
     body["inputs"]["horizonDays"] = 0
+
+    with pytest.raises(InvalidJob):
+        parse_job(body)
+
+
+def test_reads_an_assess_scene_job_in_full():
+    inputs = parse_job(job("assess_scene")).inputs
+
+    assert inputs.area.id == "tefe" and inputs.area.method.sentinel1.water_db == -18
+    assert inputs.scene.date == date(2023, 10, 12)
+    assert [tile.href for tile in inputs.scene.tiles] == [
+        "/internal/worker/rasters/s1a",
+        "/internal/worker/rasters/s1b",
+    ]
+    assert inputs.scene.tiles[0].meta.unit == Unit.LINEAR_POWER
+
+
+def test_a_scene_without_tiles_is_an_invalid_job():
+    body = job("assess_scene")
+    body["inputs"]["scene"]["tiles"] = []
 
     with pytest.raises(InvalidJob):
         parse_job(body)

@@ -24,6 +24,7 @@ import com.riverlifeline.pipeline.domain.model.result.JobResult;
 import com.riverlifeline.pipeline.domain.model.result.PassAssessment;
 import com.riverlifeline.pipeline.domain.model.result.RouteResult;
 import com.riverlifeline.pipeline.domain.model.result.RouteStatus;
+import com.riverlifeline.pipeline.domain.model.result.SceneAssessment;
 import com.riverlifeline.pipeline.domain.model.result.TrainedDroughtModel;
 import com.riverlifeline.pipeline.domain.model.result.UnresolvedReason;
 import com.riverlifeline.pipeline.domain.model.source.DroughtModel;
@@ -61,6 +62,7 @@ public class JacksonJobResultDecoder implements JobResultDecoder {
         try {
             return switch (type) {
                 case ASSESS_PASS, REEVALUATE_PASS -> passAssessment(data);
+                case ASSESS_SCENE -> sceneAssessment(data);
                 case DETECT_CHANGE -> change(data);
                 case CLASSIFY_COMMUNITIES -> classification(data);
                 case TRAIN_DROUGHT_MODEL -> trained(data);
@@ -115,6 +117,23 @@ public class JacksonJobResultDecoder implements JobResultDecoder {
                         ? null
                         : new PassAssessment.Stats(optionalNumber(stats, "seconds"), optionalNumber(stats, "spacingM")),
                 rasters(object(d, "rasters")));
+    }
+
+    private SceneAssessment sceneAssessment(JsonNode d) {
+        JsonNode hub = nullable(d, "hubLink");
+        JsonNode stats = d.get("stats");
+        double coverage = number(d, "coverage");
+        if (coverage < 0 || coverage > 1) {
+            throw new InvalidResultException("coverage must be within [0, 1]");
+        }
+        return new SceneAssessment(
+                new AreaId(text(d, "areaId")),
+                LocalDate.parse(text(d, "date")),
+                coverage,
+                number(d, "waterKm2"),
+                hub == null ? null : route(hub),
+                list(array(d, "communities"), c -> new CommunityRoute(text(c, "communityId"), route(c))),
+                stats == null || !stats.isObject() ? null : optionalNumber(stats, "seconds"));
     }
 
     private ChangeResult change(JsonNode d) {

@@ -17,6 +17,7 @@ import com.riverlifeline.pipeline.domain.model.result.CommunityRoute;
 import com.riverlifeline.pipeline.domain.model.result.DroughtForecast;
 import com.riverlifeline.pipeline.domain.model.result.JobResult;
 import com.riverlifeline.pipeline.domain.model.result.PassAssessment;
+import com.riverlifeline.pipeline.domain.model.result.SceneAssessment;
 import com.riverlifeline.pipeline.domain.model.result.TrainedDroughtModel;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -53,11 +54,28 @@ public final class ResultCheck {
                         : Set.of(ResultRasterName.WATER);
                 rasters(pass.rasters(), Set.of(ResultRasterName.WATER), allowed, area, problems);
                 if (area != null) {
-                    communities(pass, area, problems);
+                    communities(pass.communities(), area, problems);
                 }
                 if (!pass.evaluated()
                         && (pass.hubLink() != null || !pass.communities().isEmpty())) {
                     problems.add("a pass that is not evaluated has no hub link and no community routes");
+                }
+            }
+            case ASSESS_SCENE -> {
+                if (!(result instanceof SceneAssessment scene)) {
+                    problems.add("assess_scene needs a SceneAssessment");
+                    break;
+                }
+                if (area == null
+                        || !scene.areaId().equals(area.id())
+                        || !job.subject().equals(JobSubject.scene(area.id(), scene.date()))) {
+                    problems.add("areaId/date are not the job's scene");
+                }
+                if (area != null) {
+                    communities(scene.communities(), area, problems);
+                    if (scene.communities().size() != area.communities().size()) {
+                        problems.add("a scene has one route per community of the area");
+                    }
                 }
             }
             case DETECT_CHANGE -> {
@@ -173,10 +191,10 @@ public final class ResultCheck {
         }
     }
 
-    private static void communities(PassAssessment pass, Area area, List<String> problems) {
+    private static void communities(List<CommunityRoute> routes, Area area, List<String> problems) {
         Set<String> known = new HashSet<>(area.communityIds());
         Set<String> seen = new HashSet<>();
-        for (CommunityRoute route : pass.communities()) {
+        for (CommunityRoute route : routes) {
             if (!known.contains(route.communityId())) {
                 problems.add("community " + route.communityId() + " is not in the area");
             } else if (!seen.add(route.communityId())) {

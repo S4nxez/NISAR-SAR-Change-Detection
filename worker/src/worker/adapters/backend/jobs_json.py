@@ -48,6 +48,7 @@ from worker.domain.passes import (
     StoredSentinel1,
 )
 from worker.domain.rasters import XY, DType, RasterMeta, RasterRef, Unit
+from worker.domain.scenes import AssessSceneInputs
 
 Json = dict[str, Any]
 
@@ -274,6 +275,10 @@ def _assess_pass(item: Json) -> AssessPassInputs:
     )
 
 
+def _assess_scene(item: Json) -> AssessSceneInputs:
+    return AssessSceneInputs(area=_area(item["area"]), scene=_sentinel1_date(item["scene"]))
+
+
 def _reevaluate_pass(item: Json) -> ReevaluatePassInputs:
     return ReevaluatePassInputs(
         area=_area(item["area"]),
@@ -381,6 +386,7 @@ def _forecast_drought(item: Json) -> ForecastDroughtInputs:
 
 _INPUTS: dict[JobType, Callable[[Json], Any]] = {
     JobType.ASSESS_PASS: _assess_pass,
+    JobType.ASSESS_SCENE: _assess_scene,
     JobType.REEVALUATE_PASS: _reevaluate_pass,
     JobType.DETECT_CHANGE: _detect_change,
     JobType.CLASSIFY_COMMUNITIES: _classify_communities,

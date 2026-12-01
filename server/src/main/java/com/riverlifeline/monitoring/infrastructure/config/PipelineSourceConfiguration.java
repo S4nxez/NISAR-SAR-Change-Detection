@@ -5,6 +5,7 @@ import com.riverlifeline.monitoring.application.port.out.EarlyWarningRepository;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.filesystem.DataDirectory;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.filesystem.FileSystemEarlyWarningRepository;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.AreaFileReader;
+import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.CurrentIdsEarlyWarningRepository;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.JdbcPipelineReader;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.PipelineMonitoringRepository;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.RasterLayerImageRepository;
@@ -43,11 +44,16 @@ public class PipelineSourceConfiguration {
     /**
      * The early warning is computed offline (the worker's CLI) and published as a file under
      * {@code river.pipeline.early-warning-dir} ({@code aois/<id>/early_warning.json}); none when it is not set (404).
+     * It is served with its communities under the area files' current ids.
      */
     @Bean
     EarlyWarningRepository earlyWarningRepository(
-            @Value("${river.pipeline.early-warning-dir:}") String directory, Clock clock, RiverProperties properties) {
-        return earlyWarnings(directory, clock, properties.catalogCheckInterval());
+            @Value("${river.pipeline.early-warning-dir:}") String directory,
+            Clock clock,
+            RiverProperties properties,
+            AreaFileReader areas) {
+        return new CurrentIdsEarlyWarningRepository(
+                earlyWarnings(directory, clock, properties.catalogCheckInterval()), areas, json);
     }
 
     static EarlyWarningRepository earlyWarnings(String directory, Clock clock, Duration checkInterval) {

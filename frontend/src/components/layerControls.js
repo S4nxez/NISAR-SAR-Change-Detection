@@ -28,11 +28,11 @@ function segmented(name, label, options, selected) {
 /**
  * The layers panel: the basemap, the radar image (one at a time, to compare by switching) with its opacity, and the
  * analysis overlays. The pass is picked with the mission clock; `passes` and `passId` only tell the panel what to
- * say about it. `unavailable` holds the layer ids whose image failed to load.
+ * say about it. `unavailable` holds the layer ids whose image failed to load and `credits` is the basemap's (HTML).
  * Handlers: `onBasemap("map" | "satellite")`, `onRadar(id | null)`, `onOpacity(0..1)`, `onOverlay(id, visible)`.
  */
 export function renderLayerControls(container, state, handlers) {
-  const { passes, passId, basemap, imagery, choices, unavailable, live, failed = false } = state;
+  const { passes, passId, basemap, imagery, choices, unavailable, live, failed = false, credits = "" } = state;
   const offered = new Set(imagery.map((layer) => layer.id));
   const pass = passes.find((item) => item.id === passId) ?? null;
 
@@ -79,7 +79,8 @@ export function renderLayerControls(container, state, handlers) {
     } /><output>${percent} %</output></label>
     ${radarFailed ? '<p class="control-warning">The radar image could not be loaded.</p>' : ""}
     ${overlays ? `<fieldset class="control-field"><legend class="control-label">Overlays</legend>${overlays}</fieldset>` : ""}
-    ${note ? `<p class="control-note">${escape(note)}</p>` : ""}`;
+    ${note ? `<p class="control-note">${escape(note)}</p>` : ""}
+    ${credits ? `<p class="control-credits">${credits}</p>` : ""}`;
 
   container
     .querySelectorAll("[data-basemap]")

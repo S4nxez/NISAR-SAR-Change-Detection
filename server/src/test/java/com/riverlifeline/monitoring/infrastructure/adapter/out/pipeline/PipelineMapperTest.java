@@ -147,6 +147,77 @@ class PipelineMapperTest {
     }
 
     @Test
+    void rebuiltCommunitiesKeepTheResultsStoredUnderTheirFormerIdsUntilTheirOwn() {
+        // p1 was judged on the old list; p2 was re-evaluated after the rebuild, before the area was classified again
+        List<PassRow> passes = List.of(
+                // counted over the old list: a, b and Dry Hill connected, Caiambé isolated
+                TestArea.pass("p1", "2026-10-11", true, new CountsRow(3, 0, 1, 0, List.of())),
+                TestArea.pass("p2", "2026-10-23", true, null));
+        List<AssessmentRow> routes = List.of(
+                route("p1", "a", "connected", 100, 0),
+                route("p1", "b", "at_risk", 40, 0),
+                route("p1", "c", "isolated", null, 500),
+                route("p1", "d", "connected", 100, 0),
+                route("p2", "geo-a", "isolated", null, 200),
+                route("p2", "geo-bc", "at_risk", 40, 0),
+                route("p2", "geo-n", "connected", 100, 0));
+
+        Snapshot snapshot =
+                PipelineMapper.snapshot(TestArea.rebuilt(), passes, routes, rows(CLASSES), List.of(), TestArea.JSON);
+
+        // Boa Vista and Caiambé merged at Boa Vista's point: its class and its route; Nova Vida is not classified yet
+        assertThat(snapshot.communities())
+                .extracting(c -> c.id().value(), Community::monitored)
+                .containsExactly(
+                        org.assertj.core.groups.Tuple.tuple("geo-a", true),
+                        org.assertj.core.groups.Tuple.tuple("geo-bc", true),
+                        org.assertj.core.groups.Tuple.tuple("geo-n", false));
+        assertThat(status(snapshot, "p1", "geo-a").status()).isEqualTo(Status.CONNECTED);
+        assertThat(status(snapshot, "p1", "geo-bc"))
+                .extracting(CommunityAssessment::status, CommunityAssessment::minWidthClassM)
+                .containsExactly(Status.AT_RISK, 40);
+        // Dry Hill is gone: nothing is served for it
+        assertThat(snapshot.statuses().get(PassId.of("p1")).size()).isEqualTo(2);
+        // the record goes on across the rebuild
+        assertThat(status(snapshot, "p2", "geo-a"))
+                .extracting(
+                        CommunityAssessment::previousStatus,
+                        CommunityAssessment::previousPassId,
+                        CommunityAssessment::changed)
+                .containsExactly(Status.CONNECTED, PassId.of("p1"), true);
+        // the counts stored over the old list don't hold for the new one: they are counted from the statuses served
+        assertThat(snapshot.catalog().passes())
+                .extracting(Pass::counts)
+                .containsExactly(new StatusCounts(2, 1, 1, 0, 0, 0), new StatusCounts(2, 0, 1, 1, 0, 1));
+    }
+
+    @Test
+    void anIsolationStoredUnconfirmedUnderAFormerIdStaysUnconfirmed() {
+        List<PassRow> passes =
+                List.of(TestArea.pass("p1", "2026-10-11", true, new CountsRow(1, 0, 1, 0, List.of("b"))));
+        List<AssessmentRow> routes =
+                List.of(route("p1", "a", "connected", 100, 0), route("p1", "b", "isolated", null, 200));
+
+        Snapshot snapshot =
+                PipelineMapper.snapshot(TestArea.rebuilt(), passes, routes, rows(CLASSES), List.of(), TestArea.JSON);
+
+        assertThat(status(snapshot, "p1", "geo-bc"))
+                .extracting(CommunityAssessment::status, CommunityAssessment::reason)
+                .containsExactly(Status.AT_RISK, Reason.NO_ROUTE_UNCONFIRMED);
+    }
+
+    @Test
+    void classesStoredForNoneOfTheCommunitiesLeaveThemAllMonitoredAsBeforeTheFirstClassification() {
+        Snapshot snapshot = snapshot(
+                List.of(TestArea.pass("p1", "2026-10-11", true, null)),
+                List.of(route("p1", "a", "connected", 100, 0)),
+                Map.of("gone", "monitored", "other", "inland"));
+
+        assertThat(snapshot.communities()).allMatch(Community::monitored);
+        assertThat(snapshot.catalog().passes().getFirst().counts().monitored()).isEqualTo(4);
+    }
+
+    @Test
     void aPassThatWasNotEvaluatedClaimsNoStatus() {
         Snapshot snapshot = snapshot(
                 List.of(TestArea.pass("p1", "2026-10-11", false, null)),
@@ -330,6 +401,30 @@ class PipelineMapperTest {
                 TestArea.JSON);
 
         assertThat(status(snapshot, "p1", "b").reason()).isEqualTo(Reason.NO_ROUTE_CONFIRMED);
+    }
+
+    @Test
+    void aDependentCommunityStoredUnderAFormerIdKeepsItsAnchorsAndTheStatusDerivedFromThem() {
+        Map<String, ClassRow> classes = Map.of(
+                "a", new ClassRow("monitored"),
+                "b", new ClassRow("dependent", null, List.of("a", "gone")));
+        List<PassRow> passes = List.of(TestArea.pass(
+                "p1", "2026-10-11", true, new CountsRow(1, 1, 0, 0, List.of("b"), Map.of("b", "isolated"))));
+        List<AssessmentRow> routes =
+                List.of(route("p1", "a", "connected", 100, 0), route("p1", "b", "isolated", null, 3000));
+
+        Snapshot snapshot =
+                PipelineMapper.snapshot(TestArea.rebuilt(), passes, routes, classes, List.of(), TestArea.JSON);
+
+        assertThat(status(snapshot, "p1", "geo-bc"))
+                .extracting(CommunityAssessment::status, CommunityAssessment::reason)
+                .containsExactly(Status.AT_RISK, Reason.NO_ROUTE_UNCONFIRMED);
+        assertThat(snapshot.statuses().get(PassId.of("p1")).size()).isEqualTo(2);
+        assertThat(snapshot.communities())
+                .filteredOn(community -> community.id().value().equals("geo-bc"))
+                .singleElement()
+                .extracting(Community::dependsOn)
+                .isEqualTo(List.of(CommunityId.of("geo-a")));
     }
 
     @Test

@@ -1,9 +1,8 @@
-// "Community": the dossier of the selected community on the pass on screen, with its route on every evaluated pass.
+// The dossier of the selected community on the pass on screen, with its route on every evaluated pass: the content of
+// the card that opens on the map next to it.
 import { escapeHtml, formatDay, widthClassLabel } from "../format.js";
-import { KIND_LABELS, STATUSES, isUnconfirmedLoss, statusOf } from "../status.js";
+import { KIND_LABELS, MARKS, foundRoute, isUnconfirmedLoss, markOf, markOfAssessment, statusOf } from "../status.js";
 import { glyph } from "./glyph.js";
-
-const SKEW = { ascending: -10, descending: 10 };
 
 /**
  * A bar's height (%) for an assessment: from 16 % for the narrowest width class to 100 % for the widest, and 10 % when
@@ -43,23 +42,18 @@ function exclusionText(reason, hubName) {
 }
 
 /** The latest pass up to `day` on which the community still had a route, or null. */
-function lastLinked(assessments, day) {
-  return (
-    [...assessments]
-      .reverse()
-      .find((item) => item.acquiredOn <= day && (item.status === "connected" || item.status === "at_risk")) ?? null
-  );
+export function lastLinked(assessments, day) {
+  return [...assessments].reverse().find((item) => item.acquiredOn <= day && foundRoute(item)) ?? null;
 }
 
-function historyBars(history, passes, passId, classesM) {
+function historyBars(history, passId, classesM) {
   const assessments = history?.assessments ?? [];
   if (assessments.length === 0) return "";
-  const direction = new Map(passes.map((pass) => [pass.id, pass.orbitDirection]));
   const bars = assessments
     .map((item) => {
-      const skew = SKEW[direction.get(item.passId)] ?? 0;
-      const label = `${formatDay(item.acquiredOn)}: ${STATUSES[item.status]?.label ?? item.status}, ${widthClassLabel(item.routeWidthM, item.status, classesM, item.reason)}`;
-      return `<li class="history-bar history-${item.status}${item.passId === passId ? " is-current" : ""}" style="--h:${barHeight(item, classesM)}%;--skew:${skew}deg" title="${escapeHtml(label)}"><span class="visually-hidden">${escapeHtml(label)}</span></li>`;
+      const mark = markOfAssessment(item);
+      const label = `${formatDay(item.acquiredOn)}: ${MARKS[mark].label}, ${widthClassLabel(item.routeWidthM, item.status, classesM, item.reason)}`;
+      return `<li class="history-bar history-${mark}${item.passId === passId ? " is-current" : ""}" style="--h:${barHeight(item, classesM)}%" title="${escapeHtml(label)}"><span class="visually-hidden">${escapeHtml(label)}</span></li>`;
     })
     .join("");
   return `<div class="history">
@@ -70,18 +64,13 @@ function historyBars(history, passes, passId, classesM) {
 }
 
 /**
- * Renders the dossier. `community` is the selected one as the pass on screen saw it (null: nothing picked yet),
- * `history` its card (null while loading or when it failed) and `nameOf` the name of a community by its id.
+ * Renders the dossier. `community` is the selected one as the pass on screen saw it, `history` its card (null while
+ * loading or when it failed) and `nameOf` the name of a community by its id.
  */
 export function renderDossier(
   container,
-  { community, history, passes = [], passId, hubName, classesM = [], nameOf = (id) => id },
+  { community, history, passId, hubName, classesM = [], forecast = false, nameOf = (id) => id },
 ) {
-  if (!community) {
-    container.innerHTML = `<h3 class="dossier-name">Pick a community</h3>
-      <p class="dossier-copy">Select a community on the map or in the list to see its water route on every pass.</p>`;
-    return;
-  }
   const status = statusOf(community);
   const latest = community.latest;
   const name = `<h3 class="dossier-name">${escapeHtml(community.name)}</h3>`;
@@ -94,14 +83,19 @@ export function renderDossier(
     ? `<p class="dossier-copy">No water near it on any pass: it reaches the river by land through ${escapeHtml(through.join(", "))}. It is cut off only when every one of them is.</p>`
     : "";
   const day = latest?.acquiredOn;
-  const statusLine = day ? `${STATUSES[status].label} on ${formatDay(day)}` : "Not assessed by any pass yet";
-  const unconfirmed = isUnconfirmedLoss(community)
+  const lost = isUnconfirmedLoss(community);
+  const statusLine = !day
+    ? "Not assessed by any pass yet"
+    : lost
+      ? `No route on ${formatDay(day)}, to confirm`
+      : `${MARKS[status].label} on ${formatDay(day)}`;
+  const unconfirmed = lost
     ? `<p class="dossier-warning">No water route on this pass. It counts as isolated if the next pass agrees.</p>`
     : "";
   const linked = day && history ? lastLinked(history.assessments ?? [], day) : null;
   const linkedText = !history
     ? null
-    : status === "connected" || status === "at_risk"
+    : foundRoute(latest)
       ? "on this pass"
       : linked
         ? formatDay(linked.acquiredOn)
@@ -125,9 +119,10 @@ export function renderDossier(
     .join("");
 
   container.innerHTML = `${name}
-    <p class="dossier-status">${glyph(status, 11)}<span>${escapeHtml(statusLine)}</span></p>
+    <p class="dossier-status">${glyph(markOf(community), 11)}<span>${escapeHtml(statusLine)}</span></p>
     ${unconfirmed}
     ${byLand}
     <dl class="dossier-facts">${facts}</dl>
-    ${historyBars(history, passes, passId, classesM)}`;
+    ${historyBars(history, passId, classesM)}
+    ${forecast ? `<p class="dossier-actions"><button type="button" class="pill" data-forecast="${escapeHtml(community.id)}">See its forecast</button></p>` : ""}`;
 }

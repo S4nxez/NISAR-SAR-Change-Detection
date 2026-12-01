@@ -106,6 +106,24 @@ public sealed interface JobInputs {
         }
     }
 
+    /** One Sentinel-1 date of the area's archive, judged on its own (an observation for the early warning). */
+    record AssessScene(Area area, Sentinel1Date scene) implements JobInputs {
+        public AssessScene {
+            Objects.requireNonNull(area, "area");
+            Objects.requireNonNull(scene, "scene");
+        }
+
+        @Override
+        public JobType type() {
+            return JobType.ASSESS_SCENE;
+        }
+
+        @Override
+        public List<RasterRef> rasters() {
+            return scene.tiles();
+        }
+    }
+
     record ReevaluatePass(
             Area area, PassInfo pass, RasterRef water, Sentinel1Classes sentinel1, Gauge gauge, RasterRef occurrence)
             implements JobInputs {

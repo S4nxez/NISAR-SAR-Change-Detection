@@ -18,6 +18,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * @param forecastHorizonDays horizon of the drought forecasts the backend queues
  * @param rasterGrace age before an unreferenced raster body may be deleted
  * @param userAgent sent to every external service
+ * @param sceneArchive the Sentinel-1 archive judged for the early warning's thresholds
  * @param sources the external services' addresses
  */
 @ConfigurationProperties("river.pipeline")
@@ -33,7 +34,16 @@ public record PipelineProperties(
         @DefaultValue("30") int forecastHorizonDays,
         @DefaultValue("15m") Duration rasterGrace,
         @DefaultValue("river-lifeline-backend") String userAgent,
+        @DefaultValue SceneArchive sceneArchive,
         @DefaultValue Sources sources) {
+
+    /**
+     * @param from {@code SCENE_ARCHIVE_FROM}: the archive's first day (ISO date); empty turns the archive off
+     * @param stagedJobs most {@code assess_scene} jobs with inputs on disk at once
+     */
+    public record SceneArchive(
+            @DefaultValue("") String from,
+            @DefaultValue("1") int stagedJobs) {}
 
     public record Sources(
             @DefaultValue("https://api.daac.asf.alaska.edu/services/search/param")

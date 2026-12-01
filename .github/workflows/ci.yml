@@ -62,6 +62,7 @@ jobs:
           cache-dependency-path: |
             worker/pyproject.toml
             tools/area-data/pyproject.toml
+            tools/benchmark/pyproject.toml
 
       # Ruff (formatting + lint) and pytest, architecture rules included (worker/tests/test_architecture.py)
       - name: Worker - formatting, lint and unit tests
@@ -80,13 +81,22 @@ jobs:
           ruff format --check .
           ruff check .
           pytest
+      # The accuracy exam (offline tool, not deployed) imports the worker installed by the step above; no network
+      - name: Benchmark tool - formatting, lint and unit tests
+        working-directory: tools/benchmark
+        run: |
+          pip install -e ".[dev]"
+          ruff format --check .
+          ruff check .
+          pytest
 
       # Deploy runs tools/ci/rollback.sh on the Pi when a deployment fails, PR preview runs tools/ci/preview.sh: both
       # are tested against fake podman commands, never the real ones
-      - name: Deploy tools - rollback.sh and preview.sh tests
+      - name: Deploy tools - rollback.sh, preview.sh and delete-pr-caches.sh tests
         run: |
           tools/ci/test-rollback.sh
           tools/ci/test-preview.sh
+          tools/ci/test-delete-pr-caches.sh
 
       - uses: actions/setup-java@v5
         with:

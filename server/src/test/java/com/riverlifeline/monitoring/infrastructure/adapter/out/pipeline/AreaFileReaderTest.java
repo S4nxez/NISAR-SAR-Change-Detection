@@ -27,6 +27,25 @@ class AreaFileReaderTest {
     }
 
     @Test
+    void theFormerIdsOfACommunityAreItsOsmIdsOtherThanItsOwnInTheirOrder() {
+        String communities = """
+                {"type": "FeatureCollection", "features": [
+                  {"type": "Feature", "properties": {"id": "geo-x", "name": "X", "place": "village",
+                    "osm_ids": ["b", "geo-x", "a", "b", ""]},
+                   "geometry": {"type": "Point", "coordinates": [-64.70, -3.30]}},
+                  {"type": "Feature", "properties": {"id": "y", "name": "Y", "osm_ids": "a"},
+                   "geometry": {"type": "Point", "coordinates": [-64.60, -3.50]}}]}
+                """;
+
+        AreaFile area = TestArea.reader(communities).find("tefe").orElseThrow();
+
+        assertThat(area.communities().get(0).formerIds()).containsExactly("b", "a");
+        // not a list: no former ids
+        assertThat(area.communities().get(1).formerIds()).isEmpty();
+        assertThat(TestArea.area().communities()).allMatch(c -> c.formerIds().isEmpty());
+    }
+
+    @Test
     void theGridOfACircleIsTheSquareAroundItAsThePipelineDerivesIt() {
         AreaFile area = TestArea.area();
 
@@ -87,5 +106,9 @@ class AreaFileReaderTest {
 
         assertThat(reader.ids()).contains("tefe");
         assertThat(reader.find("tefe").orElseThrow().communities()).isNotEmpty();
+        // Tefé's communities were rebuilt from its OpenStreetMap list (docs/communities/tefe-id-map.csv)
+        assertThat(reader.find("tefe").orElseThrow().communities())
+                .anyMatch(c ->
+                        !c.formerIds().isEmpty() && c.formerIds().getFirst().startsWith("osm"));
     }
 }
