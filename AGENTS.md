@@ -32,7 +32,8 @@ comments. No Spanish or any other language, even when you are being instructed i
   exam before and after it (`docs/river-monitor-benchmark.md`).
 - Deployment tools: the shell tests `tools/ci/test-rollback.sh` and `tools/ci/test-preview.sh` (fake `podman`, no
   container runs) cover `tools/ci/rollback.sh` and `tools/ci/preview.sh`; `tools/ci/test-delete-pr-caches.sh` (fake
-  `gh`, no network) covers `tools/ci/delete-pr-caches.sh`. Run them after changing those scripts.
+  `gh`, no network) covers `tools/ci/delete-pr-caches.sh`; `tools/ci/test-needs-preview.sh` (throwaway git repositories)
+  covers `tools/ci/needs-preview.sh`. Run them after changing those scripts.
 - All tests pass before you push.
 
 ## Formatting
@@ -63,9 +64,10 @@ The pre-commit hook applies them (enable it once per clone with `npm --prefix fr
 
 ## Workflow
 
-- Short-lived branch, pull request to `develop`, green CI, merge. Every pull request into `develop` gets a preview, and every
-  push to `develop` deploys the develop stack (QA, `/terra-pulse-dev`). The weekly release merge brings `develop` into
-  `main`, which Build Images and Deploy release to production (`/terra-pulse`) on their own. Never work on `main`.
+- Short-lived branch, pull request to `develop`, green CI, merge. Every pull request into `develop` that changes the
+  frontend or has the `preview` label gets a preview, and every push to `develop` deploys the develop stack (QA,
+  `/terra-pulse-dev`). The weekly release merge brings `develop` into `main`, which Build Images and Deploy release to
+  production (`/terra-pulse`) on their own. Never work on `main`.
 - Conventional commits: `feat(scope): ...`, `fix`, `test`, `chore`, `docs`, `style`.
 - Flyway: never edit a migration that has been merged; add a new `V<n>__` file, and agree on the number with the team.
 - Data contract: the files processing writes and the `/api/v1` JSON follow CONTRACTS.md. Changing them means a PR

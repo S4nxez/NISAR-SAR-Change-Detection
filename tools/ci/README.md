@@ -12,13 +12,13 @@ push to main ──────────────────────�
                                                                                                                                                   ─> post-deployment smoke test ─> rollback if anything failed
 push to main ─> Sync main into develop (sync-main.yml): merges main back into develop, so the next release PR doesn't conflict
 push to develop ─> Develop (develop.yml): the same Build Images (images tagged develop) and Deploy, to the develop stack on the Pi (QA)
-pull request into develop ─> PR preview (preview.yml): the same Build Images (images tagged pr-<N>), then preview.sh runs them next to the
+pull request into develop ─> PR preview (preview.yml), if it changes the frontend or has the preview label: the same Build Images (images tagged pr-<N>), then preview.sh runs them next to the
                              develop stack, at <develop URL>/pr-<N>/, linked in a comment. Closing the pull request removes it
 ```
 
 Every push to `develop` goes through the same pipeline, with the same workflows, to its own stack on the Raspberry Pi: developers QA it there
-before the weekly merge releases it to production. See [Develop stack](#develop-stack). Before that, every pull request into `develop` gets its
-own preview, see [PR previews](#pr-previews).
+before the weekly merge releases it to production. See [Develop stack](#develop-stack). Before that, every pull request into `develop` that
+changes the frontend gets its own preview, see [PR previews](#pr-previews).
 
 Every Wednesday at 21:00 UTC `weekly-merge.yml` releases `develop` into `main` (it does nothing if `develop` has nothing new):
 it opens a pull request, approves it as `github-actions[bot]` and squash merges it (`main` requires 1 approval and a linear history).
@@ -45,7 +45,7 @@ CI built and tested.
 | Pull request - code changes come with tests | Pull requests only: `scripts/check-tests-changed.sh` finds code changed without its tests (see `AGENTS.md`) |
 | Frontend - formatting, syntax check, unit tests | Prettier finds unformatted files, an ES module under `frontend/` has a syntax error (`node --check`, the frontend has no build step) or a test under `frontend/tests` fails (`node:test` with `jsdom`) |
 | Worker - formatting, lint and unit tests | Ruff or a test under `worker/tests` fails (pytest, architecture rules included) |
-| Deploy tools - rollback.sh, preview.sh and delete-pr-caches.sh tests | `test-rollback.sh`, `test-preview.sh` or `test-delete-pr-caches.sh` fails: `rollback.sh` no longer marks or restores the known-good images as it should, `preview.sh deploy` no longer starts a preview as it should (tested against fake `podman` and `podman-compose`, no container runs), or `delete-pr-caches.sh` deletes caches it should keep or keeps those of closed pull requests (tested against a fake `gh`, no network) |
+| Deploy tools - rollback.sh, preview.sh, needs-preview.sh and delete-pr-caches.sh tests | `test-rollback.sh`, `test-preview.sh`, `test-needs-preview.sh` or `test-delete-pr-caches.sh` fails: `needs-preview.sh` no longer tells the pull requests that need a preview (tested on throwaway git repositories), `rollback.sh` no longer marks or restores the known-good images as it should, `preview.sh deploy` no longer starts a preview as it should (tested against fake `podman` and `podman-compose`, no container runs), or `delete-pr-caches.sh` deletes caches it should keep or keeps those of closed pull requests (tested against a fake `gh`, no network) |
 | Backend - build, test and formatting | `mvn verify` fails: compilation errors, failing tests (every test under `server/src/test`) or unformatted Java (Spotless) |
 | Stack - start | `podman-compose.yml` plus `compose.build.yml` is not a valid compose configuration, a `Containerfile` does not build or a container cannot start |
 | Stack - smoke test | `scripts/smoke.sh` fails: `/api/v1/health` does not say `"status":"ok"` (Spring, Flyway, MySQL, the catalog of the fixtures) or `/` does not serve the page |
@@ -218,8 +218,21 @@ podman-compose logs backend
 
 ## PR previews
 
-Every pull request into `develop` from a branch of this repository gets a preview, to try its changes before they are merged: **PR preview**
-(`preview.yml`) runs on every push to it.
+Every pull request into `develop` from a branch of this repository that changes the frontend gets a preview, to try its changes before they
+are merged: **PR preview** (`preview.yml`) runs on every push to it.
+
+A preview runs on develop's fixtures and without the worker, so one of a pull request that leaves the frontend alone has nothing to show. The
+`changes` job asks `needs-preview.sh`, which looks at the whole pull request, not only at the last push: what counts is what the frontend
+image serves (`frontend/src/`, `frontend/public/`, `frontend/index.html`) and how it is built (`frontend/Containerfile`,
+`frontend/.dockerignore`). Other pull requests build no images and take no room on the Pi, and their CI is the one every pull request gets.
+
+- **The `preview` label** on the pull request gets it a preview whatever it changes, as soon as it is added: e.g. the backend changes what
+  `/api/v1` answers for the fixtures, or the preview pipeline itself changes.
+- A pull request that **no longer needs** the preview it has (the frontend changes are gone, or the label) gets it removed, and the
+  comment says so.
+- Closing **any** pull request still runs the `remove` job, which also deletes the Actions caches of the closed pull requests.
+
+When a pull request needs a preview:
 
 1. **Build Images** (`build.yml`): the same `ci` stage on the pull request merged into `develop` (as GitHub tests pull requests), then
    the images are pushed tagged `pr-<N>`. If CI fails nothing is deployed.
@@ -292,6 +305,8 @@ With previews running, `podman-compose down` in the develop checkout can't remov
 | `test-delete-pr-caches.sh` | Tests of `delete-pr-caches.sh` against a fake `gh`: no network. Run by CI |
 | `test-preview.sh` | Tests of `preview.sh deploy` against a fake `podman`: the data it mounts and its failures. No container runs, only bash is needed. Run by CI |
 | `preview.sh` | PR previews on the develop stack: `deploy <N>` (its own MySQL, backend and frontend, from scratch, on develop's fixtures), `remove <N>`, `status <N>`, `list`. Used by PR preview and by hand, see [PR previews](#pr-previews) |
+| `needs-preview.sh` | Says whether a pull request needs a preview: it changes what the frontend image serves, or has the `preview` label (`FORCE_PREVIEW`). Used by PR preview, see [PR previews](#pr-previews) |
+| `test-needs-preview.sh` | Tests of `needs-preview.sh` on throwaway git repositories: no network. Run by CI |
 | `pr-comment.sh` | Creates or updates the one comment of `github-actions[bot]` that starts with a marker on a pull request: the preview link |
 
 ## When CI fails
@@ -316,7 +331,7 @@ With previews running, `podman-compose down` in the develop checkout can't remov
 `tools/ci/smoke-test.sh [BASE_URL]` only sends GET requests, so it can check any running stack, production included: on the Pi, without arguments
 it checks the deployed stack as Deploy does, and `tools/ci/smoke-test.sh https://raspberrypi.tail0a4b52.ts.net/terra-pulse` checks the public URL.
 `tools/ci/test-rollback.sh` and `tools/ci/test-preview.sh` run anywhere with bash (they fake podman): run them after changing `rollback.sh`
-or `preview.sh`.
+or `preview.sh`. So does `tools/ci/test-needs-preview.sh`, for `needs-preview.sh`.
 
 To reproduce the stack check use a separate worktree, since it writes `.env`, and not on the Raspberry Pi,
 where `127.0.0.1:8089` is the production Caddy (and `127.0.0.1:8090` the develop stack's):
