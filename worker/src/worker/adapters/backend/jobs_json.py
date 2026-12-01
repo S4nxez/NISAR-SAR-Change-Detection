@@ -228,6 +228,7 @@ def _sentinel1_channels(item: Json) -> Sentinel1Channels:
         min_fraction=_number(item["minFraction"]),
         min_patch_m2=_number(item["minPatchM2"]),
         max_gap_m=_number(item["maxGapM"]),
+        min_width_m=_number(item.get("minWidthM", 0)),
     )
 
 

@@ -112,3 +112,4 @@ def test_the_method_reads_the_sentinel1_channels_rule():
     assert s1.pixel_m == 10
     assert (s1.channels.max_dates, s1.channels.speckle_filter, s1.channels.weak_db) == (2, "none", -16)
     assert (s1.channels.min_patch_m2, s1.channels.max_gap_m, s1.channels.water_db_adaptive) == (0, 0, None)
+    assert s1.channels.min_width_m == 0

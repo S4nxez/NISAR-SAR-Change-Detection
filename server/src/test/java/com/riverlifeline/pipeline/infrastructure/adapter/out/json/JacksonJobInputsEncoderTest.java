@@ -112,6 +112,7 @@ class JacksonJobInputsEncoderTest {
         assertThat(channels.get("minFraction").asDouble()).isEqualTo(0.5);
         assertThat(channels.get("minPatchM2").asDouble()).isEqualTo(2000);
         assertThat(channels.get("maxGapM").asDouble()).isEqualTo(20);
+        assertThat(channels.get("minWidthM").asDouble()).isEqualTo(30);
     }
 
     @Test
