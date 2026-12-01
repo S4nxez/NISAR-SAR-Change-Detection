@@ -1,11 +1,20 @@
 name: PR preview
 
+# comment-preview.sh looks for "Preview of #<N>: ", the runs that may deploy: not those of a closing or another label
+run-name: >-
+  ${{ github.event.action == 'closed' && format('Remove the preview of #{0}', github.event.pull_request.number)
+  || contains(fromJSON('["labeled","unlabeled"]'), github.event.action) &&
+  (github.event.label.name != 'preview' || github.event.pull_request.state != 'open') &&
+  format('Nothing to do for #{0}', github.event.pull_request.number)
+  || format('Preview of #{0}: {1}', github.event.pull_request.number, github.event.pull_request.title) }}
+
 # A preview of every pull request into develop that changes the frontend (tools/ci/needs-preview.sh) or has the preview
-# label, to try its changes before they are merged: Build Images (build.yml) validates the pull request (merged into
-# develop, as GitHub tests it) and builds its images, tagged pr-<N>, then tools/ci/preview.sh runs them on the Raspberry
-# Pi next to the develop stack, whose Caddy serves them at <develop URL>/pr-<N>/. A comment on the pull request links it.
-# Every push redeploys it from scratch (its own empty database, filled by Flyway with the demo data). Closing the pull
-# request removes it, and so does a push or a label removal after which it needs none. See tools/ci/README.md
+# label (a comment that says preview adds it, preview-comment.yml), to try its changes before they are merged: Build
+# Images (build.yml) validates the pull request (merged into develop, as GitHub tests it) and builds its images, tagged
+# pr-<N>, then tools/ci/preview.sh runs them on the Raspberry Pi next to the develop stack, whose Caddy serves them at
+# <develop URL>/pr-<N>/. A comment on the pull request links it. Every push redeploys it from scratch (its own empty
+# database, filled by Flyway with the demo data). Closing the pull request removes it, and so does a push or a label
+# removal after which it needs none. See tools/ci/README.md
 on:
   pull_request:
     types: [opened, reopened, synchronize, closed, labeled, unlabeled]
@@ -64,8 +73,11 @@ jobs:
       - name: Does it need a preview?
         id: needs
         env:
-          FORCE_PREVIEW: ${{ contains(github.event.pull_request.labels.*.name, 'preview') }}
+          GH_TOKEN: ${{ github.token }}
+        # The labels of now, not the event's: comment-preview.sh adds the label and runs an earlier run again
         run: |
+          FORCE_PREVIEW="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq 'any(.labels[]; .name == "preview")')"
+          export FORCE_PREVIEW
           preview="$(tools/ci/needs-preview.sh HEAD^1 HEAD)"
           echo "preview=$preview" >> "$GITHUB_OUTPUT"
 
@@ -252,7 +264,7 @@ jobs:
           # changes looks for "**Preview** removed"
           REASON: >-
             ${{ github.event.action == 'closed' && 'the pull request is closed. Reopening it deploys it again.'
-            || 'the pull request no longer changes the frontend. Add the `preview` label to deploy it anyway.' }}
+            || 'the pull request no longer changes the frontend. Comment `preview` to deploy it anyway.' }}
         run: |
           tools/ci/pr-comment.sh "$PR" "$COMMENT_MARKER" "$COMMENT_MARKER
           🗑️ **Preview** removed: $REASON" --only-update

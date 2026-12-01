@@ -11,6 +11,7 @@ pipeline, the develop stack, PR previews and rollback are described in [tools/ci
 | `deploy.yml` (Deploy) | After Build Images on `main`; called by Develop | Over Tailscale + SSH: marks the running version as known-good, copies `podman-compose.yml`, `Caddyfile`, `fixtures/` and `early-warning/` to the stack's checkout, `podman pull`, `podman-compose up` → smoke tests on the Pi and on the public URL → rolls back to the known-good images if anything failed |
 | `develop.yml` | Push to `develop` | Build Images (`develop`) and Deploy to the develop stack |
 | `preview.yml` | PR into `develop` that changes the frontend, or has the `preview` label | Build Images (`pr-<N>`) and `tools/ci/preview.sh` runs the PR next to the develop stack at `<develop URL>/pr-<N>/` |
+| `preview-comment.yml` | A comment that says `preview` on a PR into `develop`, by someone with write access | Adds the `preview` label and runs `preview.yml` again, whatever the PR changes |
 | `weekly-merge.yml`, `sync-main.yml` | Wednesdays 21:00 UTC; push to `main` | Release `develop` into `main`; merge `main` back into `develop` |
 
 **Smoke tests:** `scripts/smoke.sh URL [seconds]` (CI): `/api/v1/health` says `"status":"ok"` (Spring, Flyway and MySQL are up, and a catalog was loaded from the data folder) and `/` serves the page. `tools/ci/smoke-test.sh [URL]` (Deploy, PR preview) checks the same plus every local asset of the page. Both only send GET requests and work locally too.

@@ -92,11 +92,12 @@ jobs:
 
       # Deploy runs tools/ci/rollback.sh on the Pi when a deployment fails, PR preview runs tools/ci/preview.sh: both
       # are tested against fake podman commands, never the real ones
-      - name: Deploy tools - rollback.sh, preview.sh, needs-preview.sh and delete-pr-caches.sh tests
+      - name: Deploy tools - rollback.sh, preview.sh, needs-preview.sh, comment-preview.sh and delete-pr-caches.sh tests
         run: |
           tools/ci/test-rollback.sh
           tools/ci/test-preview.sh
           tools/ci/test-needs-preview.sh
+          tools/ci/test-comment-preview.sh
           tools/ci/test-delete-pr-caches.sh
 
       - uses: actions/setup-java@v5

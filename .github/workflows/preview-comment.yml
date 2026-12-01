@@ -1,0 +1,45 @@
+name: Preview comment
+
+# A comment that only says preview (or /preview) on a pull request into develop deploys its preview whatever it changes:
+# tools/ci/comment-preview.sh adds the preview label and runs PR preview (preview.yml) again. See tools/ci/README.md
+# GitHub runs it from main, whatever the pull request contains: it starts working when a release brings it there
+on:
+  issue_comment:
+    types: [created]
+
+# Comments on the same pull request wait for each other
+concurrency:
+  group: preview-comment-${{ github.event.issue.number }}${{ !startsWith(github.event.comment.body, 'preview') && !startsWith(github.event.comment.body, '/preview') && format('-ignored-{0}', github.run_id) || '' }}
+
+permissions: {}
+
+jobs:
+  preview:
+    # The script checks the whole comment, and that its author has write access
+    if: >-
+      github.event.issue.pull_request &&
+      github.event.comment.user.type != 'Bot' &&
+      (startsWith(github.event.comment.body, 'preview') || startsWith(github.event.comment.body, '/preview'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      # main's script, never the pull request's
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/ci
+          persist-credentials: false
+
+      - name: Deploy the preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # Through the environment: anyone can write a comment, its text must never be part of the script
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          COMMENT_USER: ${{ github.event.comment.user.login }}
+          PR: ${{ github.event.issue.number }}
+        run: tools/ci/comment-preview.sh "$PR" "$COMMENT_ID" "$COMMENT_USER"

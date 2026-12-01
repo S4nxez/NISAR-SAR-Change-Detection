@@ -45,7 +45,7 @@ CI built and tested.
 | Pull request - code changes come with tests | Pull requests only: `scripts/check-tests-changed.sh` finds code changed without its tests (see `AGENTS.md`) |
 | Frontend - formatting, syntax check, unit tests | Prettier finds unformatted files, an ES module under `frontend/` has a syntax error (`node --check`, the frontend has no build step) or a test under `frontend/tests` fails (`node:test` with `jsdom`) |
 | Worker - formatting, lint and unit tests | Ruff or a test under `worker/tests` fails (pytest, architecture rules included) |
-| Deploy tools - rollback.sh, preview.sh, needs-preview.sh and delete-pr-caches.sh tests | `test-rollback.sh`, `test-preview.sh`, `test-needs-preview.sh` or `test-delete-pr-caches.sh` fails: `needs-preview.sh` no longer tells the pull requests that need a preview (tested on throwaway git repositories), `rollback.sh` no longer marks or restores the known-good images as it should, `preview.sh deploy` no longer starts a preview as it should (tested against fake `podman` and `podman-compose`, no container runs), or `delete-pr-caches.sh` deletes caches it should keep or keeps those of closed pull requests (tested against a fake `gh`, no network) |
+| Deploy tools - rollback.sh, preview.sh, needs-preview.sh, comment-preview.sh and delete-pr-caches.sh tests | `test-rollback.sh`, `test-preview.sh`, `test-needs-preview.sh`, `test-comment-preview.sh` or `test-delete-pr-caches.sh` fails: `needs-preview.sh` no longer tells the pull requests that need a preview (tested on throwaway git repositories), `comment-preview.sh` starts previews it should not or not those it should (fake `gh`), `rollback.sh` no longer marks or restores the known-good images as it should, `preview.sh deploy` no longer starts a preview as it should (tested against fake `podman` and `podman-compose`, no container runs), or `delete-pr-caches.sh` deletes caches it should keep or keeps those of closed pull requests (tested against a fake `gh`, no network) |
 | Backend - build, test and formatting | `mvn verify` fails: compilation errors, failing tests (every test under `server/src/test`) or unformatted Java (Spotless) |
 | Stack - start | `podman-compose.yml` plus `compose.build.yml` is not a valid compose configuration, a `Containerfile` does not build or a container cannot start |
 | Stack - smoke test | `scripts/smoke.sh` fails: `/api/v1/health` does not say `"status":"ok"` (Spring, Flyway, MySQL, the catalog of the fixtures) or `/` does not serve the page |
@@ -228,6 +228,11 @@ image serves (`frontend/src/`, `frontend/public/`, `frontend/index.html`) and ho
 
 - **The `preview` label** on the pull request gets it a preview whatever it changes, as soon as it is added: e.g. the backend changes what
   `/api/v1` answers for the fixtures, or the preview pipeline itself changes.
+- **A comment that only says `preview`** (or `/preview`) does the same: **Preview comment** (`preview-comment.yml`) runs
+  `comment-preview.sh`, which adds the label, so the next pushes keep the preview, and runs the last PR preview run again. Only from users
+  with write access (others are ignored), on open pull requests into `develop` that are not from forks or Dependabot. The comment gets a
+  rocket, or a reply saying why not. It also retries a failed preview. GitHub runs it from `main`: a change to it works once released. To
+  stop, remove the label: without frontend changes the preview goes too.
 - A pull request that **no longer needs** the preview it has (the frontend changes are gone, or the label) gets it removed, and the
   comment says so.
 - Closing **any** pull request still runs the `remove` job, which also deletes the Actions caches of the closed pull requests.
@@ -307,6 +312,8 @@ With previews running, `podman-compose down` in the develop checkout can't remov
 | `preview.sh` | PR previews on the develop stack: `deploy <N>` (its own MySQL, backend and frontend, from scratch, on develop's fixtures), `remove <N>`, `status <N>`, `list`. Used by PR preview and by hand, see [PR previews](#pr-previews) |
 | `needs-preview.sh` | Says whether a pull request needs a preview: it changes what the frontend image serves, or has the `preview` label (`FORCE_PREVIEW`). Used by PR preview, see [PR previews](#pr-previews) |
 | `test-needs-preview.sh` | Tests of `needs-preview.sh` on throwaway git repositories: no network. Run by CI |
+| `comment-preview.sh` | Deploys the preview of a pull request someone commented `preview` on. Used by Preview comment, see [PR previews](#pr-previews) |
+| `test-comment-preview.sh` | Tests of `comment-preview.sh` against a fake `gh`: no network. Run by CI |
 | `pr-comment.sh` | Creates or updates the one comment of `github-actions[bot]` that starts with a marker on a pull request: the preview link |
 
 ## When CI fails

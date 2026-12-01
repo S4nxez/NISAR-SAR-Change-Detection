@@ -30,6 +30,6 @@ if [[ -n "$visible" ]]; then
   sed 's/^/  /' <<<"$visible" >&2
   echo true
 else
-  echo "No preview: nothing the frontend serves changes. Add the preview label to the pull request to get one" >&2
+  echo "No preview: nothing the frontend serves changes. Comment preview on the pull request to get one" >&2
   echo false
 fi
