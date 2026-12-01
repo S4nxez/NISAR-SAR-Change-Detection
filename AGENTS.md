@@ -31,7 +31,8 @@ comments. No Spanish or any other language, even when you are being instructed i
   `README.md`). A change to the method (`worker/src/worker/adapters/imaging`, the area files) is judged by running the
   exam before and after it (`docs/river-monitor-benchmark.md`).
 - Deployment tools: the shell tests `tools/ci/test-rollback.sh` and `tools/ci/test-preview.sh` (fake `podman`, no
-  container runs) cover `tools/ci/rollback.sh` and `tools/ci/preview.sh`. Run them after changing those scripts.
+  container runs) cover `tools/ci/rollback.sh` and `tools/ci/preview.sh`; `tools/ci/test-delete-pr-caches.sh` (fake
+  `gh`, no network) covers `tools/ci/delete-pr-caches.sh`. Run them after changing those scripts.
 - All tests pass before you push.
 
 ## Formatting
