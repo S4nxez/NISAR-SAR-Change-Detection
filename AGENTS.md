@@ -14,10 +14,8 @@ comments. No Spanish or any other language, even when you are being instructed i
   updated tests, and a bug fix gets a test that fails without the fix.
 - CI enforces it on pull requests (`scripts/check-tests-changed.sh`): changes to `server/src/main/java` require changes
   to `server/src/test/java`, changes to `frontend/src/**/*.js` require changes to `frontend/tests`, changes to
-  `worker/src` require changes to `worker/tests`, and changes to `tools/area-data/src` require changes to
-  `tools/area-data/tests`.
-  `worker/src` require changes to `worker/tests`, and changes to `tools/benchmark/src` require changes to
-  `tools/benchmark/tests`.
+  `worker/src` require changes to `worker/tests`, changes to `tools/area-data/src` require changes to
+  `tools/area-data/tests`, and changes to `tools/benchmark/src` require changes to `tools/benchmark/tests`.
 - Backend: JUnit 5, Mockito and AssertJ in `server/src/test/java`, mirroring the main packages. Unit tests never need a
   database. Run `mvn -f server/pom.xml test`.
 - Frontend: `node:test` and jsdom in `frontend/tests/*.test.js`. Browser globals (Leaflet's `L`, `fetch`) are
@@ -37,8 +35,8 @@ comments. No Spanish or any other language, even when you are being instructed i
 
 ## Formatting
 
-Prettier formats `frontend/`, Spotless with palantir-java-format formats `server/`, Ruff formats and lints `worker/` and `tools/area-data/`.
-Prettier formats `frontend/`, Spotless with palantir-java-format formats `server/`, Ruff formats and lints `worker/` and `tools/benchmark/`.
+Prettier formats `frontend/`, Spotless with palantir-java-format formats `server/`, Ruff formats and lints `worker/`,
+`tools/area-data/` and `tools/benchmark/`.
 The pre-commit hook applies them (enable it once per clone with `npm --prefix frontend install`). Don't reformat code unrelated to your change.
 
 ## Architecture
