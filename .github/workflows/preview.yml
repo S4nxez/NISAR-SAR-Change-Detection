@@ -63,12 +63,18 @@ jobs:
           oauth-secret: ${{ secrets.CLIENT_SECRET }}
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
 
+      # With the open pull requests, so the previews of closed ones whose remove never ran are removed first. If the
+      # list cannot be read, OPEN_PRS stays empty and nothing is removed
       - name: Deploy the preview
         id: deploy
         timeout-minutes: 4
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          # shellcheck disable=SC2029 # PR expands on the runner, as intended
-          ssh pi "GITHUB_ACTIONS=true bash -s -- deploy $PR" < tools/ci/preview.sh
+          open_prs="$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 200 --json number -q '.[].number' | paste -sd ' ')" \
+            || open_prs=""
+          # shellcheck disable=SC2029 # PR and the list expand on the runner, as intended
+          ssh pi "GITHUB_ACTIONS=true OPEN_PRS='$open_prs' bash -s -- deploy $PR" < tools/ci/preview.sh
 
       - name: Smoke test - preview
         id: stack
@@ -151,9 +157,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      actions: write
       contents: read
       pull-requests: write
     steps:
+      # Before anything that can fail: the caches are cleaned up even if the Pi cannot be reached
+      # The base branch's tools/ci, not the pull request's: a pull request branched before the script existed lacks it
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+          path: base
+          sparse-checkout: tools/ci
+          persist-credentials: false
+
+      # Nothing reads the caches of a closed pull request again (each pull request restores those of develop or main)
+      - name: Delete the Actions caches of closed pull requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: base/tools/ci/delete-pr-caches.sh
+
       # The pull request's last commit (its branch may be deleted, the commit stays): the preview.sh that deployed it
       - uses: actions/checkout@v4
         with:

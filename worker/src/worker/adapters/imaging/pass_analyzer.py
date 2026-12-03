@@ -22,9 +22,11 @@ from worker.adapters.imaging.water import (
     Hub,
     Sentinel1View,
     connectivity,
+    hold_sentinel1,
     hold_unverified,
     low_water_route,
     pass_threshold,
+    sentinel1_channels,
     vegetated_water,
     water_mask,
     wide_water,
@@ -66,13 +68,17 @@ class RadarPassAnalyzer:
       3. water below the pass threshold (fixed, or measured on the mixed tiles with `waterDbAdaptive`), plus pixels
          below the weak one touching it; water under vegetation from HH and HV (`vegetatedWater`), never a route;
       4. Sentinel-1: the scene dates within `sentinel1.maxDays` whose river level is within `levelToleranceCm` of the
-         pass's, the darkest filtered VV of them on each pixel, classed as water, land or undecided.
+         pass's, the darkest filtered VV of them on each pixel, classed as water, land or undecided; with
+         `sentinel1.channels`, the channels it sees at its full resolution that touch NISAR's open water are added to
+         the open water (classes 4, and 5 where NISAR has no data), outside water under vegetation. A route
+         is connected only when it reaches `safeWidthM` without them; otherwise it is at most at risk.
     Then, for both job types: the low-water rule (`lowWater`: at low water, seasonal beds Sentinel-1 sees as mud leave
     the routes and the ones nobody judged make a route at most at risk), coverage, and the route of every community
     (from its water access when it has one) and of the main river to the hub by channel width.
 
     reevaluate_pass starts from the stored `water` and `sentinel1` rasters: open water (classes 1 and 2), water under
-    vegetation (class 3) and the Sentinel-1 classes, with the thresholds of the method reported as they are. It returns
+    vegetation (class 3), the channels Sentinel-1 added (classes 4 and 5, dropped when the area no longer has the rule)
+    and the Sentinel-1 classes, with the thresholds of the method reported as they are. It returns
     the `water` raster only: the backend keeps the Sentinel-1 classes from the assessment.
     """
 
@@ -106,6 +112,9 @@ class RadarPassAnalyzer:
         water, valid = water_mask(hh, threshold.strong_db, threshold.weak_db, grid.pixel_m)
         vegetated = vegetated_water(hh, hv, water, method.vegetated_water, grid.pixel_m)
         view = self._sentinel1(inputs, rasters)
+        added = None
+        if view is not None and view.channels is not None:
+            added = sentinel1_channels(water, vegetated, view.channels & in_area)
 
         result_rasters = {"radar": _radar(hh, grid)} if grid.width >= 2 and grid.height >= 2 else {}
         if view is not None:
@@ -117,7 +126,7 @@ class RadarPassAnalyzer:
             area,
             inputs.pass_info,
             inputs.gauge,
-            _Masks(water, valid, vegetated, occurrence, view),
+            _Masks(water, valid, vegetated, occurrence, view, added),
             threshold,
             result_rasters,
             self._clock() - started,
@@ -131,8 +140,11 @@ class RadarPassAnalyzer:
         if not grid.holds(stored.meta) or stored.meta.dtype != DType.UINT8 or stored.meta.unit != Unit.CLASS:
             raise InvalidJob("the stored water raster is not a class raster on the area grid")
         codes = to_array(stored)
-        valid = codes != WaterClass.NO_DATA
+        valid = (codes != WaterClass.NO_DATA) & (codes != WaterClass.SENTINEL1_IN_GAP)
         water = np.isin(codes, (WaterClass.WIDE, WaterClass.NARROW))
+        added = None
+        if method.sentinel1 is not None and method.sentinel1.channels is not None:
+            added = np.isin(codes, (WaterClass.SENTINEL1, WaterClass.SENTINEL1_IN_GAP))
         flagged = codes == WaterClass.VEGETATED
         # a pass without any vegetated pixel is taken as single-polarisation: the stored raster cannot tell them apart
         vegetated = flagged if method.vegetated_water is not None and flagged.any() else None
@@ -145,7 +157,7 @@ class RadarPassAnalyzer:
             area,
             inputs.pass_info,
             inputs.gauge,
-            _Masks(water, valid, vegetated, occurrence, view),
+            _Masks(water, valid, vegetated, occurrence, view, added),
             Threshold("fixed", method.water_db, method.water_db_weak),
             {},
             self._clock() - started,
@@ -182,7 +194,8 @@ class RadarPassAnalyzer:
 
 
 class _Masks:
-    """What a pass is judged from, on the area grid."""
+    """What a pass is judged from, on the area grid: NISAR's open water and data, its water under vegetation, the
+    water occurrence, the Sentinel-1 view and the open water Sentinel-1 adds (`added`, None without the rule)."""
 
     def __init__(
         self,
@@ -191,8 +204,10 @@ class _Masks:
         vegetated: np.ndarray | None,
         occurrence: np.ndarray | None,
         view: Sentinel1View | None,
+        added: np.ndarray | None = None,
     ) -> None:
         self.water, self.valid, self.vegetated, self.occurrence, self.view = water, valid, vegetated, occurrence, view
+        self.added = added
 
 
 def _judge(
@@ -206,10 +221,13 @@ def _judge(
     spacing_m: float | None,
 ) -> PassAssessment:
     grid, method = area.grid, area.method
-    water, valid, vegetated = masks.water, masks.valid, masks.vegetated
+    nisar_water, nisar_valid, vegetated = masks.water, masks.valid, masks.vegetated
     in_area = area_mask(grid)
+    # NISAR's coverage decides whether the pass is judged; the open water Sentinel-1 adds counts as water and as data
+    coverage = float(nisar_valid[in_area].mean()) if in_area.any() else 0.0
+    added = masks.added if masks.added is not None else np.zeros(nisar_water.shape, bool)
+    water, valid = nisar_water | added, nisar_valid | added
     wide = wide_water(water, grid.pixel_m, method.safe_width_m)
-    coverage = float(valid[in_area].mean()) if in_area.any() else 0.0
     evaluated = coverage >= method.min_coverage
     level_cm = gauge.level_on(pass_info.date) if gauge else None
     route, unverified, applied = low_water_route(
@@ -221,17 +239,23 @@ def _judge(
         hub = hub_of(area)
         targets = [to_pixel(grid, *water_access(c.lon, c.lat, c.access)) for c in area.communities]
 
-        def routes_over(usable: np.ndarray, points: list[tuple[int, int]], access_m: float):
+        def routes_over(usable: np.ndarray, points: list[tuple[int, int]], access_m: float, seen=valid):
             return connectivity(
-                usable, valid, grid.pixel_m, hub, points, method.widths_m, access_m, method.safe_width_m, in_area
+                usable, seen, grid.pixel_m, hub, points, method.widths_m, access_m, method.safe_width_m, in_area
             )
 
-        results = routes_over(route, targets, method.access_radius_m)
-        if unverified is not None and unverified.any():
-            results, held = hold_unverified(results, routes_over(route & ~unverified, targets, method.access_radius_m))
-            held_ids = tuple(area.communities[i].id for i in held)
+        def judged(points: list[tuple[int, int]], access_m: float, hold: bool = True) -> tuple[list, list[int]]:
+            results, held = routes_over(route, points, access_m), []
+            if hold and unverified is not None and unverified.any():
+                results, held = hold_unverified(results, routes_over(route & ~unverified, points, access_m))
+            if added.any():  # connected needs the safe width without the water only Sentinel-1 sees
+                results = hold_sentinel1(results, routes_over(route & ~added, points, access_m, nisar_valid))
+            return results, held
+
+        results, held = judged(targets, method.access_radius_m)
+        held_ids = tuple(area.communities[i].id for i in held)
         communities = tuple(CommunityRoute(c.id, r) for c, r in zip(area.communities, results, strict=True))
-        hub_link = routes_over(route, [to_pixel(grid, area.river.lon, area.river.lat)], area.river.radius_m)[0]
+        hub_link = judged([to_pixel(grid, area.river.lon, area.river.lat)], area.river.radius_m, hold=False)[0][0]
 
     codes = np.full(water.shape, WaterClass.NO_DATA, np.uint8)
     codes[valid] = WaterClass.DRY
@@ -239,9 +263,13 @@ def _judge(
         codes[valid & vegetated & ~water] = WaterClass.VEGETATED
     codes[valid & water] = WaterClass.NARROW
     codes[valid & wide] = WaterClass.WIDE
+    codes[added & nisar_valid] = WaterClass.SENTINEL1
+    codes[added & ~nisar_valid] = WaterClass.SENTINEL1_IN_GAP
     pixel_km2 = grid.pixel_km2
     agreement = (
-        sentinel1.agreement(water, valid, masks.view, grid.pixel_m, water & ~route) if masks.view is not None else None
+        sentinel1.agreement(nisar_water, nisar_valid, masks.view, grid.pixel_m, water & ~route)
+        if masks.view is not None
+        else None
     )
     return PassAssessment(
         pass_id=pass_info.id,

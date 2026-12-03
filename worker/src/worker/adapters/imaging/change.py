@@ -4,9 +4,11 @@ from worker.domain.errors import InvalidJob
 from worker.domain.passes import ChangeMap
 from worker.domain.rasters import ChangeClass, DType, Raster, RasterMeta, Unit, WaterClass
 
-# Open water, the water routes run on. Water under vegetation is left out: only dual-polarisation passes see it, so
-# comparing a single-pol pass with a dual-pol one would report it as change.
+# NISAR's open water. Water under vegetation is left out: only dual-polarisation passes see it, so comparing a
+# single-pol pass with a dual-pol one would report it as change. So is the water only Sentinel-1 sees: it depends on
+# which scenes were near each pass; where NISAR saw land it counts as land, where NISAR has no data as not judged.
 OPEN_WATER = (WaterClass.WIDE, WaterClass.NARROW)
+NOT_SEEN_BY_NISAR = (WaterClass.NO_DATA, WaterClass.SENTINEL1_IN_GAP)
 
 
 class NumpyChangeMapper:
@@ -21,7 +23,7 @@ class NumpyChangeMapper:
 
         was_water = np.isin(before, OPEN_WATER)
         is_water = np.isin(after, OPEN_WATER)
-        judged = (before != WaterClass.NO_DATA) & (after != WaterClass.NO_DATA)
+        judged = ~np.isin(before, NOT_SEEN_BY_NISAR) & ~np.isin(after, NOT_SEEN_BY_NISAR)
         lost = judged & was_water & ~is_water
         gained = judged & ~was_water & is_water
 

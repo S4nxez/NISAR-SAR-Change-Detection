@@ -71,7 +71,8 @@ class Inputs:
         s1 = area.spec.method.sentinel1
         if s1 is None:
             return ()
-        tiles = self._s1_tiles(area.id, area.grid.bbox, area.grid.pixel_m, day, s1.max_days, self.cache_dir)
+        pixel_m = s1.pixel_m or area.grid.pixel_m  # the backend's Method.Sentinel1Method.stagingPixelM
+        tiles = self._s1_tiles(area.id, area.grid.bbox, pixel_m, day, s1.max_days, self.cache_dir)
         dates = []
         for date, paths in tiles.items():
             refs = []

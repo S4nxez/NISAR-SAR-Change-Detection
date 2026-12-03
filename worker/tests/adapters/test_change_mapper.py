@@ -6,6 +6,7 @@ from worker.domain.errors import InvalidJob
 from worker.domain.rasters import XY, DType, Raster, RasterMeta, Unit
 
 D, W, N, V, X = 0, 1, 2, 3, 255  # dry, wide, narrow, vegetated, no data
+S, G = 4, 5  # water only Sentinel-1 sees, where NISAR saw land (S) or had no data (G)
 
 
 def test_marks_open_water_lost_and_gained_where_both_passes_have_data():
@@ -17,6 +18,16 @@ def test_marks_open_water_lost_and_gained_where_both_passes_have_data():
     assert list(mapped.change.data) == [1, 1, 2, 2, 0, 0, 0, 255, 255, 0, 255, 0]
     assert (mapped.lost_pixels, mapped.gained_pixels) == (2, 2)
     assert mapped.change.meta == meta(GRID, nodata=255.0)
+
+
+def test_water_only_sentinel1_sees_is_land_where_nisar_saw_land_and_not_judged_in_its_gaps():
+    previous = classes(W, S, S, G, G, D, W, S, D, D, D, D)
+    current = classes(S, W, D, D, W, G, G, S, D, D, D, D)
+
+    mapped = NumpyChangeMapper().compare(previous, current)
+
+    assert list(mapped.change.data) == [1, 2, 0, 255, 255, 255, 255, 0, 0, 0, 0, 0]
+    assert (mapped.lost_pixels, mapped.gained_pixels) == (1, 1)
 
 
 def test_only_compares_rasters_of_the_same_grid():

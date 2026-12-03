@@ -97,10 +97,10 @@ public class PlanetaryComputerSentinel1 implements Sentinel1Scenes {
     }
 
     @Override
-    public Optional<RasterRef> read(Scene scene, AreaGrid grid, RasterSink sink) throws IOException {
+    public Optional<RasterRef> read(Scene scene, AreaGrid grid, double pixelM, RasterSink sink) throws IOException {
         RangeReader file = opener.open(URI.create(sign(scene.vvHref())));
         Cog cog = Cog.open(file);
-        int level = cog.levelFor(grid.pixelM());
+        int level = cog.levelFor(pixelM);
         double dx = cog.stepX(level);
         double dy = -cog.stepY(level);
         ProductWindow w = ProductWindow.of(

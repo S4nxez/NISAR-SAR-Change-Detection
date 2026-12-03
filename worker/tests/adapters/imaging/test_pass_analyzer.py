@@ -17,6 +17,7 @@ from worker.domain.area import (
     Community,
     LowWater,
     Method,
+    Sentinel1Channels,
     Sentinel1Method,
     Speckle,
     Target,
@@ -421,3 +422,111 @@ def test_reevaluation_needs_a_water_raster_on_the_area_grid():
         RadarPassAnalyzer().reevaluate(
             ReevaluatePassInputs(AREA, PASS, ref, None, None, None), FakeRasters({ref.href: stored})
         )
+
+
+CHANNEL_LAT = -3.42  # a channel NISAR misses runs east along this latitude, from the river to "inland"
+CHANNELS_AREA = replace(
+    AREA,
+    method=replace(
+        METHOD,
+        sentinel1=Sentinel1Method(
+            max_days=4,
+            level_tolerance_cm=30,
+            water_db=-18.0,
+            weak_db=-16.0,
+            land_db=-16.0,
+            pixel_m=10.0,
+            channels=Sentinel1Channels(2, "none", 4.4, -18.0, -16.0, None, 0.5, 2000, 20),
+        ),
+    ),
+)
+
+
+def channel_scene(width_m: float = 30.0):
+    """Sentinel-1 VV of 10 m pixels in UTM over the area plus 500 m: the river west of -64.77 (-22 dB), land east of
+    it (-7 dB), and a channel `width_m` wide along CHANNEL_LAT from the river to -64.744."""
+    to_utm = Transformer.from_crs("EPSG:4326", UTM, always_xy=True)
+    x0, y1 = to_utm.transform(BBOX[0], BBOX[3])
+    x1, y0 = to_utm.transform(BBOX[2], BBOX[1])
+    xs = np.arange(x0 - 500, x1 + 500, 10.0)
+    ys = np.arange(y1 + 500, y0 - 500, -10.0)
+    river_x, channel_y = to_utm.transform(-64.77, CHANNEL_LAT)
+    end_x, _ = to_utm.transform(-64.744, CHANNEL_LAT)
+    vv = np.where(xs[None, :] < river_x, 10 ** (-2.2), 10 ** (-0.7)) * np.ones((len(ys), 1))
+    rows = np.abs(ys - channel_y) < width_m / 2
+    vv[np.ix_(rows, xs < end_x)] = 10 ** (-2.2)
+    meta = RasterMeta(len(xs), len(ys), DType.FLOAT32, "NaN", Unit.LINEAR_POWER, UTM, XY(xs[0], ys[0]), XY(10, -10))
+    ref = RasterRef("/internal/worker/rasters/vv10", meta)
+    return (ref, Raster(meta, vv.astype("<f4").tobytes())), Sentinel1Date(date(2026, 10, 25), (ref,))
+
+
+def statuses(result):
+    return {c.community_id: c.route.status for c in result.communities}
+
+
+def test_a_channel_only_sentinel1_sees_joins_the_routes_but_narrower_than_the_safe_width_is_at_risk():
+    vv, scenes = channel_scene()
+
+    without = run(AREA, window("hh", WATER_THEN_LAND))
+    result = run(CHANNELS_AREA, window("hh", WATER_THEN_LAND), vv, candidates=[scenes])
+
+    assert statuses(without)["inland"] == RouteStatus.ISOLATED
+    assert statuses(result)["inland"] == RouteStatus.AT_RISK
+    assert statuses(result)["on_the_river"] == RouteStatus.CONNECTED
+    codes = to_array(result.rasters["water"])
+    row = codes[int(round((GRID.origin.y - CHANNEL_LAT) / STEP))]
+    assert (row[160:270] == WaterClass.SENTINEL1).all()  # along the channel, east of the river
+    assert not np.isin(codes, (WaterClass.SENTINEL1_IN_GAP,)).any()
+    assert result.water_km2 > without.water_km2
+
+
+def test_where_nisar_has_no_data_the_channel_fills_the_gap():
+    vv, scenes = channel_scene()
+    gap = (-64.76, -64.755)
+    hh = window("hh", [(-65.0, -20.0), (-64.77, -5.0), (gap[0], float("nan")), (gap[1], -5.0)])
+
+    result = run(CHANNELS_AREA, hh, vv, candidates=[scenes])
+
+    assert statuses(result)["inland"] == RouteStatus.AT_RISK
+    codes = to_array(result.rasters["water"])
+    row = codes[int(round((GRID.origin.y - CHANNEL_LAT) / STEP))]
+    lons = GRID.origin.x + np.arange(GRID.width) * STEP
+    inside = (lons > gap[0] + STEP) & (lons < gap[1] - STEP)
+    assert (row[inside] == WaterClass.SENTINEL1_IN_GAP).all()
+    assert (codes[:, inside] == WaterClass.NO_DATA).sum() > 0  # off the channel the gap stays a gap
+    assert result.coverage == run(AREA, hh).coverage  # NISAR's coverage decides whether a pass is judged
+
+
+def stored(result, area):
+    ref = RasterRef("/internal/worker/rasters/water", result.rasters["water"].meta)
+    inputs = ReevaluatePassInputs(area, PASS, ref, None, None, None)
+    return RadarPassAnalyzer().reevaluate(inputs, FakeRasters({ref.href: result.rasters["water"]}))
+
+
+def test_reevaluation_keeps_the_channels_sentinel1_added_while_the_area_has_the_rule():
+    vv, scenes = channel_scene()
+    gap = (-64.76, -64.755)
+    hh = window("hh", [(-65.0, -20.0), (-64.77, -5.0), (gap[0], float("nan")), (gap[1], -5.0)])
+    assessed = run(CHANNELS_AREA, hh, vv, candidates=[scenes])
+
+    again = stored(assessed, CHANNELS_AREA)
+    without_rule = stored(assessed, AREA)
+
+    assert again.communities == assessed.communities
+    assert again.coverage == assessed.coverage
+    assert (to_array(again.rasters["water"]) == to_array(assessed.rasters["water"])).all()
+    assert statuses(without_rule)["inland"] == RouteStatus.ISOLATED
+    codes = to_array(without_rule.rasters["water"])
+    assert not np.isin(codes, (WaterClass.SENTINEL1, WaterClass.SENTINEL1_IN_GAP)).any()
+
+
+def test_a_channel_sentinel1_alone_sees_wide_is_still_only_at_risk():
+    vv, scenes = channel_scene(width_m=120.0)
+
+    result = run(CHANNELS_AREA, window("hh", WATER_THEN_LAND), vv, candidates=[scenes])
+
+    route = {c.community_id: c.route for c in result.communities}["inland"]
+    assert route.status == RouteStatus.AT_RISK  # 120 m wide on the map, but NISAR alone does not link it
+    assert route.bottleneck_m == 0
+    assert statuses(result)["on_the_river"] == RouteStatus.CONNECTED
+    assert result.hub_link.status == RouteStatus.CONNECTED

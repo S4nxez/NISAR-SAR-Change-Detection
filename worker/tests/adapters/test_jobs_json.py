@@ -125,3 +125,36 @@ def test_a_scene_without_tiles_is_an_invalid_job():
 
     with pytest.raises(InvalidJob):
         parse_job(body)
+
+
+def test_an_area_without_full_resolution_sentinel1_has_no_channels_rule():
+    sentinel1 = parse_job(job("assess_pass")).inputs.area.method.sentinel1
+
+    assert (sentinel1.pixel_m, sentinel1.channels) == (None, None)
+
+
+def test_reads_the_sentinel1_channels_rule():
+    body = job("assess_pass")
+    body["inputs"]["area"]["method"]["sentinel1"].update(
+        pixelM=10,
+        channels={
+            "maxDates": 2,
+            "speckleFilter": "none",
+            "looks": 4.4,
+            "waterDb": -18,
+            "weakDb": -16,
+            "waterDbAdaptive": {"rangeDb": [-22, -15], "tileM": 2000, "minTiles": 5},
+            "minFraction": 0.5,
+            "minPatchM2": 2000,
+            "maxGapM": 20,
+        },
+    )
+
+    sentinel1 = parse_job(body).inputs.area.method.sentinel1
+
+    assert sentinel1.pixel_m == 10
+    channels = sentinel1.channels
+    assert (channels.max_dates, channels.looks, channels.water_db, channels.weak_db) == (2, 4.4, -18, -16)
+    assert channels.speckle_filter == "none"
+    assert channels.water_db_adaptive.range_db == (-22, -15)
+    assert (channels.min_fraction, channels.min_patch_m2, channels.max_gap_m) == (0.5, 2000, 20)

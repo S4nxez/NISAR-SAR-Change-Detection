@@ -55,6 +55,7 @@ class StagingServiceTest {
                 .extracting(d -> d.date().toString())
                 .containsExactly("2026-10-20", "2026-10-25");
         assertThat(inputs.sentinel1Candidates().get(1).tiles()).hasSize(2);
+        assertThat(h.sentinel1.pixels).containsOnly(PipelineTestData.GRID.pixelM());
         assertThat(inputs.occurrence()).isNotNull();
 
         assertThat(h.jobs.ofType(JobType.ASSESS_PASS)).hasSize(1);
@@ -64,6 +65,17 @@ class StagingServiceTest {
         assertThat(h.rasters.rasters.values())
                 .filteredOn(r -> r.role() == RasterRole.INPUT)
                 .hasSize(5);
+    }
+
+    @Test
+    void sentinel1IsStagedAtThePixelTheAreaAsksFor() {
+        h.areas.areas.set(0, PipelineTestData.area("digest-1", PipelineTestData.fullResolutionSentinel1()));
+        h.passes.saveDiscovered(AREA_ID, PipelineTestData.pass("2026-10-23", 161), h.clock.instant());
+        h.sentinel1.scenes.add(new Scene("s1", LocalDate.parse("2026-10-25"), "https://pc/1.tif"));
+
+        assertThat(h.staging.stageAssessments()).isEqualTo(1);
+
+        assertThat(h.sentinel1.pixels).containsExactly(10.0);
     }
 
     @Test

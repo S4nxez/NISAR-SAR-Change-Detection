@@ -5,7 +5,8 @@ import java.util.Objects;
 
 /**
  * Parameters of the worker's method, from the area file. The backend only carries them to the worker; it reads
- * {@code sentinel1.maxDays} to know which scenes and gauge days a pass needs.
+ * {@code sentinel1.maxDays} to know which scenes and gauge days a pass needs, and {@code sentinel1.pixelM} to know at
+ * which resolution to stage them.
  */
 public record Method(
         double accessRadiusM,
@@ -55,10 +56,57 @@ public record Method(
             double patchRadiusM,
             double vetoRadiusM) {}
 
-    public record Sentinel1Method(int maxDays, double levelToleranceCm, double waterDb, Double weakDb, double landDb) {
+    /**
+     * The Sentinel-1 scenes near a pass. {@code pixelM}: the pixel the scenes are staged at (null: the area's);
+     * {@code channels}: the rule that adds the channels Sentinel-1 sees at that resolution to NISAR's water (null: off).
+     */
+    public record Sentinel1Method(
+            int maxDays,
+            double levelToleranceCm,
+            double waterDb,
+            Double weakDb,
+            double landDb,
+            Double pixelM,
+            Sentinel1Channels channels) {
         public Sentinel1Method {
             if (maxDays < 0) {
                 throw new IllegalArgumentException("sentinel1.max_days must not be negative: " + maxDays);
+            }
+            if (pixelM != null && !(pixelM > 0)) {
+                throw new IllegalArgumentException("sentinel1.pixel_m must be positive: " + pixelM);
+            }
+        }
+
+        public Sentinel1Method(int maxDays, double levelToleranceCm, double waterDb, Double weakDb, double landDb) {
+            this(maxDays, levelToleranceCm, waterDb, weakDb, landDb, null, null);
+        }
+
+        /** The pixel to stage the scenes at on a grid of {@code gridPixelM}. */
+        public double stagingPixelM(double gridPixelM) {
+            return pixelM == null ? gridPixelM : pixelM;
+        }
+    }
+
+    /** See the worker's Sentinel1Channels (api/worker-api.md). */
+    public record Sentinel1Channels(
+            int maxDates,
+            String speckleFilter,
+            double looks,
+            double waterDb,
+            Double weakDb,
+            AdaptiveThreshold waterDbAdaptive,
+            double minFraction,
+            double minPatchM2,
+            double maxGapM) {
+        public Sentinel1Channels {
+            if (maxDates < 1) {
+                throw new IllegalArgumentException("sentinel1.channels.max_dates must be at least 1: " + maxDates);
+            }
+            if (!"refined_lee".equals(speckleFilter) && !"none".equals(speckleFilter)) {
+                throw new IllegalArgumentException("Unknown sentinel1.channels.speckle_filter: " + speckleFilter);
+            }
+            if (!(minFraction > 0 && minFraction <= 1)) {
+                throw new IllegalArgumentException("sentinel1.channels.min_fraction must be in (0, 1]: " + minFraction);
             }
         }
     }
