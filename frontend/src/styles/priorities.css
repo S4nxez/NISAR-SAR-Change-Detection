@@ -177,6 +177,28 @@
   overflow: hidden;
 }
 
+/* A column's rows share its tracks (subgrid), so the "when" column is as wide as its longest text in the language on
+   screen, the same in every row, and never spills over the chances beside it */
+.pr-column {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  column-gap: 10px;
+}
+
+.pr-column > ol,
+.pr-column li,
+.pr-head-row,
+.pr-row {
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.pr-column > ol,
+.pr-column li {
+  display: grid;
+}
+
 .pr-column + .pr-column {
   border-left: 1px solid var(--rule);
 }
@@ -191,26 +213,28 @@
 .pr-row {
   display: grid;
   align-items: center;
-  gap: 0 10px;
   padding: 0 12px;
 }
 
-.pr-density-1 :is(.pr-head-row, .pr-row) {
-  grid-template-columns: 30px minmax(0, 1fr) 150px 192px 100px;
+.pr-density-1 .pr-column {
+  grid-template-columns: 30px minmax(0, 1fr) max-content 192px 100px;
 }
 
-.pr-density-2 :is(.pr-head-row, .pr-row) {
-  grid-template-columns: 26px minmax(0, 1fr) 108px 150px 14px;
+.pr-density-2 .pr-column {
+  grid-template-columns: 26px minmax(0, 1fr) max-content 150px 14px;
+}
+
+.pr-density-3 .pr-column {
+  grid-template-columns: 26px minmax(0, 1fr) 52px 14px;
+  column-gap: 8px;
 }
 
 .pr-density-3 :is(.pr-head-row, .pr-row) {
-  grid-template-columns: 26px minmax(0, 1fr) 52px 14px;
-  gap: 0 8px;
   padding: 0 10px;
 }
 
-.pr-tier-cut .pr-density-3 :is(.pr-head-row, .pr-row) {
-  grid-template-columns: 26px minmax(0, 1fr) auto 14px;
+.pr-tier-cut .pr-density-3 .pr-column {
+  grid-template-columns: 26px minmax(0, 1fr) max-content 14px;
 }
 
 .pr-head-row {
@@ -292,6 +316,13 @@
   color: var(--tier);
   font-weight: 700;
   white-space: nowrap;
+}
+
+/* With room for the date too, it goes under the when, on a line of its own */
+.pr-density-1 .pr-when {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
 }
 
 .pr-density-2 .pr-when,
@@ -494,8 +525,8 @@
 }
 
 @media (max-width: 1250px) {
-  .pr-density-1 :is(.pr-head-row, .pr-row) {
-    grid-template-columns: 28px minmax(0, 1fr) 138px 168px 86px;
+  .pr-density-1 .pr-column {
+    grid-template-columns: 28px minmax(0, 1fr) max-content 168px 86px;
   }
   .pr-card-note {
     font-size: 11.5px;
