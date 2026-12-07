@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import "./helpers/english.js";
 import { RADAR_SOURCES, imageryChoices, layersToShow, overlaysOf } from "../src/imagery.js";
 
 const BOUNDS = [

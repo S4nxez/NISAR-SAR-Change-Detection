@@ -3,6 +3,7 @@
 // cut-off level in red, with the levels below it shaded, so when the forecast leaves them reads at a glance. The
 // geometry (`forecastScene`) is plain numbers, kept apart from the markup so it can be checked on its own.
 import { daysBetween, escapeHtml, formatMonthTick } from "../format.js";
+import { t } from "../i18n.js";
 import { MARKS } from "../status.js";
 import { glyph } from "./glyph.js";
 
@@ -75,14 +76,14 @@ const radarLegend = (radar) =>
   Object.keys(MARKS)
     .filter((mark) => radar.some((pass) => pass.mark === mark))
     .sort((a, b) => MARKS[b].severity - MARKS[a].severity)
-    .map((mark, index) => `<li>${glyph(mark, 10)}${index ? "" : "Radar: "}${MARKS[mark].label}</li>`)
+    .map((mark, index) => `<li>${glyph(mark, 10)}${index ? "" : t("chart.radar")}${MARKS[mark].label}</li>`)
     .join("");
 
 const legend = (radar) => `<ul class="log-legend telemetry">
-  <li><i class="ew-swatch ew-swatch-observed"></i>River level (cm)</li>
-  <li><i class="ew-swatch ew-swatch-median"></i>Forecast median</li>
-  <li><i class="ew-swatch ew-swatch-band"></i>10-90 % range</li>
-  <li><i class="ew-swatch ew-swatch-cut-off"></i>Cut off below</li>
+  <li><i class="ew-swatch ew-swatch-observed"></i>${t("chart.observed")}</li>
+  <li><i class="ew-swatch ew-swatch-median"></i>${t("chart.median")}</li>
+  <li><i class="ew-swatch ew-swatch-band"></i>${t("chart.band")}</li>
+  <li><i class="ew-swatch ew-swatch-cut-off"></i>${t("chart.cutOff")}</li>
   ${radarLegend(radar)}
 </ul>`;
 
@@ -124,7 +125,7 @@ export function renderLevelForecastChart(container, report, { community = null, 
     .join("");
   const { cutOff } = scene;
   const threshold = cutOff
-    ? `<g class="ew-threshold"><line x1="${MARGIN.left}" x2="${right}" y1="${cutOff.y.toFixed(1)}" y2="${cutOff.y.toFixed(1)}"/>${text(MARGIN.left + 4, cutOff.y - 4, `Cut off below ${cutOff.cm} cm`)}</g>`
+    ? `<g class="ew-threshold"><line x1="${MARGIN.left}" x2="${right}" y1="${cutOff.y.toFixed(1)}" y2="${cutOff.y.toFixed(1)}"/>${text(MARGIN.left + 4, cutOff.y - 4, t("chart.threshold", { cutOff: cutOff.cm }))}</g>`
     : "";
   // The zone under it fades away below its line, so it is never a block of red
   const zone = cutOff
@@ -133,14 +134,14 @@ export function renderLevelForecastChart(container, report, { community = null, 
   const issued =
     scene.issued == null
       ? ""
-      : `<line class="log-today" x1="${scene.issued.toFixed(1)}" x2="${scene.issued.toFixed(1)}" y1="${MARGIN.top}" y2="${scene.base}"/>${text(scene.issued + 4, MARGIN.top + 8, "forecast issued")}`;
+      : `<line class="log-today" x1="${scene.issued.toFixed(1)}" x2="${scene.issued.toFixed(1)}" y1="${MARGIN.top}" y2="${scene.base}"/>${text(scene.issued + 4, MARGIN.top + 8, t("chart.issued"))}`;
   const passes = scene.radar
     .map(
       (pass) =>
         `<g class="ew-pass" transform="translate(${(pass.x - RADAR_SIZE / 2).toFixed(1)} ${(pass.y - RADAR_SIZE / 2).toFixed(1)})"><title>${escapeHtml(pass.label)}</title>${glyph(pass.mark, RADAR_SIZE, "glyph-outlined")}</g>`,
     )
     .join("");
-  container.innerHTML = `<svg class="log-svg ew-chart" viewBox="0 0 ${width} ${height}" width="100%" height="${height}" role="img" aria-label="River level: observed, forecast, the community's cut-off level and the radar passes">
+  container.innerHTML = `<svg class="log-svg ew-chart" viewBox="0 0 ${width} ${height}" width="100%" height="${height}" role="img" aria-label="${t("chart.label")}">
       ${zone}${scale}<line class="log-base" x1="${MARGIN.left}" x2="${right}" y1="${scene.base}" y2="${scene.base}"/>${ticks}
       ${scene.band ? `<polygon class="ew-band" points="${scene.band}"/>` : ""}
       ${scene.observed ? `<path class="ew-observed" d="${scene.observed}"/>` : ""}

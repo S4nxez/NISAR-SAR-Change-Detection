@@ -325,6 +325,39 @@ input {
   min-width: 0;
 }
 
+/* The language switch (src/components/languageSwitch.js): two marks side by side, the language on screen lit */
+.lang-switch {
+  display: inline-flex;
+  flex: none;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+}
+
+.lang-option {
+  min-width: 34px;
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--dust);
+  font: 600 11px/1.2 var(--mono);
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.lang-option + .lang-option {
+  border-left: 1px solid var(--rule);
+}
+
+.lang-option:hover {
+  color: var(--star);
+}
+
+.lang-option[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--gauge) 16%, transparent);
+  color: var(--star);
+  cursor: default;
+}
+
 /* Shown by src/components/mastScroll.js once the wordmark has landed; laid out from the start, so it can be measured */
 .tabs-brand {
   display: inline-flex;

@@ -2,6 +2,7 @@
 // the markers draw them, with how many communities are in it and how that moved since the pass before (its tooltip says
 // which); then how many communities changed status and the river level.
 import { escapeHtml, formatChange, formatLevel, formatShortDay } from "../format.js";
+import { t } from "../i18n.js";
 import { LOST_MARK, MARKS, STATUS_ORDER, countByStatus, isUnconfirmedLoss } from "../status.js";
 import { glyph } from "./glyph.js";
 
@@ -29,11 +30,11 @@ function item(label, value, change = "", since = "") {
  */
 export function renderMapKey(container, { pass = null, previous = null, communities = [], gaugeName = null } = {}) {
   const counts = countByStatus(communities);
-  const since = previous ? `Since the pass of ${formatShortDay(previous.acquiredOn)}` : "";
+  const since = previous ? t("key.since", { day: formatShortDay(previous.acquiredOn) }) : "";
   // Counted as at risk until the next pass confirms them, as the API does, but drawn with a mark of their own
   const lost = communities.filter(isUnconfirmedLoss).length;
   const lostNote = lost
-    ? `<small class="key-lost" title="No route on this pass: they count as at risk until the next pass confirms it">${glyph(LOST_MARK, 10)}${lost} ${MARKS[LOST_MARK].label.toLowerCase()}</small>`
+    ? `<small class="key-lost" title="${t("key.lostTitle")}">${glyph(LOST_MARK, 10)}${t("key.lost", { count: lost })}</small>`
     : "";
   const items = STATUS_ORDER.map((status) =>
     item(
@@ -44,13 +45,13 @@ export function renderMapKey(container, { pass = null, previous = null, communit
     ),
   );
   if (pass?.counts?.changed != null) {
-    items.push(item("<span>Changed status</span>", pass.counts.changed));
+    items.push(item(`<span>${t("key.changed")}</span>`, pass.counts.changed));
   }
   if (pass?.riverLevelCm != null) {
-    const gauge = gaugeName ? ` <small>at ${escapeHtml(gaugeName)}</small>` : "";
+    const gauge = gaugeName ? ` <small>${escapeHtml(t("key.at", { gauge: gaugeName }))}</small>` : "";
     items.push(
       item(
-        `<span>River level${gauge}</span>`,
+        `<span>${t("key.riverLevel")}${gauge}</span>`,
         formatLevel(pass.riverLevelCm),
         changeOf(pass.riverLevelCm, previous?.riverLevelCm, "cm"),
         since,

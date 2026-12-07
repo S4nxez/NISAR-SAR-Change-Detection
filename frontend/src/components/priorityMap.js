@@ -2,6 +2,7 @@
 // group on screen has in the list beside it. Ranks that would cover each other are spread apart, each tied to
 // its place by a line. Not a Leaflet map: it has one scale and one message, and prints.
 import { escapeHtml } from "../format.js";
+import { t } from "../i18n.js";
 
 export const MAP_HEIGHT = 1000;
 // The marks' radius: smaller the more there are, so a crowd still shows where it is
@@ -129,7 +130,7 @@ export function priorityMap({ bounds, hub, items, others = [], water = null, sel
     ? `<g class="pr-hub" transform="translate(${town.x.toFixed(1)} ${town.y.toFixed(1)})"><rect x="-11" y="-11" width="22" height="22" transform="rotate(45)" /><text x="24" y="9">${escapeHtml(hub.name)}</text></g>`
     : "";
   const bar = 20 * unitsPerKm;
-  return `<svg class="pr-map" viewBox="0 0 ${width} ${MAP_HEIGHT}" role="group" aria-label="Map of the communities to look at first">
+  return `<svg class="pr-map" viewBox="0 0 ${width} ${MAP_HEIGHT}" role="group" aria-label="${t("priorities.map")}">
     ${image}${dots}${lines}${hubMark}${marks}
     <g class="pr-scale" transform="translate(24 ${MAP_HEIGHT - 24})"><line x2="${bar.toFixed(1)}" /><text x="${(bar / 2).toFixed(1)}" y="-12">20 km</text></g>
   </svg>`;

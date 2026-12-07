@@ -1,18 +1,21 @@
 // The page: one area, one NISAR pass at a time. It loads the overview, keeps the user's choices in `state` and
 // redraws the parts that depend on them. Every part reads from `state`; the map is driven through its controls.
-// Two tabs: the map of the pass on screen (the main view) and the forecast (the experimental early warning).
+// Two tabs: the map of the pass on screen (the main view) and the forecast (the experimental early warning). Every text
+// is in the language picked in the tab bar (i18n.js): Brazilian Portuguese unless English was picked on this browser.
 import { neighbourPass, passForDay, renderClock, selectablePasses } from "./components/clock.js";
 import { filterCommunities, renderCommunityList, renderListFilters } from "./components/communityList.js";
 import { renderDossier } from "./components/dossier.js";
 import { renderCommunityForecast } from "./components/communityForecast.js";
 import { setUpCommunitySearch } from "./components/communitySearch.js";
 import { renderHeadline } from "./components/headline.js";
+import { renderLanguageSwitch } from "./components/languageSwitch.js";
 import { renderLayerControls } from "./components/layerControls.js";
 import { renderMapKey } from "./components/mapKey.js";
 import { renderPriorities } from "./components/prioritiesPanel.js";
 import { setUpMastScroll } from "./components/mastScroll.js";
 import { setUpTabs } from "./components/tabs.js";
-import { escapeHtml, formatShortDay } from "./format.js";
+import { escapeHtml, formatPlace, formatShortDay } from "./format.js";
+import { browserStorage, getLocale, saveLocale, setLocale, storedLocale, t, translatePage } from "./i18n.js";
 import { readHash, writeHash } from "./hashState.js";
 import { imageryChoices, layersToShow } from "./imagery.js";
 import { exportUrl, loadEarlyWarning, loadHistory, loadOverview, loadPass } from "./services/api.js";
@@ -73,7 +76,7 @@ let mast = null;
 
 const today = () => new Date().toISOString().slice(0, 10);
 const area = () => state.overview?.area ?? null;
-const hubName = () => state.overview?.hub?.name ?? area()?.name ?? "the hub";
+const hubName = () => state.overview?.hub?.name ?? area()?.name ?? t("page.hubFallback");
 const passes = () => state.overview?.passes ?? [];
 const classes = () => area()?.widthClassesM ?? [];
 
@@ -130,7 +133,7 @@ function renderList() {
     },
     select,
   );
-  $("#list-count").textContent = `${shown.length} of ${state.communities.length}`;
+  $("#list-count").textContent = t("page.listCount", { shown: shown.length, total: state.communities.length });
   const filtering = state.filter !== "all" || state.query.trim() !== "";
   mapControls?.setVisibleIds(filtering ? shown.map((community) => community.id) : null);
 }
@@ -208,7 +211,7 @@ function currentPriorities() {
   return prioritiesOf(report, { communities: state.communities, hub, radar, today: today() });
 }
 
-const NO_WARNING = '<p class="ew-empty">No early warning has been published for this area yet.</p>';
+const noWarning = () => `<p class="ew-empty">${t("page.noWarning")}</p>`;
 
 /** The forecast's second view: one community in detail, the first of the priorities until one is picked. */
 function renderCommunityView() {
@@ -217,7 +220,7 @@ function renderCommunityView() {
   const { report } = earlyWarning;
   const priorities = currentPriorities();
   if (!priorities) {
-    if (earlyWarning.loaded) container.innerHTML = NO_WARNING;
+    if (earlyWarning.loaded) container.innerHTML = noWarning();
     return;
   }
   // The chart is drawn to its size, which a hidden tab doesn't have: it is drawn when the tab shows
@@ -304,7 +307,7 @@ function setUpForecastSearch() {
       (currentPriorities()?.all ?? []).map((item) => ({
         id: item.id,
         name: item.name,
-        where: item.place ? `${Math.round(item.place.km)} km ${item.place.wind}` : "",
+        where: item.place ? formatPlace(item.place) : "",
         note: TIERS.find((tier) => tier.id === item.tier)?.label ?? "",
         mark: item.radarMark,
       })),
@@ -318,7 +321,7 @@ function renderPrioritiesView() {
   if (!container) return;
   const priorities = currentPriorities();
   if (!priorities) {
-    if (earlyWarning.loaded) container.innerHTML = NO_WARNING;
+    if (earlyWarning.loaded) container.innerHTML = noWarning();
     return;
   }
   renderPriorities(
@@ -549,9 +552,9 @@ function credits() {
   const gauge = [area()?.gauge?.provider, area()?.gauge?.name].filter(Boolean).join(", ");
   return [
     BASEMAP_CREDITS[state.basemap],
-    "Radar: NISAR L2 GCOV (NASA/ISRO), ASF DAAC",
-    "Places: © OpenStreetMap contributors",
-    gauge && `River level: ${escapeHtml(gauge)}`,
+    t("credits.radar"),
+    t("credits.places"),
+    gauge && t("credits.gauge", { gauge: escapeHtml(gauge) }),
   ]
     .filter(Boolean)
     .join("<br />");
@@ -615,7 +618,7 @@ function startMap() {
       applyImagery();
     })
     .catch((error) => {
-      $("#map").innerHTML = '<p class="map-error">Map could not load. Check your connection and reload.</p>';
+      $("#map").innerHTML = `<p class="map-error">${t("page.mapFailed")}</p>`;
       console.error("Map initialisation failed:", error);
     });
 }
@@ -663,7 +666,34 @@ function setUpResize() {
   });
 }
 
+/** Writes the page's own markup and the language switch in the language on screen. */
+function applyLanguage() {
+  document.documentElement.lang = getLocale();
+  translatePage(document);
+  renderLanguageSwitch($("#language-switch"), getLocale(), changeLanguage);
+}
+
+/** Another language picked: remembered for the next visits (English only), and everything on screen redrawn in it. */
+function changeLanguage(locale) {
+  setLocale(locale);
+  saveLocale(locale, browserStorage());
+  applyLanguage();
+  // The tabs' names changed width
+  viewTabs?.refresh();
+  // Still loading: the first drawing will be in the new language
+  if (!state.overview) return;
+  renderFilters();
+  renderPassViews();
+  // The markers' titles and tooltips
+  mapControls?.setCommunities(state.communities);
+  mapControls?.selectCommunity(state.selectedId, { fly: false });
+  renderForecast();
+}
+
 async function init() {
+  // The language first, so nothing shows in another: the one this browser remembers, else Portuguese
+  setLocale(storedLocale(browserStorage()));
+  applyLanguage();
   // A shared link opens the same view: its tab, its day, then its community
   const asked = readHash();
   setUpViewTabs(asked.tab);

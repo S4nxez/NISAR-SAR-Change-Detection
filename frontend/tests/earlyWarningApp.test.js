@@ -1,6 +1,8 @@
 // The early warning in the whole page: its own forecast tab, next to the map's, never touching the main view.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import "./helpers/english.js";
+import { STORAGE_KEY } from "../src/i18n.js";
 import {
   apiFeature,
   apiHistoryEntry,
@@ -52,6 +54,8 @@ let copies = 0;
 /** Loads the page with `earlyWarning` as the API's answer (undefined: 404), opening on `hash`. */
 async function startApp(earlyWarning, { hash = "" } = {}) {
   const document = installDom(PAGE);
+  // These tests read the page in English: the language a visitor picked before
+  window.localStorage.setItem(STORAGE_KEY, "en");
   if (hash) window.location.hash = hash;
   globalThis.location = window.location;
   globalThis.history = window.history;
