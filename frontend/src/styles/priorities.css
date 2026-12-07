@@ -178,7 +178,7 @@
 }
 
 /* A column's rows share its tracks (subgrid), so the "when" column is as wide as its longest text in the language on
-   screen, the same in every row, and never spills over the chances beside it */
+   screen, on one line and the same in every row: it never spills over the chances, and the name gives up the room */
 .pr-column {
   display: grid;
   align-content: start;
@@ -316,13 +316,6 @@
   color: var(--tier);
   font-weight: 700;
   white-space: nowrap;
-}
-
-/* With room for the date too, it goes under the when, on a line of its own */
-.pr-density-1 .pr-when {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.1;
 }
 
 .pr-density-2 .pr-when,
