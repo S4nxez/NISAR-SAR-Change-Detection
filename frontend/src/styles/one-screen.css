@@ -132,8 +132,20 @@
   }
 }
 
-@media (min-height: 560px) and (max-width: 900px) {
+/* On a phone or a narrow window the map tab goes without it at any height: held sideways, the map would start below the
+   first screen */
+@media (max-width: 900px) {
   [data-view="map"] .mast {
+    height: 0;
+    overflow: hidden;
+    border: 0;
+  }
+}
+
+/* On a phone held upright the forecast goes without it too: its figures start on the first screen, and the bar stays put
+   when switching tabs */
+@media (min-height: 560px) and (max-width: 640px) {
+  .mast {
     height: 0;
     overflow: hidden;
     border: 0;
@@ -176,6 +188,13 @@
     right: 10px;
     width: min(280px, calc(100% - 20px));
     max-height: calc(100% - 68px);
+  }
+  /* The clock's row is taller on a touch screen (src/styles/responsive.css) */
+  @media (pointer: coarse) {
+    .layers-panel {
+      top: 68px;
+      max-height: calc(100% - 78px);
+    }
   }
   .layer-controls {
     grid-template-columns: 1fr;

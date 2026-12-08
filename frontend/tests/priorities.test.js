@@ -367,6 +367,71 @@ test("a group is laid out to fit: one column while it reads well, then more, the
   assert.equal(layoutOf(0, 1000, 420).rows, 1);
 });
 
+test("on a page that scrolls, a narrow box stacks every row on lines of its own, a wide one keeps a line each", () => {
+  assert.deepEqual(layoutOf(40, 360, 0), { columns: 1, rows: 40, perPage: Infinity, rowHeight: 44, density: 4 });
+  assert.equal(layoutOf(40, 639, 0).density, 4);
+  assert.equal(layoutOf(40, 640, 0).density, 1);
+  assert.equal(layoutOf(40, 360, 420).density, 3, "a box with a height still fits it");
+});
+
+test("stacked on a phone, a row still says all a full row does: what and where, when, its three chances and the radar", () => {
+  const { container } = drawn({ size: [360, 0] });
+  const grid = container.querySelector(".pr-grid");
+  assert.ok(grid.classList.contains("pr-density-4"));
+  assert.equal(container.querySelectorAll(".pr-column").length, 1);
+  assert.deepEqual(rows(container), ["now", "week"]);
+
+  const row = container.querySelector('.pr-row[data-priority="week"]');
+  assert.equal(row.querySelectorAll(".pr-chance").length, 3);
+  assert.match(row.querySelector(".pr-name small").textContent, /^Town · \d+ km SW$/);
+  assert.match(row.querySelector(".pr-when").textContent, /^In 7 days ~ 8 Sep$/);
+  assert.match(row.querySelector(".pr-radar").textContent, /^Connected$/);
+  assert.equal(row.querySelector(".pr-radar .visually-hidden"), null, "the radar's word is shown, not only read out");
+
+  // The heading names only the chances' horizons: the rows say the rest in words
+  const head = container.querySelector(".pr-head-row");
+  assert.equal(head.querySelectorAll(".pr-chances span").length, 3);
+  assert.match(head.textContent, /Community/);
+  assert.doesNotMatch(head.textContent, /When|Radar/);
+});
+
+test("stacked, the group already cut off says until when and how long, under the same heading", () => {
+  const { container } = drawn({ size: [360, 0], view: { tier: "cut" } });
+  assert.ok(container.querySelector(".pr-grid").classList.contains("pr-density-4"));
+  assert.equal(container.querySelectorAll(".pr-head-row .pr-chances span").length, 3);
+  const row = container.querySelector('.pr-row[data-priority="gone"]');
+  assert.equal(row.querySelectorAll(".pr-chance").length, 3, "as a full row");
+  assert.ok(row.querySelector(".pr-when small"), "how long, beside until when");
+});
+
+test("on a narrow page the map's marks are drawn again at a size a finger can pick", () => {
+  const radiusIn = (container) => Number(container.querySelector(".pr-mark circle").getAttribute("r"));
+  const narrow = drawn({ size: [360, 0] });
+  assert.equal(radiusIn(narrow.container), 27, "a page without matchMedia keeps the map as drawn");
+
+  const document = installDom('<div id="p"></div>');
+  Object.defineProperty(window.HTMLElement.prototype, "clientWidth", { configurable: true, get: () => 360 });
+  window.matchMedia = (query) => ({ matches: query === "(max-width: 900px)" });
+  const container = document.querySelector("#p");
+  renderPriorities(
+    container,
+    priorities(),
+    { view: {}, map: { bounds: BOUNDS, hub: HUB, places: PLACES }, hubName: "Tefé" },
+    { onTier() {}, onPage() {}, onSelect() {} },
+  );
+  assert.ok(radiusIn(container) > 27);
+  assert.equal(container.querySelectorAll(".pr-mark").length, 2, "the same marks");
+
+  window.matchMedia = () => ({ matches: false });
+  renderPriorities(
+    container,
+    priorities(),
+    { view: {}, map: { bounds: BOUNDS, hub: HUB, places: PLACES }, hubName: "Tefé" },
+    { onTier() {}, onPage() {}, onSelect() {} },
+  );
+  assert.equal(radiusIn(container), 27, "a wide page keeps them");
+});
+
 test("a crowd is shown in columns and by pages, with no scroll", () => {
   const crowd = Array.from({ length: 70 }, (_, index) => warned(`c${index}`, [0.9, 0.9, 0.9], undefined, "2026-09-02"));
   const document = installDom('<div id="p"></div>');
@@ -509,4 +574,22 @@ test("the map draws the water, the rest of the communities, the ties of the spre
   assert.match(many(30), /<circle r="27"/);
   assert.match(many(31), /<circle r="21"/);
   assert.match(many(61), /<circle r="17"/);
+});
+
+test("shown narrow, the map's marks, its town and its scale grow to stay readable; shown wide, they don't", () => {
+  const items = Object.values(priorities().tiers).flat();
+  const drawnAt = (shownWidth) => priorityMap({ bounds: BOUNDS, hub: HUB, items, shownWidth });
+  const radius = (svg) => Number(svg.match(/<circle r="(\d+)"/)[1]);
+  const { width } = projection(frameOf(BOUNDS, [...items, HUB]));
+
+  const phone = drawnAt(340);
+  // At least 13 px on screen: the radius in map units times the screen's pixels per unit
+  assert.ok((radius(phone) * 340) / width >= 12.9, `${radius(phone)} of ${width}`);
+  assert.match(phone, /class="pr-hub" transform="translate\([^)]*\) scale\([\d.]+\)"/);
+  assert.match(phone, /style="font-size: \d+px">20 km/);
+
+  for (const svg of [drawnAt(5000), drawnAt(0), priorityMap({ bounds: BOUNDS, hub: HUB, items })]) {
+    assert.equal(radius(svg), 27);
+    assert.doesNotMatch(svg, /scale\(|font-size: /);
+  }
 });

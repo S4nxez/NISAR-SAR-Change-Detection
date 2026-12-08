@@ -7,6 +7,8 @@ import { t } from "../i18n.js";
 export const MAP_HEIGHT = 1000;
 // The marks' radius: smaller the more there are, so a crowd still shows where it is
 const radiusFor = (count) => (count > 60 ? 17 : count > 30 ? 21 : 27);
+// The least radius of a mark on screen, in CSS pixels, when the width the map is shown at is known (a phone)
+const MIN_MARK_PX = 13;
 const GAP = 4;
 const KM_PER_DEGREE_LAT = 110.574;
 const KM_PER_DEGREE_LNG = 111.32;
@@ -86,13 +88,15 @@ export function spread(points, distance, rounds = 200) {
 
 /**
  * The map as SVG text, or "" without the area's bounds. `items` are the numbered communities, `others` the rest (faint
- * dots), `hub` the town and `water` the radar's water image (`{ url, bounds }`).
+ * dots), `hub` the town and `water` the radar's water image (`{ url, bounds }`). Given `shownWidth`, the CSS pixels the
+ * map is shown across, the marks, the town and the scale's words grow as needed to stay readable and easy to pick.
  */
-export function priorityMap({ bounds, hub, items, others = [], water = null, selectedId = null }) {
+export function priorityMap({ bounds, hub, items, others = [], water = null, selectedId = null, shownWidth = 0 }) {
   if (!bounds) return "";
   const { width, unitsPerKm, at } = projection(frameOf(bounds, [...items, hub]));
   const placed = items.filter((item) => item.lat != null).map((item) => ({ item, home: at(item) }));
-  const radius = radiusFor(placed.length);
+  const grow = shownWidth > 0 ? Math.max(1, (MIN_MARK_PX * width) / (shownWidth * radiusFor(placed.length))) : 1;
+  const radius = Math.round(radiusFor(placed.length) * grow);
   const spots = spread(
     placed.map(({ home }) => home),
     2 * radius + GAP,
@@ -127,11 +131,11 @@ export function priorityMap({ bounds, hub, items, others = [], water = null, sel
     .join("");
   const town = hub?.lat == null ? null : at(hub);
   const hubMark = town
-    ? `<g class="pr-hub" transform="translate(${town.x.toFixed(1)} ${town.y.toFixed(1)})"><rect x="-11" y="-11" width="22" height="22" transform="rotate(45)" /><text x="24" y="9">${escapeHtml(hub.name)}</text></g>`
+    ? `<g class="pr-hub" transform="translate(${town.x.toFixed(1)} ${town.y.toFixed(1)})${grow > 1 ? ` scale(${grow.toFixed(2)})` : ""}"><rect x="-11" y="-11" width="22" height="22" transform="rotate(45)" /><text x="24" y="9">${escapeHtml(hub.name)}</text></g>`
     : "";
   const bar = 20 * unitsPerKm;
   return `<svg class="pr-map" viewBox="0 0 ${width} ${MAP_HEIGHT}" role="group" aria-label="${t("priorities.map")}">
     ${image}${dots}${lines}${hubMark}${marks}
-    <g class="pr-scale" transform="translate(24 ${MAP_HEIGHT - 24})"><line x2="${bar.toFixed(1)}" /><text x="${(bar / 2).toFixed(1)}" y="-12">20 km</text></g>
+    <g class="pr-scale" transform="translate(24 ${MAP_HEIGHT - 24})"><line x2="${bar.toFixed(1)}" /><text x="${(bar / 2).toFixed(1)}" y="${Math.round(-12 * grow)}"${grow > 1 ? ` style="font-size: ${Math.round(20 * grow)}px"` : ""}>20 km</text></g>
   </svg>`;
 }

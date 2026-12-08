@@ -87,19 +87,27 @@ const ROW_MAX = 54;
 const ROW_EASY = 40;
 const COLUMNS_MAX = 4;
 const COLUMN_MIN = 225;
-// What a row says, by the width of its column: everything, all but the words that repeat, or the essential
+// What a row says, by the width of its column: everything, all but the words that repeat, or the essential. On a
+// page that scrolls (a phone) a narrow column says everything too, stacked on three lines (STACKED).
 const FULL = 1;
 const HALF = 2;
 const TIGHT = 3;
-const densityOf = (width) => (width >= 640 ? FULL : width >= 500 ? HALF : TIGHT);
+const STACKED = 4;
+const FULL_WIDTH = 640;
+const densityOf = (width) => (width >= FULL_WIDTH ? FULL : width >= 500 ? HALF : TIGHT);
+// Phones and the narrow single column, where the priorities map gets its marks a size a finger can pick
+const NARROW = "(max-width: 900px)";
 
 /**
  * The columns, rows per column, row height and density that show `count` rows in a box without scrolling, and how many fit on a
- * page when not all of them do. A box without a size (a page that scrolls, a hidden tab) takes a single column, whole.
+ * page when not all of them do. A box without a height (a page that scrolls, a hidden tab) takes a single column, whole:
+ * every row says everything, stacked on three lines when the box is narrower than a full row.
  */
 export function layoutOf(count, width, height) {
-  if (!height || !width)
-    return { columns: 1, rows: Math.max(1, count), perPage: Infinity, rowHeight: 44, density: FULL };
+  if (!height || !width) {
+    const density = width && width < FULL_WIDTH ? STACKED : FULL;
+    return { columns: 1, rows: Math.max(1, count), perPage: Infinity, rowHeight: 44, density };
+  }
   const most = Math.max(1, Math.floor(height / ROW_MIN));
   const widest = Math.min(COLUMNS_MAX, Math.max(1, Math.floor(width / COLUMN_MIN)));
   const possible = Array.from({ length: widest }, (_, index) => index + 1);
@@ -153,7 +161,9 @@ function chanceCells(item, days = null) {
 /** The one chance a narrow column has room for: at the group's own horizon. */
 const soleHorizon = (item) => TIERS.find((tier) => tier.id === item.tier).days;
 
-function row(item, { selectedId, priorities, density }) {
+function row(item, { selectedId, priorities, density: layoutDensity }) {
+  // Stacked, a row says what a full one does
+  const density = layoutDensity === STACKED ? FULL : layoutDensity;
   const where = item.place ? formatPlace(item.place) : "";
   const kind = density === FULL ? kindLabel(item.kind) : "";
   const mark = item.radarMark;
@@ -178,13 +188,18 @@ function row(item, { selectedId, priorities, density }) {
   </button></li>`;
 }
 
-function head(tier, density, radarDay) {
+function head(tier, layoutDensity, radarDay) {
+  const horizons = [7, 14, 30].map((days) => `<span>${t("priorities.head.days", { days })}</span>`).join("");
+  if (layoutDensity === STACKED) {
+    // The rows name what each figure is, but for the chances: their horizons head their column
+    return `<div class="pr-head-row telemetry" aria-hidden="true"><span></span><span>${t("priorities.head.community")}</span><span class="pr-chances">${horizons}</span></div>`;
+  }
+  const density = layoutDensity;
   const when =
     density <= HALF || tier === "cut"
       ? `<span>${tier === "cut" ? t("priorities.head.noRoute") : t("priorities.head.when")}</span>`
       : "";
   const sole = tier === "cut" ? "" : `<span class="pr-chances"><span>${t("priorities.head.chance")}</span></span>`;
-  const horizons = [7, 14, 30].map((days) => `<span>${t("priorities.head.days", { days })}</span>`).join("");
   const chances = density <= HALF ? `<span class="pr-chances">${horizons}</span>` : sole;
   const radar = density === FULL && radarDay ? t("priorities.head.radar", { date: formatShortDay(radarDay) }) : "";
   return `<div class="pr-head-row telemetry" aria-hidden="true"><span></span><span>${t("priorities.head.community")}</span>${when}${chances}<span>${radar}</span></div>`;
@@ -264,6 +279,13 @@ export function renderPriorities(container, priorities, { view = {}, map = {}, h
         ${sectorsLine(priorities.sectors[tier], hubName)}
       </div>
     </div>`;
+
+  // On a narrow page the map is drawn again once its width is known, with marks a finger can pick and a reader can read
+  const win = container.ownerDocument.defaultView;
+  const mapBox = container.querySelector(".pr-map-box");
+  if (win?.matchMedia?.(NARROW).matches && mapBox.clientWidth) {
+    mapBox.innerHTML = priorityMap({ ...map, items, others, selectedId, shownWidth: mapBox.clientWidth });
+  }
 
   // Laid out to the room there is once the rest of the page has taken its own
   const grid = container.querySelector(".pr-grid");
