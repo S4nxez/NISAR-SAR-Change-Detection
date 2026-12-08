@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import "./helpers/english.js";
 import { community, installLeaflet } from "./helpers/browser.js";
 import {
   BASEMAP_CREDITS,
@@ -119,7 +120,8 @@ test("the hub is a white diamond above everything, named as where routes are tra
   assert.deepEqual(hubMarker.latLng, [-3.354, -64.711]);
   assert.equal(hubMarker.options.icon.className, "hub-marker");
   assert.match(hubMarker.options.icon.html, /hub-diamond/);
-  assert.equal(hubMarker.tooltip, "<b>Tefé</b><br>Hub town: routes are traced to here");
+  // Written when it opens, in the language on screen
+  assert.equal(hubMarker.tooltip(), "<b>Tefé</b><br>Hub town: routes are traced to here");
   assert.ok(
     hubMarker.options.zIndexOffset > Math.max(...communityMarkers.map((marker) => marker.options.zIndexOffset)),
   );

@@ -129,7 +129,7 @@ function communitiesOf(collection) {
     ...latLng(geometry.coordinates),
     changed: properties.changed === true,
     previousStatus: properties.previous_status ?? null,
-    boardingSource: properties.boarding_point ? (properties.boarding_point.source ?? "boarding point") : null,
+    boardingSource: properties.boarding_point ? (properties.boarding_point.source ?? "boarding_point") : null,
     latest: assessmentOf({
       passId: collection.pass_id,
       acquiredAt: collection.acquired_at,

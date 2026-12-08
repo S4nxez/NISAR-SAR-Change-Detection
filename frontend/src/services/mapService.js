@@ -1,5 +1,6 @@
 import { glyph } from "../components/glyph.js";
 import { escapeHtml, widthClassLabel } from "../format.js";
+import { t } from "../i18n.js";
 import { MARKS, markOf, statusOf } from "../status.js";
 
 const FALLBACK_ZOOM = 9;
@@ -26,16 +27,28 @@ const CARTO_ATTRIBUTION =
 // When CARTO refuses the key (a domain it isn't allowed on, like localhost), OpenStreetMap's own tiles keep the map
 // usable. They only come in a day style: CSS darkens them to the page's night (.map-fallback in components.css).
 const OSM_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+const osmAttribution = () =>
+  `&copy; ${t("credits.osm", { osm: '<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' })}`;
 
 // The satellite basemap: EOX's cloudless Sentinel-2 mosaic, a photo to read the radar against. Free with attribution
 // for non-commercial use. Like the map tiles, it is a basemap, not data: the monitor's own images come from the API.
 export const SATELLITE_URL = "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/default/g/{z}/{y}/{x}.jpg";
-const SATELLITE_ATTRIBUTION =
-  '<a href="https://s2maps.eu">Sentinel-2 cloudless</a> by <a href="https://eox.at">EOX</a> (Copernicus Sentinel data 2023)';
+const satelliteAttribution = () =>
+  t("credits.satellite", {
+    mosaic: '<a href="https://s2maps.eu">Sentinel-2 cloudless</a>',
+    eox: '<a href="https://eox.at">EOX</a>',
+  });
 
-/** Whose basemap it is, as its licence asks to say (HTML): the layers panel shows it, not a bar over the map. */
-export const BASEMAP_CREDITS = { map: CARTO_ATTRIBUTION, satellite: SATELLITE_ATTRIBUTION };
+/**
+ * Whose basemap it is, as its licence asks to say (HTML), in the language on screen: the layers panel shows it, not a
+ * bar over the map.
+ */
+export const BASEMAP_CREDITS = {
+  map: CARTO_ATTRIBUTION,
+  get satellite() {
+    return satelliteAttribution();
+  },
+};
 
 // The monitor's images sit between the basemap (tile pane, 200) and the markers (overlay pane, 400)
 const IMAGERY_PANE = "imagery";
@@ -86,6 +99,11 @@ function iconFor(mark, size, selected) {
 /** Markers stack by severity: isolated above lost above at risk above connected; the selected one above all. */
 const zIndexFor = (mark, selected) => (selected ? 10_000 : (4 - MARKS[mark].severity) * 1_000);
 
+/** What the hub's tooltip says: its name, and that it is where the routes lead. */
+export function hubTooltip(hub) {
+  return `<b>${escapeHtml(hub.name)}</b><br>${t("map.hub")}`;
+}
+
 /** What a community's tooltip says: its name and status, and its route's narrowest point when it has one. */
 export function tooltipFor(community, classesM = []) {
   const status = statusOf(community);
@@ -93,7 +111,7 @@ export function tooltipFor(community, classesM = []) {
   const route =
     width == null
       ? ""
-      : `<br>Narrowest point ${escapeHtml(widthClassLabel(width, status, classesM, community.latest?.reason))}`;
+      : `<br>${escapeHtml(t("map.narrowest", { width: widthClassLabel(width, status, classesM, community.latest?.reason) }))}`;
   return `<b>${escapeHtml(community.name)}</b> · ${MARKS[markOf(community)].label}${route}`;
 }
 
@@ -146,7 +164,8 @@ export async function createMap({ area, hub, communities, onSelect, onImageError
       zIndexOffset: 20_000,
       keyboard: false,
     })
-      .bindTooltip(`<b>${escapeHtml(hub.name)}</b><br>Hub town: routes are traced to here`, {
+      // Written when it opens, so it is in the language on screen
+      .bindTooltip(() => hubTooltip(hub), {
         direction: "top",
         offset: [0, -HUB_SIZE / 2],
         className: "map-tip",
@@ -216,9 +235,9 @@ function frame(area, hub, communities) {
 function drawBasemap() {
   if (baseTiles) map.removeLayer(baseTiles);
   if (basemap === "satellite") {
-    baseTiles = L.tileLayer(SATELLITE_URL, { attribution: SATELLITE_ATTRIBUTION, maxNativeZoom: 15, maxZoom: 18 });
+    baseTiles = L.tileLayer(SATELLITE_URL, { attribution: satelliteAttribution(), maxNativeZoom: 15, maxZoom: 18 });
   } else if (cartoRefused) {
-    baseTiles = L.tileLayer(OSM_URL, { attribution: OSM_ATTRIBUTION, maxZoom: 19 });
+    baseTiles = L.tileLayer(OSM_URL, { attribution: osmAttribution(), maxZoom: 19 });
   } else {
     baseTiles = L.tileLayer(TILE_URL, { attribution: CARTO_ATTRIBUTION, subdomains: "abcd", maxZoom: 18 });
     baseTiles.on("tileerror", useOpenStreetMap);

@@ -1,6 +1,7 @@
 // The forecast of one community in detail.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import "./helpers/english.js";
 import { assessment, community, installDom } from "./helpers/browser.js";
 import {
   evidenceText,

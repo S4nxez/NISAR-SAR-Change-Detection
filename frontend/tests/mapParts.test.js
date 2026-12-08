@@ -1,6 +1,7 @@
 // The small pieces around the map: status glyphs, the map key, and the view kept in the URL hash.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import "./helpers/english.js";
 import { community, installDom } from "./helpers/browser.js";
 import { glyph } from "../src/components/glyph.js";
 import { renderMapKey } from "../src/components/mapKey.js";

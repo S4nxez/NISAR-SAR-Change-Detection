@@ -1,6 +1,8 @@
 // app.js wires everything up as soon as it is imported, so each test sets the page up and imports a fresh copy.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import "./helpers/english.js";
+import { STORAGE_KEY } from "../src/i18n.js";
 import {
   apiFeature,
   apiHistoryEntry,
@@ -16,6 +18,7 @@ import {
 
 const PAGE = `
   <h1 class="wordmark">River Lifeline</h1>
+  <div id="language-switch"></div><button id="tab-map" data-i18n="page.tab.map">Map</button>
   <p id="demo-notice" hidden>Demo data</p><div id="clock"></div>
   <div id="headline"></div>
   <div id="map"></div>
@@ -57,9 +60,14 @@ const PASSES = [
 
 let copies = 0;
 
-/** Starts a fresh app.js with `api` answering each URL (a function of the URL, or throwing for a down API). */
-async function startApp(api, { leaflet = true, hash = "" } = {}) {
+/**
+ * Starts a fresh app.js with `api` answering each URL (a function of the URL, or throwing for a down API). The page
+ * reads in English, as for a visitor who picked it before, unless `locale` says otherwise (null: nothing picked).
+ */
+async function startApp(api, { leaflet = true, hash = "", locale = "en" } = {}) {
   const document = installDom(PAGE);
+  if (locale) window.localStorage.setItem(STORAGE_KEY, locale);
+  else window.localStorage.removeItem(STORAGE_KEY);
   if (hash) window.location.hash = hash;
   globalThis.location = window.location;
   globalThis.history = window.history;
@@ -383,4 +391,48 @@ test("tells the user when the map cannot load", async (t) => {
 
   await waitFor(() => document.querySelector("#map .map-error"));
   assert.match(document.querySelector("#map").textContent, /Map could not load/);
+});
+
+test("without a language picked on this browser, the page is in Brazilian Portuguese", async () => {
+  const { document } = await startApp(liveApi, { locale: null });
+
+  assert.equal(document.documentElement.lang, "pt-BR");
+  assert.equal(document.querySelector("#tab-map").textContent, "Mapa");
+  assert.match(document.querySelector("#headline").textContent, /comunidades perderam a rota fluvial até Tefé/);
+  assert.equal(document.querySelector("#list-count").textContent, "4 de 4");
+  assert.deepEqual(
+    [...document.querySelectorAll("#language-switch button")].map((button) => button.getAttribute("aria-pressed")),
+    ["true", "false"],
+  );
+  assert.equal(window.localStorage.getItem(STORAGE_KEY), null);
+});
+
+test("picking English redraws the page in English and remembers it; picking Portuguese forgets it", async () => {
+  const { document, map } = await startApp(liveApi, { locale: null });
+
+  document.querySelector('#language-switch [data-locale="en"]').click();
+
+  assert.equal(window.localStorage.getItem(STORAGE_KEY), "en");
+  assert.equal(document.documentElement.lang, "en");
+  assert.equal(document.querySelector("#tab-map").textContent, "Map");
+  assert.match(document.querySelector("#headline").textContent, /communities have lost the water route to Tefé/);
+  assert.equal(document.querySelector("#list-count").textContent, "4 of 4");
+  assert.match(document.querySelector("#list-filters").textContent, /At risk/);
+  // The markers are drawn again, with their tooltips in the new language
+  assert.equal(map.markers.at(-1).tooltip, "<b>Alvarães</b> · Connected<br>Narrowest point ≥ 400 m");
+  assert.equal(document.querySelector('#language-switch [data-locale="en"]').getAttribute("aria-pressed"), "true");
+
+  document.querySelector('#language-switch [data-locale="pt-BR"]').click();
+
+  assert.equal(window.localStorage.getItem(STORAGE_KEY), null);
+  assert.equal(document.documentElement.lang, "pt-BR");
+  assert.match(document.querySelector("#list-filters").textContent, /Em risco/);
+  assert.equal(map.markers.at(-1).tooltip, "<b>Alvarães</b> · Conectada<br>Ponto mais estreito ≥ 400 m");
+});
+
+test("a language this page doesn't know, left in the browser, opens it in Portuguese", async () => {
+  const { document } = await startApp(liveApi, { locale: "de" });
+
+  assert.equal(document.documentElement.lang, "pt-BR");
+  assert.equal(document.querySelector("#tab-map").textContent, "Mapa");
 });

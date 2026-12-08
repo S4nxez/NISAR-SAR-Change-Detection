@@ -1,6 +1,7 @@
 // Where to look first: the early warning read as priorities (priorities.js), their view and their map.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import "./helpers/english.js";
 import { community, installDom } from "./helpers/browser.js";
 import { chanceText, placeFrom, prioritiesOf, sectorsOf, tierOf, untilOf } from "../src/priorities.js";
 import { contextOf, headlineOf, layoutOf, renderPriorities } from "../src/components/prioritiesPanel.js";

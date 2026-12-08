@@ -1,6 +1,7 @@
 // The demo data is what users see when the API is down: it must keep the API's shape and tell a coherent story.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import "./helpers/english.js";
 import { demoHistory, demoOverview, demoPass, demoRiverLevel } from "../src/data/demo.js";
 import { STATUSES } from "../src/status.js";
 
