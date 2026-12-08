@@ -545,3 +545,78 @@
     border-top: 1px solid var(--rule);
   }
 }
+
+/* On a page that scrolls and is narrower than a full row (a phone), each row says everything on three lines: who, then
+   what it is, where and what the radar saw, then when and the chances. Each row has its own grid, with the chances as
+   wide as their heading's. */
+.pr-density-4 :is(.pr-column, .pr-column > ol, .pr-column li) {
+  display: block;
+}
+
+.pr-density-4 :is(.pr-head-row, .pr-row) {
+  grid-template-columns: 22px minmax(0, 1fr) 150px;
+  column-gap: 10px;
+  padding: 0 4px;
+}
+
+.pr-density-4 .pr-head-row {
+  grid-template-areas: "rank name chances";
+}
+
+.pr-density-4 .pr-head-row > :first-child {
+  grid-area: rank;
+}
+
+.pr-density-4 .pr-head-row > :nth-child(2) {
+  grid-area: name;
+}
+
+.pr-density-4 .pr-row {
+  grid-template-areas:
+    "rank name name"
+    "rank where radar"
+    "rank when chances";
+  align-items: center;
+  row-gap: 4px;
+  height: auto;
+  min-height: 56px;
+  padding-block: 10px;
+}
+
+.pr-density-4 .pr-rank {
+  grid-area: rank;
+  align-self: start;
+  padding-top: 2px;
+}
+
+/* The name has the whole line and wraps rather than being cut; what it is and where go under it */
+.pr-density-4 .pr-name {
+  display: contents;
+}
+
+.pr-density-4 .pr-name b {
+  grid-area: name;
+  overflow: visible;
+  white-space: normal;
+}
+
+.pr-density-4 .pr-name small {
+  grid-area: where;
+  min-width: 0;
+  white-space: normal;
+}
+
+.pr-density-4 .pr-radar {
+  grid-area: radar;
+  justify-self: end;
+  text-align: right;
+}
+
+.pr-density-4 .pr-when {
+  grid-area: when;
+  white-space: normal;
+}
+
+.pr-density-4 .pr-chances {
+  grid-area: chances;
+}
