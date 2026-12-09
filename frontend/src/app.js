@@ -68,6 +68,8 @@ const earlyWarning = {
   section: MAIN_SECTION,
 };
 let viewTabs = null;
+// While the page follows the browser's Back or Forward to a view, the URL already shows it: nothing is written
+let restoring = false;
 let communitySearch = null;
 let playTimer = null;
 // The content of the card on the map: one element, redrawn in place as the pass and the selection change
@@ -432,6 +434,7 @@ function imageFailed(layerId) {
 }
 
 function saveView() {
+  if (restoring) return;
   const onForecast = state.tab !== MAIN_TAB;
   writeHash({
     day: state.day,
@@ -587,6 +590,23 @@ function setUpViewTabs(wanted) {
   document.fonts?.ready.then(tabs.refresh);
 }
 
+/** Back and Forward between the pages (tabs and the forecast's views): the page shows the one the URL now names. */
+function setUpHistory() {
+  globalThis.window?.addEventListener("popstate", () => {
+    const asked = readHash();
+    restoring = true;
+    try {
+      viewTabs?.show(asked.tab ?? MAIN_TAB);
+      if (state.tab !== MAIN_TAB) {
+        showSection(asked.section);
+        renderForecast();
+      }
+    } finally {
+      restoring = false;
+    }
+  });
+}
+
 /** The tab on screen and the forecast's view, for the CSS (some fit the window) and the masthead's layout. */
 function applyView() {
   document.body.dataset.view = state.tab;
@@ -698,6 +718,7 @@ async function init() {
   const asked = readHash();
   setUpViewTabs(asked.tab);
   showSection(asked.section);
+  setUpHistory();
   mast = setUpMastScroll();
   // The layers start folded, so the map shows first; a soft periodic nudge on their toggle (CSS) invites a click
   setUpPanelToggle($("#layers-toggle"), false);
