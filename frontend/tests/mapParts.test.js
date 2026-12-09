@@ -5,7 +5,7 @@ import "./helpers/english.js";
 import { community, installDom } from "./helpers/browser.js";
 import { glyph } from "../src/components/glyph.js";
 import { renderMapKey } from "../src/components/mapKey.js";
-import { hashFor, readHash } from "../src/hashState.js";
+import { hashFor, isNewPage, readHash, writeHash } from "../src/hashState.js";
 
 test("each status is drawn as its own shape, coloured by the theme", () => {
   assert.match(glyph("connected"), /class="glyph glyph-connected glyph-circle"/);
@@ -127,4 +127,40 @@ test("the view travels in the hash: day, community, tab and the forecast's view"
   assert.equal(hashFor({ day: "2026-10-23", tab: "forecast" }), "#d=2026-10-23&t=forecast");
   assert.equal(hashFor({ tab: "forecast", section: "method" }), "#t=forecast&s=method");
   assert.equal(hashFor(nothing), "");
+});
+
+test("a new tab or forecast view is a new page, a day or a community is not", () => {
+  assert.equal(isNewPage("#d=2026-10-23", { day: "2026-10-23", tab: "forecast" }), true);
+  assert.equal(isNewPage("#t=forecast", { tab: "forecast", section: "communities" }), true);
+  assert.equal(isNewPage("#t=forecast&s=communities", { tab: "forecast" }), true);
+  assert.equal(isNewPage("#t=forecast", {}), true);
+  assert.equal(isNewPage("", { day: "2026-10-23", communityId: "a" }), false);
+  assert.equal(isNewPage("#d=2026-10-22&t=forecast", { day: "2026-10-23", tab: "forecast" }), false);
+});
+
+test("writing the hash adds a history entry only for a new page", () => {
+  const calls = [];
+  const fakeLocation = { hash: "#d=2026-10-23", pathname: "/terra-pulse/", search: "" };
+  const record = (kind) => (_state, _title, url) => {
+    calls.push([kind, url]);
+    fakeLocation.hash = url.startsWith("#") ? url : "";
+  };
+  const saved = { location: globalThis.location, history: globalThis.history };
+  globalThis.location = fakeLocation;
+  globalThis.history = { pushState: record("push"), replaceState: record("replace") };
+  try {
+    writeHash({ day: "2026-10-23" });
+    writeHash({ day: "2026-10-23", tab: "forecast" });
+    writeHash({ day: "2026-10-23", tab: "forecast", section: "communities" });
+    writeHash({ day: "2026-10-24", tab: "forecast", section: "communities", communityId: "a" });
+    writeHash({});
+  } finally {
+    Object.assign(globalThis, saved);
+  }
+  assert.deepEqual(calls, [
+    ["push", "#d=2026-10-23&t=forecast"],
+    ["push", "#d=2026-10-23&t=forecast&s=communities"],
+    ["replace", "#d=2026-10-24&c=a&t=forecast&s=communities"],
+    ["push", "/terra-pulse/"],
+  ]);
 });
