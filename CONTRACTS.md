@@ -11,9 +11,11 @@ the pass has, e.g. `["radar_hh", "sentinel1_vv", "water", "change", "nodata"]`, 
 
 ## Early warning (experimental): `aois/<id>/early_warning.json`
 
-Written offline by the worker's CLI (`python -m worker early-warning`, [`docs/early-warning.md`](docs/early-warning.md)),
-served as published by `GET /api/v1/aois/{aoi}/early-warning`: from the data folder in the files mode
-(`RIVER_SOURCE=files`), from `RIVER_EARLY_WARNING_DIR` in the pipeline mode; `404` when the area has none. It is a separate, experimental product:
+Written by the worker: by its `build_early_warning` job, which the backend queues once a day when the gauge has read a
+new day (api/worker-api.md), or by hand with its CLI (`python -m worker early-warning`,
+[`docs/early-warning.md`](docs/early-warning.md)). Served as written by `GET /api/v1/aois/{aoi}/early-warning`: from the
+data folder in the files mode (`RIVER_SOURCE=files`); in the pipeline mode, the latest one the jobs stored or the file
+published under `RIVER_EARLY_WARNING_DIR`, whichever was issued later; `404` when the area has none. It is a separate, experimental product:
 nothing in it changes a status, a count or a colour of the main record. In the pipeline mode, a report written before
 the area's communities were rebuilt is served with each community under its current id (found by its former ids, the
 `osm_ids` of the area's communities file; a merged community keeps the entry of the point kept) and without the

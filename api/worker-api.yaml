@@ -33,7 +33,7 @@ paths:
           in: query
           required: true
           description: Job types the worker runs, comma separated.
-          schema: { type: string, example: "assess_pass,assess_scene,reevaluate_pass,detect_change,classify_communities" }
+          schema: { type: string, example: "assess_pass,assess_scene,reevaluate_pass,detect_change,classify_communities,build_early_warning" }
         - name: contract
           in: query
           required: true
@@ -223,7 +223,7 @@ components:
     JobType:
       type: string
       enum: [assess_pass, assess_scene, reevaluate_pass, detect_change, classify_communities, train_drought_model,
-             forecast_drought]
+             forecast_drought, build_early_warning]
 
     Job:
       type: object
@@ -247,6 +247,7 @@ components:
             - $ref: "#/components/schemas/ClassifyCommunitiesInputs"
             - $ref: "#/components/schemas/TrainDroughtModelInputs"
             - $ref: "#/components/schemas/ForecastDroughtInputs"
+            - $ref: "#/components/schemas/BuildEarlyWarningInputs"
       allOf:
         - if: { properties: { type: { const: assess_pass } } }
           then: { properties: { inputs: { $ref: "#/components/schemas/AssessPassInputs" } } }
@@ -262,6 +263,8 @@ components:
           then: { properties: { inputs: { $ref: "#/components/schemas/TrainDroughtModelInputs" } } }
         - if: { properties: { type: { const: forecast_drought } } }
           then: { properties: { inputs: { $ref: "#/components/schemas/ForecastDroughtInputs" } } }
+        - if: { properties: { type: { const: build_early_warning } } }
+          then: { properties: { inputs: { $ref: "#/components/schemas/BuildEarlyWarningInputs" } } }
 
     JobResultData:
       description: The result of a job; its shape depends on the job's type.
@@ -272,6 +275,7 @@ components:
         - $ref: "#/components/schemas/Classification"
         - $ref: "#/components/schemas/TrainedDroughtModel"
         - $ref: "#/components/schemas/DroughtForecast"
+        - $ref: "#/components/schemas/EarlyWarningResult"
 
     # --- Rasters ----------------------------------------------------------------------------------------------------
 
@@ -878,6 +882,86 @@ components:
         asOf: { type: string, format: date }
         model: { $ref: "#/components/schemas/DroughtModel" }
         recent: { type: array, items: { $ref: "#/components/schemas/WeatherDay" } }
+
+    # --- Early warning (experimental, docs/early-warning.md) ----------------------------------------------------------
+
+    GaugeRecord:
+      type: object
+      description: |
+        A gauge's long daily history (ANA's published series on the current datum, scripts/fetch_gauge_history.py) and
+        every day of its telemetry the backend keeps (daily medians). The worker carries the history on to the last
+        telemetry day, moved onto the history's datum (worker.domain.gauge_record).
+      required: [station, datumNote, history, telemetry]
+      properties:
+        station: { type: string, description: "ANA station code" }
+        datumNote: { type: [string, "null"], description: "How the history was put on the current datum; null when it says nothing" }
+        history: { type: array, items: { $ref: "#/components/schemas/GaugeDay" }, minItems: 1, description: "Oldest first" }
+        telemetry: { type: array, items: { $ref: "#/components/schemas/GaugeDay" }, description: "Oldest first; empty before the first read" }
+
+    DateRange:
+      type: object
+      required: [first, last]
+      properties:
+        first: { type: string, format: date }
+        last: { type: string, format: date }
+
+    BuildEarlyWarningInputs:
+      type: object
+      description: |
+        The experimental early warning of an area issued on `issuedAt` (the gauge's last telemetry day): the river
+        twin from the occurrence, each monitored community's levels weighed against the observations, the level
+        forecast and its hindcasts. The result is the area's early_warning.json (CONTRACTS.md). A long job: the worker
+        keeps its lease with heartbeats.
+      required: [area, occurrence, issuedAt, hindcastIssues, record, forecastDays, levelHindcast, gauge, upstream, classes, observations]
+      properties:
+        area: { $ref: "#/components/schemas/AreaSpec" }
+        occurrence:
+          description: Water occurrence on the area grid (uint8 percent, 255 no data).
+          allOf: [{ $ref: "#/components/schemas/RasterRef" }]
+        issuedAt: { type: string, format: date, description: "Only data up to this day is used" }
+        hindcastIssues: { type: array, items: { type: string, format: date }, description: "Past issue dates of the radar hindcast" }
+        record:
+          description: The gauge years the occurrence covers (the river twin's level distribution).
+          allOf: [{ $ref: "#/components/schemas/DateRange" }]
+        forecastDays: { type: integer, minimum: 1, description: "Days of the level forecast" }
+        levelHindcast:
+          description: First and last issue of the long hindcast of the level forecast; null leaves it out.
+          oneOf: [{ type: "null" }, { $ref: "#/components/schemas/DateRange" }]
+        gauge: { $ref: "#/components/schemas/GaugeRecord" }
+        upstream:
+          type: array
+          items: { $ref: "#/components/schemas/GaugeRecord" }
+          description: The area file's upstream_gauges that have a history, in its order
+        classes:
+          type: object
+          description: Whole-record classes (empty before the first classify_communities)
+          additionalProperties: { type: string, enum: [monitored, unresolved, inland, no_data] }
+        observations:
+          type: array
+          description: Every judged status of the area's communities, oldest first, as `AreaObservations` lists them
+          items:
+            type: object
+            required: [id, sensor, date, statuses]
+            properties:
+              id: { type: string, description: "The pass id, or sentinel1-<date> for a scene" }
+              sensor: { type: string, enum: [nisar, sentinel1] }
+              date: { type: string, format: date }
+              statuses:
+                type: object
+                additionalProperties: { type: string, enum: [connected, at_risk, isolated] }
+
+    EarlyWarningResult:
+      type: object
+      required: [areaId, issuedAt, report]
+      properties:
+        areaId: { type: string }
+        issuedAt: { type: string, format: date }
+        report:
+          type: object
+          description: |
+            The area's early_warning.json (CONTRACTS.md, major version 1): its `aoi_id` and `issued_at` are the job's,
+            `experimental` is true. The backend stores it and serves the latest one under /api/v1.
+          required: [schema_version, aoi_id, experimental, method, issued_at, communities, hindcast]
 
     DroughtForecast:
       type: object

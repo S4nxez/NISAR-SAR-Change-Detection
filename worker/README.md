@@ -55,6 +55,7 @@ shared secret in the `X-Worker-Token` header.
 | `detect_change` | `DetectChange` | `NumpyChangeMapper`: NISAR's open water (classes 1 and 2) lost and gained where both passes have NISAR data (class 4 counts as land, class 5 as no data) |
 | `classify_communities` | `ClassifyCommunities` | `domain/connectivity.py`: pure Python. Inland: never water within the access radius; unresolved: never linked through a channel at least the narrowest width level; monitored: the rest with data |
 | `assess_scene` | `AssessScene` | `Sentinel1SceneAnalyzer` (`adapters/imaging/scene_analyzer.py`): one Sentinel-1 date of the archive judged on its own (VV, refined Lee, water, routes), an observation for the early warning's thresholds |
+| `build_early_warning` | `BuildEarlyWarningJob` | `adapters/forecast/early_warning_models.py`: the river twin, the recession-aware level forecast and anomaly persistence, as the `early-warning` CLI builds them (docs/early-warning.md) |
 | `train_drought_model`, `forecast_drought` | `TrainDroughtModel`, `ForecastDrought` | `BaselineDroughtModel`: **not implemented yet** |
 
 ### How a pass is judged (`adapters/imaging/`)

@@ -1,6 +1,7 @@
 package com.riverlifeline.pipeline;
 
 import com.riverlifeline.pipeline.application.port.out.AreaCatalog;
+import com.riverlifeline.pipeline.application.port.out.GaugeHistorySource;
 import com.riverlifeline.pipeline.application.port.out.GaugeRepository;
 import com.riverlifeline.pipeline.application.port.out.JobInputsEncoder;
 import com.riverlifeline.pipeline.application.port.out.JobRepository;
@@ -35,6 +36,7 @@ import com.riverlifeline.pipeline.domain.model.result.ChangeResult;
 import com.riverlifeline.pipeline.domain.model.result.Classification;
 import com.riverlifeline.pipeline.domain.model.result.CommunityClass;
 import com.riverlifeline.pipeline.domain.model.result.DroughtForecast;
+import com.riverlifeline.pipeline.domain.model.result.EarlyWarning;
 import com.riverlifeline.pipeline.domain.model.result.JobResult;
 import com.riverlifeline.pipeline.domain.model.result.PassAssessment;
 import com.riverlifeline.pipeline.domain.model.result.SceneAssessment;
@@ -585,6 +587,7 @@ public final class PipelineFakes {
         public final List<Classification> classifications = new ArrayList<>();
         public final List<TrainedDroughtModel> models = new ArrayList<>();
         public final List<DroughtForecast> forecasts = new ArrayList<>();
+        public final List<EarlyWarning> earlyWarnings = new ArrayList<>();
 
         @Override
         public void saveChange(AreaId area, ChangeResult change, RasterId changeRaster, Instant now) {
@@ -622,6 +625,33 @@ public final class PipelineFakes {
         @Override
         public void saveForecast(DroughtForecast forecast, Instant now) {
             forecasts.add(forecast);
+        }
+
+        @Override
+        public void saveEarlyWarning(EarlyWarning warning, Instant now) {
+            earlyWarnings.add(warning);
+        }
+
+        @Override
+        public Optional<LocalDate> latestEarlyWarningIssue(AreaId area) {
+            return earlyWarnings.stream()
+                    .filter(w -> w.areaId().equals(area))
+                    .map(EarlyWarning::issuedAt)
+                    .max(Comparator.naturalOrder());
+        }
+    }
+
+    /** Gauge histories by station code; {@link #failing} makes every read fail. */
+    public static final class Histories implements GaugeHistorySource {
+        public final Map<String, GaugeHistory> histories = new HashMap<>();
+        public boolean failing;
+
+        @Override
+        public Optional<GaugeHistory> history(AreaId area, String station) throws IOException {
+            if (failing) {
+                throw new IOException("histories unavailable");
+            }
+            return Optional.ofNullable(histories.get(station));
         }
     }
 

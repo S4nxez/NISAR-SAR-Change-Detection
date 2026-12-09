@@ -2,8 +2,9 @@
 
 from collections.abc import Collection
 from datetime import date
-from typing import Protocol
+from typing import Any, Protocol
 
+from worker.domain.area import AreaGrid, AreaSpec
 from worker.domain.drought import DroughtEvent, DroughtModel, WeatherObservation
 from worker.domain.early_warning import LevelQuantiles, Threshold
 from worker.domain.jobs import Job, JobResult, JobType
@@ -108,6 +109,30 @@ class LevelForecaster(Protocol):
 
 
 # --- What every use case is to the dispatcher ---------------------------------------------------------------------
+
+
+class EarlyWarningModels(Protocol):
+    """Builds the models of the early warning (docs/early-warning.md) from a job's data."""
+
+    def occurrence(self, raster: Raster, grid: AreaGrid) -> Any:
+        """The water occurrence on the area grid as the river twin reads it.
+
+        Raises InvalidJob when the raster is not a uint8 raster on `grid`."""
+        ...
+
+    def river(self, area: AreaSpec, occurrence: Any, record_cm: list[float]) -> RiverModel:
+        """The river twin: the area's water at any gauge level, from the occurrence and the record's levels."""
+        ...
+
+    def forecaster(
+        self, levels: dict[date, float], upstream: dict[str, dict[date, float]], max_horizon_days: int
+    ) -> LevelForecaster:
+        """The published level forecast."""
+        ...
+
+    def baselines(self, levels: dict[date, float]) -> dict[str, LevelForecaster]:
+        """The forecasts the long hindcast compares the published one with, by name."""
+        ...
 
 
 class JobHandler(Protocol):

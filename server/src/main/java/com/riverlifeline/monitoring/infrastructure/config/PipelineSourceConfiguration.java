@@ -6,13 +6,17 @@ import com.riverlifeline.monitoring.infrastructure.adapter.out.filesystem.DataDi
 import com.riverlifeline.monitoring.infrastructure.adapter.out.filesystem.FileSystemEarlyWarningRepository;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.AreaFileReader;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.CurrentIdsEarlyWarningRepository;
+import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.JdbcEarlyWarningRows;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.JdbcPipelineReader;
+import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.NewestEarlyWarningRepository;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.PipelineMonitoringRepository;
 import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.RasterLayerImageRepository;
+import com.riverlifeline.monitoring.infrastructure.adapter.out.pipeline.StoredEarlyWarningRepository;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -42,18 +46,21 @@ public class PipelineSourceConfiguration {
     }
 
     /**
-     * The early warning is computed offline (the worker's CLI) and published as a file under
-     * {@code river.pipeline.early-warning-dir} ({@code aois/<id>/early_warning.json}); none when it is not set (404).
-     * It is served with its communities under the area files' current ids.
+     * The early warning: the latest of the ones the pipeline's {@code build_early_warning} jobs stored and the one
+     * published by hand as a file under {@code river.pipeline.early-warning-dir} ({@code aois/<id>/early_warning.json},
+     * the worker's CLI); none of either is a 404. It is served with its communities under the area files' current ids.
      */
     @Bean
     EarlyWarningRepository earlyWarningRepository(
             @Value("${river.pipeline.early-warning-dir:}") String directory,
             Clock clock,
             RiverProperties properties,
-            AreaFileReader areas) {
+            AreaFileReader areas,
+            NamedParameterJdbcTemplate jdbc) {
+        EarlyWarningRepository stored = new StoredEarlyWarningRepository(new JdbcEarlyWarningRows(jdbc), json);
+        EarlyWarningRepository published = earlyWarnings(directory, clock, properties.catalogCheckInterval());
         return new CurrentIdsEarlyWarningRepository(
-                earlyWarnings(directory, clock, properties.catalogCheckInterval()), areas, json);
+                new NewestEarlyWarningRepository(List.of(stored, published), json), areas, json);
     }
 
     static EarlyWarningRepository earlyWarnings(String directory, Clock clock, Duration checkInterval) {

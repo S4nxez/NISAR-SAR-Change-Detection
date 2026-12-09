@@ -19,6 +19,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * @param rasterGrace age before an unreferenced raster body may be deleted
  * @param userAgent sent to every external service
  * @param sceneArchive the Sentinel-1 archive judged for the early warning's thresholds
+ * @param earlyWarning the experimental early warning the backend queues (docs/early-warning.md)
  * @param sources the external services' addresses
  */
 @ConfigurationProperties("river.pipeline")
@@ -35,6 +36,7 @@ public record PipelineProperties(
         @DefaultValue("15m") Duration rasterGrace,
         @DefaultValue("river-lifeline-backend") String userAgent,
         @DefaultValue SceneArchive sceneArchive,
+        @DefaultValue EarlyWarning earlyWarning,
         @DefaultValue Sources sources) {
 
     /**
@@ -44,6 +46,26 @@ public record PipelineProperties(
     public record SceneArchive(
             @DefaultValue("") String from,
             @DefaultValue("1") int stagedJobs) {}
+
+    /**
+     * @param historyDir the folder with {@code aois/<id>/gauge_history.json} and {@code aois/<id>/upstream/<code>.json}
+     *     (scripts/fetch_gauge_history.py); empty leaves the early warning off
+     * @param every least time between two issues of an area (whole days)
+     * @param hindcast past issue dates of the radar hindcast, comma separated
+     * @param record first and last day of the gauge years the water occurrence covers, comma separated
+     * @param forecastDays days of the level forecast
+     * @param levelHindcastFrom first issue of the long hindcast of the level forecast; empty leaves it out
+     */
+    public record EarlyWarning(
+            @DefaultValue("") String historyDir,
+            @DefaultValue("P1D") Duration every,
+
+            @DefaultValue("2026-08-01,2026-08-15,2026-09-01")
+            String hindcast,
+
+            @DefaultValue("1984-01-01,2021-12-31") String record,
+            @DefaultValue("120") int forecastDays,
+            @DefaultValue("1990-01-01") String levelHindcastFrom) {}
 
     public record Sources(
             @DefaultValue("https://api.daac.asf.alaska.edu/services/search/param")

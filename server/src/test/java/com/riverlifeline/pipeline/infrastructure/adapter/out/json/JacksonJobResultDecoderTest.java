@@ -12,6 +12,7 @@ import com.riverlifeline.pipeline.domain.model.result.ChangeResult;
 import com.riverlifeline.pipeline.domain.model.result.Classification;
 import com.riverlifeline.pipeline.domain.model.result.CommunityClass;
 import com.riverlifeline.pipeline.domain.model.result.DroughtForecast;
+import com.riverlifeline.pipeline.domain.model.result.EarlyWarning;
 import com.riverlifeline.pipeline.domain.model.result.PassAssessment;
 import com.riverlifeline.pipeline.domain.model.result.RouteStatus;
 import com.riverlifeline.pipeline.domain.model.result.SceneAssessment;
@@ -157,5 +158,55 @@ class JacksonJobResultDecoderTest {
                 .isInstanceOf(InvalidResultException.class);
         assertThatThrownBy(() -> decoder.decode(JobType.DETECT_CHANGE, change.replace("3.5", "-1")))
                 .isInstanceOf(InvalidResultException.class);
+    }
+
+    private static final String REPORT = """
+            {"schema_version": "1.2.0", "aoi_id": "tefe", "experimental": true, "method": {"summary": "x"},
+             "issued_at": "2026-12-08", "communities": [], "hindcast": {"issues": []}}""";
+
+    private static String warning(String report) {
+        return """
+                {"areaId": "tefe", "issuedAt": "2026-12-08", "report": %s}""".formatted(report);
+    }
+
+    @Test
+    void anEarlyWarningIsReadWithItsReportAsSent() throws Exception {
+        valid(warning(REPORT));
+
+        EarlyWarning result = (EarlyWarning) decoder.decode(JobType.BUILD_EARLY_WARNING, warning(REPORT));
+
+        assertThat(result.areaId().value()).isEqualTo("tefe");
+        assertThat(result.issuedAt()).hasToString("2026-12-08");
+        assertThat(json.readTree(result.report())).isEqualTo(json.readTree(REPORT));
+        assertThat(result.rasters()).isEmpty();
+    }
+
+    @Test
+    void anEarlyWarningTheApiCouldNotServeIsRefused() {
+        assertThatThrownBy(() ->
+                        decoder.decode(JobType.BUILD_EARLY_WARNING, warning(REPORT.replace("\"1.2.0\"", "\"2.0.0\""))))
+                .isInstanceOf(InvalidResultException.class)
+                .hasMessageContaining("schema_version");
+        assertThatThrownBy(() ->
+                        decoder.decode(JobType.BUILD_EARLY_WARNING, warning(REPORT.replace("\"tefe\"", "\"other\""))))
+                .isInstanceOf(InvalidResultException.class)
+                .hasMessageContaining("aoi_id");
+        assertThatThrownBy(() -> decoder.decode(
+                        JobType.BUILD_EARLY_WARNING, warning(REPORT.replace("2026-12-08", "2026-12-07"))))
+                .isInstanceOf(InvalidResultException.class)
+                .hasMessageContaining("issued_at");
+        assertThatThrownBy(() -> decoder.decode(JobType.BUILD_EARLY_WARNING, warning(REPORT.replace("true", "false"))))
+                .isInstanceOf(InvalidResultException.class)
+                .hasMessageContaining("experimental");
+        assertThatThrownBy(() -> decoder.decode(
+                        JobType.BUILD_EARLY_WARNING, warning(REPORT.replace("\"communities\": [],", ""))))
+                .isInstanceOf(InvalidResultException.class)
+                .hasMessageContaining("report.communities is missing");
+        assertThatThrownBy(() -> decoder.decode(JobType.BUILD_EARLY_WARNING, warning(REPORT.replace("[]", "{}"))))
+                .isInstanceOf(InvalidResultException.class)
+                .hasMessageContaining("communities must be an array");
+        assertThatThrownBy(() -> decoder.decode(JobType.BUILD_EARLY_WARNING, warning("[]")))
+                .isInstanceOf(InvalidResultException.class)
+                .hasMessageContaining("report must be an object");
     }
 }

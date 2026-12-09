@@ -8,9 +8,11 @@ import com.riverlifeline.pipeline.application.port.out.PassSearch;
 import com.riverlifeline.pipeline.application.port.out.RasterSink;
 import com.riverlifeline.pipeline.application.port.out.Sentinel1Scenes;
 import com.riverlifeline.pipeline.application.port.out.WeatherSource;
+import com.riverlifeline.pipeline.application.service.EarlyWarningService;
 import com.riverlifeline.pipeline.application.service.FollowUps;
 import com.riverlifeline.pipeline.application.service.Housekeeping;
 import com.riverlifeline.pipeline.application.service.JobFactory;
+import com.riverlifeline.pipeline.application.service.ObservationService;
 import com.riverlifeline.pipeline.application.service.OccurrenceService;
 import com.riverlifeline.pipeline.application.service.PipelineSettings;
 import com.riverlifeline.pipeline.application.service.PipelineTaskService;
@@ -61,6 +63,7 @@ public class PipelineHarness {
     public final PipelineFakes.Decoder decoder = new PipelineFakes.Decoder();
     public final PipelineFakes.NoTransactions transactions = new PipelineFakes.NoTransactions();
     public final PipelineFakes.Occurrence occurrenceSource = new PipelineFakes.Occurrence();
+    public final PipelineFakes.Histories histories = new PipelineFakes.Histories();
     public final FakeGranules granules = new FakeGranules();
     public final FakeSentinel1 sentinel1 = new FakeSentinel1();
     public final List<GranuleRef> found = new ArrayList<>();
@@ -72,6 +75,13 @@ public class PipelineHarness {
             new PipelineSettings(Duration.ofMinutes(15), 2, 2, Duration.ofHours(24), 30, Duration.ofMinutes(15));
     public SceneArchiveService.Settings archiveSettings =
             new SceneArchiveService.Settings(LocalDate.parse("2024-06-01"), 1);
+    public EarlyWarningService.Settings earlyWarningSettings = new EarlyWarningService.Settings(
+            1,
+            List.of(LocalDate.parse("2026-08-01"), LocalDate.parse("2026-09-01")),
+            LocalDate.parse("1984-01-01"),
+            LocalDate.parse("2021-12-31"),
+            120,
+            LocalDate.parse("1990-01-01"));
 
     public final OccurrenceService occurrence;
     public final JobFactory factory;
@@ -138,8 +148,23 @@ public class PipelineHarness {
                 factory,
                 staging,
                 archive(),
+                earlyWarnings(),
                 housekeeping,
                 clock);
+    }
+
+    /** The early warning's service with the harness's ports and {@link #earlyWarningSettings} as they are now. */
+    public EarlyWarningService earlyWarnings() {
+        return new EarlyWarningService(
+                areas,
+                gauges,
+                histories,
+                new ObservationService(areas, passes, scenes, results),
+                results,
+                occurrence,
+                jobs,
+                factory,
+                earlyWarningSettings);
     }
 
     /** The archive's service with the harness's ports and {@link #archiveSettings} as they are now. */

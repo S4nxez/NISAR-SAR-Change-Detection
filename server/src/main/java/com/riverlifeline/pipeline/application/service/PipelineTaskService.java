@@ -46,6 +46,7 @@ public final class PipelineTaskService implements PipelineTasks {
     private final JobFactory factory;
     private final StagingService staging;
     private final SceneArchiveService archive;
+    private final EarlyWarningService earlyWarnings;
     private final Housekeeping housekeeping;
     private final Clock clock;
 
@@ -60,6 +61,7 @@ public final class PipelineTaskService implements PipelineTasks {
             JobFactory factory,
             StagingService staging,
             SceneArchiveService archive,
+            EarlyWarningService earlyWarnings,
             Housekeeping housekeeping,
             Clock clock) {
         this.areas = Objects.requireNonNull(areas, "areas");
@@ -72,6 +74,7 @@ public final class PipelineTaskService implements PipelineTasks {
         this.factory = Objects.requireNonNull(factory, "factory");
         this.staging = Objects.requireNonNull(staging, "staging");
         this.archive = Objects.requireNonNull(archive, "archive");
+        this.earlyWarnings = Objects.requireNonNull(earlyWarnings, "earlyWarnings");
         this.housekeeping = Objects.requireNonNull(housekeeping, "housekeeping");
         this.clock = Objects.requireNonNull(clock, "clock");
     }
@@ -176,6 +179,11 @@ public final class PipelineTaskService implements PipelineTasks {
                 log.warn("Drought forecast of {} not queued: {}", region, e.toString());
             }
         }
+    }
+
+    @Override
+    public void queueEarlyWarnings() {
+        earlyWarnings.queue();
     }
 
     @Override

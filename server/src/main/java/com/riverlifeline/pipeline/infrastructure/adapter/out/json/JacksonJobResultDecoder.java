@@ -19,6 +19,7 @@ import com.riverlifeline.pipeline.domain.model.result.Classification;
 import com.riverlifeline.pipeline.domain.model.result.CommunityClass;
 import com.riverlifeline.pipeline.domain.model.result.CommunityRoute;
 import com.riverlifeline.pipeline.domain.model.result.DroughtForecast;
+import com.riverlifeline.pipeline.domain.model.result.EarlyWarning;
 import com.riverlifeline.pipeline.domain.model.result.JobResult;
 import com.riverlifeline.pipeline.domain.model.result.PassAssessment;
 import com.riverlifeline.pipeline.domain.model.result.RouteResult;
@@ -65,6 +66,7 @@ public class JacksonJobResultDecoder implements JobResultDecoder {
                 case CLASSIFY_COMMUNITIES -> classification(data);
                 case TRAIN_DROUGHT_MODEL -> trained(data);
                 case FORECAST_DROUGHT -> forecast(data);
+                case BUILD_EARLY_WARNING -> earlyWarning(data);
             };
         } catch (InvalidResultException e) {
             throw e;
@@ -193,6 +195,50 @@ public class JacksonJobResultDecoder implements JobResultDecoder {
                 LocalDate.parse(text(d, "asOf")),
                 number(d, "probability"),
                 text(d, "riskLevel"));
+    }
+
+    /** The fields every early_warning.json has (CONTRACTS.md). */
+    static final List<String> EARLY_WARNING_REQUIRED =
+            List.of("schema_version", "aoi_id", "experimental", "method", "issued_at", "communities", "hindcast");
+
+    /** The major version of early_warning.json the backend serves. */
+    static final int EARLY_WARNING_MAJOR = 1;
+
+    /**
+     * {@code report} must be an early_warning.json of the supported major version about the result's area and issue day:
+     * the backend serves it as it is, so it is checked as the public API would read it.
+     */
+    private EarlyWarning earlyWarning(JsonNode d) {
+        String areaId = text(d, "areaId");
+        LocalDate issuedAt = LocalDate.parse(text(d, "issuedAt"));
+        JsonNode report = object(d, "report");
+        for (String name : EARLY_WARNING_REQUIRED) {
+            if (!report.hasNonNull(name)) {
+                throw new InvalidResultException("report." + name + " is missing");
+            }
+        }
+        String version = text(report, "schema_version");
+        if (!version.matches("\\d+\\.\\d+\\.\\d+")
+                || Integer.parseInt(version.substring(0, version.indexOf('.'))) != EARLY_WARNING_MAJOR) {
+            throw new InvalidResultException(
+                    "report.schema_version " + version + " is not version " + EARLY_WARNING_MAJOR + ".x.y");
+        }
+        if (!areaId.equals(text(report, "aoi_id"))) {
+            throw new InvalidResultException("report.aoi_id is not areaId");
+        }
+        if (!issuedAt.toString().equals(text(report, "issued_at"))) {
+            throw new InvalidResultException("report.issued_at is not issuedAt");
+        }
+        if (!report.get("experimental").isBoolean()
+                || !report.get("experimental").asBoolean()) {
+            throw new InvalidResultException("report.experimental must be true");
+        }
+        array(report, "communities");
+        try {
+            return new EarlyWarning(new AreaId(areaId), issuedAt, json.writeValueAsString(report));
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private static RouteResult route(JsonNode node) {

@@ -44,29 +44,38 @@ public class FileSystemEarlyWarningRepository implements EarlyWarningRepository 
             return Optional.empty();
         }
         try {
-            String text = Files.readString(file, StandardCharsets.UTF_8);
-            JsonNode root = json.readTree(text);
-            if (root == null || !root.isObject()) {
-                throw new IllegalArgumentException("not a JSON object");
-            }
-            for (String field : REQUIRED) {
-                if (!root.hasNonNull(field)) {
-                    throw new IllegalArgumentException(field + " is missing");
-                }
-            }
-            if (!root.get("aoi_id").asText().equals(aoiId.value())) {
-                throw new IllegalArgumentException("aoi_id is not " + aoiId);
-            }
-            if (!root.get("experimental").asBoolean(false)) {
-                throw new IllegalArgumentException("an early warning must say it is experimental");
-            }
-            if (!root.get("communities").isArray()) {
-                throw new IllegalArgumentException("communities must be an array");
-            }
-            return Optional.of(new EarlyWarningReport(
-                    aoiId, SchemaVersion.parse(root.get("schema_version").asText()), text));
+            return Optional.of(parse(aoiId, Files.readString(file, StandardCharsets.UTF_8), json));
         } catch (IOException | RuntimeException e) {
             throw new CatalogUnavailableException(aoiId, "invalid " + FILE + ": " + e.getMessage(), e);
         }
+    }
+
+    /**
+     * An early_warning.json of {@code aoiId}, checked for the contract's required fields.
+     *
+     * @throws IOException if it is not JSON
+     * @throws IllegalArgumentException if it misses a required field or is about another AOI
+     */
+    public static EarlyWarningReport parse(AoiId aoiId, String text, ObjectMapper json) throws IOException {
+        JsonNode root = json.readTree(text);
+        if (root == null || !root.isObject()) {
+            throw new IllegalArgumentException("not a JSON object");
+        }
+        for (String field : REQUIRED) {
+            if (!root.hasNonNull(field)) {
+                throw new IllegalArgumentException(field + " is missing");
+            }
+        }
+        if (!root.get("aoi_id").asText().equals(aoiId.value())) {
+            throw new IllegalArgumentException("aoi_id is not " + aoiId);
+        }
+        if (!root.get("experimental").asBoolean(false)) {
+            throw new IllegalArgumentException("an early warning must say it is experimental");
+        }
+        if (!root.get("communities").isArray()) {
+            throw new IllegalArgumentException("communities must be an array");
+        }
+        return new EarlyWarningReport(
+                aoiId, SchemaVersion.parse(root.get("schema_version").asText()), text);
     }
 }

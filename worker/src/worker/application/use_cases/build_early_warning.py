@@ -8,6 +8,7 @@ Each community's levels start as the river twin's and are then weighed against e
 before its issue date, so the hindcast is never told what it is scored on.
 """
 
+import logging
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
@@ -22,6 +23,7 @@ from worker.domain.early_warning import (
     synthetic_status,
     warnings_for,
 )
+from worker.domain.gauge_record import extend
 from worker.domain.observed_thresholds import (
     DEFAULT_ERROR_RATES,
     SENSORS,
@@ -34,6 +36,8 @@ from worker.domain.observed_thresholds import (
     medians,
     observed_thresholds,
 )
+
+log = logging.getLogger(__name__)
 
 SCHEMA_VERSION = "1.2.0"
 STEP_CM = 10.0
@@ -50,6 +54,45 @@ LIMITATIONS = (
     "NISAR pass, but many scenes wrong the same way still move a level.",
     "A hindcast is not a promise: the next drought will not repeat the last one.",
 )
+
+
+# The method in plain words, as the early warning shows it (method.summary)
+METHOD_SUMMARY = (
+    "Each pixel is dry when the gauge is below the level it was dry at in 1984-2021 (JRC water occurrence against "
+    "the gauge record); the routes of the method run on that water at every level, giving each community the level "
+    "below which it is at risk or cut off. Those levels are the prior: every NISAR pass and Sentinel-1 scene that "
+    "judged the community at a known gauge level updates them, leaving a most likely level and a range. The gauge "
+    "forecast carries today's departure from the usual level forward, changed by how fast it is falling and by the "
+    "fall already on its way at the gauges upstream; its spread comes from its own past errors in the same season "
+    "and in years like this one, widened where they were too sure. It turns those levels into probabilities and an "
+    "expected cut-off date."
+)
+
+
+def datum_note(notes: str | None) -> str:
+    """How the gauge's levels were put on the current datum, as `gauge.datum_note` says it."""
+    return f"Current datum. {notes or 'levels as published'}"
+
+
+def carry_on(station: str, history: dict[date, float], telemetry: dict[date, float] | None) -> dict[date, float]:
+    """A gauge's history carried on to its last telemetry reading (worker.domain.gauge_record): ANA publishes the
+    long series months late, the telemetry is a day old. Logs what was added and the datum offset found."""
+    if not telemetry:
+        log.warning("gauge %s: no telemetry, its history ends on %s", station, max(history, default=None))
+        return history
+    out = extend(history, telemetry)
+    offset = "none (too few shared days)" if out.offset_cm is None else f"{out.offset_cm:+.1f} cm"
+    log.info(
+        "gauge %s: history to %s, %d telemetry days added to %s; datum offset %s over %d shared days (spread %s)",
+        station,
+        out.history_until,
+        out.added_days,
+        out.until,
+        offset,
+        out.overlap_days,
+        "-" if out.spread_cm is None else f"{out.spread_cm:.1f} cm",
+    )
+    return out.levels
 
 
 @dataclass(frozen=True)

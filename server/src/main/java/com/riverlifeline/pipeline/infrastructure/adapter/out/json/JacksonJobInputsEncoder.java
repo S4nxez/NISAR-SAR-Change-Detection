@@ -20,9 +20,11 @@ import com.riverlifeline.pipeline.domain.model.raster.RasterRef;
 import com.riverlifeline.pipeline.domain.model.raster.XY;
 import com.riverlifeline.pipeline.domain.model.result.CommunityRoute;
 import com.riverlifeline.pipeline.domain.model.result.RouteResult;
+import com.riverlifeline.pipeline.domain.model.source.GaugeDay;
 import com.riverlifeline.pipeline.domain.model.source.WeatherDay;
 import com.riverlifeline.shared.domain.GeoPoint;
 import java.util.List;
+import java.util.Map;
 
 /** Writes {@code Job.inputs} exactly as api/worker-api.yaml describes each input schema. */
 public class JacksonJobInputsEncoder implements JobInputsEncoder {
@@ -122,6 +124,44 @@ public class JacksonJobInputsEncoder implements JobInputsEncoder {
                         .put("lookbackDays", f.model().lookbackDays());
                 model.set("parameters", parse(f.model().parametersJson()));
                 node.set("recent", weather(f.recent()));
+            }
+            case JobInputs.BuildEarlyWarning e -> {
+                node.set("area", area(e.area()));
+                node.set("occurrence", ref(e.occurrence()));
+                node.put("issuedAt", e.issuedAt().toString());
+                ArrayNode issues = node.putArray("hindcastIssues");
+                e.hindcastIssues().forEach(d -> issues.add(d.toString()));
+                node.putObject("record")
+                        .put("first", e.recordFirst().toString())
+                        .put("last", e.recordLast().toString());
+                node.put("forecastDays", e.forecastDays());
+                if (e.levelHindcastFirst() == null) {
+                    node.putNull("levelHindcast");
+                } else {
+                    node.putObject("levelHindcast")
+                            .put("first", e.levelHindcastFirst().toString())
+                            .put("last", e.levelHindcastLast().toString());
+                }
+                node.set("gauge", gaugeRecord(e.gauge()));
+                ArrayNode upstream = node.putArray("upstream");
+                e.upstream().forEach(g -> upstream.add(gaugeRecord(g)));
+                ObjectNode classes = node.putObject("classes");
+                e.classes().entrySet().stream()
+                        .sorted(Map.Entry.comparingByKey())
+                        .forEach(c -> classes.put(c.getKey(), c.getValue().wire()));
+                ArrayNode observations = node.putArray("observations");
+                for (JobInputs.ObservedStatuses o : e.observations()) {
+                    ObjectNode observation = observations
+                            .addObject()
+                            .put("id", o.id())
+                            .put("sensor", o.sensor())
+                            .put("date", o.date().toString());
+                    ObjectNode statuses = observation.putObject("statuses");
+                    o.statuses().entrySet().stream()
+                            .sorted(Map.Entry.comparingByKey())
+                            .forEach(st ->
+                                    statuses.put(st.getKey(), st.getValue().wire()));
+                }
             }
         }
         try {
@@ -284,6 +324,20 @@ public class JacksonJobInputsEncoder implements JobInputsEncoder {
         ArrayNode days = node.putArray("days");
         gauge.days()
                 .forEach(d -> days.addObject().put("day", d.day().toString()).put("levelCm", d.levelCm()));
+        return node;
+    }
+
+    private ObjectNode gaugeRecord(JobInputs.GaugeRecord record) {
+        ObjectNode node =
+                json.createObjectNode().put("station", record.station()).put("datumNote", record.datumNote());
+        node.set("history", days(record.history()));
+        node.set("telemetry", days(record.telemetry()));
+        return node;
+    }
+
+    private ArrayNode days(List<GaugeDay> days) {
+        ArrayNode node = json.createArrayNode();
+        days.forEach(d -> node.addObject().put("day", d.day().toString()).put("levelCm", d.levelCm()));
         return node;
     }
 

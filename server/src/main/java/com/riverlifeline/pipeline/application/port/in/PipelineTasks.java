@@ -23,6 +23,9 @@ public interface PipelineTasks {
     /** Queues a drought forecast for every region with a trained model. */
     void queueForecasts();
 
+    /** Queues the experimental early warning of an area whose gauge has read a day its last one did not know. */
+    void queueEarlyWarnings();
+
     /** Puts the jobs whose lease ran out back in the queue, or fails them after their last attempt. */
     void expireLeases();
 

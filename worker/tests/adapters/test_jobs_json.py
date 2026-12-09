@@ -6,6 +6,7 @@ from sample_jobs import job
 from worker.adapters.backend.jobs_json import parse_job
 from worker.domain.connectivity import ClassifyCommunitiesInputs
 from worker.domain.drought import DroughtModel, ForecastDroughtInputs, TrainDroughtModelInputs
+from worker.domain.early_warning_job import BuildEarlyWarningInputs
 from worker.domain.errors import InvalidJob
 from worker.domain.jobs import JobType
 from worker.domain.passes import AssessPassInputs, DetectChangeInputs, ReevaluatePassInputs, RouteStatus
@@ -23,6 +24,7 @@ from worker.domain.scenes import AssessSceneInputs
         ("classify_communities", ClassifyCommunitiesInputs),
         ("train_drought_model", TrainDroughtModelInputs),
         ("forecast_drought", ForecastDroughtInputs),
+        ("build_early_warning", BuildEarlyWarningInputs),
     ],
 )
 def test_reads_every_job_type_into_its_inputs(job_type, kind):
@@ -158,3 +160,56 @@ def test_reads_the_sentinel1_channels_rule():
     assert channels.speckle_filter == "none"
     assert channels.water_db_adaptive.range_db == (-22, -15)
     assert (channels.min_fraction, channels.min_patch_m2, channels.max_gap_m) == (0.5, 2000, 20)
+
+
+def test_reads_a_build_early_warning_job_in_full():
+    inputs = parse_job(job("build_early_warning")).inputs
+
+    assert inputs.area.id == "tefe"
+    assert inputs.occurrence.href.endswith("/occ")
+    assert inputs.issued_at == date(2026, 12, 8)
+    assert inputs.hindcast_issues == (date(2026, 8, 1), date(2026, 9, 1))
+    assert inputs.record == (date(1984, 1, 1), date(2021, 12, 31))
+    assert inputs.forecast_days == 120
+    assert inputs.level_hindcast == (date(1990, 1, 1), date(2026, 11, 8))
+    assert inputs.gauge.station == "12900001"
+    assert inputs.gauge.datum_note == "moved +497 cm"
+    assert inputs.gauge.history == {date(2021, 10, 1): 1200.0, date(2026, 11, 14): 822.5}
+    assert inputs.gauge.telemetry == {date(2026, 12, 8): 755.0}
+    assert [(g.station, g.datum_note, g.telemetry) for g in inputs.upstream] == [("12351000", None, {})]
+    assert inputs.classes == {"uarini": "monitored", "nogueira": "inland"}
+    [observed] = inputs.observations
+    assert (observed.id, observed.sensor, observed.day, observed.statuses) == (
+        "sentinel1-2025-10-04",
+        "sentinel1",
+        date(2025, 10, 4),
+        {"uarini": "isolated"},
+    )
+
+
+def test_an_early_warning_without_a_long_hindcast_has_none():
+    body = job("build_early_warning")
+    body["inputs"]["levelHindcast"] = None
+
+    assert parse_job(body).inputs.level_hindcast is None
+
+
+@pytest.mark.parametrize(
+    "breaks",
+    [
+        lambda i: i["gauge"].update(history=[]),
+        lambda i: i.update(forecastDays=0),
+        lambda i: i.update(record={"first": "2021-12-31", "last": "1984-01-01"}),
+        lambda i: i["classes"].update(uarini="drowned"),
+        lambda i: i["observations"][0].update(sensor="landsat"),
+        lambda i: i["observations"][0]["statuses"].update(uarini="no_data"),
+        lambda i: i["gauge"]["telemetry"][0].update(levelCm=float("nan")),
+        lambda i: i.pop("occurrence"),
+    ],
+)
+def test_a_malformed_early_warning_job_is_invalid(breaks):
+    body = job("build_early_warning")
+    breaks(body["inputs"])
+
+    with pytest.raises(InvalidJob):
+        parse_job(body)

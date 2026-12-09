@@ -18,6 +18,7 @@ import com.riverlifeline.pipeline.domain.model.raster.RasterMeta;
 import com.riverlifeline.pipeline.domain.model.raster.RasterRef;
 import com.riverlifeline.pipeline.domain.model.raster.RasterUnit;
 import com.riverlifeline.pipeline.domain.model.raster.XY;
+import com.riverlifeline.pipeline.domain.model.result.CommunityClass;
 import com.riverlifeline.pipeline.domain.model.result.CommunityRoute;
 import com.riverlifeline.pipeline.domain.model.result.RouteResult;
 import com.riverlifeline.pipeline.domain.model.result.RouteStatus;
@@ -29,6 +30,7 @@ import com.riverlifeline.pipeline.infrastructure.ContractSchema;
 import com.riverlifeline.pipeline.infrastructure.json.ContractJson;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 /** Every input type, written by the encoder, is valid against its schema in api/worker-api.yaml. */
@@ -175,5 +177,57 @@ class JacksonJobInputsEncoderTest {
                         weather),
                 "ForecastDroughtInputs");
         assertThat(forecast.at("/model/parameters/weights/1").asInt()).isEqualTo(2);
+    }
+
+    @Test
+    void earlyWarningInputsFollowTheContract() throws Exception {
+        RasterRef occurrence = new RasterRef(RasterId.random(), classes());
+        LocalDate issuedAt = LocalDate.parse("2026-12-08");
+        GaugeDay day = new GaugeDay(issuedAt, 755.5);
+        JsonNode node = encode(
+                new JobInputs.BuildEarlyWarning(
+                        area(),
+                        occurrence,
+                        issuedAt,
+                        List.of(LocalDate.parse("2026-08-01")),
+                        LocalDate.parse("1984-01-01"),
+                        LocalDate.parse("2021-12-31"),
+                        120,
+                        LocalDate.parse("1990-01-01"),
+                        LocalDate.parse("2026-11-08"),
+                        new JobInputs.GaugeRecord("12900001", "moved +497 cm", List.of(day), List.of(day)),
+                        List.of(new JobInputs.GaugeRecord("12351000", null, List.of(day), List.of())),
+                        Map.of("a", CommunityClass.MONITORED),
+                        List.of(new JobInputs.ObservedStatuses(
+                                "sentinel1-2025-10-04",
+                                "sentinel1",
+                                LocalDate.parse("2025-10-04"),
+                                Map.of("a", RouteStatus.ISOLATED)))),
+                "BuildEarlyWarningInputs");
+        assertThat(node.at("/issuedAt").asText()).isEqualTo("2026-12-08");
+        assertThat(node.at("/gauge/telemetry/0/levelCm").asDouble()).isEqualTo(755.5);
+        assertThat(node.at("/upstream/0/datumNote").isNull()).isTrue();
+        assertThat(node.at("/levelHindcast/last").asText()).isEqualTo("2026-11-08");
+        assertThat(node.at("/classes/a").asText()).isEqualTo("monitored");
+        assertThat(node.at("/observations/0/statuses/a").asText()).isEqualTo("isolated");
+        assertThat(node.at("/occurrence/href").asText()).startsWith("/internal/worker/rasters/");
+
+        JsonNode without = encode(
+                new JobInputs.BuildEarlyWarning(
+                        area(),
+                        occurrence,
+                        issuedAt,
+                        List.of(),
+                        LocalDate.parse("1984-01-01"),
+                        LocalDate.parse("2021-12-31"),
+                        120,
+                        null,
+                        null,
+                        new JobInputs.GaugeRecord("12900001", null, List.of(day), List.of()),
+                        List.of(),
+                        Map.of(),
+                        List.of()),
+                "BuildEarlyWarningInputs");
+        assertThat(without.get("levelHindcast").isNull()).isTrue();
     }
 }

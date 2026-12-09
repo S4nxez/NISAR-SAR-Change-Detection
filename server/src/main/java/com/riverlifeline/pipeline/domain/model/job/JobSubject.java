@@ -35,4 +35,9 @@ public final class JobSubject {
     public static String forecast(String region, LocalDate asOf, int horizonDays) {
         return region + "/" + asOf + "/" + horizonDays;
     }
+
+    /** The early warning of an area issued on one day. */
+    public static String earlyWarning(AreaId area, LocalDate issuedAt) {
+        return area + "/early-warning/" + issuedAt;
+    }
 }

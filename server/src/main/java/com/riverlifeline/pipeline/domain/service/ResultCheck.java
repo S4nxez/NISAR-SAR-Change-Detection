@@ -14,6 +14,7 @@ import com.riverlifeline.pipeline.domain.model.result.ChangeResult;
 import com.riverlifeline.pipeline.domain.model.result.Classification;
 import com.riverlifeline.pipeline.domain.model.result.CommunityRoute;
 import com.riverlifeline.pipeline.domain.model.result.DroughtForecast;
+import com.riverlifeline.pipeline.domain.model.result.EarlyWarning;
 import com.riverlifeline.pipeline.domain.model.result.JobResult;
 import com.riverlifeline.pipeline.domain.model.result.PassAssessment;
 import com.riverlifeline.pipeline.domain.model.result.SceneAssessment;
@@ -111,6 +112,15 @@ public final class ResultCheck {
                 } else if (!job.subject()
                         .equals(JobSubject.forecast(forecast.region(), forecast.asOf(), forecast.horizonDays()))) {
                     problems.add("region, asOf or horizonDays are not the job's");
+                }
+            }
+            case BUILD_EARLY_WARNING -> {
+                if (!(result instanceof EarlyWarning warning)) {
+                    problems.add("build_early_warning needs an EarlyWarning");
+                } else if (area == null
+                        || !warning.areaId().equals(area.id())
+                        || !job.subject().equals(JobSubject.earlyWarning(area.id(), warning.issuedAt()))) {
+                    problems.add("areaId/issuedAt are not the job's early warning");
                 }
             }
         }

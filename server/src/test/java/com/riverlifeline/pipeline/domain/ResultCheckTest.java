@@ -24,6 +24,7 @@ import com.riverlifeline.pipeline.domain.model.result.ChangeResult;
 import com.riverlifeline.pipeline.domain.model.result.Classification;
 import com.riverlifeline.pipeline.domain.model.result.CommunityRoute;
 import com.riverlifeline.pipeline.domain.model.result.DroughtForecast;
+import com.riverlifeline.pipeline.domain.model.result.EarlyWarning;
 import com.riverlifeline.pipeline.domain.model.result.PassAssessment;
 import com.riverlifeline.pipeline.domain.model.result.RouteResult;
 import com.riverlifeline.pipeline.domain.model.result.RouteStatus;
@@ -198,5 +199,32 @@ class ResultCheckTest {
                 .isEmpty();
         assertThat(ResultCheck.problems(job(JobType.CLASSIFY_COMMUNITIES, "lake"), forecast, area()))
                 .contains("classify_communities needs a Classification");
+    }
+
+    @Test
+    void anEarlyWarningFitsOnlyItsJobsAreaAndIssueDay() {
+        LocalDate day = LocalDate.of(2026, 12, 8);
+        EarlyWarning warning = new EarlyWarning(AREA_ID, day, "{}");
+        String subject = JobSubject.earlyWarning(AREA_ID, day);
+
+        assertThat(ResultCheck.problems(job(JobType.BUILD_EARLY_WARNING, subject), warning, area()))
+                .isEmpty();
+        assertThat(ResultCheck.problems(
+                        job(JobType.BUILD_EARLY_WARNING, subject),
+                        new EarlyWarning(AREA_ID, day.minusDays(1), "{}"),
+                        area()))
+                .contains("areaId/issuedAt are not the job's early warning");
+        assertThat(ResultCheck.problems(
+                        job(JobType.BUILD_EARLY_WARNING, subject),
+                        new EarlyWarning(new AreaId("other"), day, "{}"),
+                        area()))
+                .contains("areaId/issuedAt are not the job's early warning");
+        assertThat(ResultCheck.problems(job(JobType.BUILD_EARLY_WARNING, subject), warning, null))
+                .isNotEmpty();
+        assertThat(ResultCheck.problems(
+                        job(JobType.BUILD_EARLY_WARNING, subject),
+                        new Classification(AREA_ID, Map.of(), List.of()),
+                        area()))
+                .contains("build_early_warning needs an EarlyWarning");
     }
 }
