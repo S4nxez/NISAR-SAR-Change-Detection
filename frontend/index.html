@@ -2,8 +2,6 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <!-- Tailscale Funnel strips the /terra-pulse prefix, so /terra-pulse and /terra-pulse/ reach the server alike and only
-         the browser can add the slash that the relative URLs below (./src/...) need. Runs before any of them loads. -->
     <script id="trailing-slash">
       (function (loc) {
         var path = loc.pathname;
