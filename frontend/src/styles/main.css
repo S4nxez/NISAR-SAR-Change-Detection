@@ -216,6 +216,31 @@ input {
   text-transform: uppercase;
 }
 
+/* Under the name, left behind when it travels: what the page is, a short rule in the gauge's colour, what it is for */
+.mast-kicker {
+  margin: 12px 0 0;
+  color: var(--gauge);
+  font: 600 12px/1.2 var(--mono);
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  text-transform: uppercase;
+}
+
+.mast-rule {
+  width: 56px;
+  height: 0;
+  margin: 10px auto;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--gauge) 70%, transparent);
+}
+
+.mast-tagline {
+  margin: 0;
+  color: var(--star);
+  font: 400 14px/1.4 var(--text);
+  letter-spacing: 0.02em;
+}
+
 /* The words themselves, the part that travels: above the tab bar it lands on */
 .wordmark-text {
   position: relative;
