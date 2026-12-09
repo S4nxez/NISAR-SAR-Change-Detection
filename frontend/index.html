@@ -2,6 +2,16 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- Tailscale Funnel strips the /terra-pulse prefix, so /terra-pulse and /terra-pulse/ reach the server alike and only
+         the browser can add the slash that the relative URLs below (./src/...) need. Runs before any of them loads. -->
+    <script id="trailing-slash">
+      (function (loc) {
+        var path = loc.pathname;
+        if (!path.endsWith("/") && path.slice(path.lastIndexOf("/") + 1).indexOf(".") === -1) {
+          loc.replace(path + "/" + loc.search + loc.hash);
+        }
+      })(window.location);
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0d1316" />
     <!-- Written in English; src/i18n.js puts every text marked data-i18n in the language on screen (pt-BR by default) -->
