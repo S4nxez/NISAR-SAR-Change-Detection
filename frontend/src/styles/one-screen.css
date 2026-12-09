@@ -47,7 +47,7 @@
     padding-inline: 12px;
   }
   .key-item dt {
-    gap: 6px;
+    column-gap: 6px;
     font-size: 11.5px;
   }
   .key-item dt small {
@@ -67,10 +67,25 @@
   }
 }
 
-@media (max-width: 560px) {
+/* In one row, no item is narrower than its label, which the grid of the item leaves out of its own width (the label
+   spans its flexible column): squeezed, a label would run over the next item. Only the note of the routes lost to
+   confirm may wrap, so that item gives way instead. */
+@media (min-width: 641px) {
+  .key-item:not(:has(.key-lost)) {
+    min-width: max-content;
+  }
+}
+
+/* Narrower, one row no longer holds the key: the statuses go on one line and the rest under them */
+@media (max-width: 640px) {
   .key-list {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
+  }
+  /* With the note of the routes lost to confirm under "at risk", the columns take the room their figures need, so
+     the note wraps into fewer lines */
+  .key-list:has(.key-lost) {
+    grid-template-columns: repeat(4, auto);
   }
   .key-item,
   .key-item:first-child {
@@ -78,7 +93,7 @@
     gap: 0 5px;
   }
   .key-item dt {
-    gap: 4px;
+    column-gap: 4px;
     font-size: 11px;
   }
   .key-change {
