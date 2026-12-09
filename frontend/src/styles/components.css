@@ -459,7 +459,7 @@ main {
   display: flex;
   grid-column: 1 / -1;
   align-items: center;
-  gap: 7px;
+  gap: 2px 7px;
   color: var(--dust);
   font: 12.5px/1.3 var(--text);
   white-space: nowrap;
@@ -469,10 +469,17 @@ main {
   font-size: 11px;
 }
 
+/* Where the item has no room for it beside its status, the note goes under it, wrapping its own words if it must,
+   instead of running over the next item */
+.key-item dt:has(.key-lost) {
+  flex-wrap: wrap;
+}
+
 .key-item dt .key-lost {
   display: flex;
   align-items: center;
   gap: 5px;
+  white-space: normal;
 }
 
 .key-item dd {
