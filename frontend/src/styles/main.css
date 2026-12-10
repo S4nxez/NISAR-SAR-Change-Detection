@@ -216,15 +216,11 @@ input {
   text-transform: uppercase;
 }
 
-/* Under the name, left behind when it travels: what the page is, a short rule in the gauge's colour, what it is for */
-/* The gauge's copper, lightened and shaded, so it reads over the river in the drawing, which is that same copper */
+/* Under the name, left behind when it travels: what the page is, a short rule, what it is for. In the page's light
+   tone, which reads both on the dark sky of the drawing and on its copper river */
 .mast-kicker {
   margin: 12px 0 0;
-  color: color-mix(in srgb, var(--gauge) 80%, #ffffff);
-  text-shadow:
-    0 0 2px rgb(6 11 14),
-    0 1px 3px rgb(6 11 14 / 0.95),
-    0 0 12px rgb(6 11 14 / 0.9);
+  color: var(--star);
   font: 600 12px/1.2 var(--mono);
   letter-spacing: 0.3em;
   text-indent: 0.3em;
@@ -236,7 +232,7 @@ input {
   height: 0;
   margin: 10px auto;
   border: 0;
-  border-top: 1px solid color-mix(in srgb, var(--gauge) 70%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--star) 60%, transparent);
 }
 
 .mast-tagline {
