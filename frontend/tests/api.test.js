@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import "./helpers/english.js";
 import {
   apiFeature,
   apiHistoryEntry,
@@ -198,7 +199,7 @@ test("a boarding point without a source is still named, and none means the place
 
   assert.deepEqual(
     overview.communities.map((community) => community.boardingSource),
-    ["boarding point", null],
+    ["boarding_point", null],
   );
 });
 

@@ -1,5 +1,6 @@
 // What the map draws over the basemap: one radar image at a time, to compare by switching, under the analysis
 // overlays (water, change...). The layers come from the API (services/api.js); this only decides which to show.
+import { hasText, t } from "./i18n.js";
 
 /**
  * The radar images, by the layer id the API serves them under. NISAR is `radar_hh` (CONTRACTS.md); the Sentinel-1
@@ -11,6 +12,11 @@ export const RADAR_SOURCES = [
 ];
 
 const RADAR_IDS = new Set(RADAR_SOURCES.map((source) => source.id));
+
+/** What a layer is called in the language on screen: by its id, or the API's own label for a layer the page doesn't know. */
+export function layerLabel(layer) {
+  return hasText(`layer.${layer.id}`) ? t(`layer.${layer.id}`) : (layer.label ?? layer.id);
+}
 
 /** The layers of a pass that aren't a radar image, in the API's order. */
 export function overlaysOf(imagery) {

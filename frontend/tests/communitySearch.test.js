@@ -1,6 +1,7 @@
 // The forecast's search field: what it suggests and how it is picked.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import "./helpers/english.js";
 import { installDom } from "./helpers/browser.js";
 import { matching, setUpCommunitySearch } from "../src/components/communitySearch.js";
 

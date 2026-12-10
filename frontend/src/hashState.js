@@ -30,10 +30,21 @@ export function hashFor({ day = null, communityId = null, tab = null, section = 
   return text ? `#${text}` : "";
 }
 
-/** Puts the view in the address bar without adding a history entry. */
+/**
+ * Whether `view` is another page than the one `hash` shows: another tab or another of the forecast's views. A new page
+ * gets its own history entry, so the browser's Back returns to the one before; a day or a community does not.
+ */
+export function isNewPage(hash, view) {
+  const shown = readHash(hash);
+  return (shown.tab ?? null) !== (view.tab ?? null) || (shown.section ?? null) !== (view.section ?? null);
+}
+
+/** Puts the view in the address bar: a new history entry for a new page (isNewPage), else in place of the current one. */
 export function writeHash(view) {
   const hash = hashFor(view);
-  if (globalThis.location && globalThis.history?.replaceState && globalThis.location.hash !== hash) {
-    globalThis.history.replaceState(null, "", hash || globalThis.location.pathname + globalThis.location.search);
-  }
+  const { location, history } = globalThis;
+  if (!location || !history?.replaceState || location.hash === hash) return;
+  const url = hash || location.pathname + location.search;
+  if (history.pushState && isNewPage(location.hash, view)) history.pushState(null, "", url);
+  else history.replaceState(null, "", url);
 }

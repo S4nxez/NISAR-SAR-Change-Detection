@@ -1,6 +1,7 @@
 // The river's chart behind the forecast: its geometry and what it draws.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import "./helpers/english.js";
 import { installDom } from "./helpers/browser.js";
 import { CHART_HEIGHT, forecastScene, renderLevelForecastChart } from "../src/components/levelForecastChart.js";
 import { REPORT } from "./helpers/earlyWarning.js";

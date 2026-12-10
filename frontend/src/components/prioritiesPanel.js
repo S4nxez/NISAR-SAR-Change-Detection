@@ -1,13 +1,12 @@
 // The first view of the forecast tab: where to put the focus and the resources, at one glance. How many communities need
 // attention and by when, then one group at a time, whole on the screen without scrolling: who they are in order, how
 // sure the forecast is, what the radar last saw, and where they are.
-import { escapeHtml, formatDay, formatShortDay } from "../format.js";
+import { escapeHtml, formatDay, formatPlace, formatShortDay, formatWind } from "../format.js";
+import { t } from "../i18n.js";
 import { TIERS, chanceText } from "../priorities.js";
-import { KIND_LABELS, MARKS } from "../status.js";
+import { MARKS, kindLabel } from "../status.js";
 import { glyph } from "./glyph.js";
 import { priorityMap } from "./priorityMap.js";
-
-const plural = (count, one, many) => (count === 1 ? one : many);
 
 /** The sentence: how many need attention first, and the line under it, when the rest are expected. */
 export function headlineOf(priorities, hubName) {
@@ -18,13 +17,13 @@ export function headlineOf(priorities, hubName) {
   const later = tiers.fortnight.length + tiers.month.length;
   const count = cut + soon;
   const parts = [];
-  if (cut) parts.push(`${cut} already cut off`);
-  if (soon) parts.push(`${soon} expected to lose the water route to ${hubName} by ${formatShortDay(week.date)}`);
-  if (later) parts.push(`${later} more by ${formatShortDay(month.date)}`);
+  if (cut) parts.push(t("priorities.cut", { count: cut }));
+  if (soon) parts.push(t("priorities.soon", { count: soon, hub: hubName, date: formatShortDay(week.date) }));
+  if (later) parts.push(t("priorities.later", { count: later, date: formatShortDay(month.date) }));
   return {
     count,
-    text: `${plural(count, "community needs", "communities need")} attention first.`,
-    sub: parts.length ? `${parts.join(" · ")}.` : "No community is expected to lose its water route within 30 days.",
+    text: t("priorities.attention", { count }),
+    sub: parts.length ? `${parts.join(" · ")}.` : t("priorities.none"),
   };
 }
 
@@ -38,17 +37,21 @@ export function contextOf(priorities) {
   const parts = [];
   if (levelCm != null && ahead.levelCm != null) {
     const change = ahead.levelCm - levelCm;
-    const trend = Math.abs(change) < STEADY_CM ? "holding at" : change > 0 ? "rising to" : "falling to";
+    const trend = Math.abs(change) < STEADY_CM ? "holding" : change > 0 ? "rising" : "falling";
     parts.push(
-      `The river was at ${Math.round(levelCm)} cm on ${formatShortDay(issuedAt)}, ${trend} ~${Math.round(ahead.levelCm)} cm by ${formatShortDay(ahead.date)}.`,
+      t("priorities.river", {
+        level: Math.round(levelCm),
+        date: formatShortDay(issuedAt),
+        trend: t(`priorities.trend.${trend}`),
+        ahead: Math.round(ahead.levelCm),
+        until: formatShortDay(ahead.date),
+      }),
     );
   }
   const expected = [...tiers.week, ...tiers.fortnight, ...tiers.month].filter((item) => item.radarRoute != null);
   if (expected.length && radarDay) {
     const linked = expected.filter((item) => item.radarRoute).length;
-    parts.push(
-      `On ${formatShortDay(radarDay)} the radar still saw a route to ${linked} of the ${expected.length} expected to lose it.`,
-    );
+    parts.push(t("priorities.radarSaw", { date: formatShortDay(radarDay), linked, total: expected.length }));
   }
   return parts.join(" ");
 }
@@ -57,12 +60,12 @@ export function contextOf(priorities) {
 function tierNote(tier, priorities) {
   if (tier.id === "cut") {
     return priorities.radarDay
-      ? `No water route on the radar, ${formatShortDay(priorities.radarDay)}`
-      : "No radar pass before the forecast";
+      ? t("priorities.cutNote", { date: formatShortDay(priorities.radarDay) })
+      : t("priorities.noRadar");
   }
   const horizon = priorities.horizons.find((item) => item.days === tier.days);
-  const level = horizon.levelCm == null ? "" : ` · river ~${Math.round(horizon.levelCm)} cm`;
-  return `By ${formatShortDay(horizon.date)}${level}`;
+  const level = horizon.levelCm == null ? "" : t("priorities.byLevel", { level: Math.round(horizon.levelCm) });
+  return `${t("priorities.by", { date: formatShortDay(horizon.date) })}${level}`;
 }
 
 function tierCards(priorities, active) {
@@ -84,19 +87,27 @@ const ROW_MAX = 54;
 const ROW_EASY = 40;
 const COLUMNS_MAX = 4;
 const COLUMN_MIN = 225;
-// What a row says, by the width of its column: everything, all but the words that repeat, or the essential
+// What a row says, by the width of its column: everything, all but the words that repeat, or the essential. On a
+// page that scrolls (a phone) a narrow column says everything too, stacked on three lines (STACKED).
 const FULL = 1;
 const HALF = 2;
 const TIGHT = 3;
-const densityOf = (width) => (width >= 640 ? FULL : width >= 500 ? HALF : TIGHT);
+const STACKED = 4;
+const FULL_WIDTH = 640;
+const densityOf = (width) => (width >= FULL_WIDTH ? FULL : width >= 500 ? HALF : TIGHT);
+// Phones and the narrow single column, where the priorities map gets its marks a size a finger can pick
+const NARROW = "(max-width: 900px)";
 
 /**
  * The columns, rows per column, row height and density that show `count` rows in a box without scrolling, and how many fit on a
- * page when not all of them do. A box without a size (a page that scrolls, a hidden tab) takes a single column, whole.
+ * page when not all of them do. A box without a height (a page that scrolls, a hidden tab) takes a single column, whole:
+ * every row says everything, stacked on three lines when the box is narrower than a full row.
  */
 export function layoutOf(count, width, height) {
-  if (!height || !width)
-    return { columns: 1, rows: Math.max(1, count), perPage: Infinity, rowHeight: 44, density: FULL };
+  if (!height || !width) {
+    const density = width && width < FULL_WIDTH ? STACKED : FULL;
+    return { columns: 1, rows: Math.max(1, count), perPage: Infinity, rowHeight: 44, density };
+  }
   const most = Math.max(1, Math.floor(height / ROW_MIN));
   const widest = Math.min(COLUMNS_MAX, Math.max(1, Math.floor(width / COLUMN_MIN)));
   const possible = Array.from({ length: widest }, (_, index) => index + 1);
@@ -115,13 +126,26 @@ export function layoutOf(count, width, height) {
 /** When a community is expected to be cut off, or for how long it is expected to stay so. */
 function whenOf(item, priorities) {
   if (item.tier === "cut") {
-    if (item.untilDate) return { main: `Until ~ ${formatShortDay(item.untilDate)}`, small: `${item.untilDays} days` };
-    if (item.untilBeyond) return { main: `After ${formatShortDay(priorities.forecastEnd)}`, small: "or later" };
-    return { main: "Unknown", small: "" };
+    if (item.untilDate) {
+      return {
+        main: t("priorities.until", { date: formatShortDay(item.untilDate) }),
+        small: t("common.days", { count: item.untilDays }),
+      };
+    }
+    if (item.untilBeyond) {
+      return {
+        main: t("common.after", { date: formatShortDay(priorities.forecastEnd) }),
+        small: t("priorities.orLater"),
+      };
+    }
+    return { main: t("priorities.unknown"), small: "" };
   }
-  const small = item.cutoffDate ? `~ ${formatShortDay(item.cutoffDate)}` : "";
-  if (item.inDays == null) return { main: "Expected", small };
-  return { main: item.inDays <= 1 ? "Any day" : `In ${item.inDays} days`, small };
+  const small = item.cutoffDate ? t("forecast.approx", { date: formatShortDay(item.cutoffDate) }) : "";
+  if (item.inDays == null) return { main: t("priorities.expected"), small };
+  return {
+    main: item.inDays <= 1 ? t("priorities.anyDay") : t("priorities.inDays", { count: item.inDays }),
+    small,
+  };
 }
 
 function chanceCells(item, days = null) {
@@ -137,13 +161,15 @@ function chanceCells(item, days = null) {
 /** The one chance a narrow column has room for: at the group's own horizon. */
 const soleHorizon = (item) => TIERS.find((tier) => tier.id === item.tier).days;
 
-function row(item, { selectedId, priorities, density }) {
-  const where = item.place ? `${Math.round(item.place.km)} km ${item.place.wind}` : "";
-  const kind = density === FULL ? (KIND_LABELS[item.kind] ?? "Community") : "";
+function row(item, { selectedId, priorities, density: layoutDensity }) {
+  // Stacked, a row says what a full one does
+  const density = layoutDensity === STACKED ? FULL : layoutDensity;
+  const where = item.place ? formatPlace(item.place) : "";
+  const kind = density === FULL ? kindLabel(item.kind) : "";
   const mark = item.radarMark;
   const radar =
     mark && priorities.radarDay
-      ? `<span class="pr-radar" title="${MARKS[mark].label} on the radar, ${formatDay(priorities.radarDay)}">${glyph(mark, 10)}${
+      ? `<span class="pr-radar" title="${t("priorities.onRadar", { status: MARKS[mark].label, date: formatDay(priorities.radarDay) })}">${glyph(mark, 10)}${
           density === FULL ? MARKS[mark].label : `<span class="visually-hidden">${MARKS[mark].label}</span>`
         }</span>`
       : '<span class="pr-radar"></span>';
@@ -162,19 +188,26 @@ function row(item, { selectedId, priorities, density }) {
   </button></li>`;
 }
 
-function head(tier, density, radarDay) {
-  const when = density <= HALF || tier === "cut" ? `<span>${tier === "cut" ? "No route" : "When"}</span>` : "";
-  const sole = tier === "cut" ? "" : `<span class="pr-chances"><span>Chance</span></span>`;
-  const chances =
-    density <= HALF ? '<span class="pr-chances"><span>7 d</span><span>14 d</span><span>30 d</span></span>' : sole;
-  const radar = density === FULL && radarDay ? `Radar ${formatShortDay(radarDay)}` : "";
-  return `<div class="pr-head-row telemetry" aria-hidden="true"><span></span><span>Community</span>${when}${chances}<span>${radar}</span></div>`;
+function head(tier, layoutDensity, radarDay) {
+  const horizons = [7, 14, 30].map((days) => `<span>${t("priorities.head.days", { days })}</span>`).join("");
+  if (layoutDensity === STACKED) {
+    // The rows name what each figure is, but for the chances: their horizons head their column
+    return `<div class="pr-head-row telemetry" aria-hidden="true"><span></span><span>${t("priorities.head.community")}</span><span class="pr-chances">${horizons}</span></div>`;
+  }
+  const density = layoutDensity;
+  const when =
+    density <= HALF || tier === "cut"
+      ? `<span>${tier === "cut" ? t("priorities.head.noRoute") : t("priorities.head.when")}</span>`
+      : "";
+  const sole = tier === "cut" ? "" : `<span class="pr-chances"><span>${t("priorities.head.chance")}</span></span>`;
+  const chances = density <= HALF ? `<span class="pr-chances">${horizons}</span>` : sole;
+  const radar = density === FULL && radarDay ? t("priorities.head.radar", { date: formatShortDay(radarDay) }) : "";
+  return `<div class="pr-head-row telemetry" aria-hidden="true"><span></span><span>${t("priorities.head.community")}</span>${when}${chances}<span>${radar}</span></div>`;
 }
 
 /** How a group is sorted, in words. */
 function orderOf(tier) {
-  if (tier === "cut") return "longest to stay without a route first, as the river is forecast";
-  return "most likely to be cut off first";
+  return tier === "cut" ? t("priorities.order.cut") : t("priorities.order.likely");
 }
 
 /** The rows of the page of a group, in columns read downwards. */
@@ -194,9 +227,13 @@ function sectorsLine(sectors, hubName) {
   if (!sectors.length) return "";
   const parts = sectors.slice(0, 3).map(({ wind, count, nearKm, farKm }) => {
     const [near, far] = [Math.round(nearKm), Math.round(farKm)];
-    return `<b>${count}</b> to the ${wind} (${near === far ? near : `${near}–${far}`} km)`;
+    return t("priorities.sector", {
+      number: `<b>${count}</b>`,
+      wind: formatWind(wind),
+      range: near === far ? near : `${near}–${far}`,
+    });
   });
-  return `<p class="pr-sectors">From ${escapeHtml(hubName)}: ${parts.join(" · ")}</p>`;
+  return `<p class="pr-sectors">${t("priorities.from", { hub: escapeHtml(hubName), sectors: parts.join(" · ") })}</p>`;
 }
 
 /**
@@ -218,22 +255,20 @@ export function renderPriorities(container, priorities, { view = {}, map = {}, h
   const inGroup = new Set(items.map((item) => item.id));
   const others = (map.places ?? []).filter((place) => !inGroup.has(place.id));
   const stale = priorities.stale
-    ? `<p class="pr-stale" role="note"><b>A test on past data, not today's situation.</b> This forecast was issued on ${formatDay(priorities.issuedAt)}, ${priorities.age} days ago, with only the data of that day.</p>`
+    ? `<p class="pr-stale" role="note"><b>${t("priorities.stale.title")}</b> ${t("priorities.stale.body", { date: formatDay(priorities.issuedAt), count: priorities.age })}</p>`
     : "";
   const label = TIERS.find((item) => item.id === tier).label;
-  const possible = priorities.possible
-    ? `${priorities.possible} more ${plural(priorities.possible, "has", "have")} a 20–50 % chance of being cut off in the next 30 days.`
-    : "";
+  const possible = priorities.possible ? t("priorities.possible", { count: priorities.possible }) : "";
   container.innerHTML = `${stale}
     <header class="pr-head">
       <h2 class="headline-title"><span class="headline-count ${sentence.count ? "headline-count-alert" : "headline-count-clear"}">${sentence.count}</span> ${sentence.text}</h2>
       <p class="pr-sub">${escapeHtml(sentence.sub)}</p>
       ${context ? `<p class="pr-context">${escapeHtml(context)}</p>` : ""}
     </header>
-    <div class="pr-cards" role="group" aria-label="Groups">${tierCards(priorities, tier)}</div>
+    <div class="pr-cards" role="group" aria-label="${t("priorities.groups")}">${tierCards(priorities, tier)}</div>
     <div class="pr-body">
       <section class="pr-list pr-tier-${tier}" aria-label="${label}">
-        <h3 class="pr-list-title">${label} <small>${orderOf(tier)}${priorities.radarDay ? ` · the shapes are the radar's of ${formatShortDay(priorities.radarDay)}` : ""}</small></h3>
+        <h3 class="pr-list-title">${label} <small>${orderOf(tier)}${priorities.radarDay ? t("priorities.shapes", { date: formatShortDay(priorities.radarDay) }) : ""}</small></h3>
         <div class="pr-grid"></div>
         <p class="pr-list-foot"><span>${possible}</span><span class="pr-pager"></span></p>
       </section>
@@ -244,6 +279,13 @@ export function renderPriorities(container, priorities, { view = {}, map = {}, h
         ${sectorsLine(priorities.sectors[tier], hubName)}
       </div>
     </div>`;
+
+  // On a narrow page the map is drawn again once its width is known, with marks a finger can pick and a reader can read
+  const win = container.ownerDocument.defaultView;
+  const mapBox = container.querySelector(".pr-map-box");
+  if (win?.matchMedia?.(NARROW).matches && mapBox.clientWidth) {
+    mapBox.innerHTML = priorityMap({ ...map, items, others, selectedId, shownWidth: mapBox.clientWidth });
+  }
 
   // Laid out to the room there is once the rest of the page has taken its own
   const grid = container.querySelector(".pr-grid");
@@ -256,14 +298,14 @@ export function renderPriorities(container, priorities, { view = {}, map = {}, h
   grid.style.setProperty("--row", `${layout.rowHeight}px`);
   grid.innerHTML = items.length
     ? columnsOf(items, layout, page, { tier, selectedId, priorities })
-    : '<p class="ew-empty">No community in this group.</p>';
+    : `<p class="ew-empty">${t("priorities.emptyGroup")}</p>`;
   if (pages > 1) {
     const from = page * layout.perPage + 1;
     const to = Math.min(items.length, from + layout.perPage - 1);
     container.querySelector(".pr-pager").innerHTML = `
-      <button type="button" class="pill" data-page="${page - 1}" aria-label="Previous"${page === 0 ? " disabled" : ""}>‹</button>
-      ${from}–${to} of ${items.length}
-      <button type="button" class="pill" data-page="${page + 1}" aria-label="Next"${page === pages - 1 ? " disabled" : ""}>›</button>`;
+      <button type="button" class="pill" data-page="${page - 1}" aria-label="${t("priorities.previous")}"${page === 0 ? " disabled" : ""}>‹</button>
+      ${t("priorities.range", { from, to, total: items.length })}
+      <button type="button" class="pill" data-page="${page + 1}" aria-label="${t("priorities.next")}"${page === pages - 1 ? " disabled" : ""}>›</button>`;
   }
 
   const on = (selector, handle) =>

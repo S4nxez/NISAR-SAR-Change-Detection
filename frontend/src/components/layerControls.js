@@ -1,15 +1,17 @@
 import { escapeHtml as escape } from "../format.js";
-import { RADAR_SOURCES, overlaysOf } from "../imagery.js";
+import { t } from "../i18n.js";
+import { RADAR_SOURCES, layerLabel, overlaysOf } from "../imagery.js";
 
 /** What the panel says under the controls: why there is nothing to show, or what to keep in mind. */
 export function imageryNote({ live, imagery, pass, failed = false }) {
-  if (failed) return "This pass could not be loaded from the monitor: the map still shows the previous one.";
-  if (!live) return "Demo data: the radar images come with the live monitor.";
+  if (failed) return t("layers.failed");
+  if (!live) return t("layers.demo");
   if (pass && !pass.evaluated) {
-    const share = pass.coverage == null ? "too little" : `only ${Math.round(pass.coverage * 100)} %`;
-    return `This pass saw ${share} of the area: not enough to judge the routes.`;
+    const share =
+      pass.coverage == null ? t("layers.tooLittle") : t("layers.only", { percent: Math.round(pass.coverage * 100) });
+    return t("layers.partial", { share });
   }
-  if (imagery.length === 0) return "The monitor serves no images for this pass yet.";
+  if (imagery.length === 0) return t("layers.none");
   return "";
 }
 
@@ -37,7 +39,7 @@ export function renderLayerControls(container, state, handlers) {
   const pass = passes.find((item) => item.id === passId) ?? null;
 
   const radarOptions = [
-    { value: "", text: "Off" },
+    { value: "", text: t("layers.off") },
     ...RADAR_SOURCES.map(({ id, label }) => {
       const missing = !offered.has(id);
       const failed = unavailable.has(id);
@@ -45,7 +47,7 @@ export function renderLayerControls(container, state, handlers) {
         value: id,
         text: label,
         disabled: missing,
-        note: missing ? "Not served for this pass" : failed ? "The image could not be loaded" : "",
+        note: missing ? t("layers.notServed") : failed ? t("layers.imageFailed") : "",
       };
     }),
   ];
@@ -54,8 +56,8 @@ export function renderLayerControls(container, state, handlers) {
       (layer) =>
         `<label class="control-check"><input type="checkbox" data-overlay="${escape(layer.id)}"${
           choices.overlays[layer.id] ? " checked" : ""
-        } /><span>${escape(layer.label)}</span>${
-          unavailable.has(layer.id) ? '<small class="control-warning">unavailable</small>' : ""
+        } /><span>${escape(layerLabel(layer))}</span>${
+          unavailable.has(layer.id) ? `<small class="control-warning">${t("layers.unavailable")}</small>` : ""
         }</label>`,
     )
     .join("");
@@ -66,19 +68,19 @@ export function renderLayerControls(container, state, handlers) {
   container.innerHTML = `
     ${segmented(
       "basemap",
-      "Basemap",
+      t("layers.basemap"),
       [
-        { value: "map", text: "Map" },
-        { value: "satellite", text: "Satellite" },
+        { value: "map", text: t("layers.map") },
+        { value: "satellite", text: t("layers.satellite") },
       ],
       basemap,
     )}
-    ${segmented("radar", "Radar", radarOptions, choices.radar ?? "")}
-    <label class="control-range"><span class="control-label">Radar opacity</span><input type="range" min="0" max="100" step="5" value="${percent}" data-opacity${
+    ${segmented("radar", t("layers.radar"), radarOptions, choices.radar ?? "")}
+    <label class="control-range"><span class="control-label">${t("layers.opacity")}</span><input type="range" min="0" max="100" step="5" value="${percent}" data-opacity${
       choices.radar && offered.has(choices.radar) ? "" : " disabled"
     } /><output>${percent} %</output></label>
-    ${radarFailed ? '<p class="control-warning">The radar image could not be loaded.</p>' : ""}
-    ${overlays ? `<fieldset class="control-field"><legend class="control-label">Overlays</legend>${overlays}</fieldset>` : ""}
+    ${radarFailed ? `<p class="control-warning">${t("layers.radarFailed")}</p>` : ""}
+    ${overlays ? `<fieldset class="control-field"><legend class="control-label">${t("layers.overlays")}</legend>${overlays}</fieldset>` : ""}
     ${note ? `<p class="control-note">${escape(note)}</p>` : ""}
     ${credits ? `<p class="control-credits">${credits}</p>` : ""}`;
 

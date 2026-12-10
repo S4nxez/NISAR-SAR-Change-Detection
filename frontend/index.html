@@ -2,10 +2,20 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script id="trailing-slash">
+      (function (loc) {
+        var path = loc.pathname;
+        if (!path.endsWith("/") && path.slice(path.lastIndexOf("/") + 1).indexOf(".") === -1) {
+          loc.replace(path + "/" + loc.search + loc.hash);
+        }
+      })(window.location);
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0d1316" />
+    <!-- Written in English; src/i18n.js puts every text marked data-i18n in the language on screen (pt-BR by default) -->
     <meta
       name="description"
+      data-i18n-attr="content: page.description"
       content="River Lifeline: which riverside communities around Tefé can still reach the town by water, on every NISAR radar pass."
     />
     <title>River Lifeline</title>
@@ -34,7 +44,7 @@
     <script type="module" src="./src/app.js"></script>
   </head>
   <body data-view="map">
-    <a class="skip-link" href="#community-list">Skip to the community list</a>
+    <a class="skip-link" href="#community-list" data-i18n="page.skipToList">Skip to the community list</a>
 
     <header class="mast">
       <div class="mast-title">
@@ -45,10 +55,10 @@
     <!-- Shared by every tab: the notice of the demo data (hidden with the live record), the views and the brand -->
     <div class="tabs">
       <p id="demo-notice" class="mast-status telemetry" hidden>
-        <span class="demo-dot" aria-hidden="true"></span><span>Demo data</span>
+        <span class="demo-dot" aria-hidden="true"></span><span data-i18n="page.demoData">Demo data</span>
       </p>
       <div class="tabs-track">
-        <div class="tabs-list" role="tablist" aria-label="Views">
+        <div class="tabs-list" role="tablist" aria-label="Views" data-i18n-attr="aria-label: page.views">
           <button
             id="tab-map"
             class="tab"
@@ -57,6 +67,7 @@
             data-tab="map"
             aria-controls="panel-map"
             aria-selected="true"
+            data-i18n="page.tab.map"
           >
             Map
           </button>
@@ -69,23 +80,37 @@
             aria-controls="panel-forecast"
             aria-selected="false"
             tabindex="-1"
+            data-i18n="page.tab.forecast"
           >
             Forecast
           </button>
         </div>
         <span class="tab-indicator" aria-hidden="true"></span>
       </div>
-      <!-- Right: where the wordmark lands on scrolling (src/components/mastScroll.js) -->
+      <!-- Right: where the wordmark lands on scrolling (src/components/mastScroll.js), then the language switch -->
       <div class="tabs-end">
-        <button class="tabs-brand" type="button" aria-label="River Lifeline: back to the top" tabindex="-1">
+        <button
+          class="tabs-brand"
+          type="button"
+          aria-label="River Lifeline: back to the top"
+          data-i18n-attr="aria-label: page.backToTop"
+          tabindex="-1"
+        >
           <span class="tabs-brand-name">River Lifeline</span>
         </button>
+        <div
+          id="language-switch"
+          class="lang-switch"
+          role="group"
+          aria-label="Language"
+          data-i18n-attr="aria-label: page.language"
+        ></div>
       </div>
     </div>
 
     <main>
       <div id="panel-map" class="tab-panel" role="tabpanel" aria-labelledby="tab-map">
-        <section class="scene" aria-label="The situation on the pass shown">
+        <section class="scene" aria-label="The situation on the pass shown" data-i18n-attr="aria-label: page.scene">
           <div class="scene-main">
             <div id="headline" class="headline" aria-live="polite"></div>
             <div class="map-stage">
@@ -93,6 +118,7 @@
                 id="map"
                 role="application"
                 aria-label="Map of the communities by water-route status, with the radar images of the pass"
+                data-i18n-attr="aria-label: page.map"
               ></div>
 
               <!-- The mission clock: the pass the map shows, floating over its top left corner -->
@@ -105,6 +131,7 @@
                   type="button"
                   aria-expanded="true"
                   aria-controls="layer-controls"
+                  data-i18n="page.layers"
                 >
                   Layers
                 </button>
@@ -112,7 +139,13 @@
               </div>
             </div>
             <!-- The map key, with the figures of the pass -->
-            <div id="map-key" class="map-key" role="group" aria-label="Map key and figures of the pass"></div>
+            <div
+              id="map-key"
+              class="map-key"
+              role="group"
+              aria-label="Map key and figures of the pass"
+              data-i18n-attr="aria-label: page.mapKey"
+            ></div>
           </div>
 
           <!-- On a phone, opens the community list over the map -->
@@ -122,6 +155,7 @@
             type="button"
             aria-expanded="false"
             aria-controls="roster"
+            data-i18n="page.listToggle"
           >
             List of communities
           </button>
@@ -129,7 +163,7 @@
           <aside id="roster" class="roster" aria-labelledby="roster-title">
             <div class="roster-body">
               <div class="roster-head">
-                <h2 id="roster-title" class="section-title">Communities</h2>
+                <h2 id="roster-title" class="section-title" data-i18n="page.communities">Communities</h2>
                 <span id="list-count" class="telemetry"></span>
               </div>
               <input
@@ -138,12 +172,19 @@
                 type="search"
                 placeholder="Find a community"
                 aria-label="Find a community"
+                data-i18n-attr="placeholder: page.findCommunity; aria-label: page.findCommunity"
               />
-              <div id="list-filters" class="pills" role="group" aria-label="Show communities"></div>
+              <div
+                id="list-filters"
+                class="pills"
+                role="group"
+                aria-label="Show communities"
+                data-i18n-attr="aria-label: page.showCommunities"
+              ></div>
               <div id="community-list" class="roster-list" tabindex="-1"></div>
             </div>
             <div id="list-download" class="roster-download" hidden>
-              <span class="telemetry">Download this day</span>
+              <span class="telemetry" data-i18n="page.download">Download this day</span>
               <a class="pill" data-format="csv" download>CSV</a>
               <a class="pill" data-format="geojson" download>GeoJSON</a>
             </div>
@@ -154,13 +195,28 @@
       <div id="panel-forecast" class="tab-panel" role="tabpanel" aria-labelledby="tab-forecast" hidden>
         <div id="early-warning">
           <!-- The forecast's two views, one at a time: where to look first, and one community in detail -->
-          <section id="section-priorities" class="forecast-section" aria-label="Priorities">
-            <div id="priorities" class="priorities"><p class="ew-empty">Loading the early warning…</p></div>
+          <section
+            id="section-priorities"
+            class="forecast-section"
+            aria-label="Priorities"
+            data-i18n-attr="aria-label: page.priorities"
+          >
+            <div id="priorities" class="priorities">
+              <p class="ew-empty" data-i18n="page.loadingWarning">Loading the early warning…</p>
+            </div>
           </section>
-          <section id="section-communities" class="forecast-section" aria-label="Forecast of one community" hidden>
+          <section
+            id="section-communities"
+            class="forecast-section"
+            aria-label="Forecast of one community"
+            data-i18n-attr="aria-label: page.communityForecast"
+            hidden
+          >
             <div class="cf">
               <div class="cf-top">
-                <button id="back-to-priorities" class="pill cf-back" type="button">← Priorities</button>
+                <button id="back-to-priorities" class="pill cf-back" type="button" data-i18n="page.backToPriorities">
+                  ← Priorities
+                </button>
                 <div class="cf-search">
                   <input
                     id="community-search"
@@ -168,16 +224,26 @@
                     type="search"
                     role="combobox"
                     aria-label="Find a community"
+                    data-i18n-attr="aria-label: page.findCommunity; placeholder: page.findAnyCommunity"
                     aria-autocomplete="list"
                     aria-expanded="false"
                     aria-controls="community-options"
                     autocomplete="off"
                     placeholder="Find any community"
                   />
-                  <ul id="community-options" class="cf-options" role="listbox" aria-label="Communities" hidden></ul>
+                  <ul
+                    id="community-options"
+                    class="cf-options"
+                    role="listbox"
+                    aria-label="Communities"
+                    data-i18n-attr="aria-label: page.communities"
+                    hidden
+                  ></ul>
                 </div>
               </div>
-              <div id="community-forecast" class="cf-detail"><p class="ew-empty">Loading the early warning…</p></div>
+              <div id="community-forecast" class="cf-detail">
+                <p class="ew-empty" data-i18n="page.loadingWarning">Loading the early warning…</p>
+              </div>
             </div>
           </section>
         </div>

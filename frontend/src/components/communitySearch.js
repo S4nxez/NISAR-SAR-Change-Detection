@@ -2,6 +2,7 @@
 // before anything is typed, then the names that match, those that start with it first. The arrow keys move through the
 // suggestions, Enter picks one, Escape closes them. Accents and capitals don't matter.
 import { escapeHtml } from "../format.js";
+import { t } from "../i18n.js";
 import { glyph } from "./glyph.js";
 
 export const MAX_OPTIONS = 8;
@@ -61,7 +62,7 @@ export function setUpCommunitySearch({ input, list, options, onPick }) {
               </li>`,
           )
           .join("")
-      : '<li class="cf-option cf-option-none" role="option" aria-disabled="true">No community with that name</li>';
+      : `<li class="cf-option cf-option-none" role="option" aria-disabled="true">${t("search.none")}</li>`;
     list.hidden = false;
     input.setAttribute("aria-expanded", "true");
     mark(typed && shown.length ? 0 : -1);

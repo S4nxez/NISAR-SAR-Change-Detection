@@ -1,14 +1,16 @@
 // The community list beside the map: a search, one filter at a time, and a row per community, most in need first.
 import { escapeHtml, widthClassLabel } from "../format.js";
-import { KIND_LABELS, MARKS, STATUSES, isUnconfirmedLoss, markOf, statusOf } from "../status.js";
+import { t } from "../i18n.js";
+import { MARKS, STATUSES, isUnconfirmedLoss, kindLabel, markOf, statusOf } from "../status.js";
 import { glyph } from "./glyph.js";
 
-export const FILTERS = [
-  { id: "all", label: "All" },
-  { id: "isolated", label: "Isolated" },
-  { id: "at_risk", label: "At risk" },
-  { id: "changed", label: "Changed" },
-];
+/** The filters: everything, a status, or what changed since the previous pass; `label` in the language on screen. */
+export const FILTERS = ["all", "isolated", "at_risk", "changed"].map((id) => ({
+  id,
+  get label() {
+    return t(`filter.${id}`);
+  },
+}));
 
 /** Lower case, without accents: "Alvarães" and "alvaraes" match. */
 const plain = (text) => String(text).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -25,9 +27,9 @@ export function filterCommunities(communities, { filter = "all", query = "" } = 
 
 /** The amber note under a route: a loss still to confirm, else what the community was on the previous pass. */
 export function changeNote(community) {
-  if (isUnconfirmedLoss(community)) return "route lost, to confirm";
+  if (isUnconfirmedLoss(community)) return t("list.lostToConfirm");
   if (community.changed && community.previousStatus && STATUSES[community.previousStatus]) {
-    return `was ${STATUSES[community.previousStatus].label.toLowerCase()}`;
+    return t(`list.was.${community.previousStatus}`);
   }
   return "";
 }
@@ -52,7 +54,7 @@ export function renderCommunityList(container, { communities, selectedId, classe
   if (communities.length === 0) {
     const empty = document.createElement("p");
     empty.className = "list-empty";
-    empty.textContent = `No community matches this filter${dayLabel ? ` on ${dayLabel}` : ""}.`;
+    empty.textContent = dayLabel ? t("list.emptyOn", { day: dayLabel }) : t("list.empty");
     container.append(empty);
     return;
   }
@@ -66,7 +68,7 @@ export function renderCommunityList(container, { communities, selectedId, classe
     button.setAttribute("aria-pressed", String(selected));
     const note = changeNote(community);
     button.innerHTML = `${glyph(markOf(community), 14)}
-      <span class="site-main"><strong>${escapeHtml(community.name)}</strong><small>${escapeHtml(KIND_LABELS[community.kind] ?? "Community")}</small></span>
+      <span class="site-main"><strong>${escapeHtml(community.name)}</strong><small>${escapeHtml(kindLabel(community.kind))}</small></span>
       <span class="site-route"><b>${escapeHtml(widthClassLabel(community.latest?.routeWidthM ?? null, status, classesM, community.latest?.reason))}</b>${
         note ? `<small>${escapeHtml(note)}</small>` : ""
       }</span>
