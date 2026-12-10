@@ -3,13 +3,15 @@
 export default {
   // The page's own markup (index.html)
   "page.description":
-    "River Lifeline: quais comunidades ribeirinhas ao redor de Tefé ainda chegam à cidade pela água, a cada passagem do radar NISAR.",
+    "Pulso dos Rios: quais comunidades ribeirinhas ao redor de Tefé ainda chegam à cidade pela água, a cada passagem do radar NISAR.",
   "page.skipToList": "Pular para a lista de comunidades",
   "page.demoData": "Dados de demonstração",
   "page.views": "Visualizações",
   "page.tab.map": "Mapa",
   "page.tab.forecast": "Previsão",
-  "page.backToTop": "River Lifeline: voltar ao topo",
+  "page.backToTop": "Pulso dos Rios: voltar ao topo",
+  "page.kicker": "Inteligência hidrológica",
+  "page.tagline": "Monitoramento e previsão para proteger comunidades",
   "page.language": "Idioma",
   "page.scene": "A situação na passagem exibida",
   "page.map": "Mapa das comunidades pelo estado da rota fluvial, com as imagens de radar da passagem",

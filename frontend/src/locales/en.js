@@ -3,13 +3,15 @@
 export default {
   // The page's own markup (index.html)
   "page.description":
-    "River Lifeline: which riverside communities around Tefé can still reach the town by water, on every NISAR radar pass.",
+    "Pulso dos Rios: which riverside communities around Tefé can still reach the town by water, on every NISAR radar pass.",
   "page.skipToList": "Skip to the community list",
   "page.demoData": "Demo data",
   "page.views": "Views",
   "page.tab.map": "Map",
   "page.tab.forecast": "Forecast",
-  "page.backToTop": "River Lifeline: back to the top",
+  "page.backToTop": "Pulso dos Rios: back to the top",
+  "page.kicker": "Hydrological intelligence",
+  "page.tagline": "Monitoring and forecasting to protect communities",
   "page.language": "Language",
   "page.scene": "The situation on the pass shown",
   "page.map": "Map of the communities by water-route status, with the radar images of the pass",
