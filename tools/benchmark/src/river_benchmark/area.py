@@ -207,6 +207,7 @@ def _channels(c: dict) -> Sentinel1Channels:
         min_fraction=float(c["min_fraction"]),
         min_patch_m2=float(c.get("min_patch_m2", 0)),
         max_gap_m=float(c.get("max_gap_m", 0)),
+        min_width_m=float(c.get("min_width_m", 0)),
     )
 
 

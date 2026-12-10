@@ -71,7 +71,16 @@ public final class PipelineTestData {
                 -16,
                 10.0,
                 new Method.Sentinel1Channels(
-                        2, "none", 4.4, -18, -16.0, new Method.AdaptiveThreshold(-22, -15, 2000, 5), 0.5, 2000, 20));
+                        2,
+                        "none",
+                        4.4,
+                        -18,
+                        -16.0,
+                        new Method.AdaptiveThreshold(-22, -15, 2000, 5),
+                        0.5,
+                        2000,
+                        20,
+                        30));
     }
 
     public static Area area(String digest, Method.Sentinel1Method sentinel1) {
