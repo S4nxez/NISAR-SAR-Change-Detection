@@ -6,7 +6,9 @@ import com.riverlifeline.pipeline.domain.model.area.AreaId;
 import com.riverlifeline.pipeline.domain.model.pass.PassId;
 import com.riverlifeline.pipeline.domain.model.pass.PassInfo;
 import com.riverlifeline.pipeline.domain.model.raster.RasterRef;
+import com.riverlifeline.pipeline.domain.model.result.CommunityClass;
 import com.riverlifeline.pipeline.domain.model.result.CommunityRoute;
+import com.riverlifeline.pipeline.domain.model.result.RouteStatus;
 import com.riverlifeline.pipeline.domain.model.source.Drought;
 import com.riverlifeline.pipeline.domain.model.source.DroughtModel;
 import com.riverlifeline.pipeline.domain.model.source.GaugeDay;
@@ -14,6 +16,7 @@ import com.riverlifeline.pipeline.domain.model.source.WeatherDay;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /** Everything a job carries (contract {@code Job.inputs}), one record per job type. */
@@ -211,6 +214,95 @@ public sealed interface JobInputs {
         @Override
         public List<RasterRef> rasters() {
             return List.of();
+        }
+    }
+
+    /**
+     * A gauge's long daily history (ANA's published series, moved onto the current datum) and the days of its telemetry
+     * the backend keeps: the worker carries the history on with the telemetry.
+     *
+     * @param datumNote how the history was put on the current datum; null when it says nothing
+     */
+    record GaugeRecord(String station, String datumNote, List<GaugeDay> history, List<GaugeDay> telemetry) {
+        public GaugeRecord {
+            Objects.requireNonNull(station, "station");
+            history = List.copyOf(history);
+            telemetry = List.copyOf(telemetry);
+        }
+    }
+
+    /**
+     * The statuses one NISAR pass or Sentinel-1 scene judged (never {@code no_data}).
+     *
+     * @param sensor {@code nisar} or {@code sentinel1}
+     */
+    record ObservedStatuses(String id, String sensor, LocalDate date, Map<String, RouteStatus> statuses) {
+        public ObservedStatuses {
+            Objects.requireNonNull(id, "id");
+            Objects.requireNonNull(sensor, "sensor");
+            Objects.requireNonNull(date, "date");
+            statuses = Map.copyOf(statuses);
+        }
+    }
+
+    /**
+     * The experimental early warning of an area issued on {@code issuedAt} (docs/early-warning.md).
+     *
+     * @param hindcastIssues past issue dates of the radar hindcast
+     * @param recordFirst first day of the gauge years the occurrence covers
+     * @param recordLast last day of them
+     * @param forecastDays days of the level forecast
+     * @param levelHindcastFirst first issue of the long hindcast of the level forecast; null leaves it out
+     * @param levelHindcastLast last issue of it; null when it is left out
+     */
+    record BuildEarlyWarning(
+            Area area,
+            RasterRef occurrence,
+            LocalDate issuedAt,
+            List<LocalDate> hindcastIssues,
+            LocalDate recordFirst,
+            LocalDate recordLast,
+            int forecastDays,
+            LocalDate levelHindcastFirst,
+            LocalDate levelHindcastLast,
+            GaugeRecord gauge,
+            List<GaugeRecord> upstream,
+            Map<String, CommunityClass> classes,
+            List<ObservedStatuses> observations)
+            implements JobInputs {
+        public BuildEarlyWarning {
+            Objects.requireNonNull(area, "area");
+            Objects.requireNonNull(occurrence, "occurrence");
+            Objects.requireNonNull(issuedAt, "issuedAt");
+            hindcastIssues = List.copyOf(hindcastIssues);
+            Objects.requireNonNull(recordFirst, "recordFirst");
+            Objects.requireNonNull(recordLast, "recordLast");
+            if (recordLast.isBefore(recordFirst)) {
+                throw new IllegalArgumentException("the record ends before it starts");
+            }
+            if (forecastDays < 1) {
+                throw new IllegalArgumentException("forecastDays must be positive");
+            }
+            if ((levelHindcastFirst == null) != (levelHindcastLast == null)) {
+                throw new IllegalArgumentException("the long hindcast has both ends or none");
+            }
+            Objects.requireNonNull(gauge, "gauge");
+            if (gauge.history().isEmpty()) {
+                throw new IllegalArgumentException("the early warning needs the gauge's history");
+            }
+            upstream = List.copyOf(upstream);
+            classes = Map.copyOf(classes);
+            observations = List.copyOf(observations);
+        }
+
+        @Override
+        public JobType type() {
+            return JobType.BUILD_EARLY_WARNING;
+        }
+
+        @Override
+        public List<RasterRef> rasters() {
+            return List.of(occurrence);
         }
     }
 

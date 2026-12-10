@@ -6,9 +6,11 @@ import com.riverlifeline.pipeline.domain.model.result.ChangeResult;
 import com.riverlifeline.pipeline.domain.model.result.Classification;
 import com.riverlifeline.pipeline.domain.model.result.CommunityClass;
 import com.riverlifeline.pipeline.domain.model.result.DroughtForecast;
+import com.riverlifeline.pipeline.domain.model.result.EarlyWarning;
 import com.riverlifeline.pipeline.domain.model.result.TrainedDroughtModel;
 import com.riverlifeline.pipeline.domain.model.source.DroughtModel;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Map;
 import java.util.Optional;
 
@@ -28,4 +30,10 @@ public interface ResultRepository {
     Optional<DroughtModel> latestDroughtModel(String region);
 
     void saveForecast(DroughtForecast forecast, Instant now);
+
+    /** Stores an area's early warning; it replaces the one of the same issue day. */
+    void saveEarlyWarning(EarlyWarning warning, Instant now);
+
+    /** The issue day of the area's latest stored early warning; empty before the first one. */
+    Optional<LocalDate> latestEarlyWarningIssue(AreaId area);
 }

@@ -6,6 +6,7 @@ import com.riverlifeline.pipeline.application.port.in.EarlyWarningObservations;
 import com.riverlifeline.pipeline.application.port.in.PipelineTasks;
 import com.riverlifeline.pipeline.application.port.in.WorkerJobs;
 import com.riverlifeline.pipeline.application.port.out.AreaCatalog;
+import com.riverlifeline.pipeline.application.port.out.GaugeHistorySource;
 import com.riverlifeline.pipeline.application.port.out.GaugeRepository;
 import com.riverlifeline.pipeline.application.port.out.GaugeSource;
 import com.riverlifeline.pipeline.application.port.out.GranuleWindows;
@@ -22,6 +23,7 @@ import com.riverlifeline.pipeline.application.port.out.SceneRepository;
 import com.riverlifeline.pipeline.application.port.out.Sentinel1Scenes;
 import com.riverlifeline.pipeline.application.port.out.Transactions;
 import com.riverlifeline.pipeline.application.port.out.WeatherSource;
+import com.riverlifeline.pipeline.application.service.EarlyWarningService;
 import com.riverlifeline.pipeline.application.service.FollowUps;
 import com.riverlifeline.pipeline.application.service.GaugeRecordService;
 import com.riverlifeline.pipeline.application.service.Housekeeping;
@@ -43,6 +45,7 @@ import com.riverlifeline.pipeline.infrastructure.adapter.out.areafiles.AreaFiles
 import com.riverlifeline.pipeline.infrastructure.adapter.out.areafiles.PngOccurrenceSource;
 import com.riverlifeline.pipeline.infrastructure.adapter.out.asf.AsfPassSearch;
 import com.riverlifeline.pipeline.infrastructure.adapter.out.earthdata.GcovGranuleWindows;
+import com.riverlifeline.pipeline.infrastructure.adapter.out.gaugehistory.FileGaugeHistorySource;
 import com.riverlifeline.pipeline.infrastructure.adapter.out.http.HttpCalls;
 import com.riverlifeline.pipeline.infrastructure.adapter.out.http.HttpRangeChannel;
 import com.riverlifeline.pipeline.infrastructure.adapter.out.jdbc.JdbcGaugeRepository;
@@ -65,6 +68,9 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
@@ -335,6 +341,59 @@ public class PipelineConfiguration {
         return new ObservationService(areas, passes, scenes, results);
     }
 
+    /** The gauges' long histories, from {@code river.pipeline.early-warning.history-dir}; none when it is not set. */
+    @Bean
+    GaugeHistorySource gaugeHistorySource(PipelineProperties p) {
+        String directory = p.earlyWarning().historyDir();
+        if (directory == null || directory.isBlank()) {
+            return (area, station) -> Optional.empty();
+        }
+        return new FileGaugeHistorySource(Path.of(directory.strip()), contract);
+    }
+
+    @Bean
+    EarlyWarningService earlyWarningService(
+            AreaCatalog areas,
+            GaugeRepository gauges,
+            GaugeHistorySource histories,
+            EarlyWarningObservations observations,
+            ResultRepository results,
+            OccurrenceService occurrence,
+            JobRepository jobs,
+            JobFactory factory,
+            PipelineProperties p) {
+        return new EarlyWarningService(
+                areas, gauges, histories, observations, results, occurrence, jobs, factory, earlyWarningSettings(p));
+    }
+
+    static EarlyWarningService.Settings earlyWarningSettings(PipelineProperties p) {
+        PipelineProperties.EarlyWarning e = p.earlyWarning();
+        List<LocalDate> record = dates(e.record());
+        if (record.size() != 2) {
+            throw new IllegalArgumentException("river.pipeline.early-warning.record needs a first and a last day");
+        }
+        String levelFrom = e.levelHindcastFrom();
+        return new EarlyWarningService.Settings(
+                (int) Math.max(1, e.every().toDays()),
+                dates(e.hindcast()),
+                record.get(0),
+                record.get(1),
+                e.forecastDays(),
+                levelFrom == null || levelFrom.isBlank() ? null : LocalDate.parse(levelFrom.strip()));
+    }
+
+    /** Comma separated ISO dates; blanks are skipped. */
+    static List<LocalDate> dates(String text) {
+        if (text == null) {
+            return List.of();
+        }
+        return Arrays.stream(text.split(","))
+                .map(String::strip)
+                .filter(d -> !d.isEmpty())
+                .map(LocalDate::parse)
+                .toList();
+    }
+
     @Bean
     PipelineTasks pipelineTasks(
             AreaCatalog areas,
@@ -347,6 +406,7 @@ public class PipelineConfiguration {
             JobFactory factory,
             StagingService staging,
             SceneArchiveService archive,
+            EarlyWarningService earlyWarnings,
             Housekeeping housekeeping,
             Clock clock) {
         return new PipelineTaskService(
@@ -360,6 +420,7 @@ public class PipelineConfiguration {
                 factory,
                 staging,
                 archive,
+                earlyWarnings,
                 housekeeping,
                 clock);
     }

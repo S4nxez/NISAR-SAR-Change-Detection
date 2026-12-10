@@ -1,6 +1,7 @@
 package com.riverlifeline.pipeline.application;
 
 import static com.riverlifeline.pipeline.PipelineTestData.AREA_ID;
+import static com.riverlifeline.pipeline.PipelineTestData.area;
 import static com.riverlifeline.pipeline.PipelineTestData.assessment;
 import static com.riverlifeline.pipeline.PipelineTestData.classes;
 import static com.riverlifeline.pipeline.PipelineTestData.radar;
@@ -14,17 +15,24 @@ import com.riverlifeline.pipeline.application.exception.InvalidResultException;
 import com.riverlifeline.pipeline.application.exception.NotLeasedException;
 import com.riverlifeline.pipeline.application.exception.RasterTooLargeException;
 import com.riverlifeline.pipeline.application.port.in.WorkerJobs.RasterDownload;
+import com.riverlifeline.pipeline.domain.model.job.JobInputs;
 import com.riverlifeline.pipeline.domain.model.job.JobState;
+import com.riverlifeline.pipeline.domain.model.job.JobSubject;
 import com.riverlifeline.pipeline.domain.model.job.JobType;
 import com.riverlifeline.pipeline.domain.model.job.LeasedJob;
 import com.riverlifeline.pipeline.domain.model.pass.NisarPass;
+import com.riverlifeline.pipeline.domain.model.raster.RasterId;
+import com.riverlifeline.pipeline.domain.model.raster.RasterRef;
 import com.riverlifeline.pipeline.domain.model.raster.RasterRole;
 import com.riverlifeline.pipeline.domain.model.raster.ResultRasterName;
+import com.riverlifeline.pipeline.domain.model.result.EarlyWarning;
 import com.riverlifeline.pipeline.domain.model.result.PassAssessment;
+import com.riverlifeline.pipeline.domain.model.source.GaugeDay;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -254,5 +262,40 @@ class WorkerJobServiceTest {
         assertThat(h.jobs.ofType(JobType.ASSESS_PASS).get(0).lastError)
                 .isEqualTo("InvalidJob: no granule reaches the area");
         assertThat(h.passes.row(AREA_ID, pass.info().id()).givenUp).isTrue();
+    }
+
+    @Test
+    void anEarlyWarningIsStoredForItsAreaAndIssueDay() {
+        LocalDate issuedAt = LocalDate.parse("2026-12-08");
+        h.factory.submit(
+                new JobInputs.BuildEarlyWarning(
+                        area(),
+                        new RasterRef(RasterId.random(), classes()),
+                        issuedAt,
+                        List.of(),
+                        LocalDate.parse("1984-01-01"),
+                        LocalDate.parse("2021-12-31"),
+                        120,
+                        null,
+                        null,
+                        new JobInputs.GaugeRecord("12900001", null, List.of(new GaugeDay(issuedAt, 755)), List.of()),
+                        List.of(),
+                        Map.of(),
+                        List.of()),
+                AREA_ID,
+                JobSubject.earlyWarning(AREA_ID, issuedAt));
+        LeasedJob job = h.worker.next(Set.of("build_early_warning"), Set.of(1)).orElseThrow();
+        h.decoder.results.put("warning", new EarlyWarning(AREA_ID, issuedAt, "{\"issued_at\":\"2026-12-08\"}"));
+        h.decoder.results.put("otherDay", new EarlyWarning(AREA_ID, issuedAt.minusDays(1), "{}"));
+
+        assertThatThrownBy(() -> h.worker.complete(job.lease().value(), "otherDay"))
+                .isInstanceOf(InvalidResultException.class)
+                .hasMessageContaining("not the job's early warning");
+        h.worker.complete(job.lease().value(), "warning");
+
+        assertThat(h.results.earlyWarnings).extracting(EarlyWarning::issuedAt).containsExactly(issuedAt);
+        assertThat(h.results.latestEarlyWarningIssue(AREA_ID)).contains(issuedAt);
+        assertThat(h.jobs.ofType(JobType.BUILD_EARLY_WARNING).get(0).job.state())
+                .isEqualTo(JobState.DONE);
     }
 }

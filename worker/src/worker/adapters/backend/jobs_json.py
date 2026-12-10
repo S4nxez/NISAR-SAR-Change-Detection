@@ -31,6 +31,7 @@ from worker.domain.drought import (
     TrainDroughtModelInputs,
     WeatherObservation,
 )
+from worker.domain.early_warning_job import BuildEarlyWarningInputs, GaugeRecord, JudgedStatuses
 from worker.domain.errors import InvalidJob
 from worker.domain.jobs import Job, JobType
 from worker.domain.passes import (
@@ -394,6 +395,69 @@ def _forecast_drought(item: Json) -> ForecastDroughtInputs:
     )
 
 
+# --- Early warning ----------------------------------------------------------------------------------------------
+
+_CLASSES = frozenset({"monitored", "unresolved", "inland", "no_data"})
+_JUDGED = frozenset({"connected", "at_risk", "isolated"})
+_SENSORS = frozenset({"nisar", "sentinel1"})
+
+
+def _levels(days: list) -> dict[date, float]:
+    return {_day(d["day"]): _number(d["levelCm"]) for d in days}
+
+
+def _gauge_record(item: Json) -> GaugeRecord:
+    history = _levels(item["history"])
+    if not history:
+        raise ValueError(f"gauge {item['station']} has no history")
+    note = item["datumNote"]
+    return GaugeRecord(
+        station=str(item["station"]),
+        datum_note=None if note is None else str(note),
+        history=history,
+        telemetry=_levels(item["telemetry"]),
+    )
+
+
+def _range(item: Json) -> tuple[date, date]:
+    first, last = _day(item["first"]), _day(item["last"])
+    if last < first:
+        raise ValueError(f"range ends ({last}) before it starts ({first})")
+    return first, last
+
+
+def _judged(item: Json) -> JudgedStatuses:
+    sensor = str(item["sensor"])
+    if sensor not in _SENSORS:
+        raise ValueError(f"unknown sensor {sensor!r}")
+    statuses = {str(cid): str(status) for cid, status in item["statuses"].items()}
+    if not set(statuses.values()) <= _JUDGED:
+        raise ValueError(f"{item['id']}: statuses must be one of {sorted(_JUDGED)}")
+    return JudgedStatuses(id=str(item["id"]), sensor=sensor, day=_day(item["date"]), statuses=statuses)
+
+
+def _build_early_warning(item: Json) -> BuildEarlyWarningInputs:
+    forecast_days = int(item["forecastDays"])
+    if forecast_days < 1:
+        raise ValueError(f"forecastDays must be at least 1, got {forecast_days}")
+    classes = {str(cid): str(c) for cid, c in item["classes"].items()}
+    if not set(classes.values()) <= _CLASSES:
+        raise ValueError(f"classes must be one of {sorted(_CLASSES)}")
+    return BuildEarlyWarningInputs(
+        area=_area(item["area"]),
+        occurrence=_raster_ref(item["occurrence"]),
+        issued_at=_day(item["issuedAt"]),
+        hindcast_issues=tuple(_day(d) for d in item["hindcastIssues"]),
+        record=_range(item["record"]),
+        forecast_days=forecast_days,
+        level_hindcast=_optional(item["levelHindcast"], _range),
+        gauge=_gauge_record(item["gauge"]),
+        upstream=tuple(_gauge_record(g) for g in item["upstream"]),
+        classes=classes,
+        observations=tuple(_judged(o) for o in item["observations"]),
+    )
+
+
 _INPUTS: dict[JobType, Callable[[Json], Any]] = {
     JobType.ASSESS_PASS: _assess_pass,
     JobType.ASSESS_SCENE: _assess_scene,
@@ -402,4 +466,5 @@ _INPUTS: dict[JobType, Callable[[Json], Any]] = {
     JobType.CLASSIFY_COMMUNITIES: _classify_communities,
     JobType.TRAIN_DROUGHT_MODEL: _train_drought_model,
     JobType.FORECAST_DROUGHT: _forecast_drought,
+    JobType.BUILD_EARLY_WARNING: _build_early_warning,
 }

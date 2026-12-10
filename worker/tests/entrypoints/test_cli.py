@@ -22,6 +22,7 @@ def test_announces_only_the_job_types_whose_algorithms_exist():
         JobType.REEVALUATE_PASS,
         JobType.DETECT_CHANGE,
         JobType.CLASSIFY_COMMUNITIES,
+        JobType.BUILD_EARLY_WARNING,
     }
 
 

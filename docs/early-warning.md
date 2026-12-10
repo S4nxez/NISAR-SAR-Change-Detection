@@ -189,7 +189,17 @@ in a minute or two. A date judged with an earlier version of the area files is j
 add `SCENE_ARCHIVE_FROM: ${SCENE_ARCHIVE_FROM:-}` to the backend's environment in `podman-compose.yml` and the
 variable to the stack's `.env` (every variable the compose file reads must be there, `docs/devops.md`).
 
-**Publishing it in production** (`RIVER_SOURCE=pipeline`): copy the file to `<folder>/aois/<id>/early_warning.json` on
+**In production it builds itself.** With the backend's recurring work on (`PIPELINE_SCHEDULE=true`), every 6 hours
+the backend queues a `build_early_warning` job for an area whose gauge has read a day the last stored early warning did
+not know, at most once a day (`river.pipeline.early-warning.every`, `P1D`) and one at a time (api/worker-api.md). The
+job is issued on the gauge's last telemetry day and carries what the commands above read: the area, its occurrence,
+the gauges' long histories (`aois/<id>/gauge_history.json` and `aois/<id>/upstream/<code>.json` under
+`river.pipeline.early-warning.history-dir`, the data folder by default) with every day of their telemetry, the classes
+and every observation. The worker returns the document, the backend stores it (`early_warning`, V9) and the API serves
+the latest one. It takes about 20 minutes on the Pi, the worker running nothing else meanwhile. The hindcast dates,
+the record years, the forecast days and the first issue of the long hindcast are `river.pipeline.early-warning.*`.
+
+**Publishing it by hand** (`RIVER_SOURCE=pipeline`), e.g. with other options: copy the file to `<folder>/aois/<id>/early_warning.json` on
 the server, outside the checkout, set `RIVER_EARLY_WARNING_HOST_DIR=<folder>` in the `.env` and recreate the backend
 (`podman-compose up -d backend`). The backend checks the file at most once a minute, so a new version needs no restart.
 Without the variable the backend mounts the empty `early-warning/` folder of the repository and answers 404.

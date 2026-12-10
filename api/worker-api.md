@@ -107,6 +107,7 @@ it from the area file: for a `circle`, the bbox is the square around it; `width 
 | `classify_communities` | Whole-record classes (`monitored`, `unresolved`, `inland`, `no_data`), per-pass counts over monitored communities and unconfirmed isolations | `accessRadiusM`, community ids, every evaluated pass's routes in time order | `Classification` |
 | `train_drought_model` | Trains a region's drought model | `observations`, `droughts` | model as JSON (`DroughtModel`) |
 | `forecast_drought` | Forecasts a region's drought risk | `model`, `recent` observations (the model's `lookbackDays` up to `asOf`), `horizonDays` | probability and risk level |
+| `build_early_warning` | Builds the experimental early warning of an area ([`docs/early-warning.md`](../docs/early-warning.md)): carries the gauges' long histories on with their telemetry, the river twin from the occurrence, each monitored community's levels weighed against the observations, the level forecast and its hindcasts. A long job (about 20 minutes for Tefé on the Pi): the worker keeps its lease with heartbeats | `area`, `occurrence`, `issuedAt`, `hindcastIssues`, `record`, `forecastDays`, `levelHindcast`, `gauge` and `upstream` (`GaugeRecord`: history and telemetry), `classes`, `observations` (as `AreaObservations` lists them) | `EarlyWarningResult`: `areaId`, `issuedAt` and `report`, the area's `early_warning.json` (CONTRACTS.md), no raster |
 
 Statuses are names, not codes: `connected` (route at least `safeWidthM` wide), `at_risk` (narrower, or through
 unverified low-water ground), `isolated` (no route, or no water within `accessRadiusM`), `no_data` (not covered, or a
@@ -123,6 +124,10 @@ route could run through a gap).
   run, `/api/v1` serves a community rebuilt with a new id the results stored under its former ids (its `osm_ids`,
   the point kept first: `tools/area-data`), with each pass's counts taken from those statuses.
 - Per region, on its own schedule: `train_drought_model`, then `forecast_drought` jobs.
+- Every 6 hours: a `build_early_warning` for an area whose gauge has read a day its last stored early warning did not
+  know, at most one a day (`river.pipeline.early-warning.every`) and one at a time. It is issued on the gauge's last
+  telemetry day; the gauges' long histories come from `aois/<id>/gauge_history.json` and `aois/<id>/upstream/<code>.json`
+  under `river.pipeline.early-warning.history-dir` (the data folder by default). No follow-up job.
 - When the Sentinel-1 archive is on (`SCENE_ARCHIVE_FROM`): once a day, search the archive over each area with a
   Sentinel-1 method since that day and record every date; every few minutes, create an `assess_scene` job for the
   newest date never judged (then for one judged with an earlier version of the area files), one at a time. A scene's
@@ -133,8 +138,9 @@ route could run through a gap).
 `GET /internal/worker/areas/{areaId}/observations` (same token) answers the area's whole-record classes and every
 judged status of its communities, oldest first: each evaluated NISAR pass (`sensor: nisar`, its pass id) and each
 judged Sentinel-1 date (`sensor: sentinel1`, id `sentinel1-<date>`), with the statuses it judged (never `no_data`).
-The worker's offline CLI reads it (`python -m worker observations`) to build the early warning
-([`docs/early-warning.md`](../docs/early-warning.md)); the job loop never calls it.
+The worker's offline CLI reads it (`python -m worker observations`) to build the early warning by hand
+([`docs/early-warning.md`](../docs/early-warning.md)); the job loop never calls it: a `build_early_warning` job carries
+the same observations.
 
 `GET /internal/worker/areas/{areaId}/gauges` (same token) answers every day the backend keeps of the area's gauge and
 of the gauges of its area file's `upstream_gauges`: the daily median of each station's ANA telemetry, read by the
@@ -201,6 +207,12 @@ Raspberry Pi, so inputs are streamed to disk, never held whole in memory, never 
 - **Why not the alternatives.** MySQL BLOBs: inputs exceed the default `max_allowed_packet` (64 MB) and every raster
   would go through the InnoDB buffer pool, the binary log and the backups of a Pi. MinIO: one more container on a
   single host for no gain today.
+
+### Migration `V9__early_warning.sql`
+
+| Table | Key | What it holds |
+|---|---|---|
+| `early_warning` | area, issue day | The `report` of a `build_early_warning` result as the worker wrote it (LONGTEXT, ~100 KB) and when it was stored. `/api/v1/aois/{aoi}/early-warning` serves the latest one of the area, or the file published by hand under `RIVER_EARLY_WARNING_DIR` when that one is newer |
 
 ### Migration `V8__sentinel1_scene_archive.sql`
 
@@ -309,6 +321,7 @@ The backend's side lives in the bounded context `com.riverlifeline.pipeline` of 
 | Gauge | 6 h | ANA telemetry from the last stored day (or 15 days before the first pass), daily medians stored |
 | Staging | 5 min | newest passes first, within `staged-jobs`; a failed staging is tried again after 45 min, 1.5 h, 3 h… up to 24 h; a pass no granule reaches is given up |
 | Forecasts | 1 day | a `forecast_drought` for every region with a trained model, with Open-Meteo days up to yesterday |
+| Early warnings | 6 h | a `build_early_warning` for the first area whose gauge has a day newer than its last stored early warning (at most one a day, one at a time); an area without a gauge history or an occurrence has none |
 | Sentinel-1 archive search | 1 day | with `SCENE_ARCHIVE_FROM`: the archive over each area with a Sentinel-1 method, year by year since that day, new dates recorded |
 | Sentinel-1 archive staging | 5 min | newest unjudged date first (then the ones judged with older area files), within `scene-archive.staged-jobs` (1); a failed staging is tried again like a pass's; a date no tile reaches is given up |
 | Leases | 1 min | a lease that ran out puts its job back in the queue, or fails it after `max-attempts` (3) |

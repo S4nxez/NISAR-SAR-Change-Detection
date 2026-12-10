@@ -64,6 +64,13 @@ public class PipelineScheduler {
     }
 
     @Scheduled(
+            initialDelayString = "${river.pipeline.schedule.early-warning-delay:PT20M}",
+            fixedDelayString = "${river.pipeline.schedule.early-warning:PT6H}")
+    public void queueEarlyWarnings() {
+        run("early warnings", tasks::queueEarlyWarnings);
+    }
+
+    @Scheduled(
             initialDelayString = "${river.pipeline.schedule.leases-delay:PT1M}",
             fixedDelayString = "${river.pipeline.schedule.leases:PT1M}")
     public void expireLeases() {

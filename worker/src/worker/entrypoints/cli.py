@@ -12,9 +12,16 @@ from worker.adapters.imaging.change import NumpyChangeMapper
 from worker.adapters.imaging.pass_analyzer import RadarPassAnalyzer
 from worker.adapters.imaging.scene_analyzer import Sentinel1SceneAnalyzer
 from worker.application.dispatcher import Dispatcher
-from worker.application.ports import DroughtModelAlgorithm, JobHandler, PassAnalyzer, SceneAnalyzer
+from worker.application.ports import (
+    DroughtModelAlgorithm,
+    EarlyWarningModels,
+    JobHandler,
+    PassAnalyzer,
+    SceneAnalyzer,
+)
 from worker.application.use_cases.assess_pass import AssessPass, ReevaluatePass
 from worker.application.use_cases.assess_scene import AssessScene
+from worker.application.use_cases.build_early_warning_job import BuildEarlyWarningJob
 from worker.application.use_cases.classify_communities import ClassifyCommunities
 from worker.application.use_cases.detect_change import DetectChange
 from worker.application.use_cases.forecast_drought import ForecastDrought
@@ -30,6 +37,7 @@ def build_worker(
     pass_analyzer: PassAnalyzer | None = None,
     drought_model: DroughtModelAlgorithm | None = None,
     scene_analyzer: SceneAnalyzer | None = None,
+    early_warning_models: EarlyWarningModels | None = None,
 ) -> Worker:
     """Wires the adapters into the use cases. Swap an implementation here, nowhere else.
 
@@ -45,6 +53,7 @@ def build_worker(
         JobType.REEVALUATE_PASS: ReevaluatePass(pass_analyzer, backend),
         JobType.DETECT_CHANGE: DetectChange(NumpyChangeMapper(), backend),
         JobType.CLASSIFY_COMMUNITIES: ClassifyCommunities(),
+        JobType.BUILD_EARLY_WARNING: BuildEarlyWarningJob(early_warning_models or _early_warning_models(), backend),
     }
     if drought_model is not None:
         handlers[JobType.TRAIN_DROUGHT_MODEL] = TrainDroughtModel(drought_model)
@@ -52,16 +61,10 @@ def build_worker(
     return Worker(backend, Dispatcher(handlers), settings.poll_interval_seconds)
 
 
-EARLY_WARNING_SUMMARY = (
-    "Each pixel is dry when the gauge is below the level it was dry at in 1984-2021 (JRC water occurrence against "
-    "the gauge record); the routes of the method run on that water at every level, giving each community the level "
-    "below which it is at risk or cut off. Those levels are the prior: every NISAR pass and Sentinel-1 scene that "
-    "judged the community at a known gauge level updates them, leaving a most likely level and a range. The gauge "
-    "forecast carries today's departure from the usual level forward, changed by how fast it is falling and by the "
-    "fall already on its way at the gauges upstream; its spread comes from its own past errors in the same season "
-    "and in years like this one, widened where they were too sure. It turns those levels into probabilities and an "
-    "expected cut-off date."
-)
+def _early_warning_models() -> EarlyWarningModels:
+    from worker.adapters.forecast.early_warning_models import EarlyWarningModelFactory
+
+    return EarlyWarningModelFactory()
 
 
 def early_warning(argv: list[str]) -> Path:
@@ -70,7 +73,12 @@ def early_warning(argv: list[str]) -> Path:
     from worker.adapters.forecast.anomaly_persistence import AnomalyPersistence
     from worker.adapters.forecast.recession_forecast import RecessionAwareForecaster
     from worker.adapters.imaging.river_twin import RiverTwin
-    from worker.application.use_cases.build_early_warning import BuildEarlyWarning, EarlyWarningRequest
+    from worker.application.use_cases.build_early_warning import (
+        METHOD_SUMMARY,
+        BuildEarlyWarning,
+        EarlyWarningRequest,
+        datum_note,
+    )
 
     ap = argparse.ArgumentParser(prog="worker early-warning", description=early_warning.__doc__)
     ap.add_argument("--area-file", required=True, type=Path, help="server/src/main/resources/areas/<id>.json")
@@ -113,18 +121,18 @@ def early_warning(argv: list[str]) -> Path:
     river = RiverTwin(area, occurrence, record)
     forecast_days = 120
     forecaster = RecessionAwareForecaster(levels, upstream, max_horizon_days=forecast_days)
-    datum = "; ".join(c.get("note", "") for c in gauge.get("datum_changes", [])) or "levels as published"
+    notes = "; ".join(c.get("note", "") for c in gauge.get("datum_changes", []) if c.get("note"))
     request = EarlyWarningRequest(
         aoi_id=area.id,
         station_code=station,
-        datum_note=f"Current datum. {datum}",
+        datum_note=datum_note(notes or None),
         issued_at=a.issued_at or max(levels),
         hindcast_issues=tuple(date.fromisoformat(d) for d in a.hindcast.split(",") if d),
         classes=classes,
         passes=tuple(passes),
         record_min_cm=min(record),
         occurrence=occurrence,
-        method_summary=f"{EARLY_WARNING_SUMMARY} {a.summary_note}".strip(),
+        method_summary=f"{METHOD_SUMMARY} {a.summary_note}".strip(),
         prior_sd_cm=a.prior_sd_cm,
         forecast_days=forecast_days,
         level_hindcast=_window(a.level_hindcast, levels),
@@ -161,28 +169,13 @@ def _with_telemetry(
     if path is None:
         return levels, upstream
     from worker.adapters.files.early_warning_inputs import read_telemetry
-    from worker.domain.gauge_record import extend
+    from worker.application.use_cases.build_early_warning import carry_on
 
     telemetry = read_telemetry(path)
     log = logging.getLogger(__name__)
 
     def carried(code: str, history: dict[date, float]) -> dict[date, float]:
-        if code not in telemetry:
-            log.warning("gauge %s: no telemetry, its history ends on %s", code, max(history, default=None))
-            return history
-        out = extend(history, telemetry[code])
-        offset = "none (too few shared days)" if out.offset_cm is None else f"{out.offset_cm:+.1f} cm"
-        log.info(
-            "gauge %s: history to %s, %d telemetry days added to %s; datum offset %s over %d shared days (spread %s)",
-            code,
-            out.history_until,
-            out.added_days,
-            out.until,
-            offset,
-            out.overlap_days,
-            "-" if out.spread_cm is None else f"{out.spread_cm:.1f} cm",
-        )
-        return out.levels
+        return carry_on(code, history, telemetry.get(code))
 
     for code in sorted(set(telemetry) - {station} - set(upstream)):
         log.warning("gauge %s: telemetry without a history (--upstream) is left out", code)

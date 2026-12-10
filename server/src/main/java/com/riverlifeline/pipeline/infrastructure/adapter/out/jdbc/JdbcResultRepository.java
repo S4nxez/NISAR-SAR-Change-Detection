@@ -11,9 +11,11 @@ import com.riverlifeline.pipeline.domain.model.result.ChangeResult;
 import com.riverlifeline.pipeline.domain.model.result.Classification;
 import com.riverlifeline.pipeline.domain.model.result.CommunityClass;
 import com.riverlifeline.pipeline.domain.model.result.DroughtForecast;
+import com.riverlifeline.pipeline.domain.model.result.EarlyWarning;
 import com.riverlifeline.pipeline.domain.model.result.TrainedDroughtModel;
 import com.riverlifeline.pipeline.domain.model.source.DroughtModel;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -21,7 +23,7 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 
-/** Changes, whole-record classes, drought models and forecasts. */
+/** Changes, whole-record classes, drought models and forecasts, early warnings. */
 public class JdbcResultRepository implements ResultRepository {
     private final NamedParameterJdbcTemplate jdbc;
     private final ObjectMapper json;
@@ -155,6 +157,33 @@ public class JdbcResultRepository implements ResultRepository {
                         .addValue("probability", forecast.probability())
                         .addValue("risk", forecast.riskLevel())
                         .addValue("now", ts(now)));
+    }
+
+    @Override
+    public void saveEarlyWarning(EarlyWarning warning, Instant now) {
+        jdbc.update(
+                """
+                INSERT INTO early_warning (area_id, issued_at, report, created_at)
+                VALUES (:area, :issuedAt, :report, :now)
+                ON DUPLICATE KEY UPDATE report = VALUES(report), created_at = VALUES(created_at)
+                """,
+                new MapSqlParameterSource()
+                        .addValue("area", warning.areaId().value())
+                        .addValue("issuedAt", warning.issuedAt())
+                        .addValue("report", warning.report())
+                        .addValue("now", ts(now)));
+    }
+
+    @Override
+    public Optional<LocalDate> latestEarlyWarningIssue(AreaId area) {
+        return jdbc
+                .query(
+                        "SELECT MAX(issued_at) AS issued_at FROM early_warning WHERE area_id = :area",
+                        new MapSqlParameterSource("area", area.value()),
+                        (rs, i) -> Optional.ofNullable(Sql.date(rs, "issued_at")))
+                .stream()
+                .findFirst()
+                .flatMap(d -> d);
     }
 
     private String write(Object value) {

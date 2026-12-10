@@ -8,7 +8,8 @@ public enum JobType {
     DETECT_CHANGE("detect_change"),
     CLASSIFY_COMMUNITIES("classify_communities"),
     TRAIN_DROUGHT_MODEL("train_drought_model"),
-    FORECAST_DROUGHT("forecast_drought");
+    FORECAST_DROUGHT("forecast_drought"),
+    BUILD_EARLY_WARNING("build_early_warning");
 
     private final String wire;
 

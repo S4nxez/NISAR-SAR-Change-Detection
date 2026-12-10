@@ -138,6 +138,38 @@ INPUTS = {
         "model": {"kind": "baseline", "version": 1, "lookbackDays": 90, "parameters": {"bias": 0.1}},
         "recent": WEATHER,
     },
+    "build_early_warning": {
+        "area": AREA,
+        "occurrence": raster("occ", unit="percent"),
+        "issuedAt": "2026-12-08",
+        "hindcastIssues": ["2026-08-01", "2026-09-01"],
+        "record": {"first": "1984-01-01", "last": "2021-12-31"},
+        "forecastDays": 120,
+        "levelHindcast": {"first": "1990-01-01", "last": "2026-11-08"},
+        "gauge": {
+            "station": "12900001",
+            "datumNote": "moved +497 cm",
+            "history": [{"day": "2021-10-01", "levelCm": 1200.0}, {"day": "2026-11-14", "levelCm": 822.5}],
+            "telemetry": [{"day": "2026-12-08", "levelCm": 755.0}],
+        },
+        "upstream": [
+            {
+                "station": "12351000",
+                "datumNote": None,
+                "history": [{"day": "2026-06-30", "levelCm": 900.0}],
+                "telemetry": [],
+            }
+        ],
+        "classes": {"uarini": "monitored", "nogueira": "inland"},
+        "observations": [
+            {
+                "id": "sentinel1-2025-10-04",
+                "sensor": "sentinel1",
+                "date": "2025-10-04",
+                "statuses": {"uarini": "isolated"},
+            }
+        ],
+    },
 }
 
 

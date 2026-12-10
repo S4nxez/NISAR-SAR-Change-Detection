@@ -27,6 +27,7 @@ import com.riverlifeline.pipeline.domain.model.raster.ResultRasterName;
 import com.riverlifeline.pipeline.domain.model.result.ChangeResult;
 import com.riverlifeline.pipeline.domain.model.result.Classification;
 import com.riverlifeline.pipeline.domain.model.result.DroughtForecast;
+import com.riverlifeline.pipeline.domain.model.result.EarlyWarning;
 import com.riverlifeline.pipeline.domain.model.result.JobResult;
 import com.riverlifeline.pipeline.domain.model.result.PassAssessment;
 import com.riverlifeline.pipeline.domain.model.result.SceneAssessment;
@@ -192,6 +193,7 @@ public final class WorkerJobService implements WorkerJobs {
             case Classification classification -> results.saveClassification(classification, now);
             case TrainedDroughtModel trained -> results.saveDroughtModel(trained, now);
             case DroughtForecast forecast -> results.saveForecast(forecast, now);
+            case EarlyWarning warning -> results.saveEarlyWarning(warning, now);
         }
     }
 
