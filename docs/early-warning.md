@@ -201,6 +201,8 @@ The results on the real passes are in the pull request that introduced this sect
 
 ## Limits
 
+- Only the monitored communities get a forecast: on 2026-12-10, 122 of Tefé's 209 (40 unresolved, 47 inland). Why
+  the others have none and the plan to cover them: [`plan-community-coverage.md`](plan-community-coverage.md).
 - Width is not depth: a wide channel can be too shallow for a boat, and the occurrence map cannot tell.
 - Sentinel-1 (C band) sees little under trees and reads wind-roughened water as land. Its scenes weigh less than NISAR
   passes, but many scenes wrong the same way still move a threshold. A community never seen near its threshold keeps
