@@ -216,14 +216,18 @@ input {
   text-transform: uppercase;
 }
 
-/* Under the name, left behind when it travels: what the page is, a short rule, what it is for. In the page's light
-   tone, which reads both on the dark sky of the drawing and on its copper river */
+/* Under the name, left behind when it travels: what the page is, a short rule, what it is for. The first is a label in
+   the gauge's copper on a dark plate of its own, so it reads wherever it falls on the drawing, its copper river too */
 .mast-kicker {
+  justify-self: center;
   margin: 12px 0 0;
-  color: var(--star);
-  font: 600 12px/1.2 var(--mono);
+  padding: 5px 10px 5px 13px;
+  border: 1px solid color-mix(in srgb, var(--gauge) 45%, transparent);
+  border-radius: 3px;
+  background: rgb(13 19 22 / 0.78);
+  color: var(--gauge);
+  font: 600 11px/1.2 var(--mono);
   letter-spacing: 0.3em;
-  text-indent: 0.3em;
   text-transform: uppercase;
 }
 
