@@ -97,7 +97,8 @@ public record Method(
             AdaptiveThreshold waterDbAdaptive,
             double minFraction,
             double minPatchM2,
-            double maxGapM) {
+            double maxGapM,
+            double minWidthM) {
         public Sentinel1Channels {
             if (maxDates < 1) {
                 throw new IllegalArgumentException("sentinel1.channels.max_dates must be at least 1: " + maxDates);
@@ -107,6 +108,9 @@ public record Method(
             }
             if (!(minFraction > 0 && minFraction <= 1)) {
                 throw new IllegalArgumentException("sentinel1.channels.min_fraction must be in (0, 1]: " + minFraction);
+            }
+            if (minWidthM < 0) {
+                throw new IllegalArgumentException("sentinel1.channels.min_width_m must not be negative: " + minWidthM);
             }
         }
     }
