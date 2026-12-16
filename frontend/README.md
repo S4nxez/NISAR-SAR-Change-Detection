@@ -59,6 +59,12 @@ The map tab fits the window, without page scroll (`src/styles/one-screen.css`): 
 height and docks into the tab bar when it is short, and on a phone the layers fold over the map and the list is a
 drawer. A window under 560 px tall scrolls instead.
 
+On a phone (`src/styles/responsive.css`): the map tab goes without the masthead at any height, and the forecast tab
+too when the phone is held upright, so the figures start on the first screen; the tab bar takes two rows only under
+641 px wide. The priorities, on a page that scrolls, stack each row on three lines (who; what, where and what the radar
+saw; when and the chances), saying all a full row does, and their map grows its marks to at least 13 px. On a touch
+screen every control is about 40 px a side or more and the text fields use 16 px, under which iOS zooms in on focus.
+
 ## The map
 
 On it: the communities as status glyphs (a shape per status, never colour alone; a route lost on this pass only, which
@@ -73,17 +79,40 @@ analysis overlays the pass serves (water, change...), named and defaulted from `
 - **Basemaps** are the only map content not from the backend: CARTO (map) and EOX's Sentinel-2 cloudless mosaic
   (satellite, free with attribution for non-commercial use). The monitor's own images always come from the API.
 
+## Languages
+
+The page speaks Brazilian Portuguese by default and English on request, from the switch at the right of the tab bar
+("PT | EN"). Picking English is remembered in the browser's `localStorage` (`river-lifeline.locale`); picking
+Portuguese again clears it, so a browser that never picked English, or one that has forgotten it, always opens in
+Portuguese. The page's language is never guessed from the browser's.
+
+Every text the page shows is looked up by key in `src/locales/`: `en.js` is the source, `pt-BR.js` its translation,
+with the same keys, `{placeholders}` and, for a text that depends on a count, the same forms (`one`, `other` and, in a
+few, `zero`). `t(key, params)` (`src/i18n.js`) reads them in the language on screen. `index.html` is written in English
+and marks its texts with `data-i18n="key"` (an element's text) and `data-i18n-attr="attribute: key"` (attributes), which
+`translatePage` writes in that language. Switching redraws the page in place, without a reload.
+
+The data stays as the API sends it: statuses, kinds of place, layers, compass directions and boarding points are codes
+the page names in its language (`status.*`, `kind.*`, `layer.*`, `wind.*`, `boarding.*`). A layer the page has no name
+for keeps the API's `label`. Dates are written day first ("9 Sep 2026", "9 set 2026") and numbers with the language's
+separators. Place names (Tefé, Alvarães...) and the name River Lifeline are never translated.
+
+To add a text, add its key to both catalogs; `tests/i18n.test.js` fails when they differ. The tests read the page in
+English (`tests/helpers/english.js`), except `tests/i18n.test.js`, `tests/portuguese.test.js` and the language cases of
+`tests/app.test.js`.
+
 ## Structure
 
 - `index.html`: page shell.
 - `src/app.js`: entry point; loads the overview, keeps the selection, wires the components.
+- `src/i18n.js`: the language on screen, `t()` and the `data-i18n` markup; `src/locales/`: the texts of each language.
 - `src/status.js`: what each status and mark means (labels, shapes, colours, severity order).
-- `src/format.js`: dates, width classes, levels and changes for display.
+- `src/format.js`: dates, width classes, levels, changes and places for display, in the language on screen.
 - `src/hashState.js`: the day and community kept in the URL hash.
 - `src/imagery.js`: which images the map draws (radar sources, overlays, the user's choices).
 - `src/services/api.js`: the backend calls and the demo fallback. `src/services/mapService.js`: Leaflet map.
 - `src/components/`: the headline, the mission clock, the community list, the layers panel, the map
-  key, the dossier, the early warning, and the status glyphs they share.
+  key, the dossier, the early warning, the language switch, and the status glyphs they share.
 - `tests/`: `node:test` + jsdom, with Leaflet and `fetch` faked.
 
 ## Run

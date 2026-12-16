@@ -1,6 +1,7 @@
 // The mission clock: which pass a day shows, the complete passes either side of one, when NISAR is due back over the
 // area, and the "‹ day › · Play record" controls. Passes are in the view model's order, oldest first.
 import { addDays, daysBetween, escapeHtml, formatDay } from "../format.js";
+import { t } from "../i18n.js";
 
 // NISAR repeats its ground track every 12 days: a track that covered the area comes back after multiples of it
 export const NISAR_REPEAT_DAYS = 12;
@@ -82,14 +83,14 @@ export function renderClock(container, { passes, passId, day, today, playing }, 
         `<option value="${escapeHtml(pass.acquiredOn)}"${pass.acquiredOn === shown ? " selected" : ""}>${escapeHtml(formatDay(pass.acquiredOn))}</option>`,
     )
     .join("");
-  const playLabel = playing ? "Pause" : "Play record";
+  const playLabel = playing ? t("clock.pause") : t("clock.play");
   const hasBefore = neighbourPass(passes, passId, -1) !== null;
   const hasAfter = neighbourPass(passes, passId, 1) !== null;
   container.innerHTML = `
-    <div class="clock-day" role="group" aria-label="Situation on">
-      <button type="button" class="clock-step" data-step="-1" aria-label="Previous pass"${hasBefore ? "" : " disabled"}>‹</button>
-      <select class="clock-date" aria-label="Day to show">${options}</select>
-      <button type="button" class="clock-step" data-step="1" aria-label="Next pass"${hasAfter ? "" : " disabled"}>›</button>
+    <div class="clock-day" role="group" aria-label="${t("clock.situationOn")}">
+      <button type="button" class="clock-step" data-step="-1" aria-label="${t("clock.previous")}"${hasBefore ? "" : " disabled"}>‹</button>
+      <select class="clock-date" aria-label="${t("clock.day")}">${options}</select>
+      <button type="button" class="clock-step" data-step="1" aria-label="${t("clock.next")}"${hasAfter ? "" : " disabled"}>›</button>
     </div>
     <button type="button" class="clock-play" aria-pressed="${playing}" aria-label="${playLabel}" title="${playLabel}"${evaluated.length > 1 ? "" : " disabled"}>${playing ? PAUSE_ICON : PLAY_ICON}</button>`;
 

@@ -8,6 +8,12 @@ Everything in the repository and in git is written in English: code, identifiers
 data and comments, documentation, commit messages, branch names, pull request titles and descriptions, and review
 comments. No Spanish or any other language, even when you are being instructed in another language.
 
+The one exception is the frontend's translation catalogs: the page shows Brazilian Portuguese by default and English
+on request (`frontend/src/i18n.js`), so `frontend/src/locales/pt-BR.js` holds the Portuguese texts, and tests may check
+them. The English catalog, `frontend/src/locales/en.js`, is the source: user-facing text is never written in the code
+or the markup, only in the catalogs, by key, and every key goes into both of them (`frontend/tests/i18n.test.js` fails
+otherwise).
+
 ## Every change ships with unit tests
 
 - A change to behavior comes with unit tests in the same pull request: new code gets new tests, changed code gets

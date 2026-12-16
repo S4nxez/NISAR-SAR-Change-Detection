@@ -1,6 +1,8 @@
 // The early warning in the whole page: its own forecast tab, next to the map's, never touching the main view.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import "./helpers/english.js";
+import { STORAGE_KEY } from "../src/i18n.js";
 import {
   apiFeature,
   apiHistoryEntry,
@@ -52,6 +54,8 @@ let copies = 0;
 /** Loads the page with `earlyWarning` as the API's answer (undefined: 404), opening on `hash`. */
 async function startApp(earlyWarning, { hash = "" } = {}) {
   const document = installDom(PAGE);
+  // These tests read the page in English: the language a visitor picked before
+  window.localStorage.setItem(STORAGE_KEY, "en");
   if (hash) window.location.hash = hash;
   globalThis.location = window.location;
   globalThis.history = window.history;
@@ -136,6 +140,44 @@ test("the chart waits for its view: a hidden one has no size to draw it to", asy
   const { document } = await startApp(REPORT);
   $(document, "#tab-forecast").click();
   assert.equal($(document, ".cf-chart"), null);
+});
+
+test("the browser's Back goes from a community's detail to the forecast, and from the forecast to the map", async () => {
+  const { document } = await startApp(REPORT);
+  openDetail(document, "soon");
+  assert.equal(window.location.hash, "#d=2026-09-09&t=forecast&s=communities");
+
+  window.history.back();
+  await waitFor(() => window.location.hash === "#d=2026-09-09&t=forecast");
+  await waitFor(() => $(document, "#section-priorities").hidden === false);
+  assert.equal($(document, "#section-communities").hidden, true);
+  assert.equal(document.body.dataset.view, "forecast");
+
+  window.history.back();
+  await waitFor(() => document.body.dataset.view === "map");
+  assert.equal($(document, "#panel-map").hidden, false);
+  assert.equal($(document, "#panel-forecast").hidden, true);
+  assert.doesNotMatch(window.location.hash, /t=/);
+
+  // Forward returns to the forecast, without adding an entry of its own
+  window.history.forward();
+  await waitFor(() => document.body.dataset.view === "forecast");
+  assert.equal(window.location.hash, "#d=2026-09-09&t=forecast");
+  window.history.forward();
+  await waitFor(() => $(document, "#section-communities").hidden === false);
+  assert.equal(window.location.hash, "#d=2026-09-09&t=forecast&s=communities");
+});
+
+test("a community's forecast opened from the map card goes Back to the forecast's priorities", async () => {
+  const { document } = await startApp(REPORT);
+  document.querySelectorAll("#community-list button")[1].click();
+  await waitFor(() => $(document, "#map [data-forecast]"));
+  $(document, "#map [data-forecast]").click();
+  await waitFor(() => $(document, "#section-communities").hidden === false);
+
+  window.history.back();
+  await waitFor(() => $(document, "#section-priorities").hidden === false);
+  assert.equal(document.body.dataset.view, "forecast");
 });
 
 test("the forecast opens on its priorities, a community's detail and the way back are in the URL", async () => {

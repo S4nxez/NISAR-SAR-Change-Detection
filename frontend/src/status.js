@@ -1,11 +1,21 @@
 // What each connectivity status means on screen. Codes are the API's (`status` of an assessment). A status never
 // shows by colour alone: each has its own shape (components/glyph.js), as the API's status table also gives them.
+// Their `label` is read in the language on screen.
+import { hasText, t } from "./i18n.js";
+
+/** A status or mark whose `label` is the text of `status.<code>` in the language on screen. */
+const labelled = (code, look) => ({
+  ...look,
+  get label() {
+    return t(`status.${code}`);
+  },
+});
 
 export const STATUSES = {
-  isolated: { label: "Isolated", shape: "square", color: "#ff6b5b", severity: 0 },
-  at_risk: { label: "At risk", shape: "triangle", color: "#f2b544", severity: 1 },
-  connected: { label: "Connected", shape: "circle", color: "#7dd3b0", severity: 2 },
-  no_data: { label: "No data", shape: "ring", color: "#5d6a86", severity: 3 },
+  isolated: labelled("isolated", { shape: "square", color: "#ff6b5b", severity: 0 }),
+  at_risk: labelled("at_risk", { shape: "triangle", color: "#f2b544", severity: 1 }),
+  connected: labelled("connected", { shape: "circle", color: "#7dd3b0", severity: 2 }),
+  no_data: labelled("no_data", { shape: "ring", color: "#5d6a86", severity: 3 }),
 };
 
 /** The statuses, most serious first. */
@@ -20,17 +30,13 @@ export const LOST_MARK = "lost";
  */
 export const MARKS = {
   ...STATUSES,
-  [LOST_MARK]: { label: "Lost, to confirm", shape: "frame", color: STATUSES.isolated.color, severity: 0.5 },
+  [LOST_MARK]: labelled(LOST_MARK, { shape: "frame", color: STATUSES.isolated.color, severity: 0.5 }),
 };
 
-export const KIND_LABELS = {
-  hub: "Hub",
-  town: "Town",
-  village: "Village",
-  hamlet: "Hamlet",
-  indigenous_village: "Indigenous village",
-  other: "Community",
-};
+/** What a kind of place (the API's `kind`) is called; an unknown or missing kind is a community. */
+export function kindLabel(kind) {
+  return kind && hasText(`kind.${kind}`) ? t(`kind.${kind}`) : t("kind.other");
+}
 
 /** The status code of a community: its latest assessment's, or no_data if it was never assessed. */
 export function statusOf(community) {

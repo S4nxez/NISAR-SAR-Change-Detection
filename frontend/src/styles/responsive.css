@@ -7,26 +7,15 @@
 }
 
 @media (max-width: 900px) {
-  /* The tab bar stacks: the brand and the switch, then the tabs on their own full-width row */
   .mast-title {
     padding: 52px 16px 20px;
   }
+  /* The name stays on one line on the narrowest phones */
+  .wordmark {
+    font-size: min(34px, 7.4vw);
+  }
   .tabs {
-    grid-template-columns: 1fr auto;
-    row-gap: 0;
-    padding: 8px 16px 0;
-  }
-  .tabs-track {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-self: center;
-  }
-  .tabs-end {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .tab {
-    padding: 0 14px;
+    padding-inline: 16px;
   }
 
   /* One column: headline, map, its panels below it (no longer floating), then the list */
@@ -102,6 +91,83 @@
   .log-head {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+/* Where the tabs, the brand and the switch don't fit on one line, the tab bar stacks: the brand and the switch, then the
+   tabs on their own full-width row */
+@media (max-width: 640px) {
+  .tabs {
+    grid-template-columns: 1fr auto;
+    row-gap: 0;
+    padding: 8px 16px 0;
+  }
+  .tabs-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+  }
+  .tabs-end {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .tab {
+    padding: 0 14px;
+  }
+}
+
+/* Touch screens: every control at least about 40 px a side, as a fingertip needs, and the text fields at 16 px, under
+   which iOS zooms the page in on focusing them. Mouse and trackpad keep the compact controls. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="range"]),
+  select {
+    font-size: 16px;
+  }
+  .roster-search {
+    height: 44px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding-inline: 14px;
+  }
+  .lang-option {
+    min-width: 44px;
+    min-height: 36px;
+  }
+  .clock-step,
+  .clock-date {
+    height: 40px;
+  }
+  .clock-step {
+    width: 40px;
+  }
+  .clock-play {
+    width: 40px;
+    height: 40px;
+  }
+  .segmented button {
+    min-height: 40px;
+  }
+  .control-check {
+    min-height: 40px;
+  }
+  .control-check input {
+    width: 20px;
+    height: 20px;
+  }
+  .control-range input {
+    height: 32px;
+  }
+  .dossier-popup a.leaflet-popup-close-button {
+    top: 0;
+    right: 0;
+    width: 44px;
+    height: 44px;
+    font-size: 22px;
+    line-height: 44px;
   }
 }
 

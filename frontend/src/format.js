@@ -1,26 +1,30 @@
-// How the page writes dates, widths, levels and changes. Dates are UTC days, written the British English way.
+// How the page writes dates, widths, levels and changes, in the language on screen. Dates are UTC days, day first:
+// "9 Sep 2026" in English (the British way), "9 set 2026" in Portuguese.
+import { getLocale, t } from "./i18n.js";
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+// The number format of each language: "1,234.6" in English, "1.234,6" in Portuguese
+const NUMBER_LOCALES = { en: "en-GB", "pt-BR": "pt-BR" };
+const month = (number) => t(`month.${number}`);
 const DAY_MS = 86_400_000;
 // The typographic minus, for changes: "−3", not "-3"
 const MINUS = "−";
 
 /** "2026-09-09" -> "9 Sep 2026". Parsed by hand: no time zone can shift the day. */
 export function formatDay(isoDate) {
-  const [year, month, day] = isoDate.split("-").map(Number);
-  return `${day} ${MONTHS[month - 1]} ${year}`;
+  const [year, monthNumber, day] = isoDate.split("-").map(Number);
+  return `${day} ${month(monthNumber)} ${year}`;
 }
 
 /** "2026-09-09" -> "9 Sep". */
 export function formatShortDay(isoDate) {
-  const [, month, day] = isoDate.split("-").map(Number);
-  return `${day} ${MONTHS[month - 1]}`;
+  const [, monthNumber, day] = isoDate.split("-").map(Number);
+  return `${day} ${month(monthNumber)}`;
 }
 
 /** The month label of a time axis: "Mar", or "Jan 2027" when a year starts. */
 export function formatMonthTick(isoDate) {
-  const [year, month] = isoDate.split("-").map(Number);
-  return month === 1 ? `Jan ${year}` : MONTHS[month - 1];
+  const [year, monthNumber] = isoDate.split("-").map(Number);
+  return monthNumber === 1 ? `${month(1)} ${year}` : month(monthNumber);
 }
 
 /** Whole days from `fromDay` to `toDay` ("YYYY-MM-DD"), negative when `toDay` comes first. */
@@ -33,15 +37,15 @@ export function addDays(isoDate, days) {
   return new Date(Date.parse(`${isoDate}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
 }
 
-/** Numbers with English thousands separators and at most one decimal: 1234.56 -> "1,234.6". */
+/** Numbers with the language's separators and at most one decimal: 1234.56 -> "1,234.6" ("1.234,6" in Portuguese). */
 export function formatNumber(value) {
-  return value.toLocaleString("en-GB", { maximumFractionDigits: 1 });
+  return value.toLocaleString(NUMBER_LOCALES[getLocale()] ?? "en-GB", { maximumFractionDigits: 1 });
 }
 
 /** A change, signed with a typographic minus: "+3", "−132 cm", or "no change" when it rounds to nothing. */
 export function formatChange(value, unit = "") {
   const rounded = Math.round(value * 10) / 10;
-  if (rounded === 0) return "no change";
+  if (rounded === 0) return t("format.noChange");
   const sign = rounded > 0 ? "+" : MINUS;
   return `${sign}${formatNumber(Math.abs(rounded))}${unit ? ` ${unit}` : ""}`;
 }
@@ -62,8 +66,8 @@ const UNVERIFIED_REASONS = new Set(["route_unverified", "route_through_nodata"])
  */
 export function widthClassLabel(widthM, status, classesM = [], reason = null) {
   if (widthM == null) {
-    if (status === "isolated" || NO_ROUTE_REASONS.has(reason)) return "no route";
-    if (UNVERIFIED_REASONS.has(reason)) return "not verified";
+    if (status === "isolated" || NO_ROUTE_REASONS.has(reason)) return t("format.noRoute");
+    if (UNVERIFIED_REASONS.has(reason)) return t("format.notVerified");
     return "—";
   }
   const classes = [...classesM].sort((a, b) => a - b);
@@ -72,6 +76,14 @@ export function widthClassLabel(widthM, status, classesM = [], reason = null) {
   const index = classes.indexOf(widthM);
   if (index === -1) return `${widthM} m`;
   return index === classes.length - 1 ? `≥ ${widthM} m` : `${widthM}–${classes[index + 1]} m`;
+}
+
+/** A compass direction from the hub ("N", "NE"...) in the language on screen. */
+export const formatWind = (wind) => t(`wind.${wind}`);
+
+/** Where a place is from the hub (`{ km, wind }`): "12 km NE". */
+export function formatPlace(place) {
+  return t("place.where", { km: Math.round(place.km), wind: formatWind(place.wind) });
 }
 
 /** Text from the data, safe to put in HTML. */

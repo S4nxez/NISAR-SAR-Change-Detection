@@ -1,6 +1,7 @@
 // The dossier: what the card of the selected community says (dossier.js).
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import "./helpers/english.js";
 import { assessment, community, installDom } from "./helpers/browser.js";
 import { barHeight, renderDossier } from "../src/components/dossier.js";
 

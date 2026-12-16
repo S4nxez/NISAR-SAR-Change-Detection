@@ -3,6 +3,7 @@
 // likely to be within 7, 8 to 14 or 15 to 30 days. Only losing the route counts: a narrow one is a route. Plain data, no
 // DOM.
 import { addDays, daysBetween } from "./format.js";
+import { t } from "./i18n.js";
 import { foundRoute, markOf, statusOf } from "./status.js";
 
 /** From this chance on a community is expected to be cut off within a horizon. */
@@ -14,15 +15,25 @@ export const STALE_AFTER_DAYS = 10;
 
 export const HORIZONS = [7, 14, 30];
 
+/** A tier whose `label` is read in the language on screen. */
+const labelledTier = (id, days) => ({
+  id,
+  days,
+  get label() {
+    return t(`tier.${id}`);
+  },
+});
+
 /** The tiers, most urgent first. `days` is the horizon a tier is read at. */
 export const TIERS = [
-  { id: "cut", label: "Already cut off", days: 0 },
-  { id: "week", label: "Within 7 days", days: 7 },
-  { id: "fortnight", label: "8 to 14 days", days: 14 },
-  { id: "month", label: "15 to 30 days", days: 30 },
+  labelledTier("cut", 0),
+  labelledTier("week", 7),
+  labelledTier("fortnight", 14),
+  labelledTier("month", 30),
 ];
 
 const EARTH_RADIUS_KM = 6371;
+// The compass directions, as codes: the page writes them in its language (formatWind)
 const WINDS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
 const radians = (degrees) => (degrees * Math.PI) / 180;
 

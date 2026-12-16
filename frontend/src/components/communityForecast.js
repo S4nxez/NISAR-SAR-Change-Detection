@@ -1,29 +1,28 @@
 // The forecast of one community, in detail: what is expected of it in a sentence, the river against its cut-off level
 // with every radar pass on it, how likely it is to be cut off and what the radar saw. How wide the
 // route is stays out: it only shows as the radar's mark of at risk.
-import { escapeHtml, formatDay, formatShortDay } from "../format.js";
+import { escapeHtml, formatDay, formatShortDay, formatWind } from "../format.js";
+import { t } from "../i18n.js";
 import { TIERS, chanceText } from "../priorities.js";
-import { KIND_LABELS, MARKS, markOfAssessment } from "../status.js";
+import { MARKS, kindLabel, markOfAssessment } from "../status.js";
 import { lastLinked } from "./dossier.js";
 import { glyph } from "./glyph.js";
 import { renderLevelForecastChart } from "./levelForecastChart.js";
 
-const days = (count) => `${count} ${count === 1 ? "day" : "days"}`;
+const days = (count) => t("common.days", { count });
 
 /** What the tier of a community is called in its title. */
 export function verdictOf(item) {
-  if (item.tier === "cut") return "Cut off";
+  if (item.tier === "cut") return t("forecast.cut");
   const tier = TIERS.find(({ id }) => id === item.tier);
-  return tier ? `Cut off expected: ${tier.label.toLowerCase()}` : "No cut-off expected";
+  return tier ? t("forecast.expected", { tier: tier.label.toLowerCase() }) : t("forecast.notExpected");
 }
 
 /** When the river is forecast back over a community's cut-off level, as the end of a sentence. */
 function backText(item, forecastEnd) {
-  if (item.untilDate)
-    return `which the forecast expects around ${formatDay(item.untilDate)}, in ${days(item.untilDays)}`;
-  if (item.untilBeyond && forecastEnd)
-    return `which the forecast doesn't expect before ${formatDay(forecastEnd)}, when it ends`;
-  return "and the forecast doesn't say when";
+  if (item.untilDate) return t("forecast.back.date", { date: formatDay(item.untilDate), days: days(item.untilDays) });
+  if (item.untilBeyond && forecastEnd) return t("forecast.back.beyond", { date: formatDay(forecastEnd) });
+  return t("forecast.back.unknown");
 }
 
 /** What is expected of a community and why, in a few plain sentences. */
@@ -32,32 +31,37 @@ export function outlookText(item, { issuedAt, radarDay = null, forecastEnd = nul
   const on = formatShortDay(issuedAt);
   const below = marginCm != null && marginCm <= 0;
   if (item.tier === "cut") {
-    const seen = `The radar of ${formatDay(radarDay)} saw no water route.`;
-    if (cutOffCm == null)
-      return `${seen} The forecast has no level at which it loses its route, so it can't say until when.`;
-    if (marginCm == null) return `${seen} Its cut-off level is ${cutOffCm} cm.`;
-    if (!below) {
-      return `${seen} By ${on} the river was ${marginCm} cm above its cut-off level (${cutOffCm} cm): it may have its route back.`;
-    }
-    return `${seen} The river has to rise ${Math.abs(marginCm)} cm to its cut-off level (${cutOffCm} cm), ${backText(item, forecastEnd)}.`;
+    const seen = t("forecast.cut.seen", { date: formatDay(radarDay) });
+    if (cutOffCm == null) return t("forecast.cut.noLevel", { seen });
+    if (marginCm == null) return t("forecast.cut.level", { seen, cutOff: cutOffCm });
+    if (!below) return t("forecast.cut.above", { seen, on, margin: marginCm, cutOff: cutOffCm });
+    return t("forecast.cut.below", {
+      seen,
+      rise: Math.abs(marginCm),
+      cutOff: cutOffCm,
+      back: backText(item, forecastEnd),
+    });
   }
   let route = "";
-  if (radarDay && item.radarStatus === "no_data") route = ` The radar of ${formatDay(radarDay)} didn't cover it.`;
+  if (radarDay && item.radarStatus === "no_data") route = t("forecast.route.notCovered", { date: formatDay(radarDay) });
   else if (radarDay && item.radarRoute != null) {
-    const seen = item.radarRoute ? "still saw a route" : "saw no route, still to be confirmed";
-    route = ` The radar of ${formatDay(radarDay)} ${seen}.`;
+    route = t(item.radarRoute ? "forecast.route.seen" : "forecast.route.unseen", { date: formatDay(radarDay) });
   }
-  if (cutOffCm == null) return `The forecast has no river level at which it loses its route.${route}`;
-  if (marginCm == null) return `It loses its route below ${cutOffCm} cm.${route}`;
+  if (cutOffCm == null) return t("forecast.noLevel", { route });
+  if (marginCm == null) return t("forecast.losesBelow", { cutOff: cutOffCm, route });
   if (below) {
-    const by = marginCm === 0 ? "at" : `${Math.abs(marginCm)} cm below`;
-    return `On ${on} the river was ${by} its cut-off level (${cutOffCm} cm), so it may be cut off already. It has to rise over it, ${backText(item, forecastEnd)}.${route}`;
+    const back = backText(item, forecastEnd);
+    if (marginCm === 0) return t("forecast.underAt", { on, cutOff: cutOffCm, back, route });
+    return t("forecast.underBelow", { on, below: Math.abs(marginCm), cutOff: cutOffCm, back, route });
   }
   if (item.cutoffDate) {
-    const when = item.inDays <= 1 ? "any day now" : `around ${formatDay(item.cutoffDate)}, in ${days(item.inDays)}`;
-    return `The river has to fall ${marginCm} cm to its cut-off level (${cutOffCm} cm), which the forecast expects ${when}.${route}`;
+    const when =
+      item.inDays <= 1
+        ? t("forecast.fall.anyDay")
+        : t("forecast.fall.around", { date: formatDay(item.cutoffDate), days: days(item.inDays) });
+    return t("forecast.fall", { margin: marginCm, cutOff: cutOffCm, when, route });
   }
-  return `The river was ${marginCm} cm above its cut-off level (${cutOffCm} cm) on ${on}, and the forecast doesn't take it there.${route}`;
+  return t("forecast.steady", { margin: marginCm, cutOff: cutOffCm, on, route });
 }
 
 /** The radar passes of a community's history to draw on the river: the day, its level and what was seen, in words. */
@@ -70,7 +74,11 @@ export function radarPoints(history, levels) {
         date: item.acquiredOn,
         cm: levels.get(item.acquiredOn),
         mark,
-        label: `${formatDay(item.acquiredOn)}: ${MARKS[mark].label}, river at ${Math.round(levels.get(item.acquiredOn))} cm`,
+        label: t("forecast.radarPoint", {
+          date: formatDay(item.acquiredOn),
+          status: MARKS[mark].label,
+          level: Math.round(levels.get(item.acquiredOn)),
+        }),
       };
     });
 }
@@ -82,12 +90,10 @@ export function radarPoints(history, levels) {
 export function rangeText(range) {
   const [low, high] = Array.isArray(range) ? range : [null, null];
   if (high == null) return null;
-  if (low == null) return `likely up to ${Math.round(high)} cm`;
-  if (Math.round(low) === Math.round(high)) return `likely ${Math.round(high)} cm`;
-  return `likely ${Math.round(low)}–${Math.round(high)} cm`;
+  if (low == null) return t("forecast.likelyUpTo", { high: Math.round(high) });
+  if (Math.round(low) === Math.round(high)) return t("forecast.likelyOne", { high: Math.round(high) });
+  return t("forecast.likelyRange", { low: Math.round(low), high: Math.round(high) });
 }
-
-const counted = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 /**
  * What a cut-off level rests on: the river twin, and the radar observations that moved it ("The river twin, 3 NISAR
@@ -96,10 +102,12 @@ const counted = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 export function evidenceText(observations) {
   if (!observations) return null;
   const parts = [];
-  if (observations.nisar) parts.push(counted(observations.nisar, "NISAR pass", "NISAR passes"));
-  if (observations.sentinel1) parts.push(counted(observations.sentinel1, "Sentinel-1 scene", "Sentinel-1 scenes"));
-  if (!parts.length) return "The river twin alone: no radar pass has judged it yet";
-  return parts.length === 1 ? `The river twin and ${parts[0]}` : `The river twin, ${parts[0]} and ${parts[1]}`;
+  if (observations.nisar) parts.push(t("forecast.nisarPasses", { count: observations.nisar }));
+  if (observations.sentinel1) parts.push(t("forecast.sentinelScenes", { count: observations.sentinel1 }));
+  if (!parts.length) return t("forecast.twinAlone");
+  return parts.length === 1
+    ? t("forecast.twinAnd", { first: parts[0] })
+    : t("forecast.twinBoth", { first: parts[0], second: parts[1] });
 }
 
 const fact = (label, value, small = "") =>
@@ -113,7 +121,7 @@ function chanceRow(item) {
         `<td><span class="pr-chance" style="--p: ${(isolated ?? 0).toFixed(2)}">${chanceText(isolated)}</span></td>`,
     )
     .join("");
-  return `<tr><th scope="row">Cut off</th>${cells}</tr>`;
+  return `<tr><th scope="row">${t("forecast.cut")}</th>${cells}</tr>`;
 }
 
 function facts(item, { history, priorities, hubName }) {
@@ -122,37 +130,41 @@ function facts(item, { history, priorities, hubName }) {
     item.marginCm == null
       ? ""
       : item.marginCm === 0
-        ? "at its cut-off level"
-        : `${Math.abs(item.marginCm)} cm ${item.marginCm > 0 ? "above" : "below"} its cut-off level`;
+        ? t("forecast.atCutOff")
+        : t(item.marginCm > 0 ? "forecast.aboveCutOff" : "forecast.belowCutOff", { margin: Math.abs(item.marginCm) });
   const latest = (history?.assessments ?? []).filter((entry) => entry.status !== "no_data").at(-1) ?? null;
   const linked = history && latest ? lastLinked(history.assessments, latest.acquiredOn) : null;
   const below = item.marginCm != null && item.marginCm <= 0;
   const { radarMark } = item;
   const evidence = evidenceText(item.observations);
   return [
-    fact("Cut off below", centimetres(item.cutOffCm), rangeText(item.cutOffRange) ?? ""),
-    evidence ? fact("Cut-off level from", escapeHtml(evidence)) : "",
-    fact(`River on ${formatShortDay(issuedAt)}`, centimetres(levelCm), margin),
+    fact(t("forecast.cutOffBelow"), centimetres(item.cutOffCm), rangeText(item.cutOffRange) ?? ""),
+    evidence ? fact(t("forecast.cutOffFrom"), escapeHtml(evidence)) : "",
+    fact(t("forecast.riverOn", { date: formatShortDay(issuedAt) }), centimetres(levelCm), margin),
     below && (item.untilDate || item.untilBeyond)
       ? fact(
-          "Over its cut-off level",
-          item.untilDate ? `~ ${formatShortDay(item.untilDate)}` : `After ${formatShortDay(priorities.forecastEnd)}`,
-          item.untilDate ? `in ${days(item.untilDays)}` : "past the forecast",
+          t("forecast.overCutOff"),
+          item.untilDate
+            ? t("forecast.approx", { date: formatShortDay(item.untilDate) })
+            : t("common.after", { date: formatShortDay(priorities.forecastEnd) }),
+          item.untilDate ? t("forecast.inDays", { count: item.untilDays }) : t("forecast.pastForecast"),
         )
       : item.cutoffDate
         ? fact(
-            "Cut off expected",
-            `~ ${formatShortDay(item.cutoffDate)}`,
-            item.inDays <= 1 ? "any day" : `in ${days(item.inDays)}`,
+            t("forecast.cutOffExpected"),
+            t("forecast.approx", { date: formatShortDay(item.cutoffDate) }),
+            item.inDays <= 1 ? t("forecast.anyDay") : t("forecast.inDays", { count: item.inDays }),
           )
-        : fact("Cut off expected", "No"),
+        : fact(t("forecast.cutOffExpected"), t("forecast.no")),
     radarMark && radarDay
       ? fact(
-          `Radar of ${formatShortDay(radarDay)}`,
+          t("forecast.radarOf", { date: formatShortDay(radarDay) }),
           `<span class="cf-status">${glyph(radarMark, 11)}${MARKS[radarMark].label}</span>`,
         )
       : "",
-    latest ? fact(`Last linked to ${hubName}`, linked ? formatDay(linked.acquiredOn) : "not on record") : "",
+    latest
+      ? fact(t("common.lastLinked", { hub: hubName }), linked ? formatDay(linked.acquiredOn) : t("common.notOnRecord"))
+      : "",
   ].join("");
 }
 
@@ -163,26 +175,31 @@ function facts(item, { history, priorities, hubName }) {
  */
 export function renderCommunityForecast(container, item, context, { onMap = () => {} } = {}) {
   if (!item) {
-    container.innerHTML = '<p class="ew-empty">No community in this forecast.</p>';
+    container.innerHTML = `<p class="ew-empty">${t("forecast.empty")}</p>`;
     return;
   }
   const { report, priorities, history, levels, hubName } = context;
-  const kind = KIND_LABELS[item.kind] ?? "Community";
-  const where = item.place ? `${kind} · ${Math.round(item.place.km)} km ${item.place.wind} of ${hubName}` : kind;
+  const kind = kindLabel(item.kind);
+  const where = item.place
+    ? t("place.whereOf", { kind, km: Math.round(item.place.km), wind: formatWind(item.place.wind), hub: hubName })
+    : kind;
   container.innerHTML = `
     <header class="cf-head pr-tier-${item.tier ?? "none"}">
-      <p class="cf-title"><b class="cf-name">${escapeHtml(item.name)}</b> <span class="cf-where">${escapeHtml(where)}</span> <span class="cf-verdict">${verdictOf(item)}</span> <button type="button" class="pill cf-on-map" data-on-map="${escapeHtml(item.id)}">See it on the map</button></p>
+      <p class="cf-title"><b class="cf-name">${escapeHtml(item.name)}</b> <span class="cf-where">${escapeHtml(where)}</span> <span class="cf-verdict">${verdictOf(item)}</span> <button type="button" class="pill cf-on-map" data-on-map="${escapeHtml(item.id)}">${t("forecast.onMap")}</button></p>
       <p class="cf-outlook">${escapeHtml(outlookText(item, priorities))}</p>
     </header>
     <div class="cf-body">
       <figure class="cf-figure">
-        <figcaption class="telemetry">The river, its cut-off level and what the radar saw on each pass</figcaption>
+        <figcaption class="telemetry">${t("forecast.figure")}</figcaption>
         <div class="cf-chart"></div>
       </figure>
       <aside class="cf-facts">
         <table class="cf-chances">
-          <thead><tr><th scope="col">Chance on that day</th>${priorities.horizons
-            .map((horizon) => `<th scope="col">${horizon.days} d<small>${formatShortDay(horizon.date)}</small></th>`)
+          <thead><tr><th scope="col">${t("forecast.chanceOn")}</th>${priorities.horizons
+            .map(
+              (horizon) =>
+                `<th scope="col">${t("priorities.head.days", { days: horizon.days })}<small>${formatShortDay(horizon.date)}</small></th>`,
+            )
             .join("")}</tr></thead>
           <tbody>${chanceRow(item)}</tbody>
         </table>

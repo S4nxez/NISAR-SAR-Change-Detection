@@ -1,5 +1,6 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import "./helpers/english.js";
 import { installDom } from "./helpers/browser.js";
 import { imageryNote, renderLayerControls } from "../src/components/layerControls.js";
 

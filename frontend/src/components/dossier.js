@@ -1,7 +1,8 @@
 // The dossier of the selected community on the pass on screen, with its route on every evaluated pass: the content of
 // the card that opens on the map next to it.
 import { escapeHtml, formatDay, widthClassLabel } from "../format.js";
-import { KIND_LABELS, MARKS, foundRoute, isUnconfirmedLoss, markOf, markOfAssessment, statusOf } from "../status.js";
+import { hasText, t } from "../i18n.js";
+import { MARKS, foundRoute, isUnconfirmedLoss, kindLabel, markOf, markOfAssessment, statusOf } from "../status.js";
 import { glyph } from "./glyph.js";
 
 /**
@@ -19,12 +20,18 @@ export function barHeight(assessment, classesM) {
 function exclusionText(reason) {
   const code = String(reason ?? "").toLowerCase();
   if (code.includes("inland") || code.includes("no_water") || code.includes("not_river")) {
-    return "No water nearby on any pass: this place does not depend on the river, so it is not monitored.";
+    return t("dossier.inland");
   }
   if (code.includes("unresolv") || code.includes("narrow") || code.includes("resolution")) {
-    return "No pass shows a water route to the hub that the radar can resolve at 20 m: the streams here are too narrow. Its status would be a guess, so it is left out of the counts.";
+    return t("dossier.unresolved");
   }
-  return "This place is not monitored, so it is left out of the counts.";
+  return t("dossier.notMonitored");
+}
+
+/** Where a route is measured from, by the API's boarding point `source`: in words when it is a known one. */
+export function boardingText(source) {
+  if (source == null) return t("dossier.placeItself");
+  return hasText(`boarding.${source}`) ? t(`boarding.${source}`) : source;
 }
 
 /** The latest pass up to `day` on which the community still had a route, or null. */
@@ -43,7 +50,7 @@ function historyBars(history, passId, classesM) {
     })
     .join("");
   return `<div class="history">
-    <p class="telemetry">Route width on every evaluated pass</p>
+    <p class="telemetry">${t("dossier.history")}</p>
     <ol class="history-bars">${bars}</ol>
     <p class="history-dates telemetry"><span>${formatDay(assessments[0].acquiredOn)}</span><span>${formatDay(assessments.at(-1).acquiredOn)}</span></p>
   </div>`;
@@ -64,26 +71,24 @@ export function renderDossier(container, { community, history, passId, hubName, 
   const day = latest?.acquiredOn;
   const lost = isUnconfirmedLoss(community);
   const statusLine = !day
-    ? "Not assessed by any pass yet"
+    ? t("dossier.notAssessed")
     : lost
-      ? `No route on ${formatDay(day)}, to confirm`
-      : `${MARKS[status].label} on ${formatDay(day)}`;
-  const unconfirmed = lost
-    ? `<p class="dossier-warning">No water route on this pass. It counts as isolated if the next pass agrees.</p>`
-    : "";
+      ? t("dossier.lostOn", { day: formatDay(day) })
+      : t("dossier.statusOn", { status: MARKS[status].label, day: formatDay(day) });
+  const unconfirmed = lost ? `<p class="dossier-warning">${t("dossier.unconfirmed")}</p>` : "";
   const linked = day && history ? lastLinked(history.assessments ?? [], day) : null;
   const linkedText = !history
     ? null
     : foundRoute(latest)
-      ? "on this pass"
+      ? t("dossier.onThisPass")
       : linked
         ? formatDay(linked.acquiredOn)
-        : "not on record";
+        : t("common.notOnRecord");
   const facts = [
-    ["Narrowest point of the route", widthClassLabel(latest?.routeWidthM ?? null, status, classesM, latest?.reason)],
-    linkedText ? [`Last linked to ${hubName}`, linkedText] : null,
-    ["Measured from", community.boardingSource ?? "the place itself"],
-    ["Type", KIND_LABELS[community.kind] ?? "Community"],
+    [t("dossier.narrowest"), widthClassLabel(latest?.routeWidthM ?? null, status, classesM, latest?.reason)],
+    linkedText ? [t("common.lastLinked", { hub: hubName }), linkedText] : null,
+    [t("dossier.measuredFrom"), boardingText(community.boardingSource)],
+    [t("dossier.type"), kindLabel(community.kind)],
   ]
     .filter(Boolean)
     .map(([label, value]) => `<div><dt class="telemetry">${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`)
@@ -94,5 +99,5 @@ export function renderDossier(container, { community, history, passId, hubName, 
     ${unconfirmed}
     <dl class="dossier-facts">${facts}</dl>
     ${historyBars(history, passId, classesM)}
-    ${forecast ? `<p class="dossier-actions"><button type="button" class="pill" data-forecast="${escapeHtml(community.id)}">See its forecast</button></p>` : ""}`;
+    ${forecast ? `<p class="dossier-actions"><button type="button" class="pill" data-forecast="${escapeHtml(community.id)}">${t("dossier.seeForecast")}</button></p>` : ""}`;
 }

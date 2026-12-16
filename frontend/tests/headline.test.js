@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import "./helpers/english.js";
 import { community, installDom } from "./helpers/browser.js";
 import { headlineMeta, headlineSentence, renderHeadline } from "../src/components/headline.js";
 
