@@ -93,9 +93,9 @@ test("offsetWithin adds the offsets up to the ancestor, or up to the page", () =
 
 const PAGE = `
   <header class="mast"><div class="mast-title">
-    <h1 class="wordmark"><span class="wordmark-text">River Lifeline</span></h1>
+    <h1 class="wordmark"><span class="wordmark-text">Pulso dos Rios</span></h1>
   </div></header>
-  <div class="tabs"><button class="tabs-brand"><span class="tabs-brand-name">River Lifeline</span></button></div>`;
+  <div class="tabs"><button class="tabs-brand"><span class="tabs-brand-name">Pulso dos Rios</span></button></div>`;
 
 /** The page laid out as LAYOUT says, with a window whose scroll the test sets. */
 function laidOutPage() {

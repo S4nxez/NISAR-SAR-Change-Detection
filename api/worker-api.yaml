@@ -481,6 +481,12 @@ components:
                           description: "share of an area pixel's fine pixels that must be water"
                         minPatchM2: { type: number, minimum: 0 }
                         maxGapM: { type: number, minimum: 0, description: "gaps bridged where not seen as land" }
+                        minWidthM:
+                          type: number
+                          minimum: 0
+                          description: >-
+                            channels narrower than this are dropped, measured half way between the water and land
+                            levels of the pass (absent or 0: no limit)
 
     AreaSpec:
       type: object

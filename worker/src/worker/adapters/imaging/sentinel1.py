@@ -24,12 +24,20 @@ from collections.abc import Callable
 from datetime import date
 
 import numpy as np
+from scipy import ndimage
 
 from worker.adapters.imaging.arrays import class_raster, to_array, to_float
-from worker.adapters.imaging.backscatter import Transform, average_onto, block_mean, linear_to_db, resample_into
+from worker.adapters.imaging.backscatter import (
+    Transform,
+    average_onto,
+    block_mean,
+    box_filter,
+    linear_to_db,
+    resample_into,
+)
 from worker.adapters.imaging.grid import area_mask
 from worker.adapters.imaging.refined_lee import refined_lee
-from worker.adapters.imaging.water import Sentinel1View, bridge_gaps, pass_threshold, water_mask
+from worker.adapters.imaging.water import Sentinel1View, bridge_gaps, pass_threshold, water_mask, wide_water
 from worker.application.ports import RasterSource
 from worker.domain.area import AreaGrid, Sentinel1Channels, Sentinel1Method
 from worker.domain.errors import InvalidJob
@@ -179,8 +187,8 @@ def channel_pixels(
     """The area pixels at least `rule.min_fraction` of whose fine pixels Sentinel-1 sees as water: the mean of the
     `dates` closest dates (linear power, `total` / `count`), filtered (refined Lee with `rule.looks` x `dates` looks)
     or not, classed with the
-    rule's thresholds, patches under `min_patch_m2` dropped and gaps up to `max_gap_m` not seen as land bridged. None
-    when no date was averaged."""
+    rule's thresholds, patches under `min_patch_m2` dropped, gaps up to `max_gap_m` not seen as land bridged and, with
+    `min_width_m`, channels narrower than that dropped (see channel_extent). None when no date was averaged."""
     if dates == 0:
         return None
     with np.errstate(invalid="ignore", divide="ignore"):
@@ -192,6 +200,7 @@ def channel_pixels(
         filtered = db
     else:
         raise InvalidJob(f"unknown Sentinel-1 channels speckle filter {rule.speckle_filter!r}")
+    db_mean = db if rule.min_width_m > 0 else None
     del db
     threshold = pass_threshold(filtered, rule.water_db, rule.weak_db, rule.water_db_adaptive, fine.pixel_m)
     water, seen = water_mask(filtered, threshold.strong_db, threshold.weak_db, fine.pixel_m, rule.min_patch_m2, 0)
@@ -199,6 +208,8 @@ def channel_pixels(
         with np.errstate(invalid="ignore"):
             bridgeable = seen & ~(filtered >= land_db)
         water = bridge_gaps(water, bridgeable, round(rule.max_gap_m / fine.pixel_m))
+    if rule.min_width_m > 0:
+        water = channel_extent(db_mean, water, seen, fine.pixel_m, rule.min_width_m)
     log.info(
         "Sentinel-1 channels: %d dates, %s threshold %.2f dB, %.1f km2 of water on the %.0f m grid",
         dates,
@@ -208,6 +219,45 @@ def channel_pixels(
         fine.pixel_m,
     )
     return water_fraction(water, seen, factor) >= rule.min_fraction
+
+
+# Water and land levels of a pass: water at least this many pixels inside the water, land at least this far from it
+LEVEL_INSIDE_PX = 3
+LEVEL_FAR_M = 100.0
+MIN_LEVEL_PIXELS = 100
+
+
+def water_and_land_levels(db: np.ndarray, water: np.ndarray, seen: np.ndarray, pixel_m: float) -> tuple[float, float]:
+    """(water, land) backscatter of the pass in linear power: the medians of the open water at least LEVEL_INSIDE_PX
+    pixels from its shore and of the seen land at least LEVEL_FAR_M from any water. NaN when either has fewer than
+    MIN_LEVEL_PIXELS pixels."""
+    inside = ndimage.distance_transform_edt(water) >= LEVEL_INSIDE_PX
+    far = seen & ~water & (ndimage.distance_transform_edt(~water) * pixel_m >= LEVEL_FAR_M)
+    if inside.sum() < MIN_LEVEL_PIXELS or far.sum() < MIN_LEVEL_PIXELS:
+        return float("nan"), float("nan")
+    return float(10 ** (np.nanmedian(db[inside]) / 10)), float(10 ** (np.nanmedian(db[far]) / 10))
+
+
+def channel_extent(
+    db: np.ndarray, water: np.ndarray, seen: np.ndarray, pixel_m: float, min_width_m: float
+) -> np.ndarray:
+    """The water of the channels at least `min_width_m` wide. A Sentinel-1 sample sees about 20 m around it, so the
+    water threshold, near the water level, only keeps the pixels whose footprint is nearly all water and cuts a channel
+    about one footprint narrower than it is. Half way between the water and the land levels (in linear power) a
+    footprint is half water: there lies the shore. So the width is measured on the extent of the water below that
+    level (after a 3 x 3 mean in linear power, which leaves a straight shore where it is and evens out speckle) that
+    holds the classed water; without both levels, on the classed water itself."""
+    water_level, land_level = water_and_land_levels(db, water, seen, pixel_m)
+    if not (np.isfinite(water_level) and np.isfinite(land_level)) or land_level <= water_level:
+        return wide_water(water, pixel_m, min_width_m)
+    half_db = 10 * np.log10((water_level + land_level) / 2)
+    with np.errstate(invalid="ignore"):
+        below = seen & (box_filter(db, 3) < half_db)
+    labels, _ = ndimage.label(below | water)
+    held = np.unique(labels[water])
+    extent = np.isin(labels, held[held > 0])
+    del labels
+    return water & wide_water(extent, pixel_m, min_width_m)
 
 
 def water_fraction(water: np.ndarray, seen: np.ndarray, factor: int) -> np.ndarray:

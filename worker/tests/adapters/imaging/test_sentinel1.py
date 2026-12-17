@@ -289,3 +289,55 @@ def test_channels_average_only_the_closest_dates():
 
     assert alone.channels[5:195, 150:152].all()
     assert not both.channels.any()  # averaged with the bright date the channel reads about -10 dB
+
+
+def channels_scene(widths_m: tuple[int, ...]) -> np.ndarray:
+    """VV (dB) of 10 m pixels: a river on the west (-22 dB), forest elsewhere (-7 dB) crossed north-south by channels
+    of the given widths, every shore blurred as Sentinel-1 sees it (a sample takes a quarter of each neighbour)."""
+    linear = np.full((200, 400), 10**-0.7)
+    linear[:, :60] = 10**-2.2
+    col = 120
+    for width in widths_m:
+        linear[:, col : col + width // 10] = 10**-2.2
+        col += width // 10 + 40
+    blurred = 0.5 * linear + 0.25 * np.roll(linear, 1, axis=1) + 0.25 * np.roll(linear, -1, axis=1)
+    return (10 * np.log10(blurred)).astype(np.float32)
+
+
+def test_the_water_threshold_cuts_a_channel_narrower_but_the_extent_measures_it():
+    db = channels_scene((20, 30, 50))
+    water, seen = sentinel1.classify(db, METHOD, 10.0)[0], np.ones(db.shape, bool)
+
+    kept = sentinel1.channel_extent(db, water, seen, 10.0, 30)
+
+    # classed at the water threshold the blurred 30 m channel is 1 px wide, too narrow for 30 m on its own
+    assert water[100, 162:165].sum() < 3
+    assert not kept[100, 120:122].any()  # 20 m
+    assert kept[100, 162:165].any() and (kept & ~water).sum() == 0  # 30 m, its classed water only
+    assert kept[100, 206:209].all()  # 50 m: its classed water, the blurred shores left out
+    assert kept[100, 1:58].all()  # the river
+    assert not kept[100, 62:118].any() and not kept[100, 212:].any()  # no forest
+
+
+def test_water_and_land_levels_need_enough_of_both():
+    db = channels_scene(())
+    water = db < -18
+    seen = np.ones(db.shape, bool)
+
+    water_level, land_level = sentinel1.water_and_land_levels(db, water, seen, 10.0)
+
+    assert 10 * np.log10(water_level) == pytest.approx(-22, abs=0.01)
+    assert 10 * np.log10(land_level) == pytest.approx(-7, abs=0.01)
+    assert np.isnan(sentinel1.water_and_land_levels(db, np.zeros_like(water), seen, 10.0)[0])
+
+
+def test_channels_narrower_than_the_minimum_width_are_dropped():
+    narrow = fine_tile("narrow", (301, 303))  # 20 m
+    wide = fine_tile("wide", (300, 304))  # 40 m
+    rule = replace(FULL_RESOLUTION, channels=replace(CHANNELS, min_width_m=30))
+
+    dropped = sentinel1.pass_view([scenes("2026-10-25", narrow)], rule, source(narrow), GRID, factory)
+    kept = sentinel1.pass_view([scenes("2026-10-25", wide)], rule, source(wide), GRID, factory)
+
+    assert not dropped.channels.any()
+    assert kept.channels[5:195, 150:152].all()

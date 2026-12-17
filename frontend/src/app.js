@@ -544,7 +544,7 @@ function togglePlay() {
 
 /** What the page says of the area and its data. */
 function applyArea() {
-  if (area()?.name) document.title = `River Lifeline | ${area().name}`;
+  if (area()?.name) document.title = `Pulso dos Rios | ${area().name}`;
   // Only said when it isn't the live record, so the demo data is never taken for it
   const notice = $("#demo-notice");
   if (notice) notice.hidden = state.live;

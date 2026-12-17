@@ -17,7 +17,7 @@ import {
 } from "./helpers/browser.js";
 
 const PAGE = `
-  <h1 class="wordmark">River Lifeline</h1>
+  <h1 class="wordmark">Pulso dos Rios</h1>
   <div id="language-switch"></div><button id="tab-map" data-i18n="page.tab.map">Map</button>
   <p id="demo-notice" hidden>Demo data</p><div id="clock"></div>
   <div id="headline"></div>
@@ -143,7 +143,7 @@ test("shows the live monitor: the day's sentence, the communities most in need f
 
 test("the page is named after the area", async () => {
   const { document } = await startApp(liveApi);
-  assert.equal(document.title, "River Lifeline | Tefé");
+  assert.equal(document.title, "Pulso dos Rios | Tefé");
 });
 
 test("the day's download points at the backend's export of the pass on screen", async () => {

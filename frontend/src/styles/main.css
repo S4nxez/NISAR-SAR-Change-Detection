@@ -216,6 +216,36 @@ input {
   text-transform: uppercase;
 }
 
+/* Under the name, left behind when it travels: what the page is, a short rule, what it is for. The first is a label in
+   the gauge's copper on a dark plate of its own, so it reads wherever it falls on the drawing, its copper river too */
+.mast-kicker {
+  justify-self: center;
+  margin: 12px 0 0;
+  padding: 5px 10px 5px 13px;
+  border: 1px solid color-mix(in srgb, var(--gauge) 45%, transparent);
+  border-radius: 3px;
+  background: rgb(13 19 22 / 0.78);
+  color: var(--gauge);
+  font: 600 11px/1.2 var(--mono);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.mast-rule {
+  width: 56px;
+  height: 0;
+  margin: 10px auto;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--star) 60%, transparent);
+}
+
+.mast-tagline {
+  margin: 0;
+  color: var(--star);
+  font: 400 14px/1.4 var(--text);
+  letter-spacing: 0.02em;
+}
+
 /* The words themselves, the part that travels: above the tab bar it lands on */
 .wordmark-text {
   position: relative;
